@@ -24,7 +24,10 @@ One written choice for every tool (REQ-133). Each tool sits behind a boundary, s
 | --- | --- | --- | --- |
 | Pages | React with TypeScript, built by Vite | Large choice of map and table tools, and strict types. | The dashboard uses only the gateway API. |
 | Server data | TanStack Query | Caching and retries without our own code. | Used inside feature hooks. |
+| Rules and format | Biome | One fast tool that also refuses texts written into pages. MIT licence. | It only reads the code. |
 | Languages | i18next | Texts live in files, so a language is added as a file (REQ-111). | Text keys stay the same. |
+
+The browser keeps the long sign-in token in a cookie that page code can't read, and the short one only in memory. A strict content policy is sent with every page.
 
 ## Phone apps
 

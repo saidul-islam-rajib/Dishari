@@ -30,6 +30,8 @@ public static class TokenRegistration
                 server.SetRefreshTokenReuseLeeway(options.ReuseLeeway);
                 server.AddEventHandler(RememberSession.Descriptor);
                 server.AddEventHandler(CloseSessionOnMisuse.Descriptor);
+                server.AddEventHandler(ReadTokenCookie.Descriptor);
+                server.AddEventHandler(WriteTokenCookie.Descriptor);
                 AddKeys(server, options);
                 server.UseAspNetCore().EnableTokenEndpointPassthrough().DisableTransportSecurityRequirement();
             })

@@ -10,6 +10,9 @@ internal sealed class GatewayOptions : IValidatableObject
     [MinLength(1)]
     public IList<string> Services { get; } = [];
 
+    [Required]
+    public string PagesService { get; set; } = string.Empty;
+
     public IList<string> HiddenPaths { get; } = [];
 
     public IList<string> TrustedProxies { get; } = [];

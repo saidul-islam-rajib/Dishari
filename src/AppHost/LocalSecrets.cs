@@ -9,12 +9,12 @@ internal static class LocalSecrets
     private const string KeyName = "local";
 
     public static IResourceBuilder<DotnetProjectResource> WithNewSecrets(
-        this IResourceBuilder<DotnetProjectResource> service) => service
+        this IResourceBuilder<DotnetProjectResource> service, string ownerSetupCode) => service
             .WithEnvironment("PersonalData__CurrentKey", KeyName)
             .WithEnvironment($"PersonalData__Keys__{KeyName}", CreateKey())
             .WithEnvironment("PersonalData__IndexKey", CreateKey())
             .WithEnvironment("Tokens__SigningKeys__0", CreateSigningKey())
-            .WithEnvironment("Staff__OwnerSetupCode", CreateKey())
+            .WithEnvironment("Staff__OwnerSetupCode", ownerSetupCode.Length > 0 ? ownerSetupCode : CreateKey())
             .WithEnvironment("Tokens__EncryptionKeys__0", CreateKey());
 
     private static string CreateKey() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));

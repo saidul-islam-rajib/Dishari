@@ -55,6 +55,37 @@ jobs:
           path: artifacts/coverage
           if-no-files-found: ignore
 
+  dashboard:
+    name: Dashboard tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: web/admin
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/admin/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/admin/package.json
+          cache: pnpm
+          cache-dependency-path: web/admin/pnpm-lock.yaml
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Check rules, format and types
+        run: pnpm check
+      - name: Test and measure coverage
+        run: pnpm test
+      - name: Install the browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test with the real server
+        run: pnpm e2e
+
   images:
     name: Container images
     runs-on: ubuntu-latest
@@ -64,5 +95,11 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           global-json-file: global.json
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/admin/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/admin/package.json
       - name: Build every image
         run: tools/images.sh

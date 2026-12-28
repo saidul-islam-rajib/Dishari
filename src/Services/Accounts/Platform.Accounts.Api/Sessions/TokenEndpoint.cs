@@ -36,11 +36,15 @@ internal static class TokenEndpoint
             _ => await ConfirmAsync(request, dispatcher, cancellationToken),
         };
 
-        return session.Succeeded
-            ? Results.SignIn(
-                CreatePrincipal(session.Value, await settings.ReadAsync(cancellationToken)),
-                authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme)
-            : session.ToResponse();
+        if (!session.Succeeded)
+        {
+            TokenCookie.RemoveFrom(context);
+            return session.ToResponse();
+        }
+
+        return Results.SignIn(
+            CreatePrincipal(session.Value, await settings.ReadAsync(cancellationToken)),
+            authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
     private static async Task<Result<OpenSession>> ContinueAsync(

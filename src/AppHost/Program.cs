@@ -21,7 +21,7 @@ var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platfo
     .WithHttpEndpoint()
     .WithReference(database, "database")
     .WithReference(kafka, "kafka")
-    .WithNewSecrets()
+    .WithNewSecrets(local.OwnerSetupCode)
     .WithEnvironment("Tokens__Issuer", local.GatewayAddress)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
     .WithEnvironment("Messages__Pretend", "true")
@@ -29,11 +29,17 @@ var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platfo
     .WaitFor(kafka)
     .RequireLatestCode();
 
+var dashboard = builder.AddViteApp("dashboard", "../../web/admin")
+    .WithPnpm()
+    .WithHttpHealthCheck("/");
+
 builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithHttpEndpoint(port: local.GatewayPort)
     .WithReference(accounts)
+    .WithReference(dashboard)
     .WithReference(redis)
     .WaitFor(accounts)
+    .WaitFor(dashboard)
     .WaitFor(redis)
     .RequireLatestCode();
 

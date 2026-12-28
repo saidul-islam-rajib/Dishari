@@ -1,3 +1,4 @@
+using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Sessions;
 using Platform.Domain;
 using Platform.ServiceDefaults.Http;
@@ -10,6 +11,7 @@ internal static class SessionEndpoints
 
     public static void MapSessions(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapQuery<ReadOwnAccount, OwnAccount>("/account");
         endpoints.MapQuery<ListOwnSessions, IReadOnlyList<SessionView>>(Path);
         endpoints.MapCommand<SignOut, Unit>(HttpMethod.Post, $"{Path}/sign-out");
         endpoints.MapCommand<SignOutEverywhere, Unit>(HttpMethod.Post, $"{Path}/sign-out-everywhere");

@@ -35,7 +35,21 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         (await response.Content.ReadAsStringAsync(Token)).ShouldBe("ঢাকা");
         (await client.GetAsync("/api/accounts/refused", Token)).StatusCode.ShouldBe(HttpStatusCode.BadGateway);
         (await client.GetAsync("/api/other/hello", Token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
-        (await client.GetAsync("/hello", Token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        (await client.GetAsync("/api", Token)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Fact]
+    public async Task Other_addresses_open_the_dashboard_and_are_not_counted()
+    {
+        _service.Settings[GuestLimit] = "1";
+        using var gateway = Start();
+        await WaitForSettingAsync(gateway, GuestLimit, "1");
+        using var client = gateway.CreateFrom(_address);
+
+        (await client.GetStringAsync("/hello", Token)).ShouldBe("hello");
+        (await client.GetStringAsync("/hello", Token)).ShouldBe("hello");
+        (await client.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.OK);
+        (await client.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
     }
 
     [Theory]

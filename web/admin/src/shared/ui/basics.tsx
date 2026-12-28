@@ -1,0 +1,193 @@
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
+import { explain, findProblems } from "../api.ts";
+import { type TextKey, useTexts } from "../texts.ts";
+
+type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
+  look?: "main" | "plain" | "danger";
+  isBusy?: boolean;
+};
+
+export function Button({ look = "main", isBusy = false, type = "button", children, ...rest }: ButtonProps) {
+  return (
+    <button {...rest} type={type} className={`button ${look}`} aria-busy={isBusy} aria-disabled={isBusy}>
+      {children}
+    </button>
+  );
+}
+
+export function Notice({ tone, children }: { tone: "good" | "bad"; children: ReactNode }) {
+  return (
+    <div className={`notice ${tone}`} role={tone === "bad" ? "alert" : "status"} tabIndex={-1}>
+      {children}
+    </div>
+  );
+}
+
+export function Page({
+  title,
+  actions,
+  children,
+}: {
+  title: string;
+  actions?: ReactNode;
+  children: ReactNode;
+}) {
+  const heading = useRef<HTMLHeadingElement>(null);
+  const { write } = useTexts();
+
+  useEffect(() => {
+    document.title = `${title} · ${write("dashboard.title")}`;
+    heading.current?.focus();
+  }, [title, write]);
+
+  return (
+    <>
+      <header className="page-head">
+        <h1 ref={heading} tabIndex={-1}>
+          {title}
+        </h1>
+        {actions && <div className="actions">{actions}</div>}
+      </header>
+      {children}
+    </>
+  );
+}
+
+export function Problems({ error }: { error: unknown }) {
+  const { write } = useTexts();
+
+  return (
+    Boolean(error) && (
+      <Notice tone="bad">
+        {findProblems(error).map((problem) => (
+          <p key={problem.code}>{explain(problem, write)}</p>
+        ))}
+      </Notice>
+    )
+  );
+}
+
+interface LoadedProps<T> {
+  query: { data: T | undefined; error: unknown; refetch: () => unknown };
+  children: (data: T) => ReactNode;
+}
+
+export function Loaded<T>({ query, children }: LoadedProps<T>) {
+  const { write } = useTexts();
+
+  if (query.data !== undefined) {
+    return children(query.data);
+  }
+
+  if (query.error) {
+    return (
+      <>
+        <Problems error={query.error} />
+        <Button look="plain" onClick={() => query.refetch()}>
+          {write("dashboard.try_again")}
+        </Button>
+      </>
+    );
+  }
+
+  return (
+    <p role="status" className="loading">
+      {write("dashboard.loading")}
+    </p>
+  );
+}
+
+interface DialogProps {
+  title: string;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export function Dialog({ title, onClose, children }: DialogProps) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const id = useId();
+
+  useEffect(() => {
+    const shown = dialog.current;
+    const opener = document.activeElement;
+    shown?.showModal();
+
+    return () => {
+      shown?.close();
+
+      if (opener instanceof HTMLElement) {
+        opener.focus();
+      }
+    };
+  }, []);
+
+  return (
+    <dialog
+      ref={dialog}
+      aria-labelledby={id}
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+    >
+      <h2 id={id}>{title}</h2>
+      {children}
+    </dialog>
+  );
+}
+
+export interface Column<T> {
+  title: TextKey;
+  show: (row: T) => ReactNode;
+}
+
+interface TableProps<T> {
+  label: string;
+  rows: T[];
+  columns: Column<T>[];
+  keyOf: (row: T) => string;
+  empty: TextKey;
+}
+
+export function Table<T>({ label, rows, columns, keyOf, empty }: TableProps<T>) {
+  const { write } = useTexts();
+
+  if (rows.length === 0) {
+    return <p className="empty">{write(empty)}</p>;
+  }
+
+  return (
+    <section className="table" aria-label={label}>
+      <table>
+        <thead>
+          <tr>
+            {columns.map((column) => (
+              <th key={column.title} scope="col">
+                {write(column.title)}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={keyOf(row)}>
+              {columns.map((column) => (
+                <td key={column.title} data-label={write(column.title)}>
+                  {column.show(row)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+export function Moment({ at }: { at: string }) {
+  const { language } = useTexts();
+  const shown = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(
+    new Date(at),
+  );
+  return <time dateTime={at}>{shown}</time>;
+}

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.HttpOverrides;
 using Platform.Application;
+using Platform.Domain;
 using Platform.Gateway;
 using Platform.Gateway.Limits;
 using Platform.Gateway.Routing;
@@ -53,10 +54,15 @@ app.UseServiceDefaults();
 app.UseAuthentication();
 app.MapReverseProxy(proxy =>
 {
-    proxy.UseMiddleware<LimitStep>();
-    proxy.UseMiddleware<HiddenPathStep>();
-    proxy.UseMiddleware<AppVersionStep>();
+    proxy.UseWhen(context => context.Request.Path.StartsWithSegments(ProxyRoutes.Prefix), requests =>
+    {
+        requests.UseMiddleware<LimitStep>();
+        requests.UseMiddleware<HiddenPathStep>();
+        requests.UseMiddleware<AppVersionStep>();
+    });
     proxy.UseMiddleware<ServiceOffStep>();
 });
+app.Map($"{ProxyRoutes.Prefix}/{{**rest}}", (HttpContext context) =>
+    context.RefuseAsync(new Error(RequestErrorCodes.Unknown, ErrorKind.NotFound)));
 
 await app.RunAsync();

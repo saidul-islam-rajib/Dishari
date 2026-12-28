@@ -1,0 +1,19 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": { "includes": ["**", "!coverage", "!dist", "!test-results", "!playwright-report"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 110 },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "useImportType": "error",
+        "noNonNullAssertion": "error",
+        "noJsxLiterals": { "level": "error", "options": { "noStrings": false } }
+      },
+      "correctness": { "useExhaustiveDependencies": "error", "noUnusedImports": "error" }
+    }
+  },
+  "overrides": [
+    { "includes": ["**/*.test.tsx"], "linter": { "rules": { "style": { "noJsxLiterals": "off" } } } }
+  ]
+}

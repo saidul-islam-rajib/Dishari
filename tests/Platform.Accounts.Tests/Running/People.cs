@@ -14,6 +14,8 @@ namespace Platform.Accounts.Tests.Running;
 
 public sealed record Person(string Number, Guest Guest, Tokens Tokens, HttpClient Client)
 {
+    public string? Secret { get; init; }
+
     public Guid Account => Tokens.Account;
 }
 
@@ -85,7 +87,7 @@ internal static class People
         });
         var tokens = await (await StaffSamples.SignInAsync(
             person.Guest.Client, person.Number, app.CreateCode(secret), phone: person.Guest.Phone)).ReadTokensAsync();
-        return person with { Tokens = tokens, Client = tokens.Use(app) };
+        return person with { Tokens = tokens, Client = tokens.Use(app), Secret = secret };
     }
 
     public static async Task<HttpResponseMessage> SendAsync<T>(this HttpClient client, HttpMethod method, string path, T body)

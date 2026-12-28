@@ -15,18 +15,27 @@ internal static class ProxyRoutes
             RouteId = service,
             ClusterId = service,
             Match = new RouteMatch { Path = $"{Prefix}/{service}/{{**rest}}" },
-        }.WithTransformPathRemovePrefix($"{Prefix}/{service}"));
+        }.WithTransformPathRemovePrefix($"{Prefix}/{service}")).Append(new RouteConfig
+        {
+            RouteId = options.PagesService,
+            ClusterId = options.PagesService,
+            Match = new RouteMatch { Path = "/{**rest}" },
+        });
 
         var clusters = options.Services.Select(service => new ClusterConfig
         {
             ClusterId = service,
-            Destinations = new Dictionary<string, DestinationConfig>
-            {
-                [service] = new() { Address = addresses.Find(service).ToString() },
-            },
+            Destinations = CreateDestinations(service, addresses),
             HttpRequest = new ForwarderRequestConfig { ActivityTimeout = options.AnswerWithin },
+        }).Append(new ClusterConfig
+        {
+            ClusterId = options.PagesService,
+            Destinations = CreateDestinations(options.PagesService, addresses),
         });
 
         services.AddReverseProxy().LoadFromMemory([.. routes], [.. clusters]);
     }
+
+    private static Dictionary<string, DestinationConfig> CreateDestinations(string service, ServiceAddresses addresses) =>
+        new() { [service] = new() { Address = addresses.Find(service).ToString() } };
 }

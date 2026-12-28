@@ -35,6 +35,7 @@ public sealed class LocalRunTests
 
         using var phone = app.CreateHttpClient("gateway", "http");
         (await phone.GetStringAsync("/api/accounts/settings", Token)).ShouldContain("gateway.phone_requests");
+        (await phone.GetStringAsync("/any/page", Token)).ShouldContain("/src/main.tsx");
     }
 
     [Fact]
