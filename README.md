@@ -1,2 +1,53 @@
 # Dishari
+
 Dishari (দিশারী, "the one who shows the way") is a safety-first ride-sharing platform for Bangladesh. It combines bike and car rides with real-time pothole and road-hazard warnings, using computer vision, rider reports and live maps to make every trip safer, more comfortable and more trustworthy.
+
+> **Status: requirements and planning.** There is no application code in this repository yet. Development starts only when the project owner approves it.
+
+## Why it exists
+
+A small hole on a smooth road can make a motorbike rider lose control beside a bus, a truck or a CNG. The rider often sees it too late. Dishari warns riders **100 to 200 m before** a known danger, so they can slow down gently instead of braking hard or swerving.
+
+Read more in [Motive and problems](docs/vision.md).
+
+## What it will do
+
+| Part | What the user gets |
+| --- | --- |
+| **Road warnings** | Voice, text or vibration before potholes, floods, rail crossings, speed breakers, roadworks and other dangers. Saved warnings work without internet. |
+| **Pothole map** | Holes found from video, phone movement and rider reports. A person reviews them before they warn anyone. |
+| **Rides** | Bike, car and CNG rides with a clear price, live tracking, chat, calls and ratings. |
+| **Safety and support** | A 999 button, a check after a suspected crash, emergency contacts, trip sharing and support tickets. |
+| **Admin dashboard** | Hole review, roles, prices, rider fees, service areas and live monitoring. |
+
+Food, parcels, an online shop and similar services are out of scope for now. The design must let them be added later without breaking what already works.
+
+## Decided technology
+
+| Part | Choice |
+| --- | --- |
+| Phone app | Android first |
+| Main server | ASP.NET Core Web API |
+| Pothole model | Python |
+| Structure | Microservices, with Kafka for messages between them |
+| Map | Google Maps by default. OpenStreetMap comes later, chosen by a setting |
+
+The Android app's language, the dashboard tools, the database and the final pothole model are not chosen yet. See [open decisions](docs/planning.md#open-decisions).
+
+## Documents
+
+| Document | What is in it |
+| --- | --- |
+| [Motive and problems](docs/vision.md) | Why we build this, who it is for, the problems it solves and its limits |
+| [Approach](docs/approach.md) | How warnings work, how holes are found and checked, and how we use mathematics |
+| [Architecture](docs/architecture.md) | The services, how data moves, and what is decided or proposed |
+| [Planning](docs/planning.md) | Phases, proposed build order, risks and open decisions |
+| [Requirements](docs/requirements/README.md) | Every published requirement with a story, a check and a status |
+
+## Safety notice
+
+Dishari lowers risk but can't prevent every crash. Silence never means that the road is safe. Riders must not touch the phone while riding, and must follow the law and the road in front of them.
+
+## Licence
+
+[MIT](LICENSE)
