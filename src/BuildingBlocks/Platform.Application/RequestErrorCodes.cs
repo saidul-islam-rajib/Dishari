@@ -12,5 +12,9 @@ public static class RequestErrorCodes
     public const string WrongFormat = "request.wrong_format";
     public const string Malformed = "request.malformed";
     public const string ChangedMeanwhile = "request.changed_meanwhile";
+    public const string TooMany = "request.too_many";
+    public const string ServiceOff = "request.service_off";
+    public const string UpdateApp = "request.update_app";
+    public const string Unknown = "request.unknown";
     public const string Unexpected = "request.unexpected";
 }

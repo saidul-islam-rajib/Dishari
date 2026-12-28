@@ -34,8 +34,15 @@ public sealed class SettingIntake(IServiceScopeFactory scopes)
 public sealed class OwnSettings(SettingIntake intake, IReadOnlyList<DeclaredSetting> declared, MessagingOptions messaging)
     : IHostedService
 {
-    public Task StartAsync(CancellationToken cancellationToken) =>
-        intake.StoreAsync(messaging.Service, declared, cancellationToken);
+    public async Task StartAsync(CancellationToken cancellationToken)
+    {
+        await intake.StoreAsync(messaging.Service, declared, cancellationToken);
+
+        foreach (var (owner, settings) in SettingDeclarations.ReadSharedFrom(typeof(OwnSettings).Assembly))
+        {
+            await intake.StoreAsync(owner, settings, cancellationToken);
+        }
+    }
 
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

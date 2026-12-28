@@ -32,6 +32,9 @@ public sealed class LocalRunTests
             var version = await client.GetFromJsonAsync<Dictionary<string, string>>("/version", Token);
             version!["source"].ShouldBe(expected);
         }
+
+        using var phone = app.CreateHttpClient("gateway", "http");
+        (await phone.GetStringAsync("/api/accounts/settings", Token)).ShouldContain("gateway.phone_requests");
     }
 
     [Fact]

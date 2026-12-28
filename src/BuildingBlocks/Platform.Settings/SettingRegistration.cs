@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
 using Platform.Application;
 using Platform.ServiceDefaults.Configuration;
+using Platform.Settings.Contracts;
 
 namespace Platform.Settings;
 

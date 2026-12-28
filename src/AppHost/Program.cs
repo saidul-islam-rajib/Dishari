@@ -15,6 +15,7 @@ var database = builder.AddPostgres("postgres")
     .WithImage(local.DatabaseImage, local.DatabaseTag)
     .AddDatabase("accounts-database");
 var kafka = builder.AddKafka("kafka");
+var redis = builder.AddRedis("redis");
 
 var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platform.Accounts.Api/Platform.Accounts.Api.csproj")
     .WithHttpEndpoint()
@@ -31,6 +32,9 @@ var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platfo
 builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithHttpEndpoint(port: local.GatewayPort)
     .WithReference(accounts)
+    .WithReference(redis)
+    .WaitFor(accounts)
+    .WaitFor(redis)
     .RequireLatestCode();
 
 await builder.Build().RunAsync();

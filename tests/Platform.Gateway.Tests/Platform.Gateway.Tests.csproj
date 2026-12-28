@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.Redis" />
+    <ProjectReference Include="../../src/Gateway/Platform.Gateway.csproj" />
+    <ProjectReference Include="../Platform.Testing/Platform.Testing.csproj" />
+  </ItemGroup>
+</Project>

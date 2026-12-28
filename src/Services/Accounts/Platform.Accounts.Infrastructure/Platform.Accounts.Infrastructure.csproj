@@ -16,6 +16,7 @@
     <EmbeddedResource Include="$(RepositoryRoot)config/agreements/agreements.json" LogicalName="agreements.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/agreements/**/*.md" LogicalName="agreements/%(RecursiveDir)%(Filename).md" />
     <EmbeddedResource Include="$(RepositoryRoot)config/languages/*.json" LogicalName="languages.%(Filename).json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/settings/shared/*.json" LogicalName="settings/%(Filename).json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/accounts.json" LogicalName="settings.json" />
   </ItemGroup>
 </Project>
