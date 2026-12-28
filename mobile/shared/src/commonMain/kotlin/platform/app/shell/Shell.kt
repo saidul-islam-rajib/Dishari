@@ -29,6 +29,7 @@ import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import platform.app.Device
 import platform.app.Parts
+import platform.app.account.AccountPage
 import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
@@ -95,8 +96,10 @@ fun Shell(
             )
             Text(texts.write("${tab.title}_help"), Modifier.padding(vertical = 12.dp))
 
-            if (tab == Tab.Settings) {
-                SettingsPage(device, parts, language)
+            when (tab) {
+                Tab.Map -> Unit
+                Tab.Account -> AccountPage(parts, language)
+                Tab.Settings -> SettingsPage(device, parts, language)
             }
         }
     }

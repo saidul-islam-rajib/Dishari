@@ -48,6 +48,9 @@ data class GivenAnswers(
 
     fun add(answer: Answer): GivenAnswers = GivenAnswers(all.filter { it.key != answer.key || !it.sent } + answer)
 
+    fun repeat(nextId: () -> String): GivenAnswers =
+        GivenAnswers(all.filter { find(it.key) == it }.map { it.copy(answerId = nextId(), sent = false) })
+
     fun markSent(ids: Set<String>): GivenAnswers {
         val marked = all.map { if (it.answerId in ids) it.copy(sent = true) else it }
         return GivenAnswers(marked.filter { answer -> !answer.sent || marked.last { it.key == answer.key } == answer })
@@ -74,6 +77,8 @@ class Answers(
     )
 
     fun markSent(ids: Set<String>) = keep(current.value.markSent(ids))
+
+    fun repeatForNewAccount() = keep(current.value.repeat { Uuid.random().toString() })
 
     private fun keep(next: GivenAnswers) {
         saved.write(next)

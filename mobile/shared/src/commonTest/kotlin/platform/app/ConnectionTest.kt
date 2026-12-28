@@ -203,7 +203,15 @@ class ConnectionTest : ScreenTest() {
             val updated = install(server, storage, "1.3.0")
             assertEquals("p2", updated.readProof().phoneId)
             assertEquals("p2", updated.readProof().phoneId)
-            updated.forgetPhone()
+
+            var uses = 0
+            val used =
+                updated.withPhone {
+                    if (++uses == 1) throw ServerRefusal(401, listOf(Problem("phones.not_recognised")))
+                    it.phoneId
+                }
+            assertEquals("p3", used)
+            assertFailsWith<ServerRefusal> { updated.withPhone { throw ServerRefusal(500, emptyList()) } }
             assertEquals("p3", updated.readProof().phoneId)
         }
 

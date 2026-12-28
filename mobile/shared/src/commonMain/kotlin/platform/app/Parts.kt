@@ -1,6 +1,9 @@
 package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
+import platform.app.account.AnswerSender
+import platform.app.account.Session
+import platform.app.account.SignUp
 import platform.app.agreements.Agreement
 import platform.app.agreements.Agreements
 import platform.app.agreements.Answers
@@ -46,18 +49,24 @@ class Parts(
     val install: Install,
     val settings: RemoteSettings,
     val agreements: Agreements,
+    val session: Session,
+    val signUp: SignUp,
+    val answerSender: AnswerSender,
 )
 
 suspend fun Device.createParts(): Parts {
     val app = files.readApp()
     val server = Server(engine, app, system)
 
+    val install = Install(safeStorage, random, server, app, system)
+    val session = Session(safeStorage, server)
+
     return Parts(
         app = app,
         theme = files.readTheme(),
         languages = files.nameLanguages(),
         server = server,
-        install = Install(safeStorage, random, server, app, system),
+        install = install,
         settings =
             RemoteSettings(
                 server,
@@ -66,6 +75,9 @@ suspend fun Device.createParts(): Parts {
                 app.retrySeconds,
             ),
         agreements = files.readAgreements(),
+        session = session,
+        signUp = SignUp(safeStorage, server, install, session, answers),
+        answerSender = AnswerSender(answers, session, app::retrySeconds),
     )
 }
 

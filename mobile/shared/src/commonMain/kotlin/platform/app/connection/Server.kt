@@ -7,13 +7,17 @@ import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.appendPathSegments
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.http.takeFrom
 import io.ktor.serialization.kotlinx.json.json
@@ -52,6 +56,12 @@ private const val API = "api"
 private val THIS_DEVICE = setOf("localhost")
 private const val SYSTEM_HEADER = "App-System"
 private const val VERSION_HEADER = "App-Version"
+
+inline fun <reified T> HttpRequestBuilder.json(body: T) {
+    method = HttpMethod.Post
+    contentType(ContentType.Application.Json)
+    setBody(body)
+}
 
 suspend inline fun <reified T> HttpResponse.read(): T =
     try {

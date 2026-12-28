@@ -28,4 +28,14 @@ class ServerRefusal(
     val problems: List<Problem>,
 ) : Exception(problems.joinToString { it.code }) {
     val isOffline: Boolean get() = status == 0
+
+    val isSignedOut: Boolean get() = status == UNAUTHORIZED
+
+    fun has(code: String): Boolean = problems.any { it.code == code }
+
+    companion object {
+        private const val UNAUTHORIZED = 401
+
+        fun signedOut() = ServerRefusal(UNAUTHORIZED, listOf(Problem("sessions.ended")))
+    }
 }
