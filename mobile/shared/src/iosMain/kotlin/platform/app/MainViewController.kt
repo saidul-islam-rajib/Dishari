@@ -10,6 +10,7 @@ import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
 import platform.UIKit.UIViewController
 import platform.app.connection.PhoneSystem
+import platform.app.location.IosLocationAccess
 import platform.app.storage.DefaultsStorage
 import platform.app.storage.KeychainStorage
 import platform.app.storage.Storage
@@ -27,6 +28,7 @@ fun createIosDevice(): Device =
         storage = DefaultsStorage(),
         safeStorage = KeychainStorage().also { startCleanAfterInstall(DefaultsStorage(), it::clear) },
         random = ::readRandom,
+        location = IosLocationAccess(),
     )
 
 internal fun startCleanAfterInstall(

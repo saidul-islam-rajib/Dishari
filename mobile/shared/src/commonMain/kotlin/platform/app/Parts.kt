@@ -1,6 +1,11 @@
 package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
+import platform.app.agreements.Agreement
+import platform.app.agreements.Agreements
+import platform.app.agreements.Answers
+import platform.app.agreements.LOCATION
+import platform.app.agreements.readAgreements
 import platform.app.connection.AppDetails
 import platform.app.connection.Install
 import platform.app.connection.PhoneSystem
@@ -10,6 +15,8 @@ import platform.app.connection.readApp
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
+import platform.app.location.Access
+import platform.app.location.LocationAccess
 import platform.app.looks.Theme
 import platform.app.looks.readTheme
 import platform.app.settings.PreferenceStore
@@ -24,9 +31,11 @@ class Device(
     val storage: Storage,
     val safeStorage: Storage,
     val random: RandomBytes,
+    val location: LocationAccess,
     val files: AppFiles = BuiltInFiles,
 ) {
     val preferences: PreferenceStore = SavedPreferences(storage)
+    val answers = Answers(storage)
 }
 
 class Parts(
@@ -36,6 +45,7 @@ class Parts(
     val server: Server,
     val install: Install,
     val settings: RemoteSettings,
+    val agreements: Agreements,
 )
 
 suspend fun Device.createParts(): Parts {
@@ -55,5 +65,18 @@ suspend fun Device.createParts(): Parts {
                 tolerantJson.decodeFromString(files.read("settings.json")),
                 app.retrySeconds,
             ),
+        agreements = files.readAgreements(),
     )
+}
+
+fun Device.answer(
+    agreement: Agreement,
+    accepted: Boolean,
+    language: String,
+) {
+    answers.give(agreement, accepted, language)
+
+    if (accepted && agreement.key == LOCATION && location.state.value == Access.NotAsked) {
+        location.ask()
+    }
 }

@@ -27,12 +27,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
+import platform.app.Device
 import platform.app.Parts
 import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
-import platform.app.settings.PreferenceStore
 import platform.app.settings.SettingsPage
 import platform.app.texts.LocalTexts
 
@@ -47,8 +47,9 @@ enum class Tab(
 
 @Composable
 fun Shell(
+    device: Device,
     parts: Parts,
-    preferences: PreferenceStore,
+    language: String,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
     val texts = LocalTexts.current
@@ -95,7 +96,7 @@ fun Shell(
             Text(texts.write("${tab.title}_help"), Modifier.padding(vertical = 12.dp))
 
             if (tab == Tab.Settings) {
-                SettingsPage(preferences, parts.languages)
+                SettingsPage(device, parts, language)
             }
         }
     }

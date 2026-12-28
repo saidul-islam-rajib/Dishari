@@ -287,5 +287,18 @@
   "app.text_larger": "Larger",
   "app.text_largest": "Largest",
   "app.no_connection": "There is no internet right now. Try again when you are connected.",
-  "app.offline": "No internet. The app uses what it has saved."
+  "app.offline": "No internet. The app uses what it has saved.",
+  "app.step": "Step {step} of {count}",
+  "app.understood": "I understand",
+  "app.yes": "Yes, I agree",
+  "app.not_now": "Not now",
+  "app.close": "Close",
+  "app.documents": "Things to know",
+  "app.location": "Use my location",
+  "app.location_off": "Location is off, so the app can't warn you about holes ahead. Everything else works.",
+  "app.location_refused": "You agreed, but the phone doesn't let the app use your location yet.",
+  "app.location_rough": "The phone gives only a rough location. Warnings need the exact one.",
+  "app.location_ask": "Ask the phone",
+  "app.open_phone_settings": "Open the phone's settings",
+  "app.location_reason": "{name} uses your location to warn you about holes ahead and to show you on the map."
 }

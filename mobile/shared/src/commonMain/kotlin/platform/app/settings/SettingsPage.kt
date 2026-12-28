@@ -10,28 +10,47 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import platform.app.Device
+import platform.app.Parts
+import platform.app.agreements.Agreements
+import platform.app.agreements.DocumentDialog
+import platform.app.agreements.LOCATION
+import platform.app.agreements.rememberDocument
+import platform.app.answer
+import platform.app.location.LocationChoice
 import platform.app.looks.Look
 import platform.app.looks.TextSize
 import platform.app.texts.LocalTexts
 
 @Composable
 fun SettingsPage(
-    store: PreferenceStore,
-    languages: Map<String, String>,
+    device: Device,
+    parts: Parts,
+    language: String,
 ) {
     val texts = LocalTexts.current
+    val store = device.preferences
+    val languages = parts.languages
+    val given by device.answers.given.collectAsState()
     val preferences by store.current.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+        parts.agreements.firstUse.firstOrNull { it.key == LOCATION }?.let { agreement ->
+            LocationChoice(device.location, given.isAccepted(LOCATION)) { device.answer(agreement, it, language) }
+        }
         if (languages.size > 1) {
             Choice(
                 title = texts.write("app.language"),
@@ -55,6 +74,32 @@ fun SettingsPage(
             name = { texts.write("app.text_${it.name.lowercase()}") },
             onChoose = { store.change(preferences.copy(textSize = it)) },
         )
+        Documents(parts.agreements, language)
+    }
+}
+
+@Composable
+private fun Documents(
+    agreements: Agreements,
+    language: String,
+) {
+    var open by rememberSaveable { mutableStateOf<String?>(null) }
+
+    Column {
+        Text(
+            LocalTexts.current.write("app.documents"),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        agreements.firstUse.forEach { agreement ->
+            rememberDocument(agreements, agreement.key, language)?.let { document ->
+                TextButton({ open = agreement.key }) { Text(document.title) }
+
+                if (open == agreement.key) {
+                    DocumentDialog(document) { open = null }
+                }
+            }
+        }
     }
 }
 

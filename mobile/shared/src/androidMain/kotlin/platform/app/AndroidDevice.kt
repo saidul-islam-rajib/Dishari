@@ -3,6 +3,7 @@ package platform.app
 import android.content.Context
 import io.ktor.client.engine.okhttp.OkHttp
 import platform.app.connection.PhoneSystem
+import platform.app.location.AndroidLocationAccess
 import platform.app.storage.EncryptedStorage
 import platform.app.storage.FileStorage
 import platform.app.storage.PhoneKey
@@ -22,5 +23,6 @@ fun createAndroidDevice(
         storage = FileStorage(File(context.filesDir, "saved")),
         safeStorage = EncryptedStorage(FileStorage(File(context.noBackupFilesDir, "safe")), readKey),
         random = { count -> ByteArray(count).also(random::nextBytes) },
+        location = AndroidLocationAccess(context),
     )
 }

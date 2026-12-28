@@ -61,7 +61,7 @@ val gatherResources =
     into(layout.buildDirectory.dir("gathered-resources"))
     from(layout.settingsDirectory.dir("app-resources"))
     into("files") {
-      from(config) { include("branding.json", "theme.json", "languages/*.json") }
+      from(config) { include("branding.json", "theme.json", "languages/*.json", "agreements/**") }
       from(listLanguages)
       from(builtInSettings)
       from(appFile)
@@ -118,7 +118,10 @@ kotlin {
       implementation(libs.ktor.json)
       implementation(libs.ktor.content)
     }
-    androidMain.dependencies { implementation(libs.ktor.android) }
+    androidMain.dependencies {
+      implementation(libs.ktor.android)
+      implementation(libs.activity.compose)
+    }
     iosMain.dependencies { implementation(libs.ktor.ios) }
     commonTest.dependencies {
       implementation(kotlin("test"))

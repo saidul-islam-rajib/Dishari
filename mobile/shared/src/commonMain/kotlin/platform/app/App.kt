@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.platform.LocalLocaleList
+import platform.app.agreements.FirstUse
 import platform.app.looks.AppTheme
 import platform.app.shell.Shell
 import platform.app.texts.LocalTexts
@@ -27,9 +28,25 @@ fun App(device: Device) {
         LaunchedEffect(ready) { ready.settings.keepFresh() }
         AppTheme(ready.theme, preferences.look, preferences.textSize) {
             Surface {
-                texts?.let { CompositionLocalProvider(LocalTexts provides it) { Shell(ready, device.preferences) } }
+                texts?.let { CompositionLocalProvider(LocalTexts provides it) { Opening(device, ready, language) } }
             }
         }
+    }
+}
+
+@Composable
+private fun Opening(
+    device: Device,
+    parts: Parts,
+    language: String,
+) {
+    val given by device.answers.given.collectAsState()
+    val next = parts.agreements.firstUse.firstOrNull(given::needs)
+
+    if (next == null) {
+        Shell(device, parts, language)
+    } else {
+        FirstUse(parts.agreements, next, language) { device.answer(next, it, language) }
     }
 }
 

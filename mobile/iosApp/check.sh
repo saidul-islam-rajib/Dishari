@@ -7,6 +7,12 @@ import json, sys
 devices = [device for group in json.load(sys.stdin)["devices"].values() for device in group]
 print(next(device["udid"] for device in devices if device["name"].startswith("iPhone")))')
 xcodebuild build -project iosApp.xcodeproj -scheme iosApp -configuration Debug -destination "id=$phone" -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- -quiet
+python3 - DerivedData/Build/Products/Debug-iphonesimulator/iosApp.app/Info.plist ../../config/phone-access.json <<'END'
+import json, plistlib, sys
+asked = {key for key in plistlib.load(open(sys.argv[1], "rb")) if key.startswith("NS") and key.endswith("UsageDescription")}
+allowed = set(json.load(open(sys.argv[2]))["ios"])
+sys.exit(f"Phone access differs from the agreed list: {sorted(asked ^ allowed)}" if asked != allowed else 0)
+END
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/iosApp.app
 open_app() {

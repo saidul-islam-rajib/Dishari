@@ -9,11 +9,16 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
+import platform.app.agreements.Agreement
+import platform.app.agreements.AgreementKind
+import platform.app.agreements.Answers
+import platform.app.agreements.LOCATION
 import platform.app.connection.AppDetails
 import platform.app.connection.PhoneSystem
 import platform.app.connection.Server
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
+import platform.app.location.LocationAccess
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 
@@ -52,5 +57,23 @@ fun fakeDevice(
     storage: Storage = MemoryStorage(),
     safeStorage: Storage = MemoryStorage(),
     files: AppFiles = BuiltInFiles,
+    location: LocationAccess = FakeLocation(),
+    isNew: Boolean = false,
     answer: Answer = { json("{}") },
-) = Device(PhoneSystem.Android, createEngine(answer), storage, safeStorage, { ByteArray(it) { 7 } }, files)
+): Device {
+    if (!isNew) {
+        listOf("limits", "privacy", LOCATION).forEach {
+            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it != LOCATION, "en")
+        }
+    }
+
+    return Device(
+        PhoneSystem.Android,
+        createEngine(answer),
+        storage,
+        safeStorage,
+        { ByteArray(it) { 7 } },
+        location,
+        files,
+    )
+}
