@@ -3,6 +3,8 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 using Platform.Accounts.Application.Access;
+using Platform.Accounts.Application.Audit;
+using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Domain.Settings;
 using Platform.Accounts.Tests.Running;
@@ -96,6 +98,25 @@ public sealed class AuditTests(AccountsApp app) : IClassFixture<AccountsApp>
     }
 
     [Fact]
+    public async Task People_and_roles_are_named_and_unknown_ones_keep_their_id()
+    {
+        var owner = await app.SignUpOwnerAsync();
+        var member = await app.HireAsync();
+        var roles = await (await owner.Client.GetAsync("/admin/roles", Token)).ReadAsync<RoleList>();
+        var role = roles.Roles.First(role => role.IsOwner);
+        var stranger = Guid.NewGuid();
+        await owner.Client.SendAsync(HttpMethod.Post, "/admin/roles/give", new GiveRole(role.Id, member.Account, "Test"));
+        await owner.Client.SendAsync(HttpMethod.Post, "/admin/roles/give", new GiveRole(role.Id, stranger, "Test"));
+
+        var records = (await ReadAsync(owner.Client, $"?by={owner.Account}")).Items;
+
+        var name = records[0].ByName.ShouldNotBeNull();
+        records[0].TargetName.ShouldBe($"{stranger}, {role.Name}");
+        records[1].TargetName.ShouldBe($"{name}, {role.Name}");
+        records[1].Target.ShouldBe($"{member.Account} {role.Id}");
+    }
+
+    [Fact]
     public async Task Only_people_with_permission_read_the_records()
     {
         using var other = app.SignIn(Permissions.ViewSettings);
@@ -114,6 +135,6 @@ public sealed class AuditTests(AccountsApp app) : IClassFixture<AccountsApp>
         string? reason) =>
         client.PutAsJsonAsync(SettingsPath, new ChangeSetting(key, value, version, reason), AccountsApp.Format, Token);
 
-    private static async Task<Page<AuditRecord>> ReadAsync(HttpClient client, string query) =>
-        await (await client.GetAsync($"{Path}{query}", Token)).ReadAsync<Page<AuditRecord>>();
+    private static async Task<Page<AuditRecordView>> ReadAsync(HttpClient client, string query) =>
+        await (await client.GetAsync($"{Path}{query}", Token)).ReadAsync<Page<AuditRecordView>>();
 }

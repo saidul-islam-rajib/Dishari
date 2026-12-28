@@ -3,6 +3,7 @@ import { NavLink, Outlet } from "react-router";
 import type { MenuPage } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { read, signOut } from "@/shared/session.ts";
+import { textSizes, useTextSize } from "@/shared/textSize.ts";
 import { chooseLanguage, listLanguages, useTexts } from "@/shared/texts.ts";
 import { Button, Loaded, Problems } from "@/shared/ui/basics.tsx";
 
@@ -17,6 +18,7 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
   const account = useQuery({ queryKey: ["account"], queryFn: () => read<OwnAccount>("/account") });
   const queries = useQueryClient();
   const languages = listLanguages();
+  const [size, chooseSize] = useTextSize();
 
   const leaving = useMutation({ mutationFn: signOut, onSuccess: () => queries.clear() });
 
@@ -41,6 +43,17 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
             ))}
           </select>
         )}
+        <select
+          aria-label={write("dashboard.text_size")}
+          value={size}
+          onChange={(event) => chooseSize(event.target.value)}
+        >
+          {textSizes.map(({ scale, title }) => (
+            <option key={scale} value={scale}>
+              {write(title)}
+            </option>
+          ))}
+        </select>
         <Button look="plain" isBusy={leaving.isPending} onClick={() => leaving.mutate()}>
           {write("dashboard.sign_out")}
         </Button>

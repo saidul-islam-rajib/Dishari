@@ -9,5 +9,5 @@ internal static class AuditEndpoints
     private const string Path = "/admin/audit";
 
     public static void MapAudit(this IEndpointRouteBuilder endpoints) =>
-        endpoints.MapQuery<ListAuditRecords, Page<AuditRecord>>(Path);
+        endpoints.MapQuery<ListAuditRecords, Page<AuditRecordView>>(Path);
 }

@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { AuditPage } from "@/features/audit/AuditPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
@@ -50,5 +51,12 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.settings_help",
     permission: "settings.view",
     content: <SettingsPage />,
+  },
+  {
+    path: "/audit",
+    title: "dashboard.audit",
+    help: "dashboard.audit_help",
+    permission: "audit.view",
+    content: <AuditPage />,
   },
 ];

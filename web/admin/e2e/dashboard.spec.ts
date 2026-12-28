@@ -99,6 +99,51 @@ test("a setting is changed and undone", async () => {
   await expect(card.getByText("6", { exact: true })).toBeVisible();
 });
 
+test("the record of actions is read by keyboard alone, with the largest text on a small screen", async () => {
+  const reach = async (name: string) => {
+    for (let presses = 0; presses < 60; presses += 1) {
+      const isReached = await page.evaluate((wanted) => {
+        const reached = document.activeElement;
+        return (reached?.getAttribute("aria-label") ?? reached?.textContent)?.trim() === wanted;
+      }, name);
+
+      if (isReached) {
+        return;
+      }
+
+      await page.keyboard.press("Tab");
+    }
+
+    throw new Error(`${name} can't be reached with the keyboard.`);
+  };
+
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Home" })).toBeFocused();
+  await reach("Text size");
+  await page.keyboard.type("Largest");
+  await expect(page.locator("html")).toHaveCSS("font-size", "32px");
+  await reach("Record of actions");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "Record of actions" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Show only Reader" }).first()).toBeVisible();
+  await reach("Show only First Owner");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("button", { name: "Stop showing only First Owner" })).toBeVisible();
+  await expectAccessible(page);
+
+  for (const path of ["/", "/staff", "/roles", "/settings", "/audit", "/memberships", "/recoveries"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Loading")).toHaveCount(0);
+    const extra = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(extra, path).toBeLessThanOrEqual(0);
+    await expectAccessible(page);
+  }
+});
+
 test("a reload keeps the session, and signing out ends it", async () => {
   await page.reload();
   await expect(page.getByText("First Owner")).toBeVisible();

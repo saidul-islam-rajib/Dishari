@@ -66,6 +66,11 @@ export function useTexts() {
 
 export const hasText = (key: string): key is TextKey => texts.exists(key);
 
+export const listTexts = (prefix: string) =>
+  Object.keys(texts.getResourceBundle(defaultLanguage, "translation")).filter((key): key is TextKey =>
+    key.startsWith(prefix),
+  );
+
 function showLanguage(language: string) {
   document.documentElement.lang = language;
   document.documentElement.dir = texts.dir(language);
