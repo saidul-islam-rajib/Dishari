@@ -1,0 +1,76 @@
+import groovy.json.JsonSlurper
+
+plugins {
+  alias(libs.plugins.android.application)
+  alias(libs.plugins.kotlin.compose)
+}
+
+fun readConfig(name: String) =
+  JsonSlurper().parseText(
+    providers.fileContents(layout.settingsDirectory.file("../config/$name.json")).asText.get(),
+  ) as Map<*, *>
+
+val branding = readConfig("branding")
+val app = readConfig("app")
+
+android {
+  namespace = "platform.app.android"
+  compileSdk {
+    version =
+      release(
+        libs.versions.compileSdk
+          .get()
+          .toInt(),
+      ) {
+        minorApiLevel =
+          libs.versions.compileSdkMinor
+            .get()
+            .toInt()
+      }
+  }
+
+  defaultConfig {
+    applicationId = branding["appId"] as String
+    minSdk =
+      libs.versions.minSdk
+        .get()
+        .toInt()
+    targetSdk =
+      libs.versions.targetSdk
+        .get()
+        .toInt()
+    versionName = app["version"] as String
+    versionCode = providers.environmentVariable("BUILD_NUMBER").map(String::toInt).getOrElse(1)
+    resValue("string", "app_name", branding["name"] as String)
+  }
+
+  buildFeatures {
+    compose = true
+    resValues = true
+  }
+
+  buildTypes {
+    release {
+      isMinifyEnabled = true
+      isShrinkResources = true
+    }
+  }
+
+  compileOptions {
+    sourceCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+    targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
+  }
+
+  lint { warningsAsErrors = true }
+
+  testOptions { unitTests.isIncludeAndroidResources = true }
+}
+
+dependencies {
+  implementation(project(":shared"))
+  implementation(libs.activity.compose)
+  testImplementation(libs.robolectric)
+  testImplementation(libs.junit)
+  testImplementation(libs.android.compose.test)
+  debugImplementation(libs.android.compose.test.manifest)
+}

@@ -267,5 +267,11 @@
   "dashboard.map_reload": "Load this page again to use the new map key.",
   "dashboard.map_unknown": "This map company isn't built in yet, so the test map is shown.",
   "dashboard.test_map": "Test map around {latitude}, {longitude}",
-  "dashboard.place": "Place"
+  "dashboard.place": "Place",
+  "app.map": "Map",
+  "app.map_help": "The road map comes here.",
+  "app.account": "Account",
+  "app.account_help": "Sign up or sign in to keep your trips and reports.",
+  "app.settings": "Settings",
+  "app.settings_help": "Change how the app looks and warns you."
 }
