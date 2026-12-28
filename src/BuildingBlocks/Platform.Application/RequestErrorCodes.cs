@@ -1,0 +1,15 @@
+namespace Platform.Application;
+
+public static class RequestErrorCodes
+{
+    public const string SignInRequired = "request.sign_in_required";
+    public const string NotAllowed = "request.not_allowed";
+    public const string Required = "request.required";
+    public const string TooLong = "request.too_long";
+    public const string TooShort = "request.too_short";
+    public const string OutOfRange = "request.out_of_range";
+    public const string WrongFormat = "request.wrong_format";
+    public const string Malformed = "request.malformed";
+    public const string ChangedMeanwhile = "request.changed_meanwhile";
+    public const string Unexpected = "request.unexpected";
+}

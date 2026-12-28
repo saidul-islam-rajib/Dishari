@@ -1,0 +1,12 @@
+{
+  "request.sign_in_required": "Sign in to continue.",
+  "request.not_allowed": "You don't have permission to do this.",
+  "request.required": "Fill in this field.",
+  "request.too_long": "Use at most {maxLength} characters.",
+  "request.too_short": "Use at least {minLength} characters.",
+  "request.out_of_range": "Use a value from {from} to {to}.",
+  "request.wrong_format": "Check the format of this field.",
+  "request.malformed": "The request could not be read.",
+  "request.changed_meanwhile": "Someone else changed this. Load it again and repeat your change.",
+  "request.unexpected": "Something went wrong. Try again in a moment."
+}
