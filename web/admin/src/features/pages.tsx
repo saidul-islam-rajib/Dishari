@@ -1,4 +1,8 @@
 import type { ReactNode } from "react";
+import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
+import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
+import { RolesPage } from "@/features/roles/RolesPage.tsx";
+import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
 
@@ -10,4 +14,33 @@ export interface MenuPage {
   content: ReactNode;
 }
 
-export const menuPages: MenuPage[] = [];
+export const menuPages: MenuPage[] = [
+  {
+    path: "/memberships",
+    title: "dashboard.memberships",
+    help: "dashboard.memberships_help",
+    permission: "memberships.decide",
+    content: <MembershipsPage />,
+  },
+  {
+    path: "/recoveries",
+    title: "dashboard.recoveries",
+    help: "dashboard.recoveries_help",
+    permission: "accounts.recover",
+    content: <RecoveriesPage />,
+  },
+  {
+    path: "/staff",
+    title: "dashboard.staff",
+    help: "dashboard.staff_help",
+    permission: "staff.view",
+    content: <StaffPage />,
+  },
+  {
+    path: "/roles",
+    title: "dashboard.roles",
+    help: "dashboard.roles_help",
+    permission: "roles.view",
+    content: <RolesPage />,
+  },
+];

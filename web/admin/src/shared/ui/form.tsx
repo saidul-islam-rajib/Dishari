@@ -17,7 +17,7 @@ const FormProblems = createContext<Problem[]>([]);
 export type FormValues = Record<string, string>;
 
 interface FormProps {
-  send: (values: FormValues) => Promise<unknown>;
+  send: (values: FormValues, data: FormData) => Promise<unknown>;
   action: TextKey;
   children: ReactNode;
   isDangerous?: boolean;
@@ -45,12 +45,12 @@ export function Form({ send, action, children, isDangerous = false, onCancel }: 
       return;
     }
 
-    const values = Object.fromEntries(new FormData(event.currentTarget)) as FormValues;
+    const data = new FormData(event.currentTarget);
     setIsSending(true);
     setProblems([]);
 
     try {
-      await send(values);
+      await send(Object.fromEntries(data) as FormValues, data);
     } catch (error) {
       setProblems(findProblems(error));
     } finally {
@@ -167,5 +167,47 @@ export function Field({
         </p>
       )}
     </div>
+  );
+}
+
+export function ReasonField() {
+  const { write } = useTexts();
+  return (
+    <Field name="reason" label={write("dashboard.reason")} help={write("dashboard.reason_help")} isLong />
+  );
+}
+
+interface ChecksProps {
+  name: string;
+  label: string;
+  choices: { value: string; label: string }[];
+  chosen?: string[];
+}
+
+export function Checks({ name, label, choices, chosen = [] }: ChecksProps) {
+  const id = useId();
+  const problems = useProblems(name);
+
+  return (
+    <fieldset aria-describedby={problems.length > 0 ? id : undefined}>
+      <legend>{label}</legend>
+      {choices.map((choice) => (
+        <label key={choice.value} className="check">
+          <input
+            type="checkbox"
+            name={name}
+            value={choice.value}
+            defaultChecked={chosen.includes(choice.value)}
+            aria-invalid={problems.length > 0}
+          />
+          {choice.label}
+        </label>
+      ))}
+      {problems.length > 0 && (
+        <p id={id} className="problem">
+          {problems.join(" ")}
+        </p>
+      )}
+    </fieldset>
   );
 }

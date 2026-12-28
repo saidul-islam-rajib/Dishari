@@ -382,3 +382,8 @@ code {
     color: var(--soft);
   }
 }
+
+.more {
+  margin-top: 1rem;
+  text-align: center;
+}

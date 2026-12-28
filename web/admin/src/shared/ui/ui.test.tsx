@@ -128,7 +128,10 @@ describe("a form", () => {
     await userEvent.dblClick(screen.getByRole("button", { name: "Continue" }));
     finish();
 
-    expect(send).toHaveBeenCalledExactlyOnceWith({ kind: "b", note: "hello", group: "one" });
+    expect(send).toHaveBeenCalledExactlyOnceWith(
+      { kind: "b", note: "hello", group: "one" },
+      expect.any(FormData),
+    );
   });
 
   it("can be cancelled", async () => {
