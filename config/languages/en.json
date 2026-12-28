@@ -27,5 +27,15 @@
   "phones.wrong_secret": "This phone's identity could not be read. Install the app again.",
   "phones.wrong_app_version": "The app version could not be read. Update the app.",
   "phones.install_id_in_use": "Another phone already uses this identity.",
-  "phones.not_recognised": "This phone is not recognised. Open the app again."
+  "phones.not_recognised": "This phone is not recognised. Open the app again.",
+  "accounts.wrong_number": "Enter a working mobile number.",
+  "accounts.country_not_served": "Numbers from this country can't sign up yet.",
+  "accounts.name_needed": "Enter your name.",
+  "accounts.wrong_name": "Enter a name of at most {maximum} letters.",
+  "codes.unknown_request": "Ask for a new code.",
+  "codes.wrong": "The code is wrong. Tries left: {triesLeft}.",
+  "codes.expired": "The code is too old. Ask for a new one.",
+  "codes.used": "This code was already used. Ask for a new one.",
+  "codes.too_many_tries": "Too many wrong tries. Ask for a new code.",
+  "codes.too_many_requests": "Too many codes were sent. Try again in an hour."
 }

@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Platform.Accounts.Domain.Accounts;
+using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Settings;
 using Platform.Application;
@@ -16,4 +18,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<AuditRecord> AuditRecords => Set<AuditRecord>();
 
     public DbSet<Phone> Phones => Set<Phone>();
+
+    public DbSet<Account> Accounts => Set<Account>();
+
+    public DbSet<CodeRequest> CodeRequests => Set<CodeRequest>();
 }

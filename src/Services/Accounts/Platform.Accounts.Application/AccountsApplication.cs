@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Settings;
 using Platform.Application;
 
@@ -11,6 +12,7 @@ public static class AccountsApplication
         services.AddUseCases(typeof(AccountsApplication).Assembly);
         services.AddScoped<ChangeStamps>();
         services.AddScoped<SettingDefiner>();
+        services.AddScoped<PhoneGuard>();
         return services;
     }
 }

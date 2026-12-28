@@ -12,5 +12,74 @@
         "help": "How often an open app asks for changed settings. A smaller number uses more mobile data."
       }
     }
+  },
+  {
+    "key": "accounts.countries",
+    "kind": "Text",
+    "default": "BD",
+    "maximumLength": 200,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Countries",
+        "help": "Two-letter country codes whose mobile numbers can sign up, with commas between them. The first is used when a number has no country code."
+      }
+    }
+  },
+  {
+    "key": "codes.digits",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 6,
+    "maximum": 8,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Digits in a code",
+        "help": "A longer code is harder to guess and harder to type."
+      }
+    }
+  },
+  {
+    "key": "codes.valid_seconds",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 60,
+    "maximum": 1800,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds a code works",
+        "help": "After this time the person asks for a new code."
+      }
+    }
+  },
+  {
+    "key": "codes.tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Tries for one code",
+        "help": "Wrong entries before the code stops working."
+      }
+    }
+  },
+  {
+    "key": "codes.per_hour",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Codes in one hour",
+        "help": "The most codes one phone or one number can ask for in an hour."
+      }
+    }
   }
 ]

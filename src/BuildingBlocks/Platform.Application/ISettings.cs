@@ -19,5 +19,8 @@ public sealed class SettingValues(IReadOnlyDictionary<string, string> values)
 
     public decimal Number(string key) => decimal.Parse(Text(key), CultureInfo.InvariantCulture);
 
+    public IReadOnlyList<string> List(string key) =>
+        Text(key).Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
+
     public TimeSpan Seconds(string key) => TimeSpan.FromSeconds(WholeNumber(key));
 }

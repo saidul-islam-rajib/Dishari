@@ -19,6 +19,7 @@ var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platfo
     .WithHttpEndpoint()
     .WithReference(database, "database")
     .WithReference(kafka, "kafka")
+    .WithNewPersonalDataKeys()
     .WaitFor(database)
     .WaitFor(kafka)
     .RequireLatestCode();

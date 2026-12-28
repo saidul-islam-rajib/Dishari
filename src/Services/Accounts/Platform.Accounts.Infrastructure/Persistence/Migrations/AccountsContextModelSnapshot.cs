@@ -19,6 +19,107 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Platform.Accounts.Domain.Accounts.Account", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<byte[]>("NumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<byte[]>("NumberIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_accounts");
+
+                    b.HasIndex("NumberIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_accounts_number_index");
+
+                    b.ToTable("accounts");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Codes.CodeRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("CodeContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_content");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<byte[]>("NumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<byte[]>("NumberIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<Guid>("PhoneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("phone_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("TriesLeft")
+                        .HasColumnType("integer")
+                        .HasColumnName("tries_left");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("used_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_code_requests");
+
+                    b.HasIndex("NumberIndex", "RequestedAt")
+                        .HasDatabaseName("ix_code_requests_number_index_requested_at");
+
+                    b.HasIndex("PhoneId", "RequestedAt")
+                        .HasDatabaseName("ix_code_requests_phone_id_requested_at");
+
+                    b.ToTable("code_requests");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Phones.Phone", b =>
                 {
                     b.Property<Guid>("Id")
@@ -225,6 +326,16 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_audit_records_target_id");
 
                     b.ToTable("audit_records");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Codes.CodeRequest", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Phones.Phone", null)
+                        .WithMany()
+                        .HasForeignKey("PhoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_code_requests_phones_phone_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Settings.SettingChange", b =>

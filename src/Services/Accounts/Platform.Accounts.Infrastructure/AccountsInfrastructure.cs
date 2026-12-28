@@ -1,12 +1,16 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Accounts.Application;
+using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Audit;
+using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Contracts;
 using Platform.Accounts.Infrastructure.Access;
+using Platform.Accounts.Infrastructure.Accounts;
 using Platform.Accounts.Infrastructure.Audit;
+using Platform.Accounts.Infrastructure.Codes;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Infrastructure.Phones;
 using Platform.Accounts.Infrastructure.Settings;
@@ -33,6 +37,11 @@ public static class AccountsInfrastructure
         builder.Services.AddScoped<IAuditTrail, AuditTrail>();
         builder.Services.AddScoped<IAuditReader, AuditTrail>();
         builder.Services.AddScoped<IPhoneStore, PhoneStore>();
+        builder.Services.AddScoped<IAccountStore, AccountStore>();
+        builder.Services.AddScoped<ICodeStore, CodeStore>();
+        builder.Services.AddSingleton<IPhoneNumberReader, PhoneNumberReader>();
+        builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
+        builder.Services.AddSingleton<IPersonalData, PersonalData>();
         builder.Services.AddScoped<ISettingStore, SettingStore>();
         builder.Services.AddScoped<ISettingSource, SettingStore>();
         builder.Services.AddSingleton<SettingIntake>();

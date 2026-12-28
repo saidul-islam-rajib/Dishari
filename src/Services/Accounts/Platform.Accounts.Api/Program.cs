@@ -1,4 +1,5 @@
 using Platform.Accounts.Api.Audit;
+using Platform.Accounts.Api.Codes;
 using Platform.Accounts.Api.Phones;
 using Platform.Accounts.Api.Settings;
 using Platform.Accounts.Infrastructure;
@@ -13,5 +14,6 @@ app.UseServiceDefaults();
 app.MapSettings();
 app.MapAudit();
 app.MapPhones();
+app.MapCodes();
 
 await app.RunAsync();

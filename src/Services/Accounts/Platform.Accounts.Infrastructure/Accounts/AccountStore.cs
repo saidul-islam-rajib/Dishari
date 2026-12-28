@@ -1,0 +1,27 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Platform.Accounts.Application.Accounts;
+using Platform.Accounts.Domain.Accounts;
+using Platform.Accounts.Infrastructure.Persistence;
+
+namespace Platform.Accounts.Infrastructure.Accounts;
+
+internal sealed class AccountStore(AccountsContext context) : IAccountStore
+{
+    public Task<Account?> FindAsync(AccountId id, CancellationToken cancellationToken) =>
+        context.Accounts.SingleOrDefaultAsync(account => account.Id == id, cancellationToken);
+
+    public Task<Account?> FindByNumberAsync(byte[] index, CancellationToken cancellationToken) =>
+        context.Accounts.SingleOrDefaultAsync(account => account.NumberIndex == index, cancellationToken);
+
+    public void Add(Account account) => context.Accounts.Add(account);
+}
+
+internal sealed class AccountMapping : IEntityTypeConfiguration<Account>
+{
+    public void Configure(EntityTypeBuilder<Account> builder)
+    {
+        builder.HasIndex(account => account.NumberIndex).IsUnique();
+        builder.Property(account => account.Name).HasMaxLength(PersonName.MaximumLength);
+    }
+}
