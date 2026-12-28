@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Options;
 using Platform.Sample.Contracts.Events;
 
 namespace Platform.Messaging.Tests;
@@ -30,9 +31,14 @@ public sealed class EventNamesTests
         {
             [present] = "present",
             ["Messaging:Service"] = "sample",
+            ["Messaging:Schema"] = "messaging",
+            ["Messaging:Partitions"] = "1",
+            ["Messaging:ReplicationFactor"] = "1",
+            ["Messaging:RetryDelays:0"] = "00:00:01",
+            ["Messaging:KeepHandledFor"] = "00:05:00",
         });
 
-        Should.Throw<InvalidOperationException>(() => builder.AddMessaging<NotesContext>(typeof(NoteSaved).Assembly, typeof(NoteSaved).Assembly))
+        Should.Throw<OptionsValidationException>(() => builder.AddMessaging<NotesContext>(typeof(NoteSaved).Assembly, typeof(NoteSaved).Assembly))
             .Message.ShouldContain(missing);
     }
 }

@@ -1,9 +1,9 @@
 using System.Reflection;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Application;
+using Platform.ServiceDefaults.Configuration;
 using Wolverine;
 using Wolverine.EntityFrameworkCore;
 using Wolverine.ErrorHandling;
@@ -24,9 +24,9 @@ public static class MessagingRegistration
         where TContext : DbContext
     {
         ArgumentNullException.ThrowIfNull(builder);
-        var options = ReadOptions(builder.Configuration);
-        var database = ReadConnection(builder.Configuration, DatabaseConnection);
-        var kafka = ReadConnection(builder.Configuration, KafkaConnection);
+        var options = builder.Configuration.ReadValidated<MessagingOptions>(MessagingOptions.Section);
+        var database = builder.Configuration.ReadConnection(DatabaseConnection);
+        var kafka = builder.Configuration.ReadConnection(KafkaConnection);
 
         builder.Services.AddScoped<DomainEventDispatcher>();
         builder.Services.AddScoped<IUnitOfWork, OutboxUnitOfWork<TContext>>();
@@ -119,11 +119,4 @@ public static class MessagingRegistration
             .Where(contract => contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(IEventConsumer<>))
             .Select(contract => contract.GetGenericArguments()[0]),
     ];
-
-    private static MessagingOptions ReadOptions(IConfiguration configuration) =>
-        configuration.GetRequiredSection(MessagingOptions.Section).Get<MessagingOptions>()!;
-
-    private static string ReadConnection(IConfiguration configuration, string name) =>
-        configuration.GetConnectionString(name)
-        ?? throw new InvalidOperationException($"The connection string {name} is missing.");
 }

@@ -19,7 +19,7 @@ public sealed class MessagingOptions
     public short ReplicationFactor { get; set; }
 
     [MinLength(1)]
-    public IReadOnlyList<TimeSpan> RetryDelays { get; set; } = [];
+    public IList<TimeSpan> RetryDelays { get; } = [];
 
     [Required]
     public TimeSpan? KeepHandledFor { get; set; }

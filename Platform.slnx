@@ -22,6 +22,7 @@
     <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
     <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />
+    <Project Path="tests/Platform.ServiceDefaults.Tests/Platform.ServiceDefaults.Tests.csproj" />
     <Project Path="tests/Platform.Testing/Platform.Testing.csproj" />
     <Project Path="tests/Samples/Platform.Sample.Contracts/Platform.Sample.Contracts.csproj" />
   </Folder>
