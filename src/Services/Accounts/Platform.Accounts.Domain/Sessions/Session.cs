@@ -49,6 +49,8 @@ public sealed class Session : AggregateRoot<SessionId>
 
     public bool TwoSteps { get; private set; }
 
+    public string? ActingAs { get; private set; }
+
     public DateTimeOffset StartedAt { get; private set; }
 
     public DateTimeOffset LastUsedAt { get; private set; }
@@ -76,6 +78,8 @@ public sealed class Session : AggregateRoot<SessionId>
         LastUsedAt = now;
         return Unit.Value;
     }
+
+    public void ActAs(string type) => ActingAs = type;
 
     public void End(SessionEnd reason, Guid eventId, DateTimeOffset now)
     {

@@ -1,5 +1,6 @@
 using Platform.Accounts.Api.Audit;
 using Platform.Accounts.Api.Codes;
+using Platform.Accounts.Api.Memberships;
 using Platform.Accounts.Api.Phones;
 using Platform.Accounts.Api.Pretend;
 using Platform.Accounts.Api.Recoveries;
@@ -26,6 +27,7 @@ app.MapSessions();
 app.MapRecoveries();
 app.MapRoles();
 app.MapStaff();
+app.MapMemberships();
 app.MapPretendMessages();
 
 await app.RunAsync();

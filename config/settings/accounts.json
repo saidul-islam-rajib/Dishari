@@ -255,5 +255,18 @@
         "help": "A team member who does nothing for this long signs in again."
       }
     }
+  },
+  {
+    "key": "accounts.open_types",
+    "kind": "Text",
+    "default": "passenger,rider",
+    "maximumLength": 200,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Ways to use the app",
+        "help": "User types people can have, with commas between them: passenger, rider, courier, restaurant and shop. Passenger is always open."
+      }
+    }
   }
 ]

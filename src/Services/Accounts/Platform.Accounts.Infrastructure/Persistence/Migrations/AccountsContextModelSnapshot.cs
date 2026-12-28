@@ -401,6 +401,58 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("code_requests");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.Memberships.Membership", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_memberships");
+
+                    b.HasIndex("AskedAt")
+                        .HasDatabaseName("ix_memberships_asked_at")
+                        .HasFilter("state = 'Asked'");
+
+                    b.HasIndex("AccountId", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("ix_memberships_account_id_type");
+
+                    b.ToTable("memberships");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Phones.Phone", b =>
                 {
                     b.Property<Guid>("Id")
@@ -622,6 +674,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
+
+                    b.Property<string>("ActingAs")
+                        .HasColumnType("text")
+                        .HasColumnName("acting_as");
 
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
@@ -941,6 +997,16 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_code_requests_phones_phone_id");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Memberships.Membership", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_memberships_accounts_account_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Recoveries.Recovery", b =>

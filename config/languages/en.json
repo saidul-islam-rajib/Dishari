@@ -84,5 +84,17 @@
   "staff.is_owner": "Take the owner role from this person first.",
   "staff.is_self": "You can't do this to yourself.",
   "permission.staff.change": "Invite, reset and block team members",
-  "permission.staff.view": "See team members"
+  "permission.staff.view": "See team members",
+  "memberships.unknown_type": "This way of using the app isn't available.",
+  "memberships.unknown": "This request doesn't exist.",
+  "memberships.not_approved": "You aren't approved for this yet.",
+  "memberships.already_asked": "You already have this or are waiting for an answer.",
+  "memberships.not_waiting": "This request is already answered.",
+  "memberships.is_self": "Someone else has to decide about you.",
+  "permission.memberships.decide": "Approve, refuse and remove riders and other user types",
+  "user_type.passenger": "Passenger",
+  "user_type.rider": "Rider",
+  "user_type.courier": "Courier",
+  "user_type.restaurant": "Restaurant",
+  "user_type.shop": "Shop"
 }
