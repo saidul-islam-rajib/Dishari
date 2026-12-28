@@ -9,6 +9,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Application;
+using Platform.ServiceDefaults.Http;
 
 namespace Platform.Accounts.Tests.Running;
 
@@ -62,6 +63,9 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("PersonalData:CurrentKey", "test");
         builder.UseSetting("PersonalData:Keys:test", TestKeys.Content);
         builder.UseSetting("PersonalData:IndexKey", TestKeys.Index);
+        builder.UseSetting("Tokens:Issuer", "https://accounts.test/");
+        builder.UseSetting("Tokens:SigningKeys:0", TestKeys.Signing);
+        builder.UseSetting("Tokens:EncryptionKeys:0", TestKeys.Encryption);
         builder.UseSetting("Messages:Pretend", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.ConfigureTestServices(services =>
@@ -83,7 +87,11 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
     {
         public const string Header = "X-Test-Account";
 
+        private readonly RequestUser _signedIn = new(accessor);
+
         public Guid? AccountId =>
-            Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : null;
+            Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : _signedIn.AccountId;
+
+        public Guid? SessionId => _signedIn.SessionId;
     }
 }

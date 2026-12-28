@@ -41,5 +41,7 @@
   "codes.too_soon": "Wait {seconds} seconds before asking again.",
   "codes.channel_off": "This way of getting a code is switched off. Choose another one.",
   "codes.no_channel": "Codes can't be sent right now. Contact support.",
-  "message.code": "{code} is your {name} code. Never share it with anyone."
+  "message.code": "{code} is your {name} code. Never share it with anyone.",
+  "sessions.ended": "You are signed out. Sign in again.",
+  "sessions.unknown": "This phone is no longer signed in."
 }

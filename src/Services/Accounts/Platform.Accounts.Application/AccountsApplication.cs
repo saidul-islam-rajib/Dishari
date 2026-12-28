@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Settings;
 using Platform.Application;
 
@@ -16,6 +17,7 @@ public static class AccountsApplication
         services.AddScoped<PhoneGuard>();
         services.AddScoped<CodeRequestFinder>();
         services.AddScoped<CodeDelivery>();
+        services.AddScoped<SessionKeeper>();
         return services;
     }
 }

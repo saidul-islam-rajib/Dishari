@@ -51,10 +51,9 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
 
         var view = await (await guest.AskAsync(number)).ReadAsync<CodeRequestView>();
         var message = await ReceiveAsync(app, number, 1);
-        var account = await (await guest.ConfirmAsync(view.RequestId, message.Text[..view.Digits])).ReadAsync<ConfirmedAccount>();
+        (await guest.ConfirmAsync(view.RequestId, message.Text[..view.Digits])).EnsureSuccessStatusCode();
 
         message.Channel.ShouldBe(CodeChannel.Call);
-        account.IsNew.ShouldBeTrue();
         (await (await guest.AskAsync(number, CodeChannel.Sms)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
     }
 

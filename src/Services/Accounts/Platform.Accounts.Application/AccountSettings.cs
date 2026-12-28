@@ -12,4 +12,6 @@ public static class AccountSettings
     public const string CodeBySms = "codes.sms_on";
     public const string CodeByCall = "codes.call_on";
     public const string CodeByChat = "codes.chat_on";
+    public const string AccessSeconds = "sessions.access_seconds";
+    public const string SessionDays = "sessions.days";
 }

@@ -9,6 +9,8 @@ public sealed class LocalOptions
     [Range(1, 65535)]
     public int GatewayPort { get; set; }
 
+    public string GatewayAddress => new UriBuilder(Uri.UriSchemeHttp, "localhost", GatewayPort).Uri.ToString();
+
     [Required]
     public string DatabaseImage { get; set; } = string.Empty;
 

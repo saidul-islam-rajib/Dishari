@@ -131,5 +131,33 @@
         "help": "Sends sign-in codes in a chat app such as WhatsApp."
       }
     }
+  },
+  {
+    "key": "sessions.access_seconds",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 60,
+    "maximum": 3600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds an access pass works",
+        "help": "After this the app quietly gets a new pass. A shorter time is safer."
+      }
+    }
+  },
+  {
+    "key": "sessions.days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a phone stays signed in",
+        "help": "A phone that isn't used for this long signs out."
+      }
+    }
   }
 ]

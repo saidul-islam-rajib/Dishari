@@ -5,6 +5,7 @@ using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Audit;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Contracts;
 using Platform.Accounts.Infrastructure.Access;
@@ -14,6 +15,7 @@ using Platform.Accounts.Infrastructure.Codes;
 using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Infrastructure.Phones;
+using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Infrastructure.Settings;
 using Platform.Application;
 using Platform.Messaging;
@@ -48,6 +50,8 @@ public static class AccountsInfrastructure
         builder.Services.AddSingleton<SettingIntake>();
         builder.AddCurrentSettings(typeof(AccountsInfrastructure).Assembly);
         builder.Services.AddScoped<IPermissionChecker, ClosedPermissions>();
+        builder.Services.AddScoped<ISessionStore, SessionStore>();
+        builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(
             [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly],

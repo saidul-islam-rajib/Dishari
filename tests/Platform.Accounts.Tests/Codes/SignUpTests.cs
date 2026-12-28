@@ -1,7 +1,6 @@
 using System.Net;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
-using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
@@ -23,11 +22,11 @@ public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
         var guest = await Guest.CreateAsync(app);
         var otherPhone = await Guest.CreateAsync(app);
 
-        var first = await (await guest.SignUpAsync(number)).ReadAsync<ConfirmedAccount>();
-        var again = await (await otherPhone.SignUpAsync(number[4..], name: null)).ReadAsync<ConfirmedAccount>();
+        var first = await (await guest.SignUpAsync(number)).ReadTokensAsync();
+        var again = await (await otherPhone.SignUpAsync(number[4..], name: null)).ReadTokensAsync();
 
-        first.IsNew.ShouldBeTrue();
-        again.ShouldBe(new ConfirmedAccount(first.AccountId, IsNew: false));
+        again.Account.ShouldBe(first.Account);
+        again.Session.ShouldNotBe(first.Session);
     }
 
     [Fact]
@@ -177,17 +176,16 @@ public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
         var responses = await Task.WhenAll(
             requests.Select(entry => entry.Guest.ConfirmAsync(entry.Request, entry.Code)));
 
-        var accounts = new List<ConfirmedAccount>();
+        var accounts = new List<Guid>();
         for (var index = 0; index < responses.Length; index++)
         {
             var (guest, request, code) = requests[index];
             var response = responses[index].StatusCode == HttpStatusCode.Conflict
                 ? await guest.ConfirmAsync(request, code)
                 : responses[index];
-            accounts.Add(await response.ReadAsync<ConfirmedAccount>());
+            accounts.Add((await response.ReadTokensAsync()).Account);
         }
 
-        accounts.Select(account => account.AccountId).Distinct().ShouldHaveSingleItem();
-        accounts.Count(account => account.IsNew).ShouldBe(1);
+        accounts.Distinct().ShouldHaveSingleItem();
     }
 }

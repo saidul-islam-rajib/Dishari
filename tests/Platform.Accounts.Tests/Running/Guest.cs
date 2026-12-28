@@ -5,6 +5,7 @@ using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Tests.Phones;
 using Platform.Application;
 
@@ -41,8 +42,29 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
     public async Task<Guid> RequestAsync(string number) =>
         (await (await AskAsync(number)).ReadAsync<CodeRequestView>()).RequestId;
 
-    public Task<HttpResponseMessage> ConfirmAsync(Guid request, string? code, string? name = "Salma") =>
-        Client.PostAsJsonAsync("/codes/confirm", new ConfirmCode(Phone, request, code, name), AccountsApp.Format, Token);
+    public async Task<HttpResponseMessage> ConfirmAsync(Guid request, string? code, string? name = "Salma") =>
+        await ExchangeAsync(Client, new Dictionary<string, string?>
+        {
+            ["grant_type"] = TokenRegistration.PhoneCodeGrant,
+            ["phone_id"] = Phone.PhoneId.ToString(),
+            ["phone_secret"] = Phone.Secret,
+            ["request_id"] = request.ToString(),
+            ["code"] = code,
+            ["name"] = name,
+        });
+
+    public static async Task<HttpResponseMessage> RefreshAsync(HttpClient client, string? refreshToken) =>
+        await ExchangeAsync(client, new Dictionary<string, string?>
+        {
+            ["grant_type"] = "refresh_token",
+            ["refresh_token"] = refreshToken,
+        });
+
+    public static async Task<HttpResponseMessage> ExchangeAsync(HttpClient client, Dictionary<string, string?> form)
+    {
+        using var content = new FormUrlEncodedContent(form.Where(field => field.Value is not null));
+        return await client.PostAsync($"/{TokenRegistration.TokenPath}", content, Token);
+    }
 
     public Task<string> ReadCodeAsync(Guid request) => app.UseAsync(async services =>
     {

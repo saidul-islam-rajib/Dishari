@@ -11,6 +11,5 @@ internal static class CodeEndpoints
     {
         endpoints.MapCommand<RequestCode, CodeRequestView>(HttpMethod.Post, Path);
         endpoints.MapCommand<ResendCode, CodeRequestView>(HttpMethod.Post, $"{Path}/resend");
-        endpoints.MapCommand<ConfirmCode, ConfirmedAccount>(HttpMethod.Post, $"{Path}/confirm");
     }
 }

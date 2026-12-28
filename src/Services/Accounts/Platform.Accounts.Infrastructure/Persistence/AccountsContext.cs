@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
+using Platform.Accounts.Domain.Sessions;
 using Platform.Accounts.Domain.Settings;
 using Platform.Application;
 using Platform.Persistence;
@@ -22,4 +23,13 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Account> Accounts => Set<Account>();
 
     public DbSet<CodeRequest> CodeRequests => Set<CodeRequest>();
+
+    public DbSet<Session> Sessions => Set<Session>();
+
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
+        modelBuilder.UseOpenIddict();
+        base.OnModelCreating(modelBuilder);
+    }
 }
