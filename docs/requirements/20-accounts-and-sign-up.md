@@ -186,7 +186,7 @@ Uber works with voice helpers and calendars. Asks permission first.
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Uber drivers can use Android Auto and similar screens.
+Uber drivers can use Android Auto, Apple CarPlay and similar screens.
 
 **Example:** A driver's phone is in the car's holder. The route and the hole warning appear on the car's own screen.
 

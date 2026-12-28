@@ -21,7 +21,7 @@ Road warnings come first because they are the main safety goal, and rides need t
 | Step | Build | Finished when |
 | --- | --- | --- |
 | 1. Foundation | Accounts, roles, settings, dashboard shell, map adapter, monitoring and backups | A role can be added and limited, a setting can be undone, and a backup can be restored |
-| 2. Hole map and warnings | Holes added in the dashboard, offline map, and voice, text and vibration on Android | At least 9 of 10 saved holes on the test route warn 100 m or more ahead, with the phone in a pocket and offline (REQ-001) |
+| 2. Hole map and warnings | Holes added in the dashboard, offline map, and voice, text and vibration, on Android first and then iPhone | At least 9 of 10 saved holes on the test route warn 100 m or more ahead, with the phone in a pocket and offline (REQ-001) |
 | 3. Collecting and review | Staff video, uploads, blurring, review queue, rider reports and misuse limits | A hole filmed on a ride reaches the map after review, and no unchecked picture is visible |
 | 4. Pothole model | Labelling, training, comparing models and measuring on hidden roads | At least 95 of 100 warnings are correct in each condition tested (REQ-084) |
 | 5. Emergency and support | 999 button, crash check, emergency contacts and support tickets | Every emergency path works in a test without internet, where the requirement asks for it |
@@ -62,12 +62,13 @@ Two rules apply to every step:
 | 7 | While manual review is on, do holes from three different riders also wait? | Yes. |
 | 8 | Does the flooded-road warning stay, although finding hidden holes is out of scope? | Yes. |
 | 9 | What must be ready first, and by when? | No date is set. |
+| 10 | Which app opens first, Android or iPhone? | Android is built first. |
 
 ### For planning
 
 | Topic | What decides it |
 | --- | --- |
-| Android app language | Reliable background GPS and sound, battery use, and the later iPhone app |
+| Language of the phone apps, and whether they share code | Reliable background GPS and sound on both Android and iPhone, and battery use |
 | Dashboard tools | Map editing, speed of building, and fit with ASP.NET Core |
 | Database | Fast search by location, reliable payment records and cost |
 | Pothole model | Score on our hidden roads, speed and licence |

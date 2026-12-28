@@ -26,13 +26,13 @@ Food, parcels, an online shop and similar services are out of scope for now. The
 
 | Part | Choice |
 | --- | --- |
-| Phone app | Android first |
+| Phone apps | Android and iPhone. Android is built first until the owner decides which one opens first |
 | Main server | ASP.NET Core Web API |
 | Pothole model | Python |
 | Structure | Microservices, with Kafka for messages between them |
 | Map | Google Maps by default. OpenStreetMap comes later, chosen by a setting |
 
-The Android app's language, the dashboard tools, the database and the final pothole model are not chosen yet. See [open decisions](docs/planning.md#open-decisions).
+The language of the phone apps, the dashboard tools, the database and the final pothole model are not chosen yet. See [open decisions](docs/planning.md#open-decisions).
 
 ## Documents
 

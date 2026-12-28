@@ -48,15 +48,15 @@ A 10-second clip or a few pictures around the hole, on Wi-Fi by default.
 
 **How to check:** No other rider gets the app before launch.
 
-## REQ-133: Python and an Android app, with the other tools chosen after the requirements
+## REQ-133: Python, an Android app and an iPhone app, with the other tools chosen after the requirements
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Python and an Android app are chosen. Python is for the pothole model. The main server uses ASP.NET Core, see REQ-426. The language of the Android app, the dashboard tools and the database are chosen in planning, for accuracy, speed and cost.
+Python, an Android app and an iPhone app are chosen. Python is for the pothole model. The main server uses ASP.NET Core, see REQ-426. The language of the two apps, and whether they share code, the dashboard tools and the database are chosen in planning, for accuracy, speed and cost.
 
-**Example:** The architect agent starts with Python and an Android app, because these are decided. It then compares the other tools and writes down why each one was chosen.
+**Example:** The architect agent starts with Python, Android and iPhone, because these are decided. It then compares the other tools and writes down why each one was chosen.
 
-**How to check:** A short written choice of every tool exists before development, and it uses Python and Android.
+**How to check:** A short written choice of every tool exists before development, and it works for Python, Android and iPhone.
 
 ## REQ-134: Free or paid app
 

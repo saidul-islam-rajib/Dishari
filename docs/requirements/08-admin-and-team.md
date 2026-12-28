@@ -2,15 +2,15 @@
 
 [All requirement areas](README.md)
 
-## REQ-100: Admin page
+## REQ-100: Web admin dashboard
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Private page to run the system.
+A private website for admin and staff to run the whole system. It opens in a computer browser, with nothing to install. One of the three parts we build: Android app, iPhone app and web admin dashboard.
 
 **Example:** The owner opens a private website, logs in and sees new reports, live holes and settings. Karim, a normal rider, can't open it.
 
-**How to check:** Only authorised staff can open it.
+**How to check:** It opens in a normal computer browser, and only authorised staff can sign in.
 
 ## REQ-101: Everything important is configurable
 

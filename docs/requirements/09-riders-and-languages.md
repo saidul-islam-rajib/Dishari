@@ -2,21 +2,21 @@
 
 [All requirement areas](README.md)
 
-## REQ-107: Android first
+## REQ-107: Android and iPhone apps
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-iPhone comes later.
+Both are needed. Every design and tool must work for both from the start. Which one opens first isn't decided yet. Until then, Android is built first.
 
-**Example:** The owner installs the app on an Android phone and rides with it. The iPhone app waits.
+**Example:** Karim has an Android phone and Nila has an iPhone. Both install the app, ride the same road and hear the same warning.
 
-**How to check:** The app installs and runs on the test Android phone.
+**How to check:** The app installs and runs on a test Android phone and on a test iPhone.
 
 ## REQ-108: iPhone app
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Undeveloped · **Agreed:** Decided
 
-After Android.
+Required, not only an idea for the future. It does everything the Android app does. Where Apple doesn't allow something, the list says what happens instead. Building it needs Apple's own tools and a developer account.
 
 **Example:** Nila installs the app on her iPhone and gets the same warnings as Karim does on Android.
 
@@ -76,7 +76,7 @@ Their hands are free. Riders and drivers can't.
 
 **Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-The oldest Android version, and what happens if a sensor is missing.
+The oldest Android and iPhone versions, and what happens if a sensor is missing.
 
 **Example:** Jamal's old phone has no motion sensor. The app tells him that bump sensing is off, but warnings still work.
 

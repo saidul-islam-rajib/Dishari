@@ -6,7 +6,7 @@ This page is a first plan, not a final design. **Decided** means the owner chose
 
 | Topic | Decision | Requirement |
 | --- | --- | --- |
-| Phone app | Android first, iPhone later | REQ-107, 108 |
+| Phone apps | Android and iPhone, and every design must work for both. Android is built first until the owner decides which one opens first | REQ-107, 108 |
 | Main server | ASP.NET Core Web API | REQ-426 |
 | Pothole model | Python, used only for this part | REQ-133, 426 |
 | Structure | Microservices, so new services don't break old ones | REQ-424 |
@@ -21,7 +21,7 @@ Start with four services. Split them further only when there is a clear need.
 
 ```mermaid
 flowchart TB
-    App[Android app<br/>saved holes and warnings]
+    App[Android and iPhone apps<br/>saved holes and warnings]
     Dash[Admin dashboard]
     subgraph Server["ASP.NET Core"]
         A[Accounts and admin]
@@ -78,4 +78,4 @@ sequenceDiagram
 
 ## Not chosen yet
 
-The Android app's language, the dashboard tools, the database, hosting, storage, the payment company and the final pothole model. See [open decisions](planning.md#open-decisions).
+The language of the phone apps, the dashboard tools, the database, hosting, storage, the payment company and the final pothole model. See [open decisions](planning.md#open-decisions).

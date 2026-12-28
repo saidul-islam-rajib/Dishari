@@ -66,7 +66,7 @@ The recording phone is on the back of the bike, facing backwards. The Android ph
 
 **Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-The first app is Android only, so video from another phone or camera needs a way in, matched to GPS by time.
+Until the iPhone app is ready, video from another phone or camera needs a way in, matched to GPS by time.
 
 **Example:** The owner films a 40-minute trip with another phone. The video is uploaded later, and the system matches each hole to its place by the time.
 

@@ -86,7 +86,7 @@ Road, nearest landmark, coordinates and direction, saved for use without interne
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Up to five people, who must agree first. They get the place, the time and a number to call back. Uses SMS when there is no internet. Google Play's rules for sending SMS must be checked first. If they don't allow it, the rider sends a ready-written SMS. Uber has this.
+Up to five people, who must agree first. They get the place, the time and a number to call back. Uses SMS when there is no internet. Google Play's rules for sending SMS must be checked first. If they don't allow it, the rider sends a ready-written SMS. On iPhone the rider always presses Send, because Apple doesn't let an app send SMS by itself. Uber has this.
 
 **Example:** Nila doesn't answer after a crash. Her brother gets her location and calls her at once.
 

@@ -42,15 +42,15 @@ Many Android phones close background apps. Alert before the ride.
 
 **How to check:** With battery saving on, the app alerts the rider first.
 
-## REQ-141: Google Play rules
+## REQ-141: Google Play and App Store rules
 
 **Status:** Undeveloped · **Agreed:** Suggested, then approved
 
 A clear reason for background location, and a privacy policy.
 
-**Example:** The owner sends the app to Google Play. The form asks why it needs location when it is closed. The answer and the privacy policy are ready.
+**Example:** The owner sends the app to Google Play and the App Store. The forms ask why it needs location when it is closed. The answers and the privacy policy are ready.
 
-**How to check:** Google Play accepts the app.
+**How to check:** Google Play and Apple's App Store both accept the app.
 
 ## REQ-142: Riders see and delete their data
 

@@ -75,7 +75,7 @@ Don't bring these back.
 | Holes go on the map automatically from the start | Every hole gets a manual review first. Admin can turn this off later, and then three different riders add a hole automatically (REQ-428, REQ-039) |
 | Survey vehicle, 3D camera, radar or precise GPS equipment | Phones and software only, except maybe one GPS unit (REQ-061) |
 | Public pothole photos | Our own data only (REQ-080) |
-| iPhone app first | Android first (REQ-107) |
+| iPhone app first | Both Android and iPhone are needed. Android is built first until the owner decides (REQ-107) |
 | Holes less than 2 m apart are one place | 5 m (REQ-007) |
 | Reminder when the saved map is 7 days old | Old data is fine offline, with no reminder (REQ-095) |
 | Two languages from the start | English now, Bangla later (REQ-111) |
