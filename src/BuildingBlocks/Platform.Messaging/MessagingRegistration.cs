@@ -19,8 +19,8 @@ public static class MessagingRegistration
 
     public static IHostApplicationBuilder AddMessaging<TContext>(
         this IHostApplicationBuilder builder,
-        Assembly contracts,
-        Assembly consumers)
+        IReadOnlyList<Assembly> contracts,
+        IReadOnlyList<Assembly> consumers)
         where TContext : DbContext
     {
         ArgumentNullException.ThrowIfNull(builder);
@@ -44,7 +44,7 @@ public static class MessagingRegistration
             wolverine.OnAnyException().RetryWithCooldown([.. options.RetryDelays]).Then.MoveToErrorQueue();
             wolverine.UseKafka(kafka).AutoProvision().ConfigureConsumers(consumer => consumer.GroupId = options.Service);
 
-            var published = EventNames.FindEvents(contracts);
+            var published = contracts.SelectMany(EventNames.FindEvents).ToArray();
             var consumed = FindConsumers(consumers);
 
             foreach (var eventType in published.Union(consumed.SelectMany(entry => entry.Events)))
@@ -105,9 +105,9 @@ public static class MessagingRegistration
         }
     }
 
-    private static (Type Consumer, Type[] Events)[] FindConsumers(Assembly consumers) =>
+    private static (Type Consumer, Type[] Events)[] FindConsumers(IEnumerable<Assembly> consumers) =>
     [
-        .. consumers.GetTypes()
+        .. consumers.SelectMany(assembly => assembly.GetTypes())
             .Where(type => type is { IsClass: true, IsAbstract: false })
             .Select(type => (type, FindConsumedEvents(type)))
             .Where(entry => entry.Item2.Length > 0),

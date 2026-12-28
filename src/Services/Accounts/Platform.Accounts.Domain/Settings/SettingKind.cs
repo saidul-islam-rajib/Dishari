@@ -11,7 +11,6 @@ public enum SettingKind
 
 public enum SettingAudience
 {
-    Private,
     Services,
     Everyone,
 }

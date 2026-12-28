@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Application;
 
@@ -50,7 +51,9 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
     {
         builder.UseSetting("ConnectionStrings:database", Database);
         builder.UseSetting("ConnectionStrings:kafka", containers.Kafka);
+        builder.UseSetting("Messaging:Service", new NpgsqlConnectionStringBuilder(Database).Database);
         builder.UseSetting("Messaging:SingleCopy", "true");
+        builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IPermissionChecker>(new ListedPermissions(Allowed));

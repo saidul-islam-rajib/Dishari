@@ -145,10 +145,8 @@ public sealed class SettingHistoryTests(AccountsApp app) : IClassFixture<Account
     private async Task<string> DefineAsync(string? key = null, decimal maximum = 500)
     {
         key ??= $"test.k{Guid.NewGuid():N}";
-        var declaration = new SettingDeclaration(
-            key, SettingKind.WholeNumber, "150", SettingAudience.Private, SettingSamples.Texts, 50, maximum);
         var defined = await app.UseAsync(services =>
-            services.GetRequiredService<SettingDefiner>().DefineAsync("test", [declaration], Token));
+            services.GetRequiredService<SettingDefiner>().DefineAsync("test", [SettingSamples.Declare(key, maximum: maximum)], Token));
         defined.Succeeded.ShouldBeTrue();
         return key;
     }

@@ -38,7 +38,7 @@ public sealed class EventNamesTests
             ["Messaging:KeepHandledFor"] = "00:05:00",
         });
 
-        Should.Throw<OptionsValidationException>(() => builder.AddMessaging<NotesContext>(typeof(NoteSaved).Assembly, typeof(NoteSaved).Assembly))
+        Should.Throw<OptionsValidationException>(() => builder.AddMessaging<NotesContext>([typeof(NoteSaved).Assembly], []))
             .Message.ShouldContain(missing);
     }
 }

@@ -6,6 +6,7 @@
     <ProjectReference Include="../Platform.Accounts.Application/Platform.Accounts.Application.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/accounts.json" LogicalName="settings.json" />
   </ItemGroup>
 </Project>

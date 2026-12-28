@@ -1,6 +1,6 @@
 {
   "projectPrefix": "Platform.",
-  "sharedProjects": ["Platform.Domain", "Platform.Application", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults"],
+  "sharedProjects": ["Platform.Domain", "Platform.Application", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults", "Platform.Settings"],
   "sharedLayers": ["Contracts"],
   "layers": [
     { "layer": "Contracts", "allowed": ["System", "netstandard"] },

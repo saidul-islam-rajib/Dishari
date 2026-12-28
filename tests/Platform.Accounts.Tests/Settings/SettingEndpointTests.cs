@@ -4,16 +4,16 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Domain.Settings;
-using Platform.Accounts.Infrastructure.Settings;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Settings.Contracts;
 
 namespace Platform.Accounts.Tests.Settings;
 
 public sealed class SettingEndpointTests(AccountsApp app, Containers containers) : IClassFixture<AccountsApp>
 {
     private const string Path = "/admin/settings";
-    private static readonly SettingDeclaration _own = OwnSettings.Read()[0];
+    private static readonly DeclaredSetting _own = SettingSamples.Own[0];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -24,11 +24,10 @@ public sealed class SettingEndpointTests(AccountsApp app, Containers containers)
 
         var settings = await (await client.GetAsync(Path, Token)).ReadAsync<SettingView[]>();
 
-        settings.Select(setting => setting.Key).ShouldBe(
-            OwnSettings.Read().Select(setting => setting.Key), ignoreOrder: true);
+        SettingSamples.Own.Select(setting => setting.Key).ShouldBeSubsetOf(settings.Select(setting => setting.Key));
         var own = settings.Single(setting => setting.Key == _own.Key);
         own.Rules.Minimum.ShouldBe(_own.Minimum);
-        own.Texts["en"].ShouldBe(_own.Texts["en"]);
+        own.Texts["en"].Name.ShouldBe(_own.Texts["en"].Name);
     }
 
     [Fact]
@@ -113,7 +112,7 @@ public sealed class SettingEndpointTests(AccountsApp app, Containers containers)
         var result = await app.UseAsync(services =>
             services.GetRequiredService<SettingDefiner>().DefineAsync("apps", [right, wrong], Token));
 
-        result.Errors.ShouldHaveSingleItem().Code.ShouldBe(SettingErrorCodes.TooSmall);
+        result.Errors.ShouldHaveSingleItem().Details[SettingDefiner.KeyDetail].ShouldBe(wrong.Key);
         using var viewer = app.SignIn(Permissions.ViewSettings);
         var keys = (await (await viewer.GetAsync(Path, Token)).ReadAsync<SettingView[]>()).Select(setting => setting.Key);
         keys.ShouldNotContain(right.Key);

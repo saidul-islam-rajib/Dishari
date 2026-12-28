@@ -52,7 +52,7 @@ public sealed class SampleService : IAsyncDisposable
         builder.Services.AddDbContextWithWolverineIntegration<NotesContext>(options => options.UseNpgsql(database));
         builder.Services.AddScoped<IDomainEventHandler<NoteWritten>, PublishWrittenNote>();
         builder.Services.AddSingleton<HandlerLog>();
-        builder.AddMessaging<NotesContext>(typeof(NoteSaved).Assembly, typeof(NoteSavedConsumer).Assembly);
+        builder.AddMessaging<NotesContext>([typeof(NoteSaved).Assembly], [typeof(NoteSavedConsumer).Assembly]);
 
         var host = builder.Build();
         await host.StartAsync(cancellationToken);

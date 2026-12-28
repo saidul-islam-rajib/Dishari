@@ -10,6 +10,8 @@ using Platform.Application;
 using Platform.Messaging;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
 using Wolverine.EntityFrameworkCore;
 
 namespace Platform.Accounts.Infrastructure;
@@ -25,8 +27,13 @@ public static class AccountsInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<AccountsContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<AccountsContext>();
         builder.Services.AddScoped<ISettingStore, SettingStore>();
+        builder.Services.AddScoped<ISettingSource, SettingStore>();
+        builder.Services.AddSingleton<SettingIntake>();
+        builder.AddCurrentSettings(typeof(AccountsInfrastructure).Assembly);
         builder.Services.AddScoped<IPermissionChecker, ClosedPermissions>();
-        builder.AddMessaging<AccountsContext>(typeof(AccountsContracts).Assembly, typeof(AccountsInfrastructure).Assembly);
+        builder.AddMessaging<AccountsContext>(
+            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly],
+            [typeof(AccountsInfrastructure).Assembly]);
         builder.Services.AddHostedService<OwnSettings>();
         return builder;
     }

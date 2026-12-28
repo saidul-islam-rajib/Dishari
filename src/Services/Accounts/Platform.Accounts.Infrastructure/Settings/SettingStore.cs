@@ -2,11 +2,16 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Domain.Settings;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Settings;
 
 namespace Platform.Accounts.Infrastructure.Settings;
 
-internal sealed class SettingStore(AccountsContext context) : ISettingStore
+internal sealed class SettingStore(AccountsContext context) : ISettingStore, ISettingSource
 {
+    public async Task<IReadOnlyDictionary<string, string>> ReadAsync(CancellationToken cancellationToken) =>
+        await context.Settings.AsNoTracking()
+            .ToDictionaryAsync(setting => setting.Key, setting => setting.Value, cancellationToken);
+
     public Task<Setting?> FindAsync(string key, CancellationToken cancellationToken) =>
         context.Settings.SingleOrDefaultAsync(setting => setting.Key == key, cancellationToken);
 

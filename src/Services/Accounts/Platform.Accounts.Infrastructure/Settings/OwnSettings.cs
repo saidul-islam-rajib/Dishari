@@ -1,39 +1,50 @@
-using System.Text.Json;
-using System.Text.Json.Serialization;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Accounts.Application.Settings;
+using Platform.Application;
+using Platform.Domain;
 using Platform.Messaging;
+using Platform.Settings.Contracts;
+using Platform.Settings.Contracts.Events;
 
 namespace Platform.Accounts.Infrastructure.Settings;
 
-public sealed class OwnSettings(IServiceScopeFactory scopes, MessagingOptions messaging) : IHostedService
+public sealed class SettingIntake(IServiceScopeFactory scopes)
 {
-    private const string ResourceName = "settings.json";
-
-    private static readonly JsonSerializerOptions _format = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() },
-        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
-    };
-
-    public static IReadOnlyList<SettingDeclaration> Read()
-    {
-        using var stream = typeof(OwnSettings).Assembly.GetManifestResourceStream(ResourceName)!;
-        return JsonSerializer.Deserialize<IReadOnlyList<SettingDeclaration>>(stream, _format)!;
-    }
-
-    public async Task StartAsync(CancellationToken cancellationToken)
+    public async Task StoreAsync(
+        string service,
+        IReadOnlyList<DeclaredSetting> declared,
+        CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
         var defined = await scope.ServiceProvider.GetRequiredService<SettingDefiner>()
-            .DefineAsync(messaging.Service, Read(), cancellationToken);
+            .DefineAsync(service, declared, cancellationToken);
 
         if (!defined.Succeeded)
         {
-            throw new InvalidOperationException(string.Join(", ", defined.Errors.Select(error => error.Code)));
+            throw new InvalidOperationException(
+                $"The settings of {service} were refused: {string.Join(", ", defined.Errors.Select(Describe))}");
         }
     }
 
+    private static string Describe(Error error) =>
+        error.Details.TryGetValue(SettingDefiner.KeyDetail, out var key) ? $"{key} {error.Code}" : error.Code;
+}
+
+public sealed class OwnSettings(SettingIntake intake, IReadOnlyList<DeclaredSetting> declared, MessagingOptions messaging)
+    : IHostedService
+{
+    public Task StartAsync(CancellationToken cancellationToken) =>
+        intake.StoreAsync(messaging.Service, declared, cancellationToken);
+
     public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
+}
+
+public sealed class DeclaredSettingsConsumer(SettingIntake intake) : IEventConsumer<SettingsDeclared>
+{
+    public Task HandleAsync(SettingsDeclared integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return intake.StoreAsync(integrationEvent.Service, integrationEvent.Settings, cancellationToken);
+    }
 }

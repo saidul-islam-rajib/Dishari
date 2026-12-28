@@ -39,7 +39,7 @@ public sealed class SettingTests
     [Theory]
     [MemberData(nameof(IncompleteRules))]
     public void A_setting_without_limits_is_refused(SettingRules rules) =>
-        SettingDefinition.Create(SettingSamples.Key, rules, "1", SettingAudience.Private, SettingSamples.Texts)
+        SettingDefinition.Create(SettingSamples.Key, rules, "1", SettingAudience.Services, SettingSamples.Texts)
             .Errors.ShouldHaveSingleItem().Code.ShouldBe(SettingErrorCodes.WrongLimits);
 
     [Fact]
@@ -47,7 +47,7 @@ public sealed class SettingTests
         SettingSamples.Key,
         new SettingRules(SettingKind.WholeNumber, 50, 500),
         "5",
-        SettingAudience.Private,
+        SettingAudience.Services,
         SettingSamples.Texts).Errors.ShouldHaveSingleItem().Code.ShouldBe(SettingErrorCodes.TooSmall);
 
     [Fact]
@@ -131,7 +131,7 @@ public sealed class SettingTests
         var setting = Create();
 
         setting.Redefine(
-            SettingSamples.Define(audience: SettingAudience.Private), SettingSamples.Service, SettingSamples.Stamp());
+            SettingSamples.Define(audience: SettingAudience.Services), SettingSamples.Service, SettingSamples.Stamp());
 
         setting.Version.ShouldBe(2);
     }
