@@ -16,9 +16,16 @@ The first line turns on the checks before each commit. The second holds the word
 | Need | Command |
 | --- | --- |
 | Build everything | `dotnet build` |
+| Run everything locally | `dotnet run --project src/AppHost` |
 | Run every server test | `dotnet test` |
 | Check the format | `dotnet format --verify-no-changes` |
 | Check the repository rules | `dotnet run --project tools/Platform.RuleChecker -- all` |
+
+## Running locally
+
+Docker must be running. One command builds every service from the files on disk, starts the database and Kafka, and prints the address of the local control page. The gateway answers on the port in [appsettings.json](../src/AppHost/appsettings.json).
+
+Each service reports the exact source it was built from at `/version`. If a service answers with older code, the run stops and says so. If the gateway port is busy, the run says which port to free.
 
 ## Repository rules
 

@@ -1,0 +1,32 @@
+using Microsoft.Extensions.Configuration;
+using Platform.AppHost;
+
+var builder = DistributedApplication.CreateBuilder(args);
+var local = builder.Configuration.GetRequiredSection(LocalOptions.Section).Get<LocalOptions>()!;
+
+if (!PortCheck.IsFree(local.GatewayPort))
+{
+    await Console.Error.WriteLineAsync(PortCheck.Explain(nameof(LocalOptions.GatewayPort), local.GatewayPort));
+    return 1;
+}
+
+var database = builder.AddPostgres("postgres")
+    .WithImage(local.DatabaseImage, local.DatabaseTag)
+    .AddDatabase("accounts-database");
+var kafka = builder.AddKafka("kafka");
+
+var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platform.Accounts.Api/Platform.Accounts.Api.csproj")
+    .WithHttpEndpoint()
+    .WithReference(database, "database")
+    .WithReference(kafka, "kafka")
+    .WaitFor(database)
+    .WaitFor(kafka)
+    .RequireLatestCode();
+
+builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
+    .WithHttpEndpoint(port: local.GatewayPort)
+    .WithReference(accounts)
+    .RequireLatestCode();
+
+await builder.Build().RunAsync();
+return 0;
