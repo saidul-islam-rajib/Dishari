@@ -32,6 +32,20 @@ public sealed class SettingHistoryTests(AccountsApp app) : IClassFixture<Account
             .ShouldBe([(4, "200", 3), (3, "150", 2), (2, "200", null), (1, "150", null)]);
         history.Items.Take(3).ShouldAllBe(change => change.ChangedBy != null && change.Reason == "Test");
         history.Items[^1].ChangedBy.ShouldBeNull();
+        history.Items.ShouldAllBe(change => change.ChangedByName == null);
+    }
+
+    [Fact]
+    public async Task The_history_names_the_person()
+    {
+        var key = await DefineAsync();
+        var owner = await app.SignUpOwnerAsync();
+        await ChangeAsync(owner.Client, key, "200", 1);
+
+        var latest = (await ReadHistoryAsync(owner.Client, key)).Items[0];
+
+        latest.ChangedBy.ShouldBe(owner.Account);
+        latest.ChangedByName.ShouldNotBeNullOrEmpty();
     }
 
     [Fact]

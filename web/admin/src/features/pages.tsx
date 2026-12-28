@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
+import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
@@ -42,5 +43,12 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.roles_help",
     permission: "roles.view",
     content: <RolesPage />,
+  },
+  {
+    path: "/settings",
+    title: "dashboard.settings",
+    help: "dashboard.settings_help",
+    permission: "settings.view",
+    content: <SettingsPage />,
   },
 ];

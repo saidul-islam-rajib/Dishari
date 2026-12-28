@@ -71,7 +71,32 @@ test("a role is added, given and limits what a new person sees", async ({ browse
   await page.getByRole("dialog").getByRole("button", { name: "Block" }).click();
   await expect(page.getByRole("cell", { name: "Blocked", exact: true })).toBeVisible();
   await other.reload();
-  await expect(other.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(other.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
+});
+
+test("a setting is changed and undone", async () => {
+  await page.getByRole("navigation").getByRole("link", { name: "Settings" }).click();
+  await page.getByLabel("Search").fill("codes.digits");
+  const card = page.getByRole("article", { name: "Digits in a code" });
+  await card.getByRole("button", { name: "Change" }).click();
+  await page.getByLabel("Value").fill("9");
+  await page.getByLabel("Reason").fill("Harder to guess");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByText("Enter 8 or less.")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByLabel("Value").fill("8");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("8", { exact: true })).toBeVisible();
+
+  await card.getByRole("button", { name: "History" }).click();
+  await expect(page.getByRole("cell", { name: "First Owner" })).toBeVisible();
+  await page.getByRole("button", { name: "Undo change 2" }).click();
+  await page.getByLabel("Reason").fill("Too long to type");
+  await page.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(page.getByText("(undid change 2)")).toBeVisible();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Close" }).click();
+  await expect(card.getByText("6", { exact: true })).toBeVisible();
 });
 
 test("a reload keeps the session, and signing out ends it", async () => {
@@ -85,7 +110,7 @@ test("a reload keeps the session, and signing out ends it", async () => {
   );
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: "Sign in" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sign in", exact: true })).toBeVisible();
 });

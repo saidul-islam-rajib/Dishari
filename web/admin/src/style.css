@@ -315,6 +315,10 @@ dialog {
   border-radius: 1rem;
 }
 
+dialog.wide {
+  width: min(64rem, 100% - 2rem);
+}
+
 dialog::backdrop {
   background: rgb(0 0 0 / 50%);
 }
@@ -386,4 +390,30 @@ code {
 .more {
   margin-top: 1rem;
   text-align: center;
+}
+
+.group {
+  margin-top: 1.5rem;
+}
+
+.setting {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: center;
+}
+
+.setting h3,
+.setting p {
+  margin: 0;
+}
+
+.setting strong {
+  overflow-wrap: anywhere;
+}
+
+@media (width < 60rem) {
+  .setting {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

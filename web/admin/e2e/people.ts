@@ -37,7 +37,7 @@ export async function signIn(page: Page, person: Person) {
   await page.getByLabel("Phone number").fill(person.number);
   await page.getByLabel("Password").fill(person.password);
   await page.getByLabel("Authenticator code").fill(await nextCode(person.secret));
-  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
 }
 
 export async function expectAccessible(page: Page) {

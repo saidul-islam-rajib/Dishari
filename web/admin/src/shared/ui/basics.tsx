@@ -35,10 +35,12 @@ export function Page({
   const heading = useRef<HTMLHeadingElement>(null);
   const { write } = useTexts();
 
+  const tab = `${title} · ${write("dashboard.title")}`;
+
   useEffect(() => {
-    document.title = `${title} · ${write("dashboard.title")}`;
+    document.title = tab;
     heading.current?.focus();
-  }, [title, write]);
+  }, [tab]);
 
   return (
     <>
@@ -100,10 +102,11 @@ export function Loaded<T>({ query, children }: LoadedProps<T>) {
 interface DialogProps {
   title: string;
   onClose: () => void;
+  isWide?: boolean;
   children: ReactNode;
 }
 
-export function Dialog({ title, onClose, children }: DialogProps) {
+export function Dialog({ title, onClose, isWide = false, children }: DialogProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
 
@@ -124,6 +127,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
   return (
     <dialog
       ref={dialog}
+      className={isWide ? "wide" : undefined}
       aria-labelledby={id}
       onCancel={(event) => {
         event.preventDefault();

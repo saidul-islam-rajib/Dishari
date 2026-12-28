@@ -1,5 +1,7 @@
 using FluentValidation;
 using Platform.Accounts.Application.Access;
+using Platform.Accounts.Application.Accounts;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Settings;
 using Platform.Application;
 using Platform.Domain;
@@ -11,6 +13,7 @@ public sealed record SettingChangeView(
     string Value,
     DateTimeOffset ChangedAt,
     Guid? ChangedBy,
+    string? ChangedByName,
     string? Reason,
     int? Undoes);
 
@@ -24,7 +27,7 @@ public sealed class ReadSettingHistoryValidator : AbstractValidator<ReadSettingH
     public ReadSettingHistoryValidator() => RuleFor(request => request.Size).IsPageSize();
 }
 
-public sealed class ReadSettingHistoryHandler(ISettingStore settings)
+public sealed class ReadSettingHistoryHandler(ISettingStore settings, IAccountStore accounts)
     : IRequestHandler<ReadSettingHistory, Page<SettingChangeView>>
 {
     public async Task<Result<Page<SettingChangeView>>> HandleAsync(
@@ -42,9 +45,19 @@ public sealed class ReadSettingHistoryHandler(ISettingStore settings)
         var changes = await settings.ListChangesAsync(
             setting.Id, request.Before ?? int.MaxValue, size + 1, cancellationToken);
 
+        var names = await accounts.ReadNamesAsync(
+            [.. changes.Select(change => change.ChangedBy).OfType<Guid>().Distinct().Select(id => new AccountId(id))],
+            cancellationToken);
+
         return changes
             .Select(change => new SettingChangeView(
-                change.Version, change.Value, change.ChangedAt, change.ChangedBy, change.Reason, change.Undoes))
+                change.Version,
+                change.Value,
+                change.ChangedAt,
+                change.ChangedBy,
+                change.ChangedBy is { } by ? names.GetValueOrDefault(new AccountId(by)) : null,
+                change.Reason,
+                change.Undoes))
             .ToPage(size);
     }
 }
