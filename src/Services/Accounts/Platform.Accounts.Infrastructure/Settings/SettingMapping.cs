@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Domain.Settings;
+using Platform.Application;
 using Platform.Persistence;
 
 namespace Platform.Accounts.Infrastructure.Settings;
@@ -23,6 +24,6 @@ internal sealed class SettingChangeMapping : IEntityTypeConfiguration<SettingCha
     {
         builder.HasIndex(change => new { change.SettingId, change.Version }).IsUnique();
         builder.HasOne<Setting>().WithMany().HasForeignKey(change => change.SettingId);
-        builder.Property(change => change.Reason).HasMaxLength(ChangeStamp.MaximumReasonLength);
+        builder.Property(change => change.Reason).HasMaxLength(AuditSubject.MaximumReasonLength);
     }
 }

@@ -131,6 +131,53 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("setting_changes");
                 });
 
+            modelBuilder.Entity("Platform.Application.AuditRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.PrimitiveCollection<string[]>("Failures")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("failures");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Target")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("target");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_records");
+
+                    b.HasIndex("By", "Id")
+                        .HasDatabaseName("ix_audit_records_by_id");
+
+                    b.HasIndex("Target", "Id")
+                        .HasDatabaseName("ix_audit_records_target_id");
+
+                    b.ToTable("audit_records");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Settings.SettingChange", b =>
                 {
                     b.HasOne("Platform.Accounts.Domain.Settings.Setting", null)

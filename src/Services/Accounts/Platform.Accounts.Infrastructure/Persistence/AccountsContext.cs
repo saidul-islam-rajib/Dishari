@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Domain.Settings;
+using Platform.Application;
 using Platform.Persistence;
 
 namespace Platform.Accounts.Infrastructure.Persistence;
@@ -10,4 +11,6 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Setting> Settings => Set<Setting>();
 
     public DbSet<SettingChange> SettingChanges => Set<SettingChange>();
+
+    public DbSet<AuditRecord> AuditRecords => Set<AuditRecord>();
 }

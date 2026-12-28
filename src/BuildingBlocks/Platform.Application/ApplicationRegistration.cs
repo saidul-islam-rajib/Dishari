@@ -13,12 +13,15 @@ public static class ApplicationRegistration
         ArgumentNullException.ThrowIfNull(assembly);
         services.TryAddSingleton(TimeProvider.System);
         services.TryAddSingleton<IIdentifierSource, TimeOrderedIdentifierSource>();
+        services.TryAddScoped<AuditRecords>();
         services.TryAddScoped<IDispatcher, Dispatcher>();
         services.TryAddEnumerable(
         [
+            ServiceDescriptor.Scoped<IPipelineStep, AuditFailureStep>(),
             ServiceDescriptor.Scoped<IPipelineStep, AccessStep>(),
             ServiceDescriptor.Scoped<IPipelineStep, ValidationStep>(),
             ServiceDescriptor.Scoped<IPipelineStep, TransactionStep>(),
+            ServiceDescriptor.Scoped<IPipelineStep, AuditSuccessStep>(),
         ]);
 
         foreach (var type in assembly.GetTypes().Where(type => type is { IsClass: true, IsAbstract: false }))

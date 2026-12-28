@@ -7,6 +7,8 @@ namespace Platform.Application;
 
 public sealed class ValidationStep(IServiceProvider services) : IPipelineStep
 {
+    private const string ReasonField = "reason";
+
     private static readonly HashSet<string> _publicDetails =
         ["MinLength", "MaxLength", "From", "To", "ComparisonValue"];
 
@@ -16,7 +18,7 @@ public sealed class ValidationStep(IServiceProvider services) : IPipelineStep
         CancellationToken cancellationToken)
         where TRequest : IRequest<TResponse>
     {
-        var errors = new List<Error>();
+        List<Error> errors = [.. CheckReason(request as IAudited)];
 
         foreach (var validator in services.GetServices<IValidator<TRequest>>())
         {
@@ -25,6 +27,27 @@ public sealed class ValidationStep(IServiceProvider services) : IPipelineStep
         }
 
         return errors.Count > 0 ? Result.Failure<TResponse>(errors) : await next(cancellationToken);
+    }
+
+    private static IEnumerable<Error> CheckReason(IAudited? audited)
+    {
+        if (audited is null)
+        {
+            yield break;
+        }
+
+        if (string.IsNullOrWhiteSpace(audited.Audit.Reason))
+        {
+            yield return new Error(RequestErrorCodes.Required, ErrorKind.Invalid, ReasonField);
+        }
+        else if (audited.Audit.Reason.Length > AuditSubject.MaximumReasonLength)
+        {
+            yield return new Error(
+                RequestErrorCodes.TooLong,
+                ErrorKind.Invalid,
+                ReasonField,
+                new Dictionary<string, object> { ["maxLength"] = AuditSubject.MaximumReasonLength });
+        }
     }
 
     private static Error ToError(ValidationFailure failure) => new(

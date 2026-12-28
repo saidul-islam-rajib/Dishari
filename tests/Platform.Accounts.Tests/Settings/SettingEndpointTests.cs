@@ -80,7 +80,7 @@ public sealed class SettingEndpointTests(AccountsApp app, Containers containers)
     public async Task A_change_needs_a_reason(string? reason, string code)
     {
         using var admin = app.SignIn(Permissions.ChangeSettings);
-        var text = reason == "long" ? new string('a', ChangeStamp.MaximumReasonLength + 1) : reason;
+        var text = reason == "long" ? new string('a', AuditSubject.MaximumReasonLength + 1) : reason;
 
         var response = await SendAsync(admin, new ChangeSetting(_own.Key, "60", 1, text));
 

@@ -1,18 +1,14 @@
-using FluentValidation;
 using Platform.Accounts.Application.Access;
 using Platform.Application;
 using Platform.Domain;
 
 namespace Platform.Accounts.Application.Settings;
 
-public sealed record ChangeSetting(string Key, string? Value, int Version, string? Reason) : ICommand<SettingView>
+public sealed record ChangeSetting(string Key, string? Value, int Version, string? Reason) : ICommand<SettingView>, IAudited
 {
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ChangeSettings);
-}
 
-public sealed class ChangeSettingValidator : AbstractValidator<ChangeSetting>
-{
-    public ChangeSettingValidator() => RuleFor(request => request.Reason).IsReason();
+    public AuditSubject Audit => new("settings.change", Key, Reason);
 }
 
 public sealed class ChangeSettingHandler(ISettingStore settings, ChangeStamps stamps)

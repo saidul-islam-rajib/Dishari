@@ -1,4 +1,3 @@
-using FluentValidation;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Domain.Settings;
 using Platform.Application;
@@ -6,14 +5,11 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Settings;
 
-public sealed record UndoSettingChange(string Key, int Change, int Version, string? Reason) : ICommand<SettingView>
+public sealed record UndoSettingChange(string Key, int Change, int Version, string? Reason) : ICommand<SettingView>, IAudited
 {
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ChangeSettings);
-}
 
-public sealed class UndoSettingChangeValidator : AbstractValidator<UndoSettingChange>
-{
-    public UndoSettingChangeValidator() => RuleFor(request => request.Reason).IsReason();
+    public AuditSubject Audit => new("settings.undo", Key, Reason);
 }
 
 public sealed class UndoSettingChangeHandler(ISettingStore settings, ChangeStamps stamps)

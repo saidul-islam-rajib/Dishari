@@ -1,9 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Accounts.Application;
+using Platform.Accounts.Application.Audit;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Contracts;
 using Platform.Accounts.Infrastructure.Access;
+using Platform.Accounts.Infrastructure.Audit;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Infrastructure.Settings;
 using Platform.Application;
@@ -26,6 +28,8 @@ public static class AccountsInfrastructure
         builder.Services.AddAccountsApplication();
         builder.Services.AddDbContextWithWolverineIntegration<AccountsContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<AccountsContext>();
+        builder.Services.AddScoped<IAuditTrail, AuditTrail>();
+        builder.Services.AddScoped<IAuditReader, AuditTrail>();
         builder.Services.AddScoped<ISettingStore, SettingStore>();
         builder.Services.AddScoped<ISettingSource, SettingStore>();
         builder.Services.AddSingleton<SettingIntake>();

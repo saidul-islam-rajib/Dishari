@@ -23,9 +23,11 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
 
     public ConcurrentDictionary<Guid, string[]> Allowed { get; } = new();
 
-    public HttpClient SignIn(params string[] permissions)
+    public HttpClient SignIn(params string[] permissions) => SignIn(out _, permissions);
+
+    public HttpClient SignIn(out Guid account, params string[] permissions)
     {
-        var account = Guid.CreateVersion7();
+        account = Guid.CreateVersion7();
         Allowed[account] = permissions;
         var client = CreateClient();
         client.DefaultRequestHeaders.Add(HeaderUser.Header, account.ToString());
