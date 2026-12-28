@@ -3,6 +3,7 @@ package platform.app.connection
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import platform.app.texts.Texts
 
 @Serializable
@@ -11,6 +12,8 @@ data class Problem(
     val field: String? = null,
     val details: JsonObject = JsonObject(emptyMap()),
 ) {
+    fun readDetail(name: String): String? = (details[name] as? JsonPrimitive)?.contentOrNull
+
     fun explain(texts: Texts): String =
         texts.write(
             if (texts.knows(code)) code else UNEXPECTED,

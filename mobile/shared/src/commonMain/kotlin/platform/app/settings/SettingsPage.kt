@@ -33,6 +33,8 @@ import platform.app.answer
 import platform.app.location.LocationChoice
 import platform.app.looks.Look
 import platform.app.looks.TextSize
+import platform.app.support.PhonePart
+import platform.app.support.explain
 import platform.app.texts.LocalTexts
 
 @Composable
@@ -75,6 +77,25 @@ fun SettingsPage(
             onChoose = { store.change(preferences.copy(textSize = it)) },
         )
         Documents(parts.agreements, language)
+        AboutPhone(device.parts.missing, parts.app.version)
+    }
+}
+
+@Composable
+private fun AboutPhone(
+    missing: Set<PhonePart>,
+    version: String,
+) {
+    val texts = LocalTexts.current
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            texts.write("app.phone"),
+            Modifier.semantics { heading() },
+            style = MaterialTheme.typography.titleMedium,
+        )
+        missing.map { it.explain() }.ifEmpty { listOf("app.phone_complete") }.forEach { Text(texts.write(it)) }
+        Text(texts.write("app.version", mapOf("version" to version)))
     }
 }
 

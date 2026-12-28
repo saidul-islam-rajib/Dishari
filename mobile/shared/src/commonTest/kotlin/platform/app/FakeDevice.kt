@@ -22,6 +22,8 @@ import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
+import platform.app.support.PhonePart
+import platform.app.support.Update
 
 typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
 
@@ -51,8 +53,9 @@ private fun createEngine(answer: Answer) =
 
 fun fakeServer(
     app: AppDetails = sampleApp,
+    update: Update = Update(MemoryStorage(), app.version),
     answer: Answer,
-) = Server(createEngine(answer), app, PhoneSystem.Android)
+) = Server(createEngine(answer), app, PhoneSystem.Android, update)
 
 fun fakeDevice(
     storage: Storage = MemoryStorage(),
@@ -60,6 +63,7 @@ fun fakeDevice(
     files: AppFiles = BuiltInFiles,
     location: LocationAccess = FakeLocation(),
     maps: Map<String, MapAdapter> = emptyMap(),
+    missing: Set<PhonePart> = emptySet(),
     isNew: Boolean = false,
     answer: Answer = { json("{}") },
 ): Device {
@@ -77,6 +81,7 @@ fun fakeDevice(
         { ByteArray(it) { 7 } },
         location,
         maps,
+        missing,
         files,
     )
 }

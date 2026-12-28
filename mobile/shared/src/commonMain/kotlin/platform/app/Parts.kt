@@ -29,6 +29,9 @@ import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
 import platform.app.storage.Storage
+import platform.app.support.PhonePart
+import platform.app.support.PhoneParts
+import platform.app.support.Update
 import platform.app.texts.nameLanguages
 
 class Device(
@@ -39,10 +42,12 @@ class Device(
     val random: RandomBytes,
     val location: LocationAccess,
     maps: Map<String, MapAdapter> = emptyMap(),
+    missingParts: Set<PhonePart> = emptySet(),
     val files: AppFiles = BuiltInFiles,
 ) {
     val preferences: PreferenceStore = SavedPreferences(storage)
     val answers = Answers(storage)
+    val parts = PhoneParts(storage, missingParts)
     val maps = maps + (TEST_MAP to TestMap)
 }
 
@@ -57,11 +62,13 @@ class Parts(
     val session: Session,
     val signUp: SignUp,
     val answerSender: AnswerSender,
+    val update: Update,
 )
 
 suspend fun Device.createParts(): Parts {
     val app = files.readApp()
-    val server = Server(engine, app, system)
+    val update = Update(storage, app.version)
+    val server = Server(engine, app, system, update)
 
     val install = Install(safeStorage, random, server, app, system)
     val session = Session(safeStorage, server)
@@ -83,6 +90,7 @@ suspend fun Device.createParts(): Parts {
         session = session,
         signUp = SignUp(safeStorage, server, install, session, answers),
         answerSender = AnswerSender(answers, session, app::retrySeconds),
+        update = update,
     )
 }
 

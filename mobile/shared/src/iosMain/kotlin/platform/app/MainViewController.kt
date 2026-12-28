@@ -5,6 +5,7 @@ import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import platform.CoreMotion.CMMotionManager
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
@@ -16,6 +17,7 @@ import platform.app.maps.IosMapMaker
 import platform.app.storage.DefaultsStorage
 import platform.app.storage.KeychainStorage
 import platform.app.storage.Storage
+import platform.app.support.PhonePart
 
 @Suppress("ktlint:standard:function-naming")
 fun MainViewController(maps: IosMapMaker): UIViewController {
@@ -32,6 +34,7 @@ fun createIosDevice(maps: IosMapMaker): Device =
         random = ::readRandom,
         location = IosLocationAccess(),
         maps = mapOf("google" to IosMapAdapter(maps)),
+        missingParts = if (CMMotionManager().deviceMotionAvailable) emptySet() else setOf(PhonePart.Motion),
     )
 
 internal fun startCleanAfterInstall(

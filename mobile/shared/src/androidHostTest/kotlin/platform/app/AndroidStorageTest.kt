@@ -1,12 +1,16 @@
 package platform.app
 
+import android.content.pm.PackageManager
+import android.os.Vibrator
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import platform.app.connection.PhoneSystem
 import platform.app.storage.EncryptedStorage
 import platform.app.storage.FileStorage
 import platform.app.storage.MemoryStorage
+import platform.app.support.PhonePart
 import java.io.File
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -59,6 +63,27 @@ class AndroidStorageTest : ScreenTest() {
         }
         storage.write("a", null)
         assertNull(inner.read("a"))
+    }
+
+    @Test
+    fun missing_parts_are_found() {
+        val context = RuntimeEnvironment.getApplication()
+        val features = shadowOf(context.packageManager)
+        val names =
+            listOf(
+                PackageManager.FEATURE_LOCATION_GPS,
+                PackageManager.FEATURE_SENSOR_ACCELEROMETER,
+                PackageManager.FEATURE_SENSOR_GYROSCOPE,
+            )
+        val vibrator = shadowOf(context.getSystemService(Vibrator::class.java))
+
+        names.forEach { features.setSystemFeature(it, false) }
+        vibrator.setHasVibrator(false)
+        assertEquals(PhonePart.entries.toSet(), findMissingParts(context))
+
+        names.forEach { features.setSystemFeature(it, true) }
+        vibrator.setHasVibrator(true)
+        assertEquals(emptySet(), findMissingParts(context))
     }
 
     @Test

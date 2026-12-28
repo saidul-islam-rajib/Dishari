@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import platform.app.files.AppFiles
 import platform.app.files.tolerantJson
+import platform.app.support.Update
 import kotlin.time.Duration.Companion.seconds
 
 @Serializable
@@ -52,6 +53,7 @@ private data class Refused(
     val errors: List<Problem> = emptyList(),
 )
 
+private const val TOO_OLD = "request.update_app"
 private const val API = "api"
 private val THIS_DEVICE = setOf("localhost")
 private const val SYSTEM_HEADER = "App-System"
@@ -74,6 +76,7 @@ class Server(
     engine: HttpClientEngine,
     private val app: AppDetails,
     system: PhoneSystem,
+    private val update: Update,
 ) {
     private val connected = MutableStateFlow(true)
     private val client =
@@ -117,8 +120,12 @@ class Server(
         connected.value = true
 
         if (!response.status.isSuccess() && response.status != HttpStatusCode.NotModified) {
-            throw ServerRefusal(response.status.value, readProblems(response))
+            val refusal = ServerRefusal(response.status.value, readProblems(response))
+            refusal.problems.firstOrNull { it.code == TOO_OLD }?.let { update.remember(it.readDetail("lowest")) }
+            throw refusal
         }
+
+        update.remember(null)
 
         return response
     }

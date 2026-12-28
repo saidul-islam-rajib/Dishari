@@ -66,5 +66,33 @@
         "help": "Older versions are asked to update. Write three numbers, such as 1.2.0."
       }
     }
+  },
+  {
+    "key": "apps.store_android",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 200,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Android app store page",
+        "help": "The update button opens this address. Leave it empty until the app is in the store."
+      }
+    }
+  },
+  {
+    "key": "apps.store_ios",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 200,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "iPhone app store page",
+        "help": "The update button opens this address. Leave it empty until the app is in the store."
+      }
+    }
   }
 ]

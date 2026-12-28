@@ -26,5 +26,6 @@ fun createAndroidDevice(
         random = { count -> ByteArray(count).also(random::nextBytes) },
         location = AndroidLocationAccess(context),
         maps = mapOf("google" to GoogleMapAdapter(context)),
+        missingParts = findMissingParts(context),
     )
 }

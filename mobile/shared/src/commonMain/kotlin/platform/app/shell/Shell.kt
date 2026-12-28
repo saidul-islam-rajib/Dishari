@@ -1,9 +1,7 @@
 package platform.app.shell
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -21,9 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import org.jetbrains.compose.resources.DrawableResource
@@ -37,6 +33,7 @@ import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
 import platform.app.settings.SettingsPage
+import platform.app.support.Notices
 import platform.app.texts.LocalTexts
 
 enum class Tab(
@@ -73,20 +70,9 @@ fun Shell(
         },
     ) { space ->
         val settings by parts.settings.values.collectAsState()
-        val isConnected by parts.server.isConnected.collectAsState()
 
         Column(Modifier.fillMaxSize().padding(space)) {
-            if (!isConnected) {
-                Text(
-                    texts.write("app.offline"),
-                    Modifier
-                        .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.secondaryContainer)
-                        .padding(16.dp)
-                        .semantics { liveRegion = LiveRegionMode.Polite },
-                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
+            Notices(device, parts, settings)
 
             pages.SaveableStateProvider(tab.name) {
                 when (tab) {

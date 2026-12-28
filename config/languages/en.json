@@ -324,5 +324,13 @@
   "app.map_no_key": "Google Maps isn't set up in this app yet, so you see a test map.",
   "app.map_no_google": "This phone has no Google services, so you see a test map.",
   "app.map_unknown": "This app doesn't know the chosen map yet, so you see a test map. Updating the app may help.",
-  "app.try_again": "Try again"
+  "app.try_again": "Try again",
+  "app.update": "Update",
+  "app.update_needed": "This version, {version}, is too old. Update to {lowest} or newer. Until then, the app shows only what it has saved.",
+  "app.phone": "This phone",
+  "app.phone_complete": "This phone has everything the app needs.",
+  "app.missing_location": "This phone has no exact location (GPS), so the app can't warn you about holes ahead.",
+  "app.missing_motion": "This phone has no motion sensors, so it can't feel bumps. Warnings still work.",
+  "app.missing_vibration": "This phone can't vibrate. Choose voice or text warnings.",
+  "app.version": "Version {version}"
 }
