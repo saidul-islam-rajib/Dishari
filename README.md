@@ -48,6 +48,10 @@ The Android app's language, the dashboard tools, the database and the final poth
 
 Dishari lowers risk but can't prevent every crash. Silence never means that the road is safe. Riders must not touch the phone while riding, and must follow the law and the road in front of them.
 
+## Credit
+
+Dishari is a project by [Team Sober](https://team-sober.com/).
+
 ## Licence
 
 [MIT](LICENSE)
