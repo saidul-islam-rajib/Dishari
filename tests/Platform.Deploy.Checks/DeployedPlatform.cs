@@ -1,0 +1,77 @@
+using System.Net;
+using System.Net.Sockets;
+using System.Reflection;
+using Platform.Deploy.Checks;
+
+[assembly: AssemblyFixture(typeof(DeployedPlatform))]
+
+namespace Platform.Deploy.Checks;
+
+public sealed class DeployedPlatform : IAsyncLifetime
+{
+    private const string StartLimitSeconds = "240";
+
+    private readonly string _secrets = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+    private readonly Dictionary<string, string> _environment = new()
+    {
+        ["PROJECT_NAME"] = $"check-{Guid.NewGuid():N}",
+        ["ENVIRONMENT"] = "Development",
+        ["PRETEND_MESSAGES"] = "true",
+        ["GATEWAY_ADDRESS"] = $"127.0.0.1:{FindFreePort()}",
+        ["CHARTS_ADDRESS"] = $"127.0.0.1:{FindFreePort()}",
+    };
+
+    private AlertInbox? _alerts;
+
+    public static string Root { get; } = typeof(DeployedPlatform).Assembly
+        .GetCustomAttributes<AssemblyMetadataAttribute>()
+        .Single(attribute => attribute.Key == "RepositoryRoot").Value!;
+
+    public Uri Gateway => new($"http://{_environment["GATEWAY_ADDRESS"]}");
+
+    public Uri Charts => new($"http://{_environment["CHARTS_ADDRESS"]}");
+
+    internal AlertInbox Alerts => _alerts!;
+
+    public async ValueTask InitializeAsync()
+    {
+        var bridge = await Shell.RunAsync(
+            "docker",
+            ["network", "inspect", "bridge", "--format", "{{(index .IPAM.Config 0).Gateway}}"]);
+        _alerts = await AlertInbox.OpenAsync(IPAddress.Parse(bridge.Trim()));
+        var created = await Shell.RunAsync(
+            Path.Combine(Root, "deploy", "new-secrets.sh"),
+            [],
+            new Dictionary<string, string>
+            {
+                ["PUBLIC_ADDRESS"] = Gateway.ToString(),
+                ["ALERT_ADDRESS"] = $"http://{bridge.Trim()}:{_alerts.Port}/",
+            });
+        await File.WriteAllTextAsync(_secrets, created);
+        await ComposeAsync("up", "--detach", "--wait", "--wait-timeout", StartLimitSeconds);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await ComposeAsync("down", "--volumes", "--timeout", "2");
+        File.Delete(_secrets);
+
+        if (_alerts is not null)
+        {
+            await _alerts.DisposeAsync();
+        }
+    }
+
+    public Task<string> ComposeAsync(params string[] arguments) =>
+        Shell.RunAsync(Path.Combine(Root, "deploy", "platform.sh"), [_secrets, .. arguments], _environment);
+
+    public async Task<string> AskMetricsAsync(string query) => await ComposeAsync(
+        "exec", "--no-TTY", "metrics", "promtool", "query", "instant", "http://localhost:9090", query);
+
+    private static int FindFreePort()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        return ((IPEndPoint)listener.LocalEndpoint).Port;
+    }
+}

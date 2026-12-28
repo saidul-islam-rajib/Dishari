@@ -1,0 +1,11 @@
+route:
+  receiver: owner
+  group_by: [alertname]
+  group_wait: 10s
+  group_interval: 1m
+  repeat_interval: 4h
+receivers:
+  - name: owner
+    webhook_configs:
+      - url_file: /run/secrets/alert_address
+        send_resolved: true

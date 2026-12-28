@@ -21,6 +21,7 @@ The first line turns on the checks before each commit. The second holds the word
 | Build every container image | `tools/images.sh` |
 | Add a database change | `tools/add-migration.sh Accounts NameOfChange` |
 | Check the format | `dotnet format --verify-no-changes` |
+| Check the whole system in containers, after `tools/images.sh` | `tools/check-deploy.sh` |
 | Check the repository rules | `dotnet run --project tools/Platform.RuleChecker -- all` |
 
 ## Running locally

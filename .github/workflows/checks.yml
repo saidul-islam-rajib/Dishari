@@ -139,9 +139,9 @@ jobs:
           if-no-files-found: ignore
 
   images:
-    name: Container images
+    name: Container images and running system
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-dotnet@v5
@@ -155,3 +155,5 @@ jobs:
           node-version-file: web/admin/package.json
       - name: Build every image
         run: tools/images.sh
+      - name: Run the whole system and check its alerts
+        run: tools/check-deploy.sh
