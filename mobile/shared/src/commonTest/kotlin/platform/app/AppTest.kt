@@ -21,7 +21,7 @@ class AppTest : ScreenTest() {
             listOf(
                 "Account" to "Sign up or sign in to keep your trips and reports.",
                 "Settings" to "Change how the app looks and warns you.",
-                "Map" to "The road map comes here.",
+                "Map" to "Try again",
             ).forEach { (tab, help) ->
                 onNode(hasText(tab) and hasClickAction()).performClick().assertIsSelected()
                 onNodeWithText(help).assertIsDisplayed()

@@ -42,6 +42,7 @@ android {
         .toInt()
     versionName = app["version"] as String
     versionCode = providers.environmentVariable("BUILD_NUMBER").map(String::toInt).getOrElse(1)
+    manifestPlaceholders["googleMapsKey"] = providers.environmentVariable("GOOGLE_MAPS_ANDROID_KEY").getOrElse("")
     resValue("string", "app_name", branding["name"] as String)
     resValue("color", "icon_back", (theme["light"] as Map<*, *>)["main"] as String)
   }

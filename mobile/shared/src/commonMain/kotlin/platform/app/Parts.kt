@@ -22,6 +22,9 @@ import platform.app.location.Access
 import platform.app.location.LocationAccess
 import platform.app.looks.Theme
 import platform.app.looks.readTheme
+import platform.app.maps.MapAdapter
+import platform.app.maps.TEST_MAP
+import platform.app.maps.TestMap
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
@@ -35,10 +38,12 @@ class Device(
     val safeStorage: Storage,
     val random: RandomBytes,
     val location: LocationAccess,
+    maps: Map<String, MapAdapter> = emptyMap(),
     val files: AppFiles = BuiltInFiles,
 ) {
     val preferences: PreferenceStore = SavedPreferences(storage)
     val answers = Answers(storage)
+    val maps = maps + (TEST_MAP to TestMap)
 }
 
 class Parts(

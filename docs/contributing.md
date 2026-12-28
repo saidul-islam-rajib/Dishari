@@ -29,6 +29,21 @@ Docker must be running. One command builds every service from the files on disk,
 
 Each service reports the exact source it was built from at `/version`. If a service answers with older code, the run stops and says so. If the gateway port is busy, the run says which port to free.
 
+## Phone apps
+
+The apps are in [mobile](../mobile). Android needs JDK 21 and the Android SDK, and iPhone needs a Mac with Xcode 26 and XcodeGen.
+
+| Task | Command, in `mobile` |
+| --- | --- |
+| Tests, lint and format | `./gradlew checkFormat :androidApp:lintDebug :androidApp:testDebugUnitTest :shared:koverVerify` |
+| Put the Android app on a phone | `./gradlew :androidApp:installDebug` |
+| Let the Android phone reach the local server | `adb reverse tcp:8080 tcp:8080` |
+| Create the iPhone project | `iosApp/generate.sh` |
+
+`SERVER_ADDRESS` builds an app for another server, which must use https. `GOOGLE_MAPS_ANDROID_KEY` and `GOOGLE_MAPS_IOS_KEY` give the apps their Google Maps keys. Without a key, the apps show the test map. Never put a key in the repository.
+
+Everything the apps may ask the phone for is in [phone-access.json](../config/phone-access.json). A library that asks for more fails the check.
+
 ## Settings
 
 Each service lists its settings in [config/settings](../config/settings) with a type, a safe default, limits, an audience and texts. A setting that breaks its own limits stops the service from starting. After that, admins change the value on the dashboard, and the code reads it from there.

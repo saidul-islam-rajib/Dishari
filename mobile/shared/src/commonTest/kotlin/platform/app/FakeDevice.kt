@@ -19,6 +19,7 @@ import platform.app.connection.Server
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.location.LocationAccess
+import platform.app.maps.MapAdapter
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 
@@ -58,6 +59,7 @@ fun fakeDevice(
     safeStorage: Storage = MemoryStorage(),
     files: AppFiles = BuiltInFiles,
     location: LocationAccess = FakeLocation(),
+    maps: Map<String, MapAdapter> = emptyMap(),
     isNew: Boolean = false,
     answer: Answer = { json("{}") },
 ): Device {
@@ -74,6 +76,7 @@ fun fakeDevice(
         safeStorage,
         { ByteArray(it) { 7 } },
         location,
+        maps,
         files,
     )
 }

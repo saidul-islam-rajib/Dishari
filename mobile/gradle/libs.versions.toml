@@ -10,6 +10,7 @@ serialization = "1.13.0"
 ktor = "3.6.3"
 kover = "0.9.11"
 robolectric = "4.18.1"
+playServicesMaps = "20.1.0"
 ktlint = "1.8.0"
 junit = "4.13.2"
 compileSdk = "37"
@@ -37,6 +38,7 @@ ktor-content = { module = "io.ktor:ktor-client-content-negotiation", version.ref
 ktor-android = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-ios = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 ktor-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+play-services-maps = { module = "com.google.android.gms:play-services-maps", version.ref = "playServicesMaps" }
 ktlint = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 junit = { module = "junit:junit", version.ref = "junit" }

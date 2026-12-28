@@ -121,6 +121,7 @@ kotlin {
     androidMain.dependencies {
       implementation(libs.ktor.android)
       implementation(libs.activity.compose)
+      implementation(libs.play.services.maps)
     }
     iosMain.dependencies { implementation(libs.ktor.ios) }
     commonTest.dependencies {

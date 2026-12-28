@@ -4,6 +4,7 @@ import android.content.Context
 import io.ktor.client.engine.okhttp.OkHttp
 import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
+import platform.app.maps.GoogleMapAdapter
 import platform.app.storage.EncryptedStorage
 import platform.app.storage.FileStorage
 import platform.app.storage.PhoneKey
@@ -24,5 +25,6 @@ fun createAndroidDevice(
         safeStorage = EncryptedStorage(FileStorage(File(context.noBackupFilesDir, "safe")), readKey),
         random = { count -> ByteArray(count).also(random::nextBytes) },
         location = AndroidLocationAccess(context),
+        maps = mapOf("google" to GoogleMapAdapter(context)),
     )
 }

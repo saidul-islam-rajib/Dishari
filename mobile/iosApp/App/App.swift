@@ -12,7 +12,7 @@ struct MainApp: App {
 
 struct SharedScreen: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController()
+        MainViewControllerKt.MainViewController(maps: GoogleMapMaker())
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}

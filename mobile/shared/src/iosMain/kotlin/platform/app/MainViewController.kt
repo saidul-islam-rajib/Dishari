@@ -11,17 +11,19 @@ import platform.Security.kSecRandomDefault
 import platform.UIKit.UIViewController
 import platform.app.connection.PhoneSystem
 import platform.app.location.IosLocationAccess
+import platform.app.maps.IosMapAdapter
+import platform.app.maps.IosMapMaker
 import platform.app.storage.DefaultsStorage
 import platform.app.storage.KeychainStorage
 import platform.app.storage.Storage
 
 @Suppress("ktlint:standard:function-naming")
-fun MainViewController(): UIViewController {
-    val device = createIosDevice()
+fun MainViewController(maps: IosMapMaker): UIViewController {
+    val device = createIosDevice(maps)
     return ComposeUIViewController { App(device) }
 }
 
-fun createIosDevice(): Device =
+fun createIosDevice(maps: IosMapMaker): Device =
     Device(
         system = PhoneSystem.IPhone,
         engine = Darwin.create(),
@@ -29,6 +31,7 @@ fun createIosDevice(): Device =
         safeStorage = KeychainStorage().also { startCleanAfterInstall(DefaultsStorage(), it::clear) },
         random = ::readRandom,
         location = IosLocationAccess(),
+        maps = mapOf("google" to IosMapAdapter(maps)),
     )
 
 internal fun startCleanAfterInstall(

@@ -18,6 +18,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -30,6 +31,7 @@ import org.jetbrains.compose.resources.painterResource
 import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountPage
+import platform.app.maps.MapPage
 import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
@@ -53,6 +55,7 @@ fun Shell(
     language: String,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
+    val pages = rememberSaveableStateHolder()
     val texts = LocalTexts.current
 
     Scaffold(
@@ -69,38 +72,46 @@ fun Shell(
             }
         },
     ) { space ->
+        val settings by parts.settings.values.collectAsState()
         val isConnected by parts.server.isConnected.collectAsState()
 
-        Column(
-            Modifier
-                .fillMaxSize()
-                .padding(space)
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-        ) {
+        Column(Modifier.fillMaxSize().padding(space)) {
             if (!isConnected) {
                 Text(
                     texts.write("app.offline"),
                     Modifier
                         .fillMaxWidth()
-                        .background(MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.shapes.medium)
+                        .background(MaterialTheme.colorScheme.secondaryContainer)
                         .padding(16.dp)
                         .semantics { liveRegion = LiveRegionMode.Polite },
                     color = MaterialTheme.colorScheme.onSecondaryContainer,
                 )
             }
-            Text(
-                texts.write(tab.title),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineMedium,
-            )
-            Text(texts.write("${tab.title}_help"), Modifier.padding(vertical = 12.dp))
 
-            when (tab) {
-                Tab.Map -> Unit
-                Tab.Account -> AccountPage(parts, language)
-                Tab.Settings -> SettingsPage(device, parts, language)
+            pages.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    Tab.Map -> MapPage(device, settings, emptyList())
+                    Tab.Account -> Page(tab.title) { AccountPage(parts, language) }
+                    Tab.Settings -> Page(tab.title) { SettingsPage(device, parts, language) }
+                }
             }
         }
     }
+}
+
+@Composable
+private fun Page(
+    title: String,
+    content: @Composable () -> Unit,
+) = Column(
+    Modifier
+        .fillMaxSize()
+        .verticalScroll(rememberScrollState())
+        .padding(24.dp),
+) {
+    val texts = LocalTexts.current
+
+    Text(texts.write(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
+    Text(texts.write("${title}_help"), Modifier.padding(vertical = 12.dp))
+    content()
 }
