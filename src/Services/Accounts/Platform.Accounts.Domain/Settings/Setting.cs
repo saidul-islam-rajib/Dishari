@@ -98,6 +98,6 @@ public sealed class Setting : AggregateRoot<SettingId>
     {
         Version++;
         ChangedAt = stamp.At;
-        Raise(new SettingChanged(stamp.Id, stamp.At, this));
+        Raise(new SettingChanged(this, Version, Value, stamp));
     }
 }

@@ -16,3 +16,13 @@ internal sealed class SettingMapping : IEntityTypeConfiguration<Setting>
         builder.Property(setting => setting.Texts).HasJson();
     }
 }
+
+internal sealed class SettingChangeMapping : IEntityTypeConfiguration<SettingChange>
+{
+    public void Configure(EntityTypeBuilder<SettingChange> builder)
+    {
+        builder.HasIndex(change => new { change.SettingId, change.Version }).IsUnique();
+        builder.HasOne<Setting>().WithMany().HasForeignKey(change => change.SettingId);
+        builder.Property(change => change.Reason).HasMaxLength(ChangeStamp.MaximumReasonLength);
+    }
+}

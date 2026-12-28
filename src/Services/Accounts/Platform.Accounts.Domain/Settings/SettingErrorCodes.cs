@@ -14,5 +14,6 @@ public static class SettingErrorCodes
     public const string TooLarge = "settings.too_large";
     public const string TooLong = "settings.too_long";
     public const string Unchanged = "settings.unchanged";
+    public const string NothingToUndo = "settings.nothing_to_undo";
     public const string OwnedByAnotherService = "settings.owned_by_another_service";
 }

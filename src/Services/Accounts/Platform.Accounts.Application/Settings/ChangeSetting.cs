@@ -1,6 +1,5 @@
 using FluentValidation;
 using Platform.Accounts.Application.Access;
-using Platform.Accounts.Domain.Settings;
 using Platform.Application;
 using Platform.Domain;
 
@@ -13,13 +12,7 @@ public sealed record ChangeSetting(string Key, string? Value, int Version, strin
 
 public sealed class ChangeSettingValidator : AbstractValidator<ChangeSetting>
 {
-    public ChangeSettingValidator()
-    {
-        RuleFor(request => request.Reason).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
-        RuleFor(request => request.Reason)
-            .MaximumLength(ChangeStamp.MaximumReasonLength)
-            .WithErrorCode(RequestErrorCodes.TooLong);
-    }
+    public ChangeSettingValidator() => RuleFor(request => request.Reason).IsReason();
 }
 
 public sealed class ChangeSettingHandler(ISettingStore settings, ChangeStamps stamps)
@@ -28,17 +21,14 @@ public sealed class ChangeSettingHandler(ISettingStore settings, ChangeStamps st
     public async Task<Result<SettingView>> HandleAsync(ChangeSetting request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        var found = await settings.FindForChangeAsync(request.Key, request.Version, cancellationToken);
 
-        if (await settings.FindAsync(request.Key, cancellationToken) is not { } setting)
+        if (!found.Succeeded)
         {
-            return new Error(SettingErrorCodes.Unknown, ErrorKind.NotFound, "key");
+            return Result.Failure<SettingView>(found.Errors);
         }
 
-        if (setting.Version != request.Version)
-        {
-            return new Error(RequestErrorCodes.ChangedMeanwhile, ErrorKind.Conflict);
-        }
-
+        var setting = found.Value;
         var changed = setting.Change(request.Value, stamps.Next(request.Reason));
         return changed.Succeeded ? SettingView.From(setting) : Result.Failure<SettingView>(changed.Errors);
     }

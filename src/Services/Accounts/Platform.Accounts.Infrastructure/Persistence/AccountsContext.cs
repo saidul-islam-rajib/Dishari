@@ -8,4 +8,6 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     : ServiceContext(options, typeof(Setting).Assembly, typeof(AccountsContext).Assembly)
 {
     public DbSet<Setting> Settings => Set<Setting>();
+
+    public DbSet<SettingChange> SettingChanges => Set<SettingChange>();
 }

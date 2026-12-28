@@ -21,5 +21,6 @@
   "settings.too_large": "Enter {maximum} or less.",
   "settings.too_long": "Use at most {maximum} characters.",
   "settings.unchanged": "This is already the value.",
-  "settings.owned_by_another_service": "Another service already uses this setting name."
+  "settings.owned_by_another_service": "Another service already uses this setting name.",
+  "settings.nothing_to_undo": "There is no earlier value to go back to."
 }
