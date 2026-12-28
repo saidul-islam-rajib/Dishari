@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Sockets;
 using System.Reflection;
 using Platform.Deploy.Checks;
+using Platform.Testing;
 
 [assembly: AssemblyFixture(typeof(DeployedPlatform))]
 
@@ -49,6 +50,10 @@ public sealed class DeployedPlatform : IAsyncLifetime
             });
         await File.WriteAllTextAsync(_secrets, created);
         await ComposeAsync("up", "--detach", "--wait", "--wait-timeout", StartLimitSeconds);
+        using var client = new HttpClient();
+        (await Eventually.IsTrueAsync(
+            () => AnswersAsync(client),
+            CancellationToken.None)).ShouldBeTrue();
     }
 
     public async ValueTask DisposeAsync()
@@ -62,11 +67,27 @@ public sealed class DeployedPlatform : IAsyncLifetime
         }
     }
 
+    internal Task<Finished> TryComposeAsync(params string[] arguments) =>
+        Shell.TryRunAsync(Path.Combine(Root, "deploy", "platform.sh"), [_secrets, .. arguments], _environment);
+
     public Task<string> ComposeAsync(params string[] arguments) =>
         Shell.RunAsync(Path.Combine(Root, "deploy", "platform.sh"), [_secrets, .. arguments], _environment);
 
     public async Task<string> AskMetricsAsync(string query) => await ComposeAsync(
         "exec", "--no-TTY", "metrics", "promtool", "query", "instant", "http://localhost:9090", query);
+
+    private async Task<bool> AnswersAsync(HttpClient client)
+    {
+        try
+        {
+            using var answer = await client.GetAsync(new Uri(Gateway, "/api/accounts/settings"));
+            return answer.IsSuccessStatusCode;
+        }
+        catch (HttpRequestException)
+        {
+            return false;
+        }
+    }
 
     private static int FindFreePort()
     {

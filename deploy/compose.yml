@@ -104,6 +104,30 @@ services:
       accounts:
         condition: service_started
 
+  backup:
+    <<: *service
+    image: ${IMAGE_database}
+    init: true
+    entrypoint: ["/opt/backup/run.sh"]
+    environment:
+      PGHOST: database
+      PGUSER: platform
+      PGPASSWORD: ${DATABASE_PASSWORD}
+      BACKUP_KEY: ${BACKUP_KEY}
+      BACKUP_DATABASES: accounts
+      BACKUP_TIME: ${BACKUP_TIME:-19:30}
+      BACKUP_DAYS: ${BACKUP_DAYS:-30}
+    volumes:
+      - ./backup:/opt/backup:ro
+      - ${BACKUP_FOLDER:-backups}:/backups
+    depends_on:
+      database:
+        condition: service_healthy
+
+  reports:
+    <<: *service
+    image: ${IMAGE_reports}
+
   telemetry:
     <<: *service
     image: ${IMAGE_telemetry}
@@ -163,6 +187,7 @@ secrets:
 
 volumes:
   database:
+  backups:
   kafka:
   metrics:
   alerts:

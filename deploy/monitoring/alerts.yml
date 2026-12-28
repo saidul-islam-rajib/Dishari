@@ -15,6 +15,29 @@ groups:
           severity: urgent
         annotations:
           summary: "The check {{ $labels.job }} of {{ $labels.instance }} gives no answer, so a stop could go unseen."
+  - name: backup
+    rules:
+      - alert: BackupFailing
+        expr: backup_failing == 1
+        for: 5m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "The backup of {{ $labels.database }} fails."
+      - alert: BackupMissing
+        expr: time() - backup_last_success_timestamp_seconds > 26 * 3600
+        for: 5m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "There is no backup of {{ $labels.database }} from the last day."
+      - alert: BackupUnknown
+        expr: absent(backup_last_success_timestamp_seconds)
+        for: 1h
+        labels:
+          severity: urgent
+        annotations:
+          summary: "The backup doesn't report its state."
   - name: working
     rules:
       - alert: ManyFailures

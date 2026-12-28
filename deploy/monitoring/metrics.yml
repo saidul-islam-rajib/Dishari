@@ -12,6 +12,10 @@ scrape_configs:
     honor_labels: true
     static_configs:
       - targets: [telemetry:9464]
+  - job_name: reports
+    honor_labels: true
+    static_configs:
+      - targets: [reports:9091]
   - job_name: ready
     metrics_path: /probe
     params:

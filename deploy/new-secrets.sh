@@ -12,6 +12,7 @@ ALERT_ADDRESS=${ALERT_ADDRESS:?Set the address that receives alerts}
 DATABASE_PASSWORD=$(create_password)
 REDIS_PASSWORD=$(create_password)
 CHARTS_PASSWORD=$(create_password)
+BACKUP_KEY=$(create_key)
 PERSONAL_DATA_KEY=$(create_key)
 PERSONAL_DATA_INDEX_KEY=$(create_key)
 TOKEN_SIGNING_KEY=$(openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -outform DER | openssl pkcs8 -topk8 -nocrypt -inform DER -outform DER | openssl base64 -A)
