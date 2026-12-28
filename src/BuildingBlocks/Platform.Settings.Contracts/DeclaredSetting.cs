@@ -26,4 +26,5 @@ public sealed record DeclaredSetting(
     decimal? Minimum = null,
     decimal? Maximum = null,
     int? MaximumLength = null,
-    IReadOnlyList<string>? Choices = null);
+    IReadOnlyList<string>? Choices = null,
+    bool MayBeEmpty = false);

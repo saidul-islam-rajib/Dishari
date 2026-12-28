@@ -1,0 +1,7 @@
+{
+  "google": {
+    "script": "https://maps.googleapis.com/maps/api/js",
+    "version": "quarterly",
+    "answerWithinSeconds": 15
+  }
+}

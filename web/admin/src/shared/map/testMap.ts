@@ -1,0 +1,57 @@
+import type { MapAdapter, MapPoint } from "./adapter.ts";
+
+const namespace = "http://www.w3.org/2000/svg";
+const size = 100;
+const lines = 10;
+const pointRadius = 1.5;
+const wholeWorld = 360;
+
+function draw(name: string, values: Record<string, string | number>) {
+  const shape = document.createElementNS(namespace, name);
+
+  for (const [key, value] of Object.entries(values)) {
+    shape.setAttribute(key, String(value));
+  }
+
+  return shape;
+}
+
+export const showTestMap: MapAdapter = async ({ element, latitude, longitude, zoom, title }) => {
+  const picture = draw("svg", {
+    viewBox: `0 0 ${size} ${size}`,
+    role: "img",
+    "aria-label": title,
+    class: "test-map",
+  });
+  const layer = draw("g", { class: "points" });
+
+  for (let line = 1; line < lines; line += 1) {
+    const at = (line * size) / lines;
+    picture.append(
+      draw("line", { x1: at, x2: at, y1: 0, y2: size }),
+      draw("line", { x1: 0, x2: size, y1: at, y2: at }),
+    );
+  }
+
+  const degrees = wholeWorld / 2 ** (zoom - 1);
+  const place = (point: MapPoint) => ({
+    cx: size / 2 + ((point.longitude - longitude) / degrees) * size,
+    cy: size / 2 - ((point.latitude - latitude) / degrees) * size,
+  });
+  picture.append(layer);
+  element.append(picture);
+
+  return {
+    showPoints: (points) =>
+      layer.replaceChildren(
+        ...points.map((point) => {
+          const circle = draw("circle", { ...place(point), r: pointRadius });
+          const name = draw("title", {});
+          name.textContent = point.title;
+          circle.append(name);
+          return circle;
+        }),
+      ),
+    remove: () => picture.remove(),
+  };
+};

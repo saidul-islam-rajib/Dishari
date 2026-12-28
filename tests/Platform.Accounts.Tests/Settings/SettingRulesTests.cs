@@ -59,6 +59,21 @@ public sealed class SettingRulesTests
         _text.Check(value).Errors.Select(error => error.Code).ShouldBe(code is null ? [] : [code]);
 
     [Theory]
+    [InlineData("", "")]
+    [InlineData(null, "")]
+    [InlineData("12345", "12345")]
+    [InlineData("   ", null)]
+    [InlineData("123456", null)]
+    public void A_text_can_be_left_empty_only_when_that_is_allowed(string? value, string? stored)
+    {
+        var result = new SettingRules(SettingKind.Text, MaximumLength: 5, MayBeEmpty: true).Check(value);
+
+        result.Succeeded.ShouldBe(stored is not null);
+        (result.Succeeded ? result.Value : null).ShouldBe(stored);
+        new SettingRules(SettingKind.Text, MaximumLength: 5, MayBeEmpty: true).ShouldNotBe(_text);
+    }
+
+    [Theory]
     [InlineData("voice", true)]
     [InlineData("Voice", false)]
     [InlineData("smell", false)]

@@ -256,5 +256,16 @@
   "audit.memberships.approve": "Approved a user type",
   "audit.memberships.refuse": "Refused a user type",
   "audit.recoveries.approve": "Moved an account to a new number",
-  "audit.recoveries.decline": "Refused to move an account"
+  "audit.recoveries.decline": "Refused to move an account",
+  "permission.map.view": "See the map",
+  "dashboard.map": "Map",
+  "dashboard.map_help": "See the roads and what is reported on them.",
+  "dashboard.map_empty": "There is nothing on the map yet.",
+  "dashboard.map_no_key": "Google Maps has no key yet, so the test map is shown. Add the key in the settings.",
+  "dashboard.map_wrong_key": "Google refused the map key, so the test map is shown. Check the key in the settings.",
+  "dashboard.map_unreachable": "The map company doesn't answer, so the test map is shown.",
+  "dashboard.map_reload": "Load this page again to use the new map key.",
+  "dashboard.map_unknown": "This map company isn't built in yet, so the test map is shown.",
+  "dashboard.test_map": "Test map around {latitude}, {longitude}",
+  "dashboard.place": "Place"
 }

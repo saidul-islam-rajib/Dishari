@@ -29,6 +29,8 @@ One written choice for every tool (REQ-133). Each tool sits behind a boundary, s
 
 The browser keeps the long sign-in token in a cookie that page code can't read, and the short one only in memory. A strict content policy is sent with every page.
 
+The map is chosen by the `maps.provider` setting. Google is first and gets its key from the settings, not from the code. A test map is shown whenever the key is missing or wrong, or the map company doesn't answer. The content policy for Google follows [its guide](https://developers.google.com/maps/documentation/javascript/content-security-policy) without `unsafe-eval`, and must be tried with the real key before launch.
+
 ## Phone apps
 
 | Need | Choice | Why | How it is replaced |

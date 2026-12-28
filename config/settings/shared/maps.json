@@ -1,0 +1,74 @@
+[
+  {
+    "key": "maps.provider",
+    "kind": "Choice",
+    "default": "google",
+    "choices": [
+      "google",
+      "test"
+    ],
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Map company",
+        "help": "The company whose map is shown in the dashboard and the apps. The test map needs no company and no internet."
+      }
+    }
+  },
+  {
+    "key": "maps.google_browser_key",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 200,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Google Maps key for the dashboard",
+        "help": "Browsers can read this key, so limit it to the address of the dashboard in the Google Cloud console."
+      }
+    }
+  },
+  {
+    "key": "maps.start_latitude",
+    "kind": "Number",
+    "default": "23.8103",
+    "minimum": -85,
+    "maximum": 85,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Latitude of the first view",
+        "help": "The middle of the map when it opens."
+      }
+    }
+  },
+  {
+    "key": "maps.start_longitude",
+    "kind": "Number",
+    "default": "90.4125",
+    "minimum": -180,
+    "maximum": 180,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longitude of the first view",
+        "help": "The middle of the map when it opens."
+      }
+    }
+  },
+  {
+    "key": "maps.start_zoom",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Zoom of the first view",
+        "help": "A larger number is closer to the road."
+      }
+    }
+  }
+]

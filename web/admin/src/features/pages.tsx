@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AuditPage } from "@/features/audit/AuditPage.tsx";
+import { MapPage } from "@/features/map/MapPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
@@ -17,6 +18,13 @@ export interface MenuPage {
 }
 
 export const menuPages: MenuPage[] = [
+  {
+    path: "/map",
+    title: "dashboard.map",
+    help: "dashboard.map_help",
+    permission: "map.view",
+    content: <MapPage />,
+  },
   {
     path: "/memberships",
     title: "dashboard.memberships",

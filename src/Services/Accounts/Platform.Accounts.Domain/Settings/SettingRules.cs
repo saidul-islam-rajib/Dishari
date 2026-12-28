@@ -8,7 +8,8 @@ public sealed record SettingRules(
     decimal? Minimum = null,
     decimal? Maximum = null,
     int? MaximumLength = null,
-    IReadOnlyList<string>? Choices = null)
+    IReadOnlyList<string>? Choices = null,
+    bool MayBeEmpty = false)
 {
     private const string ValueField = "value";
     private const NumberStyles NumberFormat = NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
@@ -17,6 +18,7 @@ public sealed record SettingRules(
 
     public Result<string> Check(string? value) => (Kind, value) switch
     {
+        (SettingKind.Text, null or "") when MayBeEmpty => string.Empty,
         (_, null or "") => Refuse(SettingErrorCodes.Empty),
         (SettingKind.Switch, _) => CheckSwitch(value),
         (SettingKind.WholeNumber or SettingKind.Number, _) => CheckNumber(value),
@@ -26,10 +28,11 @@ public sealed record SettingRules(
 
     public bool Equals(SettingRules? other) =>
         other is not null
-        && (Kind, Minimum, Maximum, MaximumLength) == (other.Kind, other.Minimum, other.Maximum, other.MaximumLength)
+        && (Kind, Minimum, Maximum, MaximumLength, MayBeEmpty)
+            == (other.Kind, other.Minimum, other.Maximum, other.MaximumLength, other.MayBeEmpty)
         && (Choices ?? []).SequenceEqual(other.Choices ?? []);
 
-    public override int GetHashCode() => HashCode.Combine(Kind, Minimum, Maximum, MaximumLength, Choices?.Count);
+    public override int GetHashCode() => HashCode.Combine(Kind, Minimum, Maximum, MaximumLength, MayBeEmpty, Choices?.Count);
 
     internal bool AreComplete() => Kind switch
     {

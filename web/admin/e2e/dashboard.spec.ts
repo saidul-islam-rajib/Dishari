@@ -99,6 +99,22 @@ test("a setting is changed and undone", async () => {
   await expect(card.getByText("6", { exact: true })).toBeVisible();
 });
 
+test("the map follows the setting without new code", async () => {
+  await page.getByRole("navigation").getByRole("link", { name: "Map" }).click();
+  await expect(page.getByText(/Google Maps has no key yet/)).toBeVisible();
+  await expect(page.getByRole("img", { name: /Test map/ })).toBeVisible();
+
+  await page.getByRole("navigation").getByRole("link", { name: "Settings" }).click();
+  await page.getByRole("button", { name: "Change Map company" }).click();
+  await page.getByLabel("Value").selectOption("test");
+  await page.getByLabel("Reason").fill("No key yet");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await page.goto("/map");
+  await expect(page.getByRole("img", { name: /Test map/ })).toBeVisible();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 test("the record of actions is read by keyboard alone, with the largest text on a small screen", async () => {
   const reach = async (name: string) => {
     for (let presses = 0; presses < 60; presses += 1) {
@@ -132,7 +148,16 @@ test("the record of actions is read by keyboard alone, with the largest text on 
   await expect(page.getByRole("button", { name: "Stop showing only First Owner" })).toBeVisible();
   await expectAccessible(page);
 
-  for (const path of ["/", "/staff", "/roles", "/settings", "/audit", "/memberships", "/recoveries"]) {
+  for (const path of [
+    "/",
+    "/map",
+    "/staff",
+    "/roles",
+    "/settings",
+    "/audit",
+    "/memberships",
+    "/recoveries",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.getByText("Loading")).toHaveCount(0);
