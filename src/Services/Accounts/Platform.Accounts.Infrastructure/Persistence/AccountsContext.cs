@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Domain.Accounts;
+using Platform.Accounts.Domain.Agreements;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Memberships;
 using Platform.Accounts.Domain.Phones;
@@ -35,6 +36,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Role> Roles => Set<Role>();
 
     public DbSet<RoleGrant> RoleGrants => Set<RoleGrant>();
+
+    public DbSet<AgreementAnswer> AgreementAnswers => Set<AgreementAnswer>();
 
     public DbSet<Membership> Memberships => Set<Membership>();
 

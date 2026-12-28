@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Application.Phones;
@@ -29,6 +30,7 @@ public static class AccountsApplication
         services.AddScoped<StaffInviter>();
         services.AddScoped<StaffFinder>();
         services.AddScoped<InvitationFinder>();
+        services.AddScoped<AgreementCheck>();
         services.AddScoped<OpenTypes>();
         services.AddScoped<OwnTypeReader>();
         services.AddScoped<RoleDetails>();

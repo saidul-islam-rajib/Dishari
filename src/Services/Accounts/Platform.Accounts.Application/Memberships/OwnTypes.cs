@@ -1,3 +1,4 @@
+using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Memberships;
@@ -54,6 +55,7 @@ public sealed record AskForType(string? Type) : ICommand<Unit>
 
 public sealed class AskForTypeHandler(
     OpenTypes types,
+    AgreementCheck agreements,
     IMembershipStore memberships,
     ICurrentUser user,
     IIdentifierSource identifiers,
@@ -75,6 +77,12 @@ public sealed class AskForTypeHandler(
         }
 
         var accountId = new AccountId(user.AccountId!.Value);
+        var agreed = await agreements.CheckAsync(accountId, type.Value.Key, cancellationToken);
+
+        if (!agreed.Succeeded)
+        {
+            return agreed;
+        }
 
         if (await memberships.FindAsync(accountId, type.Value.Key, cancellationToken) is { } known)
         {
@@ -94,6 +102,7 @@ public sealed record SwitchType(string? Type) : ICommand<Unit>
 
 public sealed class SwitchTypeHandler(
     OpenTypes types,
+    AgreementCheck agreements,
     IMembershipStore memberships,
     ISessionStore sessions,
     ICurrentUser user) : IRequestHandler<SwitchType, Unit>
@@ -108,11 +117,19 @@ public sealed class SwitchTypeHandler(
             return Result.Failure<Unit>(type.Errors);
         }
 
-        var held = await memberships.ListAsync(new AccountId(user.AccountId!.Value), cancellationToken);
+        var accountId = new AccountId(user.AccountId!.Value);
+        var held = await memberships.ListAsync(accountId, cancellationToken);
 
         if (!OpenTypes.IsAllowed(type.Value, held))
         {
             return new Error(MembershipErrorCodes.NotApproved, ErrorKind.Forbidden, "type");
+        }
+
+        var agreed = await agreements.CheckAsync(accountId, type.Value.Key, cancellationToken);
+
+        if (!agreed.Succeeded)
+        {
+            return agreed;
         }
 
         var session = await sessions.FindAsync(new SessionId(user.SessionId!.Value), cancellationToken);

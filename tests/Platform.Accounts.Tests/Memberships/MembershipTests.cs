@@ -23,7 +23,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     [Fact]
     public async Task One_person_is_passenger_and_rider_without_a_second_account()
     {
-        var jamal = await app.SignUpAsync();
+        var jamal = await app.SignUpAsync().AcceptAllAsync();
         (await ReadAsync(jamal)).ShouldBe(
         [
             new OwnType(Passenger, Allowed: true, Current: true, null, null),
@@ -44,7 +44,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     [Fact]
     public async Task A_type_removed_while_in_use_falls_back_at_once()
     {
-        var rider = await app.SignUpAsync();
+        var rider = await app.SignUpAsync().AcceptAllAsync();
         await AskAsync(rider, Rider);
         await DecideAsync(rider, approve: true);
         await SwitchAsync(rider, Rider);
@@ -64,7 +64,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     [Fact]
     public async Task A_refusal_shows_its_reason_and_can_be_asked_again()
     {
-        var person = await app.SignUpAsync();
+        var person = await app.SignUpAsync().AcceptAllAsync();
         await AskAsync(person, Rider);
         (await (await AskAsync(person, Rider)).ReadCodesAsync()).ShouldBe([MembershipErrorCodes.AlreadyAsked]);
 
@@ -80,7 +80,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     [Fact]
     public async Task A_decision_is_made_once_by_someone_else()
     {
-        var owner = await app.SignUpOwnerAsync();
+        var owner = await app.SignUpOwnerAsync().AcceptAllAsync();
         await AskAsync(owner, Rider);
         var own = await FindAsync(owner.Account);
 
@@ -105,7 +105,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     [InlineData("restaurant")]
     public async Task A_type_that_is_not_open_is_refused(string? type)
     {
-        var person = await app.SignUpAsync();
+        var person = await app.SignUpAsync().AcceptAllAsync();
 
         (await (await AskAsync(person, type)).ReadCodesAsync()).ShouldBe([MembershipErrorCodes.UnknownType]);
         (await (await SwitchAsync(person, type)).ReadCodesAsync()).ShouldBe([MembershipErrorCodes.UnknownType]);
@@ -114,7 +114,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     [Fact]
     public async Task Passenger_needs_no_request()
     {
-        var person = await app.SignUpAsync();
+        var person = await app.SignUpAsync().AcceptAllAsync();
 
         (await (await AskAsync(person, Passenger)).ReadCodesAsync()).ShouldBe([MembershipErrorCodes.AlreadyAsked]);
     }
@@ -123,7 +123,7 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     public async Task Open_types_are_a_setting_and_passenger_always_stays()
     {
         await using var own = new AccountsApp(containers);
-        var person = await own.SignUpAsync();
+        var person = await own.SignUpAsync().AcceptAllAsync();
 
         await own.ChangeSettingAsync(AccountSettings.OpenTypes, "courier");
 
@@ -134,8 +134,8 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
     public async Task Waiting_people_are_listed_in_pages()
     {
         await using var own = new AccountsApp(containers);
-        var first = await own.SignUpAsync();
-        var second = await own.SignUpAsync();
+        var first = await own.SignUpAsync().AcceptAllAsync();
+        var second = await own.SignUpAsync().AcceptAllAsync();
         await AskAsync(first, Rider);
         await AskAsync(second, Rider);
         using var admin = own.SignIn(Permissions.DecideMemberships);

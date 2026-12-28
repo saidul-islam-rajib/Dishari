@@ -1,6 +1,7 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Roles;
@@ -48,6 +49,20 @@ internal static class People
     }
 
     public static async Task<Person> HireAsync(this AccountsApp app) => await app.JoinAsync(await app.SignUpAsync());
+
+    public static async Task<Person> AcceptAllAsync(this Task<Person> signUp)
+    {
+        var person = await signUp;
+        var agreements = await (await person.Client.GetAsync("/agreements", Token)).ReadAsync<AgreementView[]>();
+        GivenAnswer[] answers =
+        [
+            .. agreements.Select(agreement => new GivenAnswer(
+                Guid.CreateVersion7(), agreement.Key, agreement.Version, Accepted: true, "en", DateTimeOffset.UtcNow)),
+        ];
+        (await person.Client.SendAsync(HttpMethod.Post, "/account/agreements", new GiveAnswers(answers)))
+            .EnsureSuccessStatusCode();
+        return person;
+    }
 
     public static async Task<Person> JoinAsync(this AccountsApp app, Person person)
     {

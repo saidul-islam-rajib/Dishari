@@ -13,6 +13,8 @@
     <ProjectReference Include="../../../BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
     <EmbeddedResource Include="$(RepositoryRoot)config/branding.json" LogicalName="branding.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/user-types.json" LogicalName="user-types.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/agreements/agreements.json" LogicalName="agreements.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/agreements/**/*.md" LogicalName="agreements/%(RecursiveDir)%(Filename).md" />
     <EmbeddedResource Include="$(RepositoryRoot)config/languages/*.json" LogicalName="languages.%(Filename).json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/accounts.json" LogicalName="settings.json" />
   </ItemGroup>

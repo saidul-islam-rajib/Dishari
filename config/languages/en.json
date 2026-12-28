@@ -96,5 +96,8 @@
   "user_type.rider": "Rider",
   "user_type.courier": "Courier",
   "user_type.restaurant": "Restaurant",
-  "user_type.shop": "Shop"
+  "user_type.shop": "Shop",
+  "agreements.unknown": "This text doesn't exist.",
+  "agreements.unknown_version": "This version of the text doesn't exist.",
+  "agreements.needed": "Read and accept the rules first."
 }
