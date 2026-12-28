@@ -50,8 +50,8 @@ Dishari lowers risk but can't prevent every crash. Silence never means that the 
 
 ## Credit
 
-Dishari is a project by [Team Sober](https://team-sober.com/).
+Dishari is a project by [Team Sober](https://team-sober.com/), which owns it and is responsible for it.
 
 ## Licence
 
-[MIT](LICENSE)
+[MIT](LICENSE), copyright 2026 Team Sober
