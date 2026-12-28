@@ -1,20 +1,20 @@
 # Planning
 
-**Current phase: requirements.** The build order and the exit checks below are proposals. They need the owner's approval, and no dates are set.
+**Current phase: development, [step 1](foundation.md).** The owner approved the start on 29 December 2026 and asked for the recommended option to be used wherever something is unclear. No dates are set.
 
 ## Phases
 
 | Phase | What happens | Ends when |
 | --- | --- | --- |
-| 1. Requirements (now) | Collect and agree on everything the app must do. | The owner says the list is final. |
+| 1. Requirements | Collect and agree on everything the app must do. | The owner says the list is final. |
 | 2. Planning | Choose the tools, build order, dates, tests and costs. | The owner approves the plan. |
-| 3. Development | Build and test in small steps, first with test data and slow, safe rides. | Every check for the launch scope passes. |
+| 3. Development (now) | Build and test in small steps, first with test data and slow, safe rides. | Every check for the launch scope passes. |
 | 4. Launch | Legal checks, a small group of riders, then more people. | The owner approves the public launch. |
 | 5. Real road data and improvement | Collect more, improve the model and fix live problems. | Ongoing. |
 
-Each phase waits for the owner's clear yes.
+The owner is asked again only for something that can't be done without them, such as an account, a key, a payment or the public launch.
 
-## Proposed build order
+## Build order
 
 Road warnings come first because they are the main safety goal, and rides need the same map, accounts and dashboard.
 
@@ -36,7 +36,7 @@ Two rules apply to every step:
 - Safety, privacy and security checks are part of the step. They are not left to the end.
 - Work that needs outside approval, such as map terms, licences and payment partners, is checked early so that it doesn't block a finished step.
 
-## Checks before development starts
+## Checks before launch
 
 - [ ] The owner says that the requirements are final.
 - [ ] The open decisions below are answered.
@@ -45,7 +45,8 @@ Two rules apply to every step:
 - [ ] The ride-sharing rules are checked again with BRTA, because they were under review in December 2026 (REQ-209).
 - [ ] The law on automatic warnings and earphones is checked (REQ-123).
 - [ ] The expected number of users, trips and requests is set (REQ-342).
-- [ ] The build order and dates are approved.
+- [x] The build order is approved.
+- [ ] The launch date is approved.
 
 ## Open decisions
 
@@ -64,13 +65,12 @@ Two rules apply to every step:
 | 9 | What must be ready first, and by when? | No date is set. |
 | 10 | Which app opens first, Android or iPhone? | Android is built first. |
 
-### For planning
+### For later steps
+
+The app language, dashboard tools and database are chosen in [Technology](technology.md).
 
 | Topic | What decides it |
 | --- | --- |
-| Language of the phone apps, and whether they share code | Reliable background GPS and sound on both Android and iPhone, and battery use |
-| Dashboard tools | Map editing, speed of building, and fit with ASP.NET Core |
-| Database | Fast search by location, reliable payment records and cost |
 | Pothole model | Score on our hidden roads, speed and licence |
 | Hosting and storage | Cost, privacy law, and video size |
 | Payment company | Licence, bKash and card support, refunds and payouts |

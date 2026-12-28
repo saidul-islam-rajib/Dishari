@@ -2,7 +2,7 @@
 
 Dishari (দিশারী, "the one who shows the way") is a safety-first ride-sharing platform for Bangladesh. It combines bike and car rides with real-time pothole and road-hazard warnings, using computer vision, rider reports and live maps to make every trip safer, more comfortable and more trustworthy.
 
-> **Status: requirements and planning.** There is no application code in this repository yet. Development starts only when the project owner approves it.
+> **Status: development of step 1, the foundation.** The owner approved the start on 29 December 2026. Follow the tasks in [Step 1: foundation](docs/foundation.md).
 
 ## Why it exists
 
@@ -26,13 +26,15 @@ Food, parcels, an online shop and similar services are out of scope for now. The
 
 | Part | Choice |
 | --- | --- |
-| Phone apps | Android and iPhone. Android is built first until the owner decides which one opens first |
-| Main server | ASP.NET Core Web API |
+| Phone apps | Kotlin Multiplatform with Compose Multiplatform, for Android and iPhone. Android is built first until the owner decides which one opens first |
+| Main server | ASP.NET Core Web API on .NET 10 |
+| Dashboard | React with TypeScript |
+| Data | PostgreSQL with PostGIS for each service, and Redis |
 | Pothole model | Python |
 | Structure | Microservices, with Kafka for messages between them |
 | Map | Google Maps by default. OpenStreetMap comes later, chosen by a setting |
 
-The language of the phone apps, the dashboard tools, the database and the final pothole model are not chosen yet. See [open decisions](docs/planning.md#open-decisions).
+Every choice, its reason and its replacement path are in [Technology](docs/technology.md). Hosting, the payment company and the final pothole model are still open. See [open decisions](docs/planning.md#open-decisions).
 
 ## Documents
 
@@ -41,7 +43,9 @@ The language of the phone apps, the dashboard tools, the database and the final 
 | [Motive and problems](docs/vision.md) | Why we build this, who it is for, the problems it solves and its limits |
 | [Approach](docs/approach.md) | How warnings work, how holes are found and checked, and how we use mathematics |
 | [Architecture](docs/architecture.md) | The services, how data moves, and what is decided or proposed |
-| [Planning](docs/planning.md) | Phases, proposed build order, risks and open decisions |
+| [Technology](docs/technology.md) | Every chosen tool, why it was chosen and how it can be replaced |
+| [Planning](docs/planning.md) | Phases, build order, risks and open decisions |
+| [Step 1: foundation](docs/foundation.md) | The 40 tasks, the solution structure and the exit check |
 | [Requirements](docs/requirements/README.md) | Every published requirement with a story, a check and a status |
 
 ## Safety notice

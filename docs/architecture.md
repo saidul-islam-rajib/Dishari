@@ -1,6 +1,6 @@
 # Architecture
 
-This page is a first plan, not a final design. **Decided** means the owner chose it. **Proposed** means it still needs approval in planning.
+This page describes the whole system. The tools are in [Technology](technology.md), and the first part being built is in [Step 1: foundation](foundation.md).
 
 ## Decided
 
@@ -15,7 +15,7 @@ This page is a first plan, not a final design. **Decided** means the owner chose
 | Hole data | In our own database, on our own map only | REQ-432 |
 | Offline | Warnings for saved holes work without internet | REQ-092, 093 |
 
-## Proposed services
+## Services
 
 Start with four services. Split them further only when there is a clear need.
 
@@ -78,4 +78,4 @@ sequenceDiagram
 
 ## Not chosen yet
 
-The language of the phone apps, the dashboard tools, the database, hosting, storage, the payment company and the final pothole model. See [open decisions](planning.md#open-decisions).
+Hosting, the payment company and the final pothole model. See [open decisions](planning.md#open-decisions).
