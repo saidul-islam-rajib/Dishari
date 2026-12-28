@@ -26,6 +26,7 @@ dotnet_diagnostic.IDE0005.severity = none
 dotnet_diagnostic.IDE0055.severity = warning
 dotnet_diagnostic.IDE0161.severity = warning
 dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1711.severity = none
 dotnet_naming_rule.constants.symbols = constants
 dotnet_naming_rule.constants.style = pascal
 dotnet_naming_rule.constants.severity = warning
@@ -43,5 +44,6 @@ dotnet_naming_style.underscore_camel.capitalization = camel_case
 
 [tests/**.cs]
 dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1859.severity = none
 dotnet_diagnostic.CA2007.severity = none
 dotnet_diagnostic.CA1515.severity = none

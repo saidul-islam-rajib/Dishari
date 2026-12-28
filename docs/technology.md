@@ -8,7 +8,7 @@ One written choice for every tool (REQ-133). Each tool sits behind a boundary, s
 | --- | --- | --- | --- |
 | Services | ASP.NET Core on .NET 10 | Decided in REQ-426. Long-term support until 14 November 2028. | Services meet only through HTTP and Kafka, so one service can move to another platform alone. |
 | Messages between services | Apache Kafka | Decided in REQ-425. Keeps messages while a service restarts. | `Platform.Messaging` holds the only Kafka code. |
-| Outbox and inbox | Wolverine | MIT licence, works with Kafka, PostgreSQL and EF Core. | Services publish through our own interface in `Platform.Application`. |
+| Outbox and inbox | Wolverine 6 | MIT licence, works with Kafka, PostgreSQL and EF Core 10. Version 7 needs a PostgreSQL driver that EF Core 10 can't use, so it comes with the next .NET version. | Services publish through our own interface in `Platform.Application`. |
 | Data | PostgreSQL with PostGIS, one database for each service | Reliable records and fast search by location. | Repositories are interfaces in the Application layer. |
 | Data access | EF Core | Migrations, optimistic locking and good PostgreSQL support. | Only Infrastructure projects refer to it. |
 | Shared fast data | Redis | Request limits and short-lived state across several copies of a service. | Used behind our own interfaces. |

@@ -25,6 +25,7 @@ public static class ApplicationRegistration
         {
             Register(services, type, typeof(IRequestHandler<,>));
             Register(services, type, typeof(IValidator<>));
+            Register(services, type, typeof(IDomainEventHandler<>));
         }
 
         return services;

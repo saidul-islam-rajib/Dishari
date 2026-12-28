@@ -1,0 +1,5 @@
+{
+  "database": "postgis/postgis:17-3.5",
+  "kafka": "apache/kafka:4.1.1",
+  "redis": "redis:8-alpine"
+}
