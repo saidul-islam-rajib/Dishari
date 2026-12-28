@@ -46,6 +46,7 @@ Every choice, its reason and its replacement path are in [Technology](docs/techn
 | [Technology](docs/technology.md) | Every chosen tool, why it was chosen and how it can be replaced |
 | [Planning](docs/planning.md) | Phases, build order, risks and open decisions |
 | [Step 1: foundation](docs/foundation.md) | The 40 tasks, the solution structure and the exit check |
+| [Contributing](docs/contributing.md) | How to set up a clone, build, test and follow the rules |
 | [Requirements](docs/requirements/README.md) | Every published requirement with a story, a check and a status |
 
 ## Safety notice
