@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Settings;
 using Platform.Application;
 using Platform.Persistence;
@@ -13,4 +14,6 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<SettingChange> SettingChanges => Set<SettingChange>();
 
     public DbSet<AuditRecord> AuditRecords => Set<AuditRecord>();
+
+    public DbSet<Phone> Phones => Set<Phone>();
 }

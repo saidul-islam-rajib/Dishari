@@ -22,5 +22,10 @@
   "settings.too_long": "Use at most {maximum} characters.",
   "settings.unchanged": "This is already the value.",
   "settings.owned_by_another_service": "Another service already uses this setting name.",
-  "settings.nothing_to_undo": "There is no earlier value to go back to."
+  "settings.nothing_to_undo": "There is no earlier value to go back to.",
+  "phones.wrong_install_id": "This phone's identity could not be read. Install the app again.",
+  "phones.wrong_secret": "This phone's identity could not be read. Install the app again.",
+  "phones.wrong_app_version": "The app version could not be read. Update the app.",
+  "phones.install_id_in_use": "Another phone already uses this identity.",
+  "phones.not_recognised": "This phone is not recognised. Open the app again."
 }
