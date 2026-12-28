@@ -30,6 +30,18 @@ class Texts(
 
 const val DEFAULT_LANGUAGE = "en"
 
+suspend fun AppFiles.listLanguages(): List<String> = tolerantJson.decodeFromString(read("languages.json"))
+
+fun chooseLanguage(
+    wanted: List<String?>,
+    known: List<String>,
+): String = wanted.firstOrNull { it in known } ?: DEFAULT_LANGUAGE
+
+const val OWN_NAME = "language.name"
+
+suspend fun AppFiles.nameLanguages(): Map<String, String> =
+    listLanguages().associateWith { readLanguage(it)[OWN_NAME] ?: it }
+
 suspend fun AppFiles.readTexts(language: String = DEFAULT_LANGUAGE): Texts =
     Texts(
         chosen = readLanguage(language),

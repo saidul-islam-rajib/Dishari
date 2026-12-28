@@ -26,6 +26,8 @@ import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
+import platform.app.settings.PreferenceStore
+import platform.app.settings.SettingsPage
 import platform.app.texts.LocalTexts
 
 enum class Tab(
@@ -38,7 +40,10 @@ enum class Tab(
 }
 
 @Composable
-fun Shell() {
+fun Shell(
+    store: PreferenceStore,
+    languages: Map<String, String>,
+) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
     val texts = LocalTexts.current
 
@@ -68,7 +73,11 @@ fun Shell() {
                 Modifier.semantics { heading() },
                 style = MaterialTheme.typography.headlineMedium,
             )
-            Text(texts.write("${tab.title}_help"))
+            Text(texts.write("${tab.title}_help"), Modifier.padding(vertical = 12.dp))
+
+            if (tab == Tab.Settings) {
+                SettingsPage(store, languages)
+            }
         }
     }
 }

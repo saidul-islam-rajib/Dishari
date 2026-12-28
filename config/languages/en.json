@@ -273,5 +273,17 @@
   "app.account": "Account",
   "app.account_help": "Sign up or sign in to keep your trips and reports.",
   "app.settings": "Settings",
-  "app.settings_help": "Change how the app looks and warns you."
+  "app.settings_help": "Change how the app looks and warns you.",
+  "app.language": "Language",
+  "app.like_phone": "Same as the phone",
+  "language.name": "English",
+  "app.look": "Colours",
+  "app.look_system": "Same as the phone",
+  "app.look_light": "Light",
+  "app.look_dark": "Dark",
+  "app.text_size": "Text size",
+  "app.text_normal": "Normal",
+  "app.text_large": "Large",
+  "app.text_larger": "Larger",
+  "app.text_largest": "Largest"
 }

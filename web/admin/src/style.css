@@ -1,15 +1,5 @@
 :root {
   color-scheme: light dark;
-  --page: light-dark(#f5f7f6, #111715);
-  --card: light-dark(#ffffff, #1a2320);
-  --ink: light-dark(#14211c, #e8efec);
-  --soft: light-dark(#4a5a53, #a9b8b1);
-  --line: light-dark(#c9d3ce, #3a4843);
-  --main: light-dark(#0b6e4f, #58c79f);
-  --on-main: light-dark(#ffffff, #08231a);
-  --bad: light-dark(#a3201a, #ff9c94);
-  --bad-back: light-dark(#fdeceb, #3a1a18);
-  --good-back: light-dark(#e3f3ec, #17342a);
   font:
     100% / 1.5 system-ui,
     "Noto Sans",
@@ -119,12 +109,12 @@ nav a {
 }
 
 nav a:hover {
-  background: var(--good-back);
+  background: var(--good);
 }
 
 nav a.active {
   background: var(--main);
-  color: var(--on-main);
+  color: var(--onMain);
 }
 
 #content {
@@ -250,7 +240,7 @@ fieldset {
   border: 1px solid var(--main);
   border-radius: 0.5rem;
   background: var(--main);
-  color: var(--on-main);
+  color: var(--onMain);
   cursor: pointer;
 }
 
@@ -280,11 +270,11 @@ fieldset {
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  background: var(--good-back);
+  background: var(--good);
 }
 
 .notice.bad {
-  background: var(--bad-back);
+  background: var(--badBack);
   color: var(--bad);
 }
 

@@ -12,6 +12,7 @@ fun readConfig(name: String) =
 
 val branding = readConfig("branding")
 val app = readConfig("app")
+val theme = readConfig("theme")
 
 android {
   namespace = "platform.app.android"
@@ -42,6 +43,7 @@ android {
     versionName = app["version"] as String
     versionCode = providers.environmentVariable("BUILD_NUMBER").map(String::toInt).getOrElse(1)
     resValue("string", "app_name", branding["name"] as String)
+    resValue("color", "icon_back", (theme["light"] as Map<*, *>)["main"] as String)
   }
 
   buildFeatures {

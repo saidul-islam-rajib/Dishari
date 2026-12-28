@@ -18,6 +18,7 @@ export default defineConfig({
     setupFiles: ["src/testing/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
+    css: true,
     coverage: {
       include: ["src/**/*.{ts,tsx}"],
       exclude: ["src/testing/**", "src/main.tsx", "src/**/*.test.*"],

@@ -1,3 +1,4 @@
+import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -10,12 +11,26 @@ plugins {
   alias(libs.plugins.kover)
 }
 
+val config = layout.settingsDirectory.dir("../config")
+
+val listLanguages =
+  tasks.register("listLanguages") {
+    val languages = config.dir("languages").asFileTree.matching { include("*.json") }
+    val list = layout.buildDirectory.file("language-list/languages.json")
+    inputs.files(languages)
+    outputs.file(list)
+    doLast {
+      list.get().asFile.writeText(JsonOutput.toJson(languages.files.map { it.nameWithoutExtension }.sorted()))
+    }
+  }
+
 val gatherResources =
   tasks.register<Sync>("gatherResources") {
     into(layout.buildDirectory.dir("gathered-resources"))
     from(layout.settingsDirectory.dir("app-resources"))
     into("files") {
-      from(layout.settingsDirectory.dir("../config")) { include("branding.json", "languages/*.json") }
+      from(config) { include("branding.json", "theme.json", "languages/*.json") }
+      from(listLanguages)
     }
   }
 
