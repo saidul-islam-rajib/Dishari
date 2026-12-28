@@ -11,6 +11,11 @@ internal sealed class AccountStore(AccountsContext context) : IAccountStore
     public Task<Account?> FindAsync(AccountId id, CancellationToken cancellationToken) =>
         context.Accounts.SingleOrDefaultAsync(account => account.Id == id, cancellationToken);
 
+    public Task<Account?> FindLockedAsync(AccountId id, CancellationToken cancellationToken) =>
+        context.Accounts
+            .FromSql($"select *, xmin from accounts where id = {id.Value} for update")
+            .SingleOrDefaultAsync(cancellationToken);
+
     public Task<Account?> FindByNumberAsync(byte[] index, CancellationToken cancellationToken) =>
         context.Accounts.SingleOrDefaultAsync(account => account.NumberIndex == index, cancellationToken);
 
@@ -22,6 +27,8 @@ internal sealed class AccountStore(AccountsContext context) : IAccountStore
             .ToDictionaryAsync(account => account.Id, account => account.Name, cancellationToken);
 
     public void Add(Account account) => context.Accounts.Add(account);
+
+    public void Remove(Account account) => context.Accounts.Remove(account);
 }
 
 internal sealed class AccountMapping : IEntityTypeConfiguration<Account>

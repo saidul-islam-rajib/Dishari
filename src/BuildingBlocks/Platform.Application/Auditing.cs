@@ -10,6 +10,11 @@ public interface IAudited
     AuditSubject Audit { get; }
 }
 
+public interface IAuditedResult
+{
+    string AuditTarget { get; }
+}
+
 public sealed record AuditRecord(
     Guid Id,
     DateTimeOffset At,

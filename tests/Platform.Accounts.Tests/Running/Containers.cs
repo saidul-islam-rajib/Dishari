@@ -10,7 +10,9 @@ namespace Platform.Accounts.Tests.Running;
 public sealed class Containers : IAsyncLifetime
 {
     private readonly KafkaContainer _kafka = new KafkaBuilder(Images.Kafka).Build();
-    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder(Images.Database).Build();
+    private readonly PostgreSqlContainer _database = new PostgreSqlBuilder(Images.Database)
+        .WithCommand("-c", "max_connections=1000")
+        .Build();
 
     public string Kafka => _kafka.GetBootstrapAddress();
 

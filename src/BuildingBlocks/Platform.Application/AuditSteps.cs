@@ -16,7 +16,8 @@ public sealed class AuditSuccessStep(IServiceProvider services, AuditRecords rec
 
         if (result.Succeeded && records.Create(request) is { } record)
         {
-            await services.GetRequiredService<IAuditTrail>().AddAsync(record, cancellationToken);
+            var target = result.Value is IAuditedResult audited ? audited.AuditTarget : record.Target;
+            await services.GetRequiredService<IAuditTrail>().AddAsync(record with { Target = target }, cancellationToken);
         }
 
         return result;

@@ -268,5 +268,33 @@
         "help": "User types people can have, with commas between them: passenger, rider, courier, restaurant and shop. Passenger is always open."
       }
     }
+  },
+  {
+    "key": "codes.keep_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours sign-in codes are kept",
+        "help": "Old codes are deleted after this. They are only kept to stop too many requests."
+      }
+    }
+  },
+  {
+    "key": "recoveries.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 730,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days old recovery requests are kept",
+        "help": "Finished requests to get an account back are deleted after this."
+      }
+    }
   }
 ]

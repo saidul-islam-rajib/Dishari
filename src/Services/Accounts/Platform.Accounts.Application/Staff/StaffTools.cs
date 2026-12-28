@@ -59,7 +59,10 @@ public static class StaffSecrets
         [.. Enumerable.Range(0, SpareCodes).Select(_ => RandomNumberGenerator.GetString(SpareCodeLetters, SpareCodeLength))];
 }
 
-public sealed record Invitation(Guid AccountId, string Token, DateTimeOffset EndsAt);
+public sealed record Invitation(Guid AccountId, string Token, DateTimeOffset EndsAt) : IAuditedResult
+{
+    string IAuditedResult.AuditTarget => AccountId.ToString();
+}
 
 public sealed class StaffInviter(
     IStaffStore staff,

@@ -3,18 +3,19 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
+using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
 
 namespace Platform.Accounts.Infrastructure.Codes;
 
 public sealed class CodeStore(AccountsContext context) : ICodeStore, ICodeLanguages
 {
-    public Task<string> FindLatestAsync(PhoneId phoneId, CancellationToken cancellationToken) =>
-        context.CodeRequests
+    public async Task<string> FindLatestAsync(PhoneId phoneId, CancellationToken cancellationToken) =>
+        await context.CodeRequests
             .Where(request => request.PhoneId == phoneId)
             .OrderByDescending(request => request.RequestedAt)
             .Select(request => request.Language)
-            .FirstAsync(cancellationToken);
+            .FirstOrDefaultAsync(cancellationToken) ?? MessageTextFiles.DefaultLanguage;
 
     public Task<CodeRequest?> FindAsync(CodeRequestId id, CancellationToken cancellationToken) =>
         context.CodeRequests.SingleOrDefaultAsync(request => request.Id == id, cancellationToken);

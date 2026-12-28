@@ -19,6 +19,7 @@ using Platform.Accounts.Infrastructure.Codes;
 using Platform.Accounts.Infrastructure.Memberships;
 using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Accounts.Infrastructure.PersonalParts;
 using Platform.Accounts.Infrastructure.Phones;
 using Platform.Accounts.Infrastructure.Recoveries;
 using Platform.Accounts.Infrastructure.Roles;
@@ -65,6 +66,7 @@ public static class AccountsInfrastructure
         builder.Services.AddSingleton<IAgreements, AgreementFiles>();
         builder.Services.AddScoped<IMembershipStore, MembershipStore>();
         builder.Services.AddSingleton<IUserTypes, UserTypeFile>();
+        builder.Services.AddPersonalParts();
         builder.AddStaff();
         builder.AddTokens();
         builder.AddMessages();

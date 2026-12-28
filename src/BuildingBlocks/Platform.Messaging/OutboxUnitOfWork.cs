@@ -39,5 +39,8 @@ internal sealed class OutboxUnitOfWork<TContext>(
 
     private static bool IsChangedMeanwhile(DbUpdateException exception) =>
         exception is DbUpdateConcurrencyException
-        || exception.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+        || exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation or PostgresErrorCodes.ForeignKeyViolation,
+        };
 }

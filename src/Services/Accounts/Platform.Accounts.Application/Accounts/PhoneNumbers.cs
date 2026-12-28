@@ -13,6 +13,8 @@ public interface IAccountStore
 {
     Task<Account?> FindAsync(AccountId id, CancellationToken cancellationToken);
 
+    Task<Account?> FindLockedAsync(AccountId id, CancellationToken cancellationToken);
+
     Task<Account?> FindByNumberAsync(byte[] index, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<AccountId, string>> ReadNamesAsync(
@@ -20,6 +22,8 @@ public interface IAccountStore
         CancellationToken cancellationToken);
 
     void Add(Account account);
+
+    void Remove(Account account);
 }
 
 internal static class NumberProtection

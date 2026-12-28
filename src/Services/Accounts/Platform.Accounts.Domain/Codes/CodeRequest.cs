@@ -137,6 +137,13 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
 
     public void Use(DateTimeOffset now) => UsedAt = now;
 
+    public void Forget(DateTimeOffset now)
+    {
+        NumberContent = [];
+        CodeContent = [];
+        UsedAt ??= now;
+    }
+
     private void Send(CodeChannel channel, Guid eventId, DateTimeOffset now)
     {
         Channel = channel;

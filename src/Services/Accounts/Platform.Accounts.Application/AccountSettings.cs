@@ -9,6 +9,7 @@ public static class AccountSettings
     public const string CodeTries = "codes.tries";
     public const string CodesPerHour = "codes.per_hour";
     public const string CodeResendSeconds = "codes.resend_seconds";
+    public const string CodeKeepHours = "codes.keep_hours";
     public const string CodeBySms = "codes.sms_on";
     public const string CodeByCall = "codes.call_on";
     public const string CodeByChat = "codes.chat_on";
@@ -18,6 +19,7 @@ public static class AccountSettings
     public const string OnePhone = "accounts.one_phone";
     public const string RecoveryWaitHours = "recoveries.wait_hours";
     public const string RecoveryDays = "recoveries.days";
+    public const string RecoveryKeepDays = "recoveries.keep_days";
     public const string StaffInvitationHours = "staff.invitation_hours";
     public const string StaffTries = "staff.tries";
     public const string StaffLockMinutes = "staff.lock_minutes";

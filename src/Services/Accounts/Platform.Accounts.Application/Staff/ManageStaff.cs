@@ -55,7 +55,7 @@ public sealed record InviteStaff(string? Name, string? Number, string? Reason) :
 {
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ChangeStaff);
 
-    public AuditSubject Audit => new("staff.invite", Name ?? string.Empty, Reason);
+    public AuditSubject Audit => new("staff.invite", string.Empty, Reason);
 }
 
 public sealed class InviteStaffHandler(StaffAccounts people, IStaffStore staff, StaffInviter inviter)

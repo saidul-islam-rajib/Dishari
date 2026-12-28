@@ -20,8 +20,10 @@ public sealed class CodeCheck(CodeRequestFinder requests, IPersonalData personal
             return found;
         }
 
-        var matches = CodeNumbers.AreEqual(personalData.Reveal(found.Value.CodeContent), entered);
-        var check = found.Value.Check(matches, clock.GetUtcNow());
+        var now = clock.GetUtcNow();
+        var matches = found.Value.IsOpen(now)
+            && CodeNumbers.AreEqual(personalData.Reveal(found.Value.CodeContent), entered);
+        var check = found.Value.Check(matches, now);
         return check.Succeeded ? found : Result.Failure<CodeRequest>(check.Errors);
     }
 }
