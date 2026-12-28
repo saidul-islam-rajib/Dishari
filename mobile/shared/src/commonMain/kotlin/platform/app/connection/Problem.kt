@@ -1,0 +1,31 @@
+package platform.app.connection
+
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import platform.app.texts.Texts
+
+@Serializable
+data class Problem(
+    val code: String,
+    val field: String? = null,
+    val details: JsonObject = JsonObject(emptyMap()),
+) {
+    fun explain(texts: Texts): String =
+        texts.write(
+            if (texts.knows(code)) code else UNEXPECTED,
+            details.mapValues { (_, value) -> (value as? JsonPrimitive)?.content ?: value.toString() },
+        )
+
+    companion object {
+        const val UNEXPECTED = "request.unexpected"
+        const val NO_CONNECTION = "app.no_connection"
+    }
+}
+
+class ServerRefusal(
+    val status: Int,
+    val problems: List<Problem>,
+) : Exception(problems.joinToString { it.code }) {
+    val isOffline: Boolean get() = status == 0
+}

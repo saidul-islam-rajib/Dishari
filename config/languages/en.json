@@ -285,5 +285,7 @@
   "app.text_normal": "Normal",
   "app.text_large": "Large",
   "app.text_larger": "Larger",
-  "app.text_largest": "Largest"
+  "app.text_largest": "Largest",
+  "app.no_connection": "There is no internet right now. Try again when you are connected.",
+  "app.offline": "No internet. The app uses what it has saved."
 }

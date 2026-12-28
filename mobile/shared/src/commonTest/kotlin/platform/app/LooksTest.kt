@@ -80,7 +80,7 @@ class LooksTest : ScreenTest() {
     @Test
     fun a_second_language_changes_the_texts_and_missing_ones_stay_english() =
         runComposeUiTest {
-            setContent { App(twoLanguages, MemoryPreferences()) }
+            setContent { App(fakeDevice(files = twoLanguages)) }
             onNode(hasText("Settings") and hasClickAction()).performClick()
 
             onNodeWithText("বাংলা").performScrollTo()
@@ -100,7 +100,7 @@ class LooksTest : ScreenTest() {
     @Test
     fun one_language_needs_no_choice() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { App(fakeDevice()) }
             onNode(hasText("Settings") and hasClickAction()).performClick()
             onNodeWithText("Language").assertDoesNotExist()
         }
@@ -108,8 +108,9 @@ class LooksTest : ScreenTest() {
     @Test
     fun the_largest_text_grows_and_everything_can_still_be_reached() =
         runComposeUiTest {
-            val store = MemoryPreferences()
-            setContent { App(store = store) }
+            val device = fakeDevice()
+            val store = device.preferences
+            setContent { App(device) }
             onNode(hasText("Settings") and hasClickAction()).performClick()
             val normal = onNodeWithText("Text size").getUnclippedBoundsInRoot().height
 
@@ -133,7 +134,7 @@ class LooksTest : ScreenTest() {
                         else -> BuiltInFiles.read(path)
                     }
                 }
-            setContent { App(renamed) }
+            setContent { App(fakeDevice(files = renamed)) }
 
             onNode(hasText("Map of Other") and hasClickAction()).assertIsDisplayed()
         }

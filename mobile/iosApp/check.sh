@@ -6,7 +6,7 @@ phone=$(xcrun simctl list devices available --json | plutil -convert json -o - -
 import json, sys
 devices = [device for group in json.load(sys.stdin)["devices"].values() for device in group]
 print(next(device["udid"] for device in devices if device["name"].startswith("iPhone")))')
-xcodebuild build -project iosApp.xcodeproj -scheme iosApp -configuration Debug -destination "id=$phone" -derivedDataPath DerivedData CODE_SIGNING_ALLOWED=NO -quiet
+xcodebuild build -project iosApp.xcodeproj -scheme iosApp -configuration Debug -destination "id=$phone" -derivedDataPath DerivedData CODE_SIGN_IDENTITY=- -quiet
 xcrun simctl bootstatus "$phone" -b
 xcrun simctl install "$phone" DerivedData/Build/Products/Debug-iphonesimulator/iosApp.app
 open_app() {

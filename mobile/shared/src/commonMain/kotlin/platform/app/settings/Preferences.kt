@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import platform.app.looks.Look
 import platform.app.looks.TextSize
+import platform.app.storage.Saved
+import platform.app.storage.Storage
 
 @Serializable
 data class Preferences(
@@ -25,6 +27,19 @@ class MemoryPreferences(
     override val current = MutableStateFlow(start)
 
     override fun change(next: Preferences) {
+        current.value = next
+    }
+}
+
+class SavedPreferences(
+    storage: Storage,
+) : PreferenceStore {
+    private val saved = Saved(storage, "preferences", Preferences.serializer())
+
+    override val current = MutableStateFlow(saved.read() ?: Preferences())
+
+    override fun change(next: Preferences) {
+        saved.write(next)
         current.value = next
     }
 }

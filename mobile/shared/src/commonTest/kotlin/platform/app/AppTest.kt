@@ -16,7 +16,7 @@ class AppTest : ScreenTest() {
     @Test
     fun every_tab_opens_its_page() =
         runComposeUiTest {
-            setContent { App() }
+            setContent { App(fakeDevice()) }
 
             listOf(
                 "Account" to "Sign up or sign in to keep your trips and reports.",

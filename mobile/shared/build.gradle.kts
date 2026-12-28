@@ -24,6 +24,38 @@ val listLanguages =
     }
   }
 
+val builtInSettings =
+  tasks.register("builtInSettings") {
+    val declared = config.dir("settings").asFileTree.matching { include("**/*.json") }
+    val values = layout.buildDirectory.file("built-in/settings.json")
+    inputs.files(declared)
+    outputs.file(values)
+    doLast {
+      val open =
+        declared.files
+          .flatMap { JsonSlurper().parse(it) as List<*> }
+          .map { it as Map<*, *> }
+          .filter { it["audience"] == "Everyone" }
+      values.get().asFile.writeText(JsonOutput.toJson(open.associate { it["key"] to it["default"] }))
+    }
+  }
+
+val appFile =
+  tasks.register("appFile") {
+    val source = config.file("app.json")
+    val address = providers.environmentVariable("SERVER_ADDRESS")
+    val written = layout.buildDirectory.file("app-file/app.json")
+    inputs.file(source)
+    inputs.property("address", address).optional(true)
+    outputs.file(written)
+    doLast {
+      val details = JsonSlurper().parse(source.asFile) as Map<*, *>
+      written.get().asFile.writeText(
+        JsonOutput.toJson(details + ("server" to address.getOrElse(details["server"] as String))),
+      )
+    }
+  }
+
 val gatherResources =
   tasks.register<Sync>("gatherResources") {
     into(layout.buildDirectory.dir("gathered-resources"))
@@ -31,6 +63,8 @@ val gatherResources =
     into("files") {
       from(config) { include("branding.json", "theme.json", "languages/*.json") }
       from(listLanguages)
+      from(builtInSettings)
+      from(appFile)
     }
   }
 
@@ -80,11 +114,17 @@ kotlin {
       implementation(libs.compose.resources)
       implementation(libs.coroutines.core)
       implementation(libs.serialization.json)
+      implementation(libs.ktor.core)
+      implementation(libs.ktor.json)
+      implementation(libs.ktor.content)
     }
+    androidMain.dependencies { implementation(libs.ktor.android) }
+    iosMain.dependencies { implementation(libs.ktor.ios) }
     commonTest.dependencies {
       implementation(kotlin("test"))
       implementation(libs.compose.ui.test)
       implementation(libs.coroutines.test)
+      implementation(libs.ktor.mock)
     }
     getByName("androidHostTest").dependencies {
       implementation(libs.robolectric)

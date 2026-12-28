@@ -1,0 +1,78 @@
+package platform.app
+
+import org.junit.Rule
+import org.junit.rules.TemporaryFolder
+import org.robolectric.RuntimeEnvironment
+import platform.app.connection.PhoneSystem
+import platform.app.storage.EncryptedStorage
+import platform.app.storage.FileStorage
+import platform.app.storage.MemoryStorage
+import java.io.File
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+
+class AndroidStorageTest : ScreenTest() {
+    @get:Rule
+    val folder = TemporaryFolder()
+
+    private fun key(): SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+
+    @Test
+    fun files_are_written_replaced_and_removed() {
+        val place = File(folder.root, "new")
+        val storage = FileStorage(place)
+        assertNull(storage.read("a"))
+        storage.write("a", null)
+        storage.write("a", "one")
+        storage.write("a", "two")
+        assertEquals("two", FileStorage(place).read("a"))
+        assertEquals(listOf("a.json"), place.list()?.toList())
+        storage.write("a", null)
+        assertNull(storage.read("a"))
+    }
+
+    @Test
+    fun encrypted_values_open_only_with_the_key_and_under_their_name() {
+        val key = key()
+        val inner = MemoryStorage()
+        val storage = EncryptedStorage(inner) { key }
+
+        storage.write("a", "হ্যালো")
+        val closed = inner.read("a")!!
+        assertFalse("হ্যালো" in closed)
+        assertEquals("হ্যালো", storage.read("a"))
+
+        storage.write("a", "হ্যালো")
+        assertNotEquals(closed, inner.read("a"))
+
+        inner.write("b", closed)
+        assertNull(storage.read("b"))
+        assertNull(EncryptedStorage(inner, ::key).read("a"))
+        listOf("", "x", "AAAA").forEach {
+            inner.write("a", it)
+            assertNull(storage.read("a"))
+        }
+        storage.write("a", null)
+        assertNull(inner.read("a"))
+    }
+
+    @Test
+    fun the_phone_keeps_secrets_out_of_its_copies() {
+        val context = RuntimeEnvironment.getApplication()
+        val key = key()
+        val device = createAndroidDevice(context) { key }
+
+        device.safeStorage.write("install", "secret")
+
+        assertEquals("secret", device.safeStorage.read("install"))
+        assertEquals(PhoneSystem.Android, device.system)
+        assertEquals(32, device.random.next(32).size)
+        assertFalse(File(context.noBackupFilesDir, "safe/install.json").readText().contains("secret"))
+        assertFalse(File(context.filesDir, "saved/install.json").exists())
+    }
+}

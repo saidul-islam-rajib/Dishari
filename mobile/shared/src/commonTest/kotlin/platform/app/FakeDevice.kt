@@ -1,0 +1,56 @@
+package platform.app
+
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.request.HttpRequestData
+import io.ktor.client.request.HttpResponseData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.Dispatchers
+import platform.app.connection.AppDetails
+import platform.app.connection.PhoneSystem
+import platform.app.connection.Server
+import platform.app.files.AppFiles
+import platform.app.files.BuiltInFiles
+import platform.app.storage.MemoryStorage
+import platform.app.storage.Storage
+
+typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
+
+fun MockRequestHandleScope.json(
+    text: String,
+    status: HttpStatusCode = HttpStatusCode.OK,
+    tag: String? = null,
+): HttpResponseData =
+    respond(
+        text,
+        status,
+        headersOf(
+            *listOfNotNull(
+                HttpHeaders.ContentType to listOf("application/json"),
+                tag?.let { HttpHeaders.ETag to listOf(it) },
+            ).toTypedArray(),
+        ),
+    )
+
+val sampleApp = AppDetails("1.2.3", "https://server.example", 20, 10)
+
+private fun createEngine(answer: Answer) =
+    MockEngine.create {
+        dispatcher = Dispatchers.Unconfined
+        addHandler(answer)
+    }
+
+fun fakeServer(
+    app: AppDetails = sampleApp,
+    answer: Answer,
+) = Server(createEngine(answer), app, PhoneSystem.Android)
+
+fun fakeDevice(
+    storage: Storage = MemoryStorage(),
+    safeStorage: Storage = MemoryStorage(),
+    files: AppFiles = BuiltInFiles,
+    answer: Answer = { json("{}") },
+) = Device(PhoneSystem.Android, createEngine(answer), storage, safeStorage, { ByteArray(it) { 7 } }, files)
