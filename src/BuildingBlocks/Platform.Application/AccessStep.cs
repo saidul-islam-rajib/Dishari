@@ -22,6 +22,11 @@ public sealed class AccessStep(ICurrentUser user, IPermissionChecker permissions
             return new Error(RequestErrorCodes.SignInRequired, ErrorKind.Unauthenticated);
         }
 
+        if (rule.Permission is not null && !user.HasTwoSteps)
+        {
+            return new Error(RequestErrorCodes.TwoStepsRequired, ErrorKind.Forbidden);
+        }
+
         if (rule.Permission is { } permission
             && !await permissions.IsAllowedAsync(accountId, permission, cancellationToken))
         {

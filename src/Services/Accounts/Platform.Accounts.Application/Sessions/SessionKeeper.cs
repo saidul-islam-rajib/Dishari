@@ -7,7 +7,7 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Sessions;
 
-public sealed record OpenSession(Guid SessionId, Guid AccountId);
+public sealed record OpenSession(Guid SessionId, Guid AccountId, bool TwoSteps);
 
 public interface ISessionStore
 {
@@ -26,12 +26,20 @@ public interface ISessionStore
 
 public sealed class SessionKeeper(ISessionStore sessions, IIdentifierSource identifiers, TimeProvider clock)
 {
-    public async Task<OpenSession> StartAsync(AccountId accountId, PhoneId phoneId, CancellationToken cancellationToken)
+    public async Task<OpenSession> StartAsync(
+        AccountId accountId,
+        PhoneId? phoneId,
+        bool twoSteps,
+        CancellationToken cancellationToken)
     {
-        End(await sessions.ListOpenAsync(phoneId, cancellationToken), SessionEnd.SignedInAgain);
-        var session = Session.Start(new SessionId(identifiers.Next()), accountId, phoneId, clock.GetUtcNow());
+        if (phoneId is { } phone)
+        {
+            End(await sessions.ListOpenAsync(phone, cancellationToken), SessionEnd.SignedInAgain);
+        }
+
+        var session = Session.Start(new SessionId(identifiers.Next()), accountId, phoneId, twoSteps, clock.GetUtcNow());
         sessions.Add(session);
-        return new OpenSession(session.Id.Value, accountId.Value);
+        return new OpenSession(session.Id.Value, accountId.Value, twoSteps);
     }
 
     public void End(IEnumerable<Session> ended, SessionEnd reason)

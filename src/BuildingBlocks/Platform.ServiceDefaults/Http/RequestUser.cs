@@ -10,9 +10,13 @@ public sealed class RequestUser(IHttpContextAccessor accessor) : ICurrentUser
 
     public const string SessionClaim = "sid";
 
+    public const string TwoStepsClaim = "two_steps";
+
     public Guid? AccountId => Read(AccountClaim);
 
     public Guid? SessionId => Read(SessionClaim);
+
+    public bool HasTwoSteps => accessor.HttpContext?.User.HasClaim(TwoStepsClaim, bool.TrueString) == true;
 
     private Guid? Read(string claim) =>
         accessor.HttpContext?.User is { Identity.IsAuthenticated: true } user

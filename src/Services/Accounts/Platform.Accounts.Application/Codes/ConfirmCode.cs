@@ -53,7 +53,7 @@ public sealed class ConfirmCodeHandler(
             keeper.End(await sessions.ListOpenAsync(left, cancellationToken), SessionEnd.AccountMoved);
         }
 
-        return await keeper.StartAsync(account.Value.Id, code.PhoneId, cancellationToken);
+        return await keeper.StartAsync(account.Value.Id, code.PhoneId, twoSteps: false, cancellationToken);
     }
 
     private Result<Account> Open(Account? previous, CodeRequest code, string? givenName)

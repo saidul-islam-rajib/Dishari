@@ -5,6 +5,7 @@ using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Settings;
+using Platform.Accounts.Application.Staff;
 using Platform.Application;
 
 namespace Platform.Accounts.Application;
@@ -23,6 +24,10 @@ public static class AccountsApplication
         services.AddScoped<RecoveryNotice>();
         services.AddScoped<SessionKeeper>();
         services.AddScoped<RoleAccess>();
+        services.AddScoped<StaffAccounts>();
+        services.AddScoped<StaffInviter>();
+        services.AddScoped<StaffFinder>();
+        services.AddScoped<InvitationFinder>();
         services.AddScoped<RoleDetails>();
         services.AddScoped<RoleFinder>();
         services.AddScoped<IPermissionChecker, RoleAccess>();

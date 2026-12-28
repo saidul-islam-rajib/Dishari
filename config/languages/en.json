@@ -69,5 +69,20 @@
   "permission.roles.give": "Give roles to people",
   "permission.roles.view": "See roles",
   "permission.settings.change": "Change settings",
-  "permission.settings.view": "See settings"
+  "permission.settings.view": "See settings",
+  "request.two_steps_required": "Sign in with your password and second step to do this.",
+  "staff.unknown": "This person isn't on the team.",
+  "staff.already_invited": "This person is already on the team.",
+  "staff.wrong_invitation": "This invitation is wrong or too old. Ask for a new one.",
+  "staff.wrong_setup_code": "The set-up code is wrong.",
+  "staff.owner_exists": "The first owner is already set up.",
+  "staff.wrong_password": "Use a password of at least {minimum} characters that isn't one repeated letter.",
+  "staff.wrong_second_step": "The code from your authenticator app is wrong.",
+  "staff.wrong_sign_in": "The number, password or code is wrong.",
+  "staff.locked": "Too many wrong tries. Try again later.",
+  "staff.not_active": "This person hasn't finished joining the team.",
+  "staff.is_owner": "Take the owner role from this person first.",
+  "staff.is_self": "You can't do this to yourself.",
+  "permission.staff.change": "Invite, reset and block team members",
+  "permission.staff.view": "See team members"
 }

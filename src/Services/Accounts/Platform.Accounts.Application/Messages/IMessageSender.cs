@@ -14,6 +14,11 @@ public interface IMessageTexts
     string Write(string language, string key, params IEnumerable<(string Name, string Value)> values);
 }
 
+public interface IBrand
+{
+    string Name { get; }
+}
+
 public static class MessageKeys
 {
     public const string Code = "message.code";

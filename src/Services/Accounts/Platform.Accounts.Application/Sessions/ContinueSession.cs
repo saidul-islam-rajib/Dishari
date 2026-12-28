@@ -20,7 +20,7 @@ public sealed class ContinueSessionHandler(ISessionStore sessions, TimeProvider 
             ?? new Error(SessionErrorCodes.Ended, ErrorKind.Unauthenticated);
 
         return used.Succeeded
-            ? new OpenSession(session!.Id.Value, session.AccountId.Value)
+            ? new OpenSession(session!.Id.Value, session.AccountId.Value, session.TwoSteps)
             : Result.Failure<OpenSession>(used.Errors);
     }
 }

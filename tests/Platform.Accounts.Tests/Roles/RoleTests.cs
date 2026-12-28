@@ -4,6 +4,7 @@ using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Roles;
+using Platform.Accounts.Domain.Staff;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
 
@@ -20,7 +21,7 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     public async Task A_new_role_can_do_only_its_chosen_actions_in_a_session_that_is_already_open()
     {
         var owner = await app.SignUpOwnerAsync();
-        var rafi = await app.SignUpAsync();
+        var rafi = await app.HireAsync();
         (await rafi.Client.GetAsync("/admin/settings", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         var role = await CreateAsync(owner, "Settings reader", Permissions.ViewSettings);
@@ -41,7 +42,7 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     public async Task A_role_without_permissions_allows_nothing()
     {
         var owner = await app.SignUpOwnerAsync();
-        var person = await app.SignUpAsync();
+        var person = await app.HireAsync();
         await GiveAsync(owner, await CreateAsync(owner, "Nothing yet"), person);
 
         (await ReadOwnAsync(person)).ShouldBeEmpty();
@@ -52,7 +53,7 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     public async Task A_role_in_use_is_deleted_only_together_with_its_access()
     {
         var owner = await app.SignUpOwnerAsync();
-        var person = await app.SignUpAsync();
+        var person = await app.HireAsync();
         var role = await CreateAsync(owner, "Night reviewer", Permissions.ViewSettings);
         await GiveAsync(owner, role, person);
 
@@ -70,7 +71,7 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     {
         await using var alone = new AccountsApp(containers);
         var first = await alone.SignUpOwnerAsync();
-        var second = await alone.SignUpAsync();
+        var second = await alone.HireAsync();
         var ownerRole = (await ReadAsync(first)).Roles.Single(role => role.IsOwner);
 
         (await (await TakeAsync(first, ownerRole, first)).ReadCodesAsync()).ShouldBe([RoleErrorCodes.LastOwner]);
@@ -89,8 +90,8 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     public async Task Nobody_gives_more_than_they_have()
     {
         var owner = await app.SignUpOwnerAsync();
-        var manager = await app.SignUpAsync();
-        var friend = await app.SignUpAsync();
+        var manager = await app.HireAsync();
+        var friend = await app.HireAsync();
         var managers = await CreateAsync(
             owner, "Managers", Permissions.ViewRoles, Permissions.ChangeRoles, Permissions.GiveRoles);
         var auditors = await CreateAsync(owner, "Auditors", Permissions.ViewAudit);
@@ -160,7 +161,7 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     public async Task A_role_is_given_once_to_a_real_person()
     {
         var owner = await app.SignUpOwnerAsync();
-        var person = await app.SignUpAsync();
+        var person = await app.HireAsync();
         var role = await CreateAsync(owner, "Once");
 
         (await GiveAsync(owner, role, person)).EnsureSuccessStatusCode();
@@ -171,6 +172,7 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
         (await (await owner.Client.SendAsync(HttpMethod.Post, $"{Path}/give", nobody)).ReadCodesAsync()).ShouldBe([AccountErrorCodes.Unknown]);
         var noRole = new GiveRole(Guid.NewGuid(), person.Account, Reason);
         (await (await owner.Client.SendAsync(HttpMethod.Post, $"{Path}/give", noRole)).ReadCodesAsync()).ShouldBe([RoleErrorCodes.Unknown]);
+        (await (await GiveAsync(owner, role, await app.SignUpAsync())).ReadCodesAsync()).ShouldBe([StaffErrorCodes.NotActive]);
     }
 
     [Fact]

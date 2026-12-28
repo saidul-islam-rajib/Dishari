@@ -17,4 +17,8 @@ public static class AccountSettings
     public const string OnePhone = "accounts.one_phone";
     public const string RecoveryWaitHours = "recoveries.wait_hours";
     public const string RecoveryDays = "recoveries.days";
+    public const string StaffInvitationHours = "staff.invitation_hours";
+    public const string StaffTries = "staff.tries";
+    public const string StaffLockMinutes = "staff.lock_minutes";
+    public const string StaffSessionHours = "staff.session_hours";
 }

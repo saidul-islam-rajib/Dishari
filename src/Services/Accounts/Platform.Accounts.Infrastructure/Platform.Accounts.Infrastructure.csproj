@@ -4,6 +4,7 @@
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
     <PackageReference Include="OpenIddict.AspNetCore" />
     <PackageReference Include="OpenIddict.EntityFrameworkCore" />
+    <PackageReference Include="Otp.NET" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Platform.Accounts.Application/Platform.Accounts.Application.csproj" />

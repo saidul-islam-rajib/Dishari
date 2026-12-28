@@ -6,6 +6,7 @@ using Platform.Accounts.Api.Recoveries;
 using Platform.Accounts.Api.Roles;
 using Platform.Accounts.Api.Sessions;
 using Platform.Accounts.Api.Settings;
+using Platform.Accounts.Api.Staff;
 using Platform.Accounts.Infrastructure;
 using Platform.ServiceDefaults;
 
@@ -24,6 +25,7 @@ app.MapTokens();
 app.MapSessions();
 app.MapRecoveries();
 app.MapRoles();
+app.MapStaff();
 app.MapPretendMessages();
 
 await app.RunAsync();

@@ -8,6 +8,7 @@ using Platform.Accounts.Application;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Sessions;
+using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Application;
 using Platform.Domain;
@@ -28,9 +29,12 @@ internal static class TokenEndpoint
         CancellationToken cancellationToken)
     {
         var request = context.GetOpenIddictServerRequest()!;
-        var session = request.IsRefreshTokenGrantType()
-            ? await ContinueAsync(context, dispatcher, cancellationToken)
-            : await ConfirmAsync(request, dispatcher, cancellationToken);
+        var session = request.GrantType switch
+        {
+            GrantTypes.RefreshToken => await ContinueAsync(context, dispatcher, cancellationToken),
+            TokenRegistration.StaffGrant => await SignInStaffAsync(request, dispatcher, cancellationToken),
+            _ => await ConfirmAsync(request, dispatcher, cancellationToken),
+        };
 
         return session.Succeeded
             ? Results.SignIn(
@@ -54,12 +58,26 @@ internal static class TokenEndpoint
         IDispatcher dispatcher,
         CancellationToken cancellationToken) => dispatcher.SendAsync<ConfirmCode, OpenSession>(
             new ConfirmCode(
-                new PhoneProof(ReadId(request, "phone_id"), (string?)request["phone_secret"]),
+                ReadPhone(request),
                 ReadId(request, "request_id"),
                 request.Code,
                 (string?)request["name"],
                 (bool?)request["not_my_account"] ?? false),
             cancellationToken);
+
+    private static Task<Result<OpenSession>> SignInStaffAsync(
+        OpenIddictRequest request,
+        IDispatcher dispatcher,
+        CancellationToken cancellationToken) => dispatcher.SendAsync<SignInStaff, OpenSession>(
+            new SignInStaff(
+                request["phone_id"] is null ? null : ReadPhone(request),
+                (string?)request["number"],
+                request.Password,
+                request.Code),
+            cancellationToken);
+
+    private static PhoneProof ReadPhone(OpenIddictRequest request) =>
+        new(ReadId(request, "phone_id"), (string?)request["phone_secret"]);
 
     private static Guid ReadId(OpenIddictRequest request, string name) =>
         Guid.TryParse((string?)request[name], out var id) ? id : Guid.Empty;
@@ -69,12 +87,15 @@ internal static class TokenEndpoint
         var identity = new ClaimsIdentity(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         identity.SetClaim(Claims.Subject, session.AccountId.ToString());
         identity.SetClaim(TokenClaims.Session, session.SessionId.ToString());
+        identity.SetClaim(RequestUser.TwoStepsClaim, session.TwoSteps.ToString());
         identity.SetDestinations(_ => [Destinations.AccessToken]);
 
         var principal = new ClaimsPrincipal(identity);
         principal.SetScopes(Scopes.OfflineAccess);
         principal.SetAccessTokenLifetime(settings.Seconds(AccountSettings.AccessSeconds));
-        principal.SetRefreshTokenLifetime(TimeSpan.FromDays(settings.WholeNumber(AccountSettings.SessionDays)));
+        principal.SetRefreshTokenLifetime(session.TwoSteps
+            ? TimeSpan.FromHours(settings.WholeNumber(AccountSettings.StaffSessionHours))
+            : TimeSpan.FromDays(settings.WholeNumber(AccountSettings.SessionDays)));
         return principal;
     }
 }

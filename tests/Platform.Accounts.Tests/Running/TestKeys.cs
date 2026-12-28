@@ -5,6 +5,8 @@ namespace Platform.Accounts.Tests.Running;
 
 internal static class TestKeys
 {
+    public static string OwnerSetupCode { get; } = Create();
+
     public static string Content { get; } = Create();
 
     public static string Index { get; } = Create();

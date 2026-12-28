@@ -22,6 +22,7 @@ internal static class MessageRegistration
     {
         var options = builder.Services.AddValidated<MessageOptions>(builder.Configuration, MessageOptions.Section);
         builder.Services.AddSingleton<IMessageTexts, MessageTextFiles>();
+        builder.Services.AddSingleton<IBrand, MessageTextFiles>();
 
         if (!options.Pretend)
         {

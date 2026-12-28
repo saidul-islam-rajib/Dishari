@@ -635,7 +635,7 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("last_used_at");
 
-                    b.Property<Guid>("PhoneId")
+                    b.Property<Guid?>("PhoneId")
                         .HasColumnType("uuid")
                         .HasColumnName("phone_id");
 
@@ -648,6 +648,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("StartedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("started_at");
+
+                    b.Property<bool>("TwoSteps")
+                        .HasColumnType("boolean")
+                        .HasColumnName("two_steps");
 
                     b.HasKey("Id")
                         .HasName("pk_sessions");
@@ -773,6 +777,86 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_setting_changes_setting_id_version");
 
                     b.ToTable("setting_changes");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Staff.StaffMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<int>("FailedTries")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_tries");
+
+                    b.Property<DateTimeOffset?>("InvitationEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("invitation_ends_at");
+
+                    b.Property<byte[]>("InvitationHash")
+                        .HasColumnType("bytea")
+                        .HasColumnName("invitation_hash");
+
+                    b.Property<DateTimeOffset>("JoinedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("joined_at");
+
+                    b.Property<long>("LastCodeStep")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_code_step");
+
+                    b.Property<DateTimeOffset?>("LastSignedInAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_signed_in_at");
+
+                    b.Property<DateTimeOffset?>("LockedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_until");
+
+                    b.Property<string>("PasswordHash")
+                        .HasColumnType("text")
+                        .HasColumnName("password_hash");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<byte[]>("SecondStepSecret")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("second_step_secret");
+
+                    b.PrimitiveCollection<string[]>("SpareCodeHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("spare_code_hashes");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_staff");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_account_id");
+
+                    b.HasIndex("InvitationHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_staff_invitation_hash");
+
+                    b.HasIndex("JoinedAt")
+                        .HasDatabaseName("ix_staff_joined_at");
+
+                    b.ToTable("staff");
                 });
 
             modelBuilder.Entity("Platform.Application.AuditRecord", b =>
@@ -903,8 +987,6 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.HasOne("Platform.Accounts.Domain.Phones.Phone", null)
                         .WithMany()
                         .HasForeignKey("PhoneId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired()
                         .HasConstraintName("fk_sessions_phones_phone_id");
                 });
 
@@ -916,6 +998,16 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_setting_changes_settings_setting_id");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Staff.StaffMember", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_staff_accounts_account_id");
                 });
 
             modelBuilder.Entity("OpenIddict.EntityFrameworkCore.Models.OpenIddictEntityFrameworkCoreApplication", b =>

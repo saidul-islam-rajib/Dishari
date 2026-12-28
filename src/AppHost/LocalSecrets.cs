@@ -14,6 +14,7 @@ internal static class LocalSecrets
             .WithEnvironment($"PersonalData__Keys__{KeyName}", CreateKey())
             .WithEnvironment("PersonalData__IndexKey", CreateKey())
             .WithEnvironment("Tokens__SigningKeys__0", CreateSigningKey())
+            .WithEnvironment("Staff__OwnerSetupCode", CreateKey())
             .WithEnvironment("Tokens__EncryptionKeys__0", CreateKey());
 
     private static string CreateKey() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));

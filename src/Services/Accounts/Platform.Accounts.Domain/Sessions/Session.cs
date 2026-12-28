@@ -15,6 +15,7 @@ public enum SessionEnd
     SignedInAgain,
     TokenMisused,
     AccountMoved,
+    Blocked,
 }
 
 public sealed record SessionEnded(Guid EventId, DateTimeOffset OccurredAt, SessionId SessionId, AccountId AccountId)
@@ -28,11 +29,12 @@ public static class SessionErrorCodes
 
 public sealed class Session : AggregateRoot<SessionId>
 {
-    private Session(SessionId id, AccountId accountId, PhoneId phoneId, DateTimeOffset now)
+    private Session(SessionId id, AccountId accountId, PhoneId? phoneId, bool twoSteps, DateTimeOffset now)
         : base(id)
     {
         AccountId = accountId;
         PhoneId = phoneId;
+        TwoSteps = twoSteps;
         StartedAt = now;
         LastUsedAt = now;
     }
@@ -43,7 +45,9 @@ public sealed class Session : AggregateRoot<SessionId>
 
     public AccountId AccountId { get; private set; }
 
-    public PhoneId PhoneId { get; private set; }
+    public PhoneId? PhoneId { get; private set; }
+
+    public bool TwoSteps { get; private set; }
 
     public DateTimeOffset StartedAt { get; private set; }
 
@@ -55,8 +59,12 @@ public sealed class Session : AggregateRoot<SessionId>
 
     public bool IsOpen => EndedAt is null;
 
-    public static Session Start(SessionId id, AccountId accountId, PhoneId phoneId, DateTimeOffset now) =>
-        new(id, accountId, phoneId, now);
+    public static Session Start(
+        SessionId id,
+        AccountId accountId,
+        PhoneId? phoneId,
+        bool twoSteps,
+        DateTimeOffset now) => new(id, accountId, phoneId, twoSteps, now);
 
     public Result<Unit> Use(DateTimeOffset now)
     {

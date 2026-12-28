@@ -1,11 +1,17 @@
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Roles;
+using Platform.Accounts.Domain.Staff;
+using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Accounts.Tests.Staff;
+using Platform.Application;
 
 namespace Platform.Accounts.Tests.Running;
 
-public sealed record Person(Guest Guest, Tokens Tokens, HttpClient Client)
+public sealed record Person(string Number, Guest Guest, Tokens Tokens, HttpClient Client)
 {
     public Guid Account => Tokens.Account;
 }
@@ -17,8 +23,9 @@ internal static class People
     public static async Task<Person> SignUpAsync(this AccountsApp app, string? number = null)
     {
         var guest = await Guest.CreateAsync(app);
-        var tokens = await (await guest.SignUpAsync(number ?? Guest.NewNumber())).ReadTokensAsync();
-        return new Person(guest, tokens, tokens.Use(app));
+        number ??= Guest.NewNumber();
+        var tokens = await (await guest.SignUpAsync(number)).ReadTokensAsync();
+        return new Person(number, guest, tokens, tokens.Use(app));
     }
 
     public static async Task<Person> SignUpOwnerAsync(this AccountsApp app)
@@ -37,7 +44,33 @@ internal static class People
             context.Add(owner.Give(new AccountId(person.Account), DateTimeOffset.UtcNow));
             return await context.SaveChangesAsync(Token);
         });
-        return person;
+        return await app.JoinAsync(person);
+    }
+
+    public static async Task<Person> HireAsync(this AccountsApp app) => await app.JoinAsync(await app.SignUpAsync());
+
+    public static async Task<Person> JoinAsync(this AccountsApp app, Person person)
+    {
+        var secret = await app.UseAsync(async services =>
+        {
+            var created = services.GetRequiredService<ISecondStep>().CreateSecret();
+            var context = services.GetRequiredService<AccountsContext>();
+            var now = app.Clock.GetUtcNow();
+            var member = StaffMember.Invite(
+                new StaffId(Guid.CreateVersion7()),
+                new AccountId(person.Account),
+                StaffSecrets.CreateInvitation(),
+                services.GetRequiredService<IPersonalData>().Protect(created),
+                now,
+                now);
+            member.Activate(services.GetRequiredService<IPasswords>().Hash(StaffSamples.Password), [], codeStep: 0);
+            context.Add(member);
+            await context.SaveChangesAsync(Token);
+            return created;
+        });
+        var tokens = await (await StaffSamples.SignInAsync(
+            person.Guest.Client, person.Number, app.CreateCode(secret), phone: person.Guest.Phone)).ReadTokensAsync();
+        return person with { Tokens = tokens, Client = tokens.Use(app) };
     }
 
     public static async Task<HttpResponseMessage> SendAsync<T>(this HttpClient client, HttpMethod method, string path, T body)

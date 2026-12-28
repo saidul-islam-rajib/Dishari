@@ -1,7 +1,9 @@
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Accounts;
+using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Roles;
+using Platform.Accounts.Domain.Staff;
 using Platform.Application;
 using Platform.Domain;
 
@@ -35,7 +37,12 @@ public sealed class RoleFinder(IRoleStore roles, RoleAccess access)
     }
 }
 
-public sealed class GiveRoleHandler(IRoleStore roles, RoleFinder finder, IAccountStore accounts, TimeProvider clock)
+public sealed class GiveRoleHandler(
+    IRoleStore roles,
+    RoleFinder finder,
+    IAccountStore accounts,
+    IStaffStore staff,
+    TimeProvider clock)
     : IRequestHandler<GiveRole, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(GiveRole request, CancellationToken cancellationToken)
@@ -56,6 +63,11 @@ public sealed class GiveRoleHandler(IRoleStore roles, RoleFinder finder, IAccoun
         if (await roles.FindGrantAsync(role.Value.Id, account.Id, cancellationToken) is not null)
         {
             return new Error(RoleErrorCodes.AlreadyGiven, ErrorKind.Conflict);
+        }
+
+        if (await staff.FindAsync(account.Id, cancellationToken) is not { State: StaffState.Active })
+        {
+            return new Error(StaffErrorCodes.NotActive, ErrorKind.Conflict, "accountId");
         }
 
         roles.Add(role.Value.Give(account.Id, clock.GetUtcNow()));

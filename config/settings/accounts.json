@@ -199,5 +199,61 @@
         "help": "A request that isn't decided in this time ends without any change."
       }
     }
+  },
+  {
+    "key": "staff.invitation_hours",
+    "kind": "WholeNumber",
+    "default": "72",
+    "minimum": 1,
+    "maximum": 336,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours an invitation works",
+        "help": "After this the team member needs a new invitation."
+      }
+    }
+  },
+  {
+    "key": "staff.tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong sign-ins before a pause",
+        "help": "After this many wrong tries a team member has to wait."
+      }
+    }
+  },
+  {
+    "key": "staff.lock_minutes",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes of the pause",
+        "help": "How long a team member waits after too many wrong tries."
+      }
+    }
+  },
+  {
+    "key": "staff.session_hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 168,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours a team member stays signed in",
+        "help": "A team member who does nothing for this long signs in again."
+      }
+    }
   }
 ]

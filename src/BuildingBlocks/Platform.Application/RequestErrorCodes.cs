@@ -4,6 +4,7 @@ public static class RequestErrorCodes
 {
     public const string SignInRequired = "request.sign_in_required";
     public const string NotAllowed = "request.not_allowed";
+    public const string TwoStepsRequired = "request.two_steps_required";
     public const string Required = "request.required";
     public const string TooLong = "request.too_long";
     public const string TooShort = "request.too_short";

@@ -20,6 +20,7 @@ using Platform.Accounts.Infrastructure.Recoveries;
 using Platform.Accounts.Infrastructure.Roles;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Infrastructure.Settings;
+using Platform.Accounts.Infrastructure.Staff;
 using Platform.Application;
 using Platform.Messaging;
 using Platform.Persistence;
@@ -56,6 +57,7 @@ public static class AccountsInfrastructure
         builder.AddCurrentSettings(typeof(AccountsInfrastructure).Assembly);
         builder.Services.AddScoped<IRoleStore, RoleStore>();
         builder.Services.AddScoped<ISessionStore, SessionStore>();
+        builder.AddStaff();
         builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(

@@ -15,6 +15,7 @@ public sealed class AuditStepTests
     public AuditStepTests()
     {
         _user.AccountId.Returns(_account);
+        _user.HasTwoSteps.Returns(true);
         _trail.AddAsync(Arg.Do<AuditRecord>(_together.Add), Arg.Any<CancellationToken>()).Returns(Task.CompletedTask);
         _trail.AddSeparatelyAsync(Arg.Do<AuditRecord>(_separate.Add), Arg.Any<CancellationToken>())
             .Returns(Task.CompletedTask);

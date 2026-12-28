@@ -6,6 +6,7 @@ using Platform.Accounts.Domain.Recoveries;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Accounts.Domain.Settings;
+using Platform.Accounts.Domain.Staff;
 using Platform.Application;
 using Platform.Persistence;
 
@@ -33,6 +34,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Role> Roles => Set<Role>();
 
     public DbSet<RoleGrant> RoleGrants => Set<RoleGrant>();
+
+    public DbSet<StaffMember> Staff => Set<StaffMember>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

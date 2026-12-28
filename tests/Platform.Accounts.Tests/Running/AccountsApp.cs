@@ -67,6 +67,7 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("Tokens:Issuer", "https://accounts.test/");
         builder.UseSetting("Tokens:SigningKeys:0", TestKeys.Signing);
         builder.UseSetting("Tokens:EncryptionKeys:0", TestKeys.Encryption);
+        builder.UseSetting("Staff:OwnerSetupCode", TestKeys.OwnerSetupCode);
         builder.UseSetting("Messages:Pretend", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.ConfigureTestServices(services =>
@@ -97,5 +98,7 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
             Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : _signedIn.AccountId;
 
         public Guid? SessionId => _signedIn.SessionId;
+
+        public bool HasTwoSteps => accessor.HttpContext?.Request.Headers.ContainsKey(Header) == true || _signedIn.HasTwoSteps;
     }
 }

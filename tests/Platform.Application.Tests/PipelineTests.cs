@@ -17,6 +17,7 @@ public sealed class PipelineTests : IDisposable
     {
         _unitOfWork = new NotebookUnitOfWork(_notebook);
         _user.AccountId.Returns(_account);
+        _user.HasTwoSteps.Returns(true);
         _permissions.IsAllowedAsync(_account, SaveNote.Permission, Arg.Any<CancellationToken>()).Returns(true);
         _services = new ServiceCollection()
             .AddUseCases(typeof(PipelineTests).Assembly)
@@ -84,6 +85,16 @@ public sealed class PipelineTests : IDisposable
         var result = await SendAsync<SaveNote, string>(new SaveNote(null, 0));
 
         result.Errors.ShouldBe([new Error(RequestErrorCodes.NotAllowed, ErrorKind.Forbidden)]);
+        _notebook.Saved.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public async Task A_permission_needs_a_sign_in_with_two_steps()
+    {
+        _user.HasTwoSteps.Returns(false);
+
+        (await SendAsync<SaveNote, string>(new SaveNote("one", 1))).Errors
+            .ShouldBe([new Error(RequestErrorCodes.TwoStepsRequired, ErrorKind.Forbidden)]);
         _notebook.Saved.ShouldBeEmpty();
     }
 
