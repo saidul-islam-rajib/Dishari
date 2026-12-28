@@ -1,0 +1,16 @@
+[
+  {
+    "key": "apps.refresh_seconds",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 30,
+    "maximum": 86400,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between setting checks",
+        "help": "How often an open app asks for changed settings. A smaller number uses more mobile data."
+      }
+    }
+  }
+]

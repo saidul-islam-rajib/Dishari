@@ -1,0 +1,74 @@
+using System.Collections.Concurrent;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
+using Microsoft.Extensions.DependencyInjection;
+using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Application;
+
+namespace Platform.Accounts.Tests.Running;
+
+public sealed class AccountsApp(Containers containers) : WebApplicationFactory<Program>, IAsyncLifetime
+{
+    public static JsonSerializerOptions Format { get; } = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    public string Database { get; init; } = containers.NewDatabase();
+
+    public ConcurrentDictionary<Guid, string[]> Allowed { get; } = new();
+
+    public HttpClient SignIn(params string[] permissions)
+    {
+        var account = Guid.CreateVersion7();
+        Allowed[account] = permissions;
+        var client = CreateClient();
+        client.DefaultRequestHeaders.Add(HeaderUser.Header, account.ToString());
+        return client;
+    }
+
+    public async Task<T> UseAsync<T>(Func<IServiceProvider, Task<T>> work)
+    {
+        await using var scope = Services.CreateAsyncScope();
+        return await work(scope.ServiceProvider);
+    }
+
+    public Task<T> ReadAsync<T>(Func<AccountsContext, Task<T>> read) =>
+        UseAsync(services => read(services.GetRequiredService<AccountsContext>()));
+
+    public ValueTask InitializeAsync()
+    {
+        _ = Services;
+        return ValueTask.CompletedTask;
+    }
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseSetting("ConnectionStrings:database", Database);
+        builder.UseSetting("ConnectionStrings:kafka", containers.Kafka);
+        builder.UseSetting("Messaging:SingleCopy", "true");
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<IPermissionChecker>(new ListedPermissions(Allowed));
+            services.AddScoped<ICurrentUser, HeaderUser>();
+        });
+    }
+
+    private sealed class ListedPermissions(ConcurrentDictionary<Guid, string[]> allowed) : IPermissionChecker
+    {
+        public Task<bool> IsAllowedAsync(Guid accountId, string permission, CancellationToken cancellationToken) =>
+            Task.FromResult(allowed.TryGetValue(accountId, out var permissions) && permissions.Contains(permission));
+    }
+
+    private sealed class HeaderUser(IHttpContextAccessor accessor) : ICurrentUser
+    {
+        public const string Header = "X-Test-Account";
+
+        public Guid? AccountId =>
+            Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : null;
+    }
+}

@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Console;
+using Platform.Application;
 using Platform.ServiceDefaults.Configuration;
 using Platform.ServiceDefaults.Health;
 using Platform.ServiceDefaults.Http;
@@ -30,6 +31,8 @@ public static class ServiceDefaultsRegistration
         builder.Services.AddValidated<PrivacyOptions>(builder.Configuration, PrivacyOptions.Section);
         builder.Services.AddSingleton<PrivateText>();
         builder.Services.AddHealthChecks();
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.TryAddScoped<ICurrentUser, RequestUser>();
         builder.Services.AddExceptionHandler<FailureHandler>();
         builder.Services.Configure<RouteHandlerOptions>(routes => routes.ThrowOnBadRequest = true);
         builder.Services.ConfigureHttpJsonOptions(json =>

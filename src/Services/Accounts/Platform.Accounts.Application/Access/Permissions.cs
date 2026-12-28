@@ -1,0 +1,7 @@
+namespace Platform.Accounts.Application.Access;
+
+public static class Permissions
+{
+    public const string ViewSettings = "settings.view";
+    public const string ChangeSettings = "settings.change";
+}

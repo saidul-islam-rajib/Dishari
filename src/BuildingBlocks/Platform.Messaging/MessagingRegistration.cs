@@ -24,7 +24,7 @@ public static class MessagingRegistration
         where TContext : DbContext
     {
         ArgumentNullException.ThrowIfNull(builder);
-        var options = builder.Configuration.ReadValidated<MessagingOptions>(MessagingOptions.Section);
+        var options = builder.Services.AddValidated<MessagingOptions>(builder.Configuration, MessagingOptions.Section);
         var database = builder.Configuration.ReadConnection(DatabaseConnection);
         var kafka = builder.Configuration.ReadConnection(KafkaConnection);
 

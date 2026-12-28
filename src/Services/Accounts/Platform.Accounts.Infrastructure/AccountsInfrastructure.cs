@@ -1,0 +1,33 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Platform.Accounts.Application;
+using Platform.Accounts.Application.Settings;
+using Platform.Accounts.Contracts;
+using Platform.Accounts.Infrastructure.Access;
+using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Accounts.Infrastructure.Settings;
+using Platform.Application;
+using Platform.Messaging;
+using Platform.Persistence;
+using Platform.ServiceDefaults.Configuration;
+using Wolverine.EntityFrameworkCore;
+
+namespace Platform.Accounts.Infrastructure;
+
+public static class AccountsInfrastructure
+{
+    public static IHostApplicationBuilder AddAccounts(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var database = builder.Configuration.ReadConnection(MessagingRegistration.DatabaseConnection);
+
+        builder.Services.AddAccountsApplication();
+        builder.Services.AddDbContextWithWolverineIntegration<AccountsContext>(options => options.UseServiceDatabase(database));
+        builder.Services.AddDatabaseUpkeep<AccountsContext>();
+        builder.Services.AddScoped<ISettingStore, SettingStore>();
+        builder.Services.AddScoped<IPermissionChecker, ClosedPermissions>();
+        builder.AddMessaging<AccountsContext>(typeof(AccountsContracts).Assembly, typeof(AccountsInfrastructure).Assembly);
+        builder.Services.AddHostedService<OwnSettings>();
+        return builder;
+    }
+}

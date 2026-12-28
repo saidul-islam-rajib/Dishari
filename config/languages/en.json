@@ -8,5 +8,18 @@
   "request.wrong_format": "Check the format of this field.",
   "request.malformed": "The request could not be read.",
   "request.changed_meanwhile": "Someone else changed this. Load it again and repeat your change.",
-  "request.unexpected": "Something went wrong. Try again in a moment."
+  "request.unexpected": "Something went wrong. Try again in a moment.",
+  "settings.unknown": "This setting doesn't exist.",
+  "settings.wrong_key": "Use small letters, numbers and dots in the name of a setting.",
+  "settings.wrong_limits": "The limits of this setting are incomplete.",
+  "settings.not_a_switch": "Choose on or off.",
+  "settings.not_a_number": "Enter a number.",
+  "settings.not_a_whole_number": "Enter a whole number.",
+  "settings.not_a_choice": "Choose a value from the list.",
+  "settings.empty": "Enter a value.",
+  "settings.too_small": "Enter {minimum} or more.",
+  "settings.too_large": "Enter {maximum} or less.",
+  "settings.too_long": "Use at most {maximum} characters.",
+  "settings.unchanged": "This is already the value.",
+  "settings.owned_by_another_service": "Another service already uses this setting name."
 }

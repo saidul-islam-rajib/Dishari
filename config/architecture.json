@@ -1,6 +1,6 @@
 {
   "projectPrefix": "Platform.",
-  "sharedProjects": ["Platform.Domain", "Platform.Application", "Platform.Messaging", "Platform.ServiceDefaults"],
+  "sharedProjects": ["Platform.Domain", "Platform.Application", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults"],
   "sharedLayers": ["Contracts"],
   "layers": [
     { "layer": "Contracts", "allowed": ["System", "netstandard"] },
@@ -8,7 +8,7 @@
     {
       "layer": "Application",
       "forbidden": [
-        "*.Infrastructure", "*.Api", "Platform.Messaging", "Platform.ServiceDefaults", "Microsoft.EntityFrameworkCore",
+        "*.Infrastructure", "*.Api", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults", "Microsoft.EntityFrameworkCore",
         "Microsoft.AspNetCore", "Npgsql", "StackExchange", "Confluent", "Wolverine"
       ]
     },

@@ -6,6 +6,7 @@
     <Project Path="src/BuildingBlocks/Platform.Application/Platform.Application.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Domain/Platform.Domain.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />
     <Project Path="src/BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
   </Folder>
   <Folder Name="/src/Gateway/">
@@ -19,6 +20,7 @@
     <Project Path="src/Services/Accounts/Platform.Accounts.Infrastructure/Platform.Accounts.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Platform.Accounts.Tests/Platform.Accounts.Tests.csproj" />
     <Project Path="tests/Platform.AppHost.Tests/Platform.AppHost.Tests.csproj" />
     <Project Path="tests/Platform.Application.Tests/Platform.Application.Tests.csproj" />
     <Project Path="tests/Platform.Architecture.Tests/Platform.Architecture.Tests.csproj" />
