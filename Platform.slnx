@@ -17,6 +17,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Platform.Architecture.Tests/Platform.Architecture.Tests.csproj" />
+    <Project Path="tests/Platform.Domain.Tests/Platform.Domain.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
     <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />
   </Folder>
