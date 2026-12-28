@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Application;
 using Platform.ServiceDefaults.Http;
@@ -71,16 +72,19 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
-            services.AddSingleton<IPermissionChecker>(new ListedPermissions(Allowed));
+            services.AddScoped<IPermissionChecker>(scope =>
+                new ListedPermissions(Allowed, scope.GetRequiredService<RoleAccess>()));
             services.AddScoped<ICurrentUser, HeaderUser>();
             Customise(services);
         });
     }
 
-    private sealed class ListedPermissions(ConcurrentDictionary<Guid, string[]> allowed) : IPermissionChecker
+    private sealed class ListedPermissions(ConcurrentDictionary<Guid, string[]> allowed, RoleAccess roles) : IPermissionChecker
     {
         public Task<bool> IsAllowedAsync(Guid accountId, string permission, CancellationToken cancellationToken) =>
-            Task.FromResult(allowed.TryGetValue(accountId, out var permissions) && permissions.Contains(permission));
+            allowed.TryGetValue(accountId, out var permissions)
+                ? Task.FromResult(permissions.Contains(permission))
+                : roles.IsAllowedAsync(accountId, permission, cancellationToken);
     }
 
     private sealed class HeaderUser(IHttpContextAccessor accessor) : ICurrentUser

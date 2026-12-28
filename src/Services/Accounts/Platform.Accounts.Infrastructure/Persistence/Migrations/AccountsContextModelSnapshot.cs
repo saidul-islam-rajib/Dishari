@@ -535,6 +535,84 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("recoveries");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.Roles.Role", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("IsOwner")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_owner");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(60)
+                        .HasColumnType("character varying(60)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("NameKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name_key");
+
+                    b.Property<int>("People")
+                        .HasColumnType("integer")
+                        .HasColumnName("people");
+
+                    b.PrimitiveCollection<string[]>("Permissions")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("permissions");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_roles");
+
+                    b.HasIndex("IsOwner")
+                        .IsUnique()
+                        .HasDatabaseName("ix_roles_is_owner")
+                        .HasFilter("is_owner");
+
+                    b.HasIndex("NameKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_roles_name_key");
+
+                    b.ToTable("roles");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Roles.RoleGrant", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid>("RoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("role_id");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.HasKey("AccountId", "RoleId")
+                        .HasName("pk_role_grants");
+
+                    b.HasIndex("RoleId")
+                        .HasDatabaseName("ix_role_grants_role_id");
+
+                    b.ToTable("role_grants");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Sessions.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -794,6 +872,23 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_recoveries_phones_phone_id");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Roles.RoleGrant", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_role_grants_accounts_account_id");
+
+                    b.HasOne("Platform.Accounts.Domain.Roles.Role", null)
+                        .WithMany()
+                        .HasForeignKey("RoleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_role_grants_roles_role_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Sessions.Session", b =>

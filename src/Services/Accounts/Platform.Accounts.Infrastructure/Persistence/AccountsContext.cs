@@ -3,6 +3,7 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Recoveries;
+using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Accounts.Domain.Settings;
 using Platform.Application;
@@ -28,6 +29,10 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Session> Sessions => Set<Session>();
 
     public DbSet<Recovery> Recoveries => Set<Recovery>();
+
+    public DbSet<Role> Roles => Set<Role>();
+
+    public DbSet<RoleGrant> RoleGrants => Set<RoleGrant>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

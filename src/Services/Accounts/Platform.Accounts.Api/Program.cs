@@ -3,6 +3,7 @@ using Platform.Accounts.Api.Codes;
 using Platform.Accounts.Api.Phones;
 using Platform.Accounts.Api.Pretend;
 using Platform.Accounts.Api.Recoveries;
+using Platform.Accounts.Api.Roles;
 using Platform.Accounts.Api.Sessions;
 using Platform.Accounts.Api.Settings;
 using Platform.Accounts.Infrastructure;
@@ -22,6 +23,7 @@ app.MapCodes();
 app.MapTokens();
 app.MapSessions();
 app.MapRecoveries();
+app.MapRoles();
 app.MapPretendMessages();
 
 await app.RunAsync();

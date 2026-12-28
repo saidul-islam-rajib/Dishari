@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Recoveries;
+using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Settings;
 using Platform.Application;
@@ -21,6 +22,10 @@ public static class AccountsApplication
         services.AddScoped<CodeDelivery>();
         services.AddScoped<RecoveryNotice>();
         services.AddScoped<SessionKeeper>();
+        services.AddScoped<RoleAccess>();
+        services.AddScoped<RoleDetails>();
+        services.AddScoped<RoleFinder>();
+        services.AddScoped<IPermissionChecker, RoleAccess>();
         return services;
     }
 }
