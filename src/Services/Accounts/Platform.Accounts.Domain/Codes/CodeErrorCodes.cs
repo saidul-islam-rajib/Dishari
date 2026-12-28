@@ -8,4 +8,7 @@ public static class CodeErrorCodes
     public const string Used = "codes.used";
     public const string TooManyTries = "codes.too_many_tries";
     public const string TooManyRequests = "codes.too_many_requests";
+    public const string TooSoon = "codes.too_soon";
+    public const string ChannelOff = "codes.channel_off";
+    public const string NoChannel = "codes.no_channel";
 }

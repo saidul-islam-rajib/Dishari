@@ -32,8 +32,11 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
 
     public static string NewNumber() => $"+88017{Interlocked.Increment(ref _numbers):D8}";
 
-    public Task<HttpResponseMessage> AskAsync(string? number) =>
-        Client.PostAsJsonAsync("/codes", new RequestCode(Phone, number), AccountsApp.Format, Token);
+    public Task<HttpResponseMessage> AskAsync(string? number, CodeChannel? channel = null, string? language = "en") =>
+        Client.PostAsJsonAsync("/codes", new RequestCode(Phone, number, channel, language), AccountsApp.Format, Token);
+
+    public Task<HttpResponseMessage> ResendAsync(Guid request, CodeChannel? channel = null) =>
+        Client.PostAsJsonAsync("/codes/resend", new ResendCode(Phone, request, channel), AccountsApp.Format, Token);
 
     public async Task<Guid> RequestAsync(string number) =>
         (await (await AskAsync(number)).ReadAsync<CodeRequestView>()).RequestId;

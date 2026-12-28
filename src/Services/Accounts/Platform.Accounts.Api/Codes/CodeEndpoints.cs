@@ -10,6 +10,7 @@ internal static class CodeEndpoints
     public static void MapCodes(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapCommand<RequestCode, CodeRequestView>(HttpMethod.Post, Path);
+        endpoints.MapCommand<ResendCode, CodeRequestView>(HttpMethod.Post, $"{Path}/resend");
         endpoints.MapCommand<ConfirmCode, ConfirmedAccount>(HttpMethod.Post, $"{Path}/confirm");
     }
 }

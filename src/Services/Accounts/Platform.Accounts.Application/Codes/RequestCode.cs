@@ -1,3 +1,4 @@
+using FluentValidation;
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Domain.Codes;
@@ -7,11 +8,35 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Codes;
 
-public sealed record CodeRequestView(Guid RequestId, int Digits, DateTimeOffset ExpiresAt);
+public sealed record CodeRequestView(
+    Guid RequestId,
+    int Digits,
+    CodeChannel Channel,
+    IReadOnlyList<CodeChannel> Channels,
+    DateTimeOffset ExpiresAt,
+    DateTimeOffset ResendAt)
+{
+    internal static CodeRequestView From(CodeRequest request, SettingValues values, IReadOnlyList<CodeChannel> open) => new(
+        request.Id.Value,
+        values.WholeNumber(AccountSettings.CodeDigits),
+        request.Channel,
+        open,
+        request.ExpiresAt,
+        request.SentAt + values.Seconds(AccountSettings.CodeResendSeconds));
+}
 
-public sealed record RequestCode(PhoneProof? Phone, string? Number) : ICommand<CodeRequestView>
+public sealed record RequestCode(PhoneProof? Phone, string? Number, CodeChannel? Channel, string? Language) : ICommand<CodeRequestView>
 {
     public static AccessRule Access => AccessRule.Anyone;
+}
+
+public sealed class RequestCodeValidator : AbstractValidator<RequestCode>
+{
+    private const string LanguagePattern = @"\A[a-z]{2,3}\z";
+
+    public RequestCodeValidator() => RuleFor(request => request.Language)
+        .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
+        .Matches(LanguagePattern).WithErrorCode(RequestErrorCodes.WrongFormat);
 }
 
 public interface ICodeStore
@@ -49,11 +74,13 @@ public sealed class RequestCodeHandler(
         }
 
         var values = await settings.ReadAsync(cancellationToken);
+        var open = CodeChannels.FindOpen(values);
+        var channel = CodeChannels.Choose(open, request.Channel);
         var number = numbers.Read(request.Number, values.List(AccountSettings.Countries));
 
-        if (!number.Succeeded)
+        if (!number.Succeeded || !channel.Succeeded)
         {
-            return Result.Failure<CodeRequestView>(number.Errors);
+            return Result.Failure<CodeRequestView>([.. number.Errors, .. channel.Errors]);
         }
 
         var now = clock.GetUtcNow();
@@ -66,15 +93,16 @@ public sealed class RequestCodeHandler(
             return new Error(CodeErrorCodes.TooManyRequests, ErrorKind.Limited);
         }
 
-        var digits = values.WholeNumber(AccountSettings.CodeDigits);
         var code = CodeRequest.Start(
             new CodeRequestId(identifiers.Next()),
             phone.Value.Id,
             protectedNumber,
-            personalData.Protect(CodeNumbers.Create(digits)),
+            personalData.Protect(CodeNumbers.Create(values.WholeNumber(AccountSettings.CodeDigits))),
             new CodeLimits(values.Seconds(AccountSettings.CodeSeconds), values.WholeNumber(AccountSettings.CodeTries)),
+            channel.Value,
+            request.Language!,
             now);
         codes.Add(code);
-        return new CodeRequestView(code.Id.Value, digits, code.ExpiresAt);
+        return CodeRequestView.From(code, values, open);
     }
 }

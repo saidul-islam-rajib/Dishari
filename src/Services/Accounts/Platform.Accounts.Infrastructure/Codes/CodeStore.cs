@@ -7,7 +7,7 @@ using Platform.Accounts.Infrastructure.Persistence;
 
 namespace Platform.Accounts.Infrastructure.Codes;
 
-internal sealed class CodeStore(AccountsContext context) : ICodeStore
+public sealed class CodeStore(AccountsContext context) : ICodeStore
 {
     public Task<CodeRequest?> FindAsync(CodeRequestId id, CancellationToken cancellationToken) =>
         context.CodeRequests.SingleOrDefaultAsync(request => request.Id == id, cancellationToken);
@@ -28,6 +28,7 @@ internal sealed class CodeRequestMapping : IEntityTypeConfiguration<CodeRequest>
 {
     public void Configure(EntityTypeBuilder<CodeRequest> builder)
     {
+        builder.Property(request => request.Channel).HasConversion<string>();
         builder.Ignore(request => request.Number);
         builder.HasIndex(request => new { request.NumberIndex, request.RequestedAt });
         builder.HasIndex(request => new { request.PhoneId, request.RequestedAt });

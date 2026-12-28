@@ -23,6 +23,8 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
 
     public ConcurrentDictionary<Guid, string[]> Allowed { get; } = new();
 
+    public Action<IServiceCollection> Customise { get; init; } = _ => { };
+
     public MovableClock Clock { get; } = new();
 
     public HttpClient SignIn(params string[] permissions) => SignIn(out _, permissions);
@@ -60,12 +62,14 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("PersonalData:CurrentKey", "test");
         builder.UseSetting("PersonalData:Keys:test", TestKeys.Content);
         builder.UseSetting("PersonalData:IndexKey", TestKeys.Index);
+        builder.UseSetting("Messages:Pretend", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
             services.AddSingleton<IPermissionChecker>(new ListedPermissions(Allowed));
             services.AddScoped<ICurrentUser, HeaderUser>();
+            Customise(services);
         });
     }
 

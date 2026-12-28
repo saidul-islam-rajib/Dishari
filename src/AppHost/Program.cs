@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Hosting;
 using Platform.AppHost;
 
 var builder = DistributedApplication.CreateBuilder(args);
@@ -20,6 +21,8 @@ var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platfo
     .WithReference(database, "database")
     .WithReference(kafka, "kafka")
     .WithNewPersonalDataKeys()
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WithEnvironment("Messages__Pretend", "true")
     .WaitFor(database)
     .WaitFor(kafka)
     .RequireLatestCode();

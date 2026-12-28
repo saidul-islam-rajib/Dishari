@@ -81,5 +81,55 @@
         "help": "The most codes one phone or one number can ask for in an hour."
       }
     }
+  },
+  {
+    "key": "codes.resend_seconds",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 15,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds before a code can be sent again",
+        "help": "How long a person waits before asking for the same code again."
+      }
+    }
+  },
+  {
+    "key": "codes.sms_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by SMS",
+        "help": "Sends sign-in codes by SMS."
+      }
+    }
+  },
+  {
+    "key": "codes.call_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by phone call",
+        "help": "Reads sign-in codes aloud in a phone call."
+      }
+    }
+  },
+  {
+    "key": "codes.chat_on",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by chat app",
+        "help": "Sends sign-in codes in a chat app such as WhatsApp."
+      }
+    }
   }
 ]

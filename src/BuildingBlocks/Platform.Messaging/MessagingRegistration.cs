@@ -32,6 +32,8 @@ public static class MessagingRegistration
         builder.Services.AddScoped<IUnitOfWork, OutboxUnitOfWork<TContext>>();
         builder.Services.AddScoped<IEventPublisher, OutboxEventPublisher<TContext>>();
 
+        var consumed = FindConsumers(consumers);
+
         builder.UseWolverine(wolverine =>
         {
             wolverine.ServiceName = options.Service;
@@ -45,7 +47,6 @@ public static class MessagingRegistration
             wolverine.UseKafka(kafka).AutoProvision().ConfigureConsumers(consumer => consumer.GroupId = options.Service);
 
             var published = contracts.SelectMany(EventNames.FindEvents).ToArray();
-            var consumed = FindConsumers(consumers);
 
             foreach (var eventType in published.Union(consumed.SelectMany(entry => entry.Events)))
             {
@@ -56,6 +57,8 @@ public static class MessagingRegistration
             Listen(wolverine, options, consumed);
         });
 
+        builder.Services.AddSingleton(new ConsumedEvents([.. consumed.SelectMany(entry => entry.Events).Distinct()]));
+        builder.Services.AddHostedService<ConsumerCheck>();
         return builder;
     }
 

@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Sample.Contracts.Events;
 using Platform.Testing;
+using Wolverine.Configuration;
 
 namespace Platform.Messaging.Tests;
 
@@ -155,6 +157,20 @@ public sealed class MessagingTests(BrokerFixture broker) : IClassFixture<BrokerF
 
         (await ArrivedAsync(service, [next])).ShouldBeTrue();
         service.Log.Attempts.Count(id => id == note.Id.Value).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task A_consumer_that_cannot_be_built_stops_the_start()
+    {
+        var database = await SampleService.CreateDatabaseAsync(broker, Token);
+
+        var failure = await Should.ThrowAsync<InvalidServiceLocationException>(() => SampleService.StartAsync(
+            broker,
+            database,
+            Token,
+            services => services.AddScoped(_ => new HandlerLog())));
+
+        failure.Message.ShouldContain(nameof(HandlerLog));
     }
 
     private async Task<SampleService> StartAsync() =>

@@ -19,6 +19,7 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         ProtectedNumber number,
         byte[] code,
         CodeLimits limits,
+        string language,
         DateTimeOffset now)
         : base(id)
     {
@@ -27,6 +28,7 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         NumberIndex = number.Index;
         CodeContent = code;
         TriesLeft = limits.Tries;
+        Language = language;
         RequestedAt = now;
         ExpiresAt = now + limits.Lifetime;
     }
@@ -45,6 +47,14 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
 
     public int TriesLeft { get; private set; }
 
+    public string Language { get; private set; } = string.Empty;
+
+    public CodeChannel Channel { get; private set; }
+
+    public DateTimeOffset SentAt { get; private set; }
+
+    public int TimesSent { get; private set; }
+
     public DateTimeOffset RequestedAt { get; private set; }
 
     public DateTimeOffset ExpiresAt { get; private set; }
@@ -59,11 +69,46 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         ProtectedNumber number,
         byte[] code,
         CodeLimits limits,
+        CodeChannel channel,
+        string language,
         DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(number);
         ArgumentNullException.ThrowIfNull(limits);
-        return new CodeRequest(id, phoneId, number, code, limits, now);
+        var request = new CodeRequest(id, phoneId, number, code, limits, language, now);
+        request.Send(channel, id.Value, now);
+        return request;
+    }
+
+    public bool IsOpen(DateTimeOffset now) => FindProblem(now) is null;
+
+    public Result<Unit> SendAgain(CodeChannel channel, ResendLimits limits, Guid eventId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+
+        if (FindProblem(now) is { } problem)
+        {
+            return problem;
+        }
+
+        if (TimesSent >= limits.Times)
+        {
+            return new Error(CodeErrorCodes.TooManyRequests, ErrorKind.Limited);
+        }
+
+        var wait = SentAt + limits.Wait - now;
+
+        if (wait > TimeSpan.Zero)
+        {
+            return new Error(
+                CodeErrorCodes.TooSoon,
+                ErrorKind.Limited,
+                details: new Dictionary<string, object> { ["seconds"] = (int)Math.Ceiling(wait.TotalSeconds) });
+        }
+
+        ExpiresAt = now + limits.Lifetime;
+        Send(channel, eventId, now);
+        return Unit.Value;
     }
 
     public Result<Unit> Check(bool matches, DateTimeOffset now)
@@ -89,6 +134,14 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
     }
 
     public void Use(DateTimeOffset now) => UsedAt = now;
+
+    private void Send(CodeChannel channel, Guid eventId, DateTimeOffset now)
+    {
+        Channel = channel;
+        SentAt = now;
+        TimesSent++;
+        Raise(new CodeSendingRequested(eventId, now, Id, channel));
+    }
 
     private Error? FindProblem(DateTimeOffset now) => this switch
     {

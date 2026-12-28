@@ -8,4 +8,8 @@ public static class AccountSettings
     public const string CodeSeconds = "codes.valid_seconds";
     public const string CodeTries = "codes.tries";
     public const string CodesPerHour = "codes.per_hour";
+    public const string CodeResendSeconds = "codes.resend_seconds";
+    public const string CodeBySms = "codes.sms_on";
+    public const string CodeByCall = "codes.call_on";
+    public const string CodeByChat = "codes.chat_on";
 }

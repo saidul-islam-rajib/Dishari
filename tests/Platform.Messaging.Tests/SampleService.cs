@@ -33,7 +33,8 @@ public sealed class SampleService : IAsyncDisposable
     public static async Task<SampleService> StartAsync(
         BrokerFixture broker,
         string database,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken,
+        Action<IServiceCollection>? customise = null)
     {
         var builder = Host.CreateEmptyApplicationBuilder(null);
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
@@ -53,6 +54,8 @@ public sealed class SampleService : IAsyncDisposable
         builder.Services.AddScoped<IDomainEventHandler<NoteWritten>, PublishWrittenNote>();
         builder.Services.AddSingleton<HandlerLog>();
         builder.AddMessaging<NotesContext>([typeof(NoteSaved).Assembly], [typeof(NoteSavedConsumer).Assembly]);
+
+        customise?.Invoke(builder.Services);
 
         var host = builder.Build();
         await host.StartAsync(cancellationToken);

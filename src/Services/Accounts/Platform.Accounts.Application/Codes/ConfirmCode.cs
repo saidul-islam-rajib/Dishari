@@ -16,8 +16,7 @@ public sealed record ConfirmCode(PhoneProof? Phone, Guid RequestId, string? Code
 }
 
 public sealed class ConfirmCodeHandler(
-    PhoneGuard phones,
-    ICodeStore codes,
+    CodeRequestFinder requests,
     IAccountStore accounts,
     IPersonalData personalData,
     IIdentifierSource identifiers,
@@ -26,20 +25,14 @@ public sealed class ConfirmCodeHandler(
     public async Task<Result<ConfirmedAccount>> HandleAsync(ConfirmCode request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var phone = await phones.FindAsync(request.Phone, cancellationToken);
+        var found = await requests.FindAsync(request.Phone, request.RequestId, cancellationToken);
 
-        if (!phone.Succeeded)
+        if (!found.Succeeded)
         {
-            return Result.Failure<ConfirmedAccount>(phone.Errors);
+            return Result.Failure<ConfirmedAccount>(found.Errors);
         }
 
-        var code = await codes.FindAsync(new CodeRequestId(request.RequestId), cancellationToken);
-
-        if (code is null || code.PhoneId != phone.Value.Id)
-        {
-            return new Error(CodeErrorCodes.UnknownRequest, ErrorKind.NotFound, "requestId");
-        }
-
+        var code = found.Value;
         var now = clock.GetUtcNow();
         var matches = CodeNumbers.AreEqual(personalData.Reveal(code.CodeContent), request.Code);
         var check = code.Check(matches, now);
