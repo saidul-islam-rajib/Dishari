@@ -14,4 +14,7 @@ public static class AccountSettings
     public const string CodeByChat = "codes.chat_on";
     public const string AccessSeconds = "sessions.access_seconds";
     public const string SessionDays = "sessions.days";
+    public const string OnePhone = "accounts.one_phone";
+    public const string RecoveryWaitHours = "recoveries.wait_hours";
+    public const string RecoveryDays = "recoveries.days";
 }

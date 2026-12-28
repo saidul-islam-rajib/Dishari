@@ -57,7 +57,8 @@ internal static class TokenEndpoint
                 new PhoneProof(ReadId(request, "phone_id"), (string?)request["phone_secret"]),
                 ReadId(request, "request_id"),
                 request.Code,
-                (string?)request["name"]),
+                (string?)request["name"],
+                (bool?)request["not_my_account"] ?? false),
             cancellationToken);
 
     private static Guid ReadId(OpenIddictRequest request, string name) =>

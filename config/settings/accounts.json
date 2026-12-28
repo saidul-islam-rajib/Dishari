@@ -159,5 +159,45 @@
         "help": "A phone that isn't used for this long signs out."
       }
     }
+  },
+  {
+    "key": "accounts.one_phone",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "One phone for each account",
+        "help": "Signing in on a new phone signs the old one out."
+      }
+    }
+  },
+  {
+    "key": "recoveries.wait_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 0,
+    "maximum": 168,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours before a recovery can be approved",
+        "help": "Gives the owner time to object after the notice."
+      }
+    }
+  },
+  {
+    "key": "recoveries.days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to decide a recovery",
+        "help": "A request that isn't decided in this time ends without any change."
+      }
+    }
   }
 ]

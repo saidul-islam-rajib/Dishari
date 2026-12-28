@@ -14,6 +14,13 @@ internal sealed class AccountStore(AccountsContext context) : IAccountStore
     public Task<Account?> FindByNumberAsync(byte[] index, CancellationToken cancellationToken) =>
         context.Accounts.SingleOrDefaultAsync(account => account.NumberIndex == index, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<AccountId, string>> ReadNamesAsync(
+        IReadOnlyList<AccountId> ids,
+        CancellationToken cancellationToken) =>
+        await context.Accounts.AsNoTracking()
+            .Where(account => ids.Contains(account.Id))
+            .ToDictionaryAsync(account => account.Id, account => account.Name, cancellationToken);
+
     public void Add(Account account) => context.Accounts.Add(account);
 }
 

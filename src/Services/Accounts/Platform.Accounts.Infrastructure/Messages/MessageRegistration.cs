@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Platform.Accounts.Application.Codes;
+using Platform.Accounts.Application.Messages;
 using Platform.ServiceDefaults.Configuration;
 
 namespace Platform.Accounts.Infrastructure.Messages;
@@ -21,7 +21,7 @@ internal static class MessageRegistration
     public static void AddMessages(this IHostApplicationBuilder builder)
     {
         var options = builder.Services.AddValidated<MessageOptions>(builder.Configuration, MessageOptions.Section);
-        builder.Services.AddSingleton<MessageTexts>();
+        builder.Services.AddSingleton<IMessageTexts, MessageTextFiles>();
 
         if (!options.Pretend)
         {
@@ -34,8 +34,8 @@ internal static class MessageRegistration
         }
 
         builder.Services.AddSingleton<PretendInbox>();
-        builder.Services.AddSingleton<ICodeSender, PretendSms>();
-        builder.Services.AddSingleton<ICodeSender, PretendCall>();
-        builder.Services.AddSingleton<ICodeSender, PretendChat>();
+        builder.Services.AddSingleton<IMessageSender, PretendSms>();
+        builder.Services.AddSingleton<IMessageSender, PretendCall>();
+        builder.Services.AddSingleton<IMessageSender, PretendChat>();
     }
 }

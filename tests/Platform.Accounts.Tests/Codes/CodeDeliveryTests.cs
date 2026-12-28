@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Codes;
+using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Tests.Running;
@@ -120,7 +121,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         var sender = new SlowSender();
         await using var slow = new AccountsApp(containers)
         {
-            Customise = services => services.RemoveAll<ICodeSender>().AddSingleton<ICodeSender>(sender),
+            Customise = services => services.RemoveAll<IMessageSender>().AddSingleton<IMessageSender>(sender),
         };
         var guest = await Guest.CreateAsync(slow);
         var watch = Stopwatch.StartNew();
@@ -130,7 +131,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         watch.Elapsed.ShouldBeLessThan(SlowSender.Delay);
         (await Eventually.IsTrueAsync(() => Task.FromResult(sender.Sent is not null), Token)).ShouldBeTrue();
         sender.Attempts.ShouldBe(2);
-        (await guest.ConfirmAsync(request, sender.Sent)).EnsureSuccessStatusCode();
+        (await guest.ConfirmAsync(request, sender.Sent![..6])).EnsureSuccessStatusCode();
     }
 
     [Fact]
@@ -168,9 +169,9 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
     [Fact]
     public void An_unknown_language_falls_back()
     {
-        var texts = new MessageTexts();
+        var texts = new MessageTextFiles();
 
-        texts.Write("xx", MessageTexts.Code, ("code", "1")).ShouldBe(texts.Write("en", MessageTexts.Code, ("code", "1")));
+        texts.Write("xx", MessageKeys.Code, ("code", "1")).ShouldBe(texts.Write("en", MessageKeys.Code, ("code", "1")));
     }
 
     [Fact]
@@ -215,7 +216,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         return Find()[count - 1];
     }
 
-    private sealed class SlowSender : ICodeSender
+    private sealed class SlowSender : IMessageSender
     {
         public static readonly TimeSpan Delay = TimeSpan.FromSeconds(3);
 
@@ -225,7 +226,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
 
         public string? Sent { get; private set; }
 
-        public async Task SendAsync(string number, string code, string language, CancellationToken cancellationToken)
+        public async Task SendAsync(string number, string text, CancellationToken cancellationToken)
         {
             Attempts++;
             await Task.Delay(Delay, cancellationToken);
@@ -235,7 +236,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
                 throw new TimeoutException();
             }
 
-            Sent = code;
+            Sent = text;
         }
     }
 }

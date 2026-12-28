@@ -7,8 +7,15 @@ using Platform.Accounts.Infrastructure.Persistence;
 
 namespace Platform.Accounts.Infrastructure.Codes;
 
-public sealed class CodeStore(AccountsContext context) : ICodeStore
+public sealed class CodeStore(AccountsContext context) : ICodeStore, ICodeLanguages
 {
+    public Task<string> FindLatestAsync(PhoneId phoneId, CancellationToken cancellationToken) =>
+        context.CodeRequests
+            .Where(request => request.PhoneId == phoneId)
+            .OrderByDescending(request => request.RequestedAt)
+            .Select(request => request.Language)
+            .FirstAsync(cancellationToken);
+
     public Task<CodeRequest?> FindAsync(CodeRequestId id, CancellationToken cancellationToken) =>
         context.CodeRequests.SingleOrDefaultAsync(request => request.Id == id, cancellationToken);
 

@@ -42,7 +42,7 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
     public async Task<Guid> RequestAsync(string number) =>
         (await (await AskAsync(number)).ReadAsync<CodeRequestView>()).RequestId;
 
-    public async Task<HttpResponseMessage> ConfirmAsync(Guid request, string? code, string? name = "Salma") =>
+    public async Task<HttpResponseMessage> ConfirmAsync(Guid request, string? code, string? name = "Salma", bool notMine = false) =>
         await ExchangeAsync(Client, new Dictionary<string, string?>
         {
             ["grant_type"] = TokenRegistration.PhoneCodeGrant,
@@ -51,6 +51,7 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
             ["request_id"] = request.ToString(),
             ["code"] = code,
             ["name"] = name,
+            ["not_my_account"] = notMine ? "true" : null,
         });
 
     public static async Task<HttpResponseMessage> RefreshAsync(HttpClient client, string? refreshToken) =>
@@ -75,9 +76,9 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
         return services.GetRequiredService<IPersonalData>().Reveal(content);
     });
 
-    public async Task<HttpResponseMessage> SignUpAsync(string number, string? name = "Salma")
+    public async Task<HttpResponseMessage> SignUpAsync(string number, string? name = "Salma", bool notMine = false)
     {
         var request = await RequestAsync(number);
-        return await ConfirmAsync(request, await ReadCodeAsync(request), name);
+        return await ConfirmAsync(request, await ReadCodeAsync(request), name, notMine);
     }
 }

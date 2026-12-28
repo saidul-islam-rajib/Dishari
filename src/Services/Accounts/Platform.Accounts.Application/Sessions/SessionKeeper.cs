@@ -19,6 +19,8 @@ public interface ISessionStore
 
     Task<IReadOnlyList<Session>> ListOpenAsync(PhoneId phoneId, CancellationToken cancellationToken);
 
+    Task<bool> WasUsedAsync(AccountId accountId, PhoneId phoneId, CancellationToken cancellationToken);
+
     void Add(Session session);
 }
 

@@ -4,6 +4,7 @@ using System.Security.Cryptography;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
+using Platform.Accounts.Application;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Accounts.Infrastructure.Sessions;
@@ -48,6 +49,7 @@ public sealed class SessionTests(AccountsApp app) : IClassFixture<AccountsApp>
     [Fact]
     public async Task One_phone_or_all_other_phones_can_be_signed_out()
     {
+        await app.ChangeSettingAsync(AccountSettings.OnePhone, "false");
         var number = Guest.NewNumber();
         var first = await SignInAsync(number);
         var second = await SignInAsync(number);

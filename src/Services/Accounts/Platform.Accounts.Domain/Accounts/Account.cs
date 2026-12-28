@@ -24,9 +24,9 @@ public sealed class Account : AggregateRoot<AccountId>
 
     public string Name { get; private set; } = string.Empty;
 
-    public byte[] NumberContent { get; private set; } = [];
+    public byte[]? NumberContent { get; private set; }
 
-    public byte[] NumberIndex { get; private set; } = [];
+    public byte[]? NumberIndex { get; private set; }
 
     public DateTimeOffset CreatedAt { get; private set; }
 
@@ -35,5 +35,22 @@ public sealed class Account : AggregateRoot<AccountId>
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(number);
         return new Account(id, name, number, now);
+    }
+
+    public bool IsNamed(string? name) =>
+        PersonName.Create(name) is { Succeeded: true, Value.Value: var given }
+        && string.Equals(given, Name, StringComparison.OrdinalIgnoreCase);
+
+    public void MoveTo(ProtectedNumber number)
+    {
+        ArgumentNullException.ThrowIfNull(number);
+        NumberContent = number.Content;
+        NumberIndex = number.Index;
+    }
+
+    public void LoseNumber()
+    {
+        NumberContent = null;
+        NumberIndex = null;
     }
 }

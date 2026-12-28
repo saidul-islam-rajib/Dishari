@@ -301,12 +301,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnName("name");
 
                     b.Property<byte[]>("NumberContent")
-                        .IsRequired()
                         .HasColumnType("bytea")
                         .HasColumnName("number_content");
 
                     b.Property<byte[]>("NumberIndex")
-                        .IsRequired()
                         .HasColumnType("bytea")
                         .HasColumnName("number_index");
 
@@ -450,6 +448,91 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_phones_install_id");
 
                     b.ToTable("phones");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Recoveries.Recovery", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<bool?>("Approved")
+                        .HasColumnType("boolean")
+                        .HasColumnName("approved");
+
+                    b.Property<DateTimeOffset>("DecidableFrom")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decidable_from");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("name");
+
+                    b.Property<byte[]>("NewNumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("new_number_content");
+
+                    b.Property<byte[]>("NewNumberIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("new_number_index");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("note");
+
+                    b.Property<DateTimeOffset?>("ObjectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("objected_at");
+
+                    b.Property<byte[]>("OldNumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("old_number_content");
+
+                    b.Property<Guid>("PhoneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("phone_id");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("requested_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recoveries");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_recoveries_account_id");
+
+                    b.HasIndex("PhoneId")
+                        .HasDatabaseName("ix_recoveries_phone_id");
+
+                    b.HasIndex("RequestedAt")
+                        .HasDatabaseName("ix_recoveries_requested_at");
+
+                    b.ToTable("recoveries");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Sessions.Session", b =>
@@ -696,6 +779,21 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_code_requests_phones_phone_id");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Recoveries.Recovery", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .HasConstraintName("fk_recoveries_accounts_account_id");
+
+                    b.HasOne("Platform.Accounts.Domain.Phones.Phone", null)
+                        .WithMany()
+                        .HasForeignKey("PhoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_recoveries_phones_phone_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Sessions.Session", b =>

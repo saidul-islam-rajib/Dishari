@@ -43,5 +43,13 @@
   "codes.no_channel": "Codes can't be sent right now. Contact support.",
   "message.code": "{code} is your {name} code. Never share it with anyone.",
   "sessions.ended": "You are signed out. Sign in again.",
-  "sessions.unknown": "This phone is no longer signed in."
+  "sessions.unknown": "This phone is no longer signed in.",
+  "accounts.number_in_use": "Another account already uses this number.",
+  "accounts.confirm_owner": "This number already has an account. Enter the name on it, or say it isn't yours.",
+  "recoveries.unknown": "This request doesn't exist.",
+  "recoveries.already_decided": "This request was already decided.",
+  "recoveries.expired": "This request is too old. Ask the person to send a new one.",
+  "recoveries.too_early": "Wait until the owner has had time to object.",
+  "recoveries.no_account": "No account uses the old number, so this can only be declined.",
+  "message.recovery_notice": "Someone asked to move your {name} account to a new number. If it wasn't you, open the app and object."
 }

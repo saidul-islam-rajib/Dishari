@@ -133,6 +133,8 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
                 new Dictionary<string, object> { ["triesLeft"] = TriesLeft });
     }
 
+    public void CountWrongName() => TriesLeft--;
+
     public void Use(DateTimeOffset now) => UsedAt = now;
 
     private void Send(CodeChannel channel, Guid eventId, DateTimeOffset now)

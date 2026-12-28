@@ -1,18 +1,18 @@
 using System.Reflection;
 using System.Text.Json;
+using Platform.Accounts.Application.Messages;
 
 namespace Platform.Accounts.Infrastructure.Messages;
 
-public sealed class MessageTexts
+public sealed class MessageTextFiles : IMessageTexts
 {
     public const string DefaultLanguage = "en";
-    public const string Code = "message.code";
 
     private const string BrandingFile = "branding.json";
     private const string LanguagePrefix = "languages.";
     private const string NameValue = "name";
 
-    private static readonly Assembly _assembly = typeof(MessageTexts).Assembly;
+    private static readonly Assembly _assembly = typeof(MessageTextFiles).Assembly;
 
     private readonly string _name = Read(BrandingFile)[NameValue];
 

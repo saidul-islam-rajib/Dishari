@@ -27,6 +27,10 @@ internal sealed class SessionStore(AccountsContext context) : ISessionStore
             .Where(session => session.PhoneId == phoneId && session.EndedAt == null)
             .ToListAsync(cancellationToken);
 
+    public Task<bool> WasUsedAsync(AccountId accountId, PhoneId phoneId, CancellationToken cancellationToken) =>
+        context.Sessions.AnyAsync(
+            session => session.AccountId == accountId && session.PhoneId == phoneId, cancellationToken);
+
     public void Add(Session session) => context.Sessions.Add(session);
 }
 

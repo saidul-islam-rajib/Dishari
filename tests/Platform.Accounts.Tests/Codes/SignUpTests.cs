@@ -23,7 +23,7 @@ public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
         var otherPhone = await Guest.CreateAsync(app);
 
         var first = await (await guest.SignUpAsync(number)).ReadTokensAsync();
-        var again = await (await otherPhone.SignUpAsync(number[4..], name: null)).ReadTokensAsync();
+        var again = await (await otherPhone.SignUpAsync(number[4..], " salma ")).ReadTokensAsync();
 
         again.Account.ShouldBe(first.Account);
         again.Session.ShouldNotBe(first.Session);

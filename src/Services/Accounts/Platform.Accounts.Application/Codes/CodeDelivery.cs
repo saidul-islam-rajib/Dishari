@@ -1,14 +1,14 @@
+using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Contracts.Events;
 using Platform.Accounts.Domain.Codes;
+using Platform.Accounts.Domain.Phones;
 using Platform.Application;
 
 namespace Platform.Accounts.Application.Codes;
 
-public interface ICodeSender
+public interface ICodeLanguages
 {
-    CodeChannel Channel { get; }
-
-    Task SendAsync(string number, string code, string language, CancellationToken cancellationToken);
+    Task<string> FindLatestAsync(PhoneId phoneId, CancellationToken cancellationToken);
 }
 
 public sealed class AskForCodeSending(IEventPublisher publisher) : IDomainEventHandler<CodeSendingRequested>
@@ -23,7 +23,8 @@ public sealed class AskForCodeSending(IEventPublisher publisher) : IDomainEventH
 
 public sealed class CodeDelivery(
     ICodeStore codes,
-    IEnumerable<ICodeSender> senders,
+    IEnumerable<IMessageSender> senders,
+    IMessageTexts texts,
     IPersonalData personalData,
     TimeProvider clock)
 {
@@ -38,8 +39,7 @@ public sealed class CodeDelivery(
 
         await senders.Single(sender => sender.Channel == channel).SendAsync(
             personalData.Reveal(request.NumberContent),
-            personalData.Reveal(request.CodeContent),
-            request.Language,
+            texts.Write(request.Language, MessageKeys.Code, ("code", personalData.Reveal(request.CodeContent))),
             cancellationToken);
     }
 }

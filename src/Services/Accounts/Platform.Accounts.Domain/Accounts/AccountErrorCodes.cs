@@ -6,4 +6,6 @@ public static class AccountErrorCodes
     public const string CountryNotServed = "accounts.country_not_served";
     public const string NameNeeded = "accounts.name_needed";
     public const string WrongName = "accounts.wrong_name";
+    public const string NumberInUse = "accounts.number_in_use";
+    public const string ConfirmOwner = "accounts.confirm_owner";
 }

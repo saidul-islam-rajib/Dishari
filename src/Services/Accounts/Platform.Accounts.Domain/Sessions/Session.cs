@@ -14,6 +14,7 @@ public enum SessionEnd
     SignedOut,
     SignedInAgain,
     TokenMisused,
+    AccountMoved,
 }
 
 public sealed record SessionEnded(Guid EventId, DateTimeOffset OccurredAt, SessionId SessionId, AccountId AccountId)
