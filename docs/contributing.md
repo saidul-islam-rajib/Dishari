@@ -30,7 +30,7 @@ Each service reports the exact source it was built from at `/version`. If a serv
 
 ## Checks on GitHub
 
-Every push runs three jobs: rules and format, server tests with coverage, and container images. A failing test, a broken rule, or line coverage under the number in [config/coverage.json](../config/coverage.json) blocks the check.
+Every push runs three jobs: rules and format, server tests with coverage, and container images. A failing test, a broken rule, or line coverage under the number in [config/test-limits.json](../config/test-limits.json) blocks the check.
 
 ## Repository rules
 

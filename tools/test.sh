@@ -3,7 +3,7 @@ set -eu
 cd "$(dirname "$0")/.."
 export TESTINGPLATFORM_TELEMETRY_OPTOUT=1 DOTNET_CLI_TELEMETRY_OPTOUT=1
 results=artifacts/tests
-minimum=$(sed -n 's/.*"minimumLineCoverage": *\([0-9]*\).*/\1/p' config/coverage.json)
+minimum=$(sed -n 's/.*"minimumLineCoverage": *\([0-9]*\).*/\1/p' config/test-limits.json)
 rm -rf "$results" artifacts/coverage
 dotnet build
 mkdir -p "$results"
