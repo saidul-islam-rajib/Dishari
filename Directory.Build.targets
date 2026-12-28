@@ -3,6 +3,11 @@
     <ReportsSource Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">true</ReportsSource>
     <GitIndexFile>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(IntermediateOutputPath)source.index'))</GitIndexFile>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <ContainerFamily>noble-chiseled-extra</ContainerFamily>
+    <ContainerImageTag>$(VersionPrefix)</ContainerImageTag>
+    <ContainerVendor>Team Sober</ContainerVendor>
+  </PropertyGroup>
   <Target Name="ReadSourceTree" BeforeTargets="GetAssemblyAttributes" Condition="'$(ReportsSource)' == 'true'">
     <MakeDir Directories="$(IntermediateOutputPath)" />
     <Exec Command="git add --all" WorkingDirectory="$(RepositoryRoot)" EnvironmentVariables="GIT_INDEX_FILE=$(GitIndexFile)" StandardErrorImportance="low" Condition="'$(SourceTree)' == ''" />

@@ -1,0 +1,68 @@
+name: Checks
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  rules:
+    name: Rules and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PLATFORM_BANNED_WORDS: ${{ vars.PLATFORM_BANNED_WORDS }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Check files
+        run: dotnet run --project tools/Platform.RuleChecker -- all
+      - name: Check commit messages
+        run: dotnet run --project tools/Platform.RuleChecker -- commits origin/${{ github.event.repository.default_branch }}..HEAD
+      - name: Check format
+        run: dotnet format --verify-no-changes
+
+  server:
+    name: Server tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build, test and measure coverage
+        run: tools/test.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-coverage
+          path: artifacts/coverage
+          if-no-files-found: ignore
+
+  images:
+    name: Container images
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - name: Build every image
+        run: tools/images.sh

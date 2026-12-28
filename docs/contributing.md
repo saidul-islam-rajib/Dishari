@@ -17,7 +17,8 @@ The first line turns on the checks before each commit. The second holds the word
 | --- | --- |
 | Build everything | `dotnet build` |
 | Run everything locally | `dotnet run --project src/AppHost` |
-| Run every server test | `dotnet test` |
+| Run every server test with coverage | `tools/test.sh` |
+| Build every container image | `tools/images.sh` |
 | Check the format | `dotnet format --verify-no-changes` |
 | Check the repository rules | `dotnet run --project tools/Platform.RuleChecker -- all` |
 
@@ -26,6 +27,10 @@ The first line turns on the checks before each commit. The second holds the word
 Docker must be running. One command builds every service from the files on disk, starts the database and Kafka, and prints the address of the local control page. The gateway answers on the port in [appsettings.json](../src/AppHost/appsettings.json).
 
 Each service reports the exact source it was built from at `/version`. If a service answers with older code, the run stops and says so. If the gateway port is busy, the run says which port to free.
+
+## Checks on GitHub
+
+Every push runs three jobs: rules and format, server tests with coverage, and container images. A failing test, a broken rule, or line coverage under the number in [config/coverage.json](../config/coverage.json) blocks the check.
 
 ## Repository rules
 
