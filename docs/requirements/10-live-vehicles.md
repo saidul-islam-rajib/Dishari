@@ -51,3 +51,13 @@ Adds the direction to REQ-114, for bikes, cars, CNGs, buses, trucks and the othe
 **Example:** Karim rides slowly near Place C. Nila comes fast from behind, and both use the app. Karim hears "Bike from behind" and stays in his line.
 
 **How to check:** Two test phones, first on two bikes and then in other vehicles: the message gives the correct side, front or back, in at least 95 of 100 tries. Vehicles on another road give no message.
+
+## REQ-494: See other active riders near you on the map
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+While someone rides with the app, they can see other people nearby who are riding with the app at that moment. People who aren't riding are not shown. REQ-114 and REQ-421 give the danger warnings. This one is the view on the map. Suggested way: only a vehicle icon, its direction and a rough distance. No name, photo or phone number. An icon disappears as soon as that ride ends. The start and end of each ride are hidden, so nobody can find a home. No record is kept of who was near whom. People can switch off being seen, and the app says this clearly at the start. It needs internet, and an empty map never means that the road is clear.
+
+**Example:** Karim rides to work and sees two bike icons and one CNG icon near him. One of them is Nila, but he can't see that. When she parks, her icon disappears.
+
+**How to check:** Two test phones ride near each other, and each sees the other's icon. When one ride ends, its icon disappears within a few seconds. A phone with sharing switched off is never seen. No name or number is sent to the other phone.

@@ -86,7 +86,7 @@ A customer can use 5,000 points for one full day (24 hours) of free rides. Our c
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-A rider gets 1 point for every 50 kilometres ridden. 100,000 points give 10,000 taka or more. Every number is an admin setting. The message first says "rider" and then "customer", so we read it as the rider's reward. At these numbers a rider needs 5,000,000 km, so the numbers are being checked. Suggested way: only kilometres with a passenger count, checked by GPS. The money goes out like other rider payments, see REQ-488. Points never depend on speed or on finishing a trip quickly, see REQ-282.
+A rider gets 1 point for every 50 kilometres ridden. 100,000 points give 10,000 taka or more. Every number is an admin setting. The message first says "rider" and then "customer", so we read it as the rider's reward. At these numbers a rider needs 5,000,000 km. The owner was told this on 29 December and chose to keep them. Admin can change them later. Suggested way: only kilometres with a passenger count, checked by GPS. The money goes out like other rider payments, see REQ-488. Points never depend on speed or on finishing a trip quickly, see REQ-282.
 
 **Example:** Jamal carries passengers for 50 km in two days and gets 1 point. He sees his points, and how many he still needs for the money, on his earnings page.
 

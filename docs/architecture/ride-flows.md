@@ -194,7 +194,7 @@ flowchart TB
 
 ## Other Dishari users nearby
 
-Step 8. People on an active ride see other people on an active ride around them, whether the ride is booked or not (REQ-114 to 117, 421).
+Step 8. People on an active ride see other people on an active ride around them, whether the ride is booked or not (REQ-494). The same places give the danger warnings (REQ-114 to 117, 421).
 
 ```mermaid
 sequenceDiagram
@@ -205,7 +205,7 @@ sequenceDiagram
     T->>T: Count many phones in one bus once
     R->>T: I am riding too, follow the small areas around me
     T-->>R: Vehicles nearby, without any person
-    R->>R: Show small signs on the map
+    R->>R: Show vehicle, direction and rough distance on the map
     opt Comes nearer fast, or stops suddenly ahead
         R->>R: Say "Bike from behind"
     end
@@ -214,13 +214,13 @@ sequenceDiagram
 
 | Topic | Rule |
 | --- | --- |
-| Who is seen | Only a ride that is active. A phone that stands still for long, or an app without a ride, is never seen |
-| Who can see | Only somebody who shares too, and only around their own place |
+| Who is seen | Only a ride that is active. The sign goes within seconds after the ride ends |
+| Who can see | Only somebody on an active ride, and only around their own place |
 | Never sent | Name, photo, account, trip, exact speed or where the ride goes |
 | Start and end of a ride | Hidden for the first and last few hundred metres, so nobody learns a home |
 | Following somebody | The random number changes often, and also after a pause, so a sign can't be followed for a whole ride |
 | Kept | Nothing about who was near whom. Trip paths are a separate record of booked trips |
-| Consent | An own yes at first use, and a switch to turn it off. Hole warnings don't depend on it |
+| Consent | Said clearly at first use, with a switch to stop being seen. Hole warnings don't depend on it |
 | While riding | Signs are silent. Only real danger speaks, and hole warnings come first |
 
 All numbers are settings. Phones without the app are not seen, so the app never says that the road is clear.
