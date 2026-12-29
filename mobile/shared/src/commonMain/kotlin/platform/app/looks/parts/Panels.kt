@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import platform.app.looks.Looks
 import platform.app.looks.Symbol
 
@@ -144,6 +145,23 @@ fun Figures(
         }
     }
 }
+
+@Composable
+fun Measure(
+    figure: Figure,
+    numberStyle: TextStyle,
+    unitStyle: TextStyle,
+    modifier: Modifier = Modifier,
+) = FlowRow(
+    modifier.semantics(mergeDescendants = true) {},
+    horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small),
+) {
+    Text(figure.number, Modifier.alignByBaseline(), style = numberStyle)
+    Text(figure.unit, Modifier.alignByBaseline(), style = unitStyle)
+}
+
+@Composable
+fun Modifier.rounded(): Modifier = clip(MaterialTheme.shapes.medium)
 
 @Composable
 fun Avatar(

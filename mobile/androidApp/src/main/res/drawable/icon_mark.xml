@@ -4,6 +4,9 @@
   android:viewportWidth="108"
   android:viewportHeight="108">
   <path
-    android:fillColor="#FFFFFF"
-    android:pathData="M54,32l18,44l-18,-11l-18,11z" />
+    android:fillColor="@color/icon_sign"
+    android:pathData="M59.57,29.87L78.13,48.43A7.88,7.88 0 0 1 78.13,59.57L59.57,78.13A7.88,7.88 0 0 1 48.43,78.13L29.87,59.57A7.88,7.88 0 0 1 29.87,48.43L48.43,29.87A7.88,7.88 0 0 1 59.57,29.87Z" />
+  <path
+    android:fillColor="@color/icon_road"
+    android:pathData="M45.60,66.25L52.25,40.00L55.75,40.00L62.40,66.25L56.80,66.25L56.10,61.00L51.90,61.00L51.20,66.25Z" />
 </vector>

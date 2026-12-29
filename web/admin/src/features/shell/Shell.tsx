@@ -6,7 +6,7 @@ import { read, signOut } from "@/shared/session.ts";
 import { textSizes, useTextSize } from "@/shared/textSize.ts";
 import { chooseLanguage, listLanguages, useTexts } from "@/shared/texts.ts";
 import { Button, Loaded, Problems } from "@/shared/ui/basics.tsx";
-import { Person } from "@/shared/ui/layout.tsx";
+import { Frame, Person } from "@/shared/ui/layout.tsx";
 import { Menu } from "./Menu.tsx";
 
 interface OwnAccount {
@@ -25,45 +25,44 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
   const leaving = useMutation({ mutationFn: signOut, onSuccess: () => queries.clear() });
 
   return (
-    <div className="shell">
-      <a className="skip" href="#content">
-        {write("dashboard.skip")}
-      </a>
-      <Menu pages={pages} />
-      <header className="top">
-        <Person name={account.data?.name} />
-        {languages.length > 1 && (
+    <Frame
+      skip={write("dashboard.skip")}
+      menu={<Menu pages={pages} />}
+      top={
+        <>
+          <Person name={account.data?.name} />
+          {languages.length > 1 && (
+            <select
+              aria-label={write("dashboard.language")}
+              value={language}
+              onChange={(event) => chooseLanguage(event.target.value)}
+            >
+              {languages.map((choice) => (
+                <option key={choice.code} value={choice.code}>
+                  {choice.name}
+                </option>
+              ))}
+            </select>
+          )}
           <select
-            aria-label={write("dashboard.language")}
-            value={language}
-            onChange={(event) => chooseLanguage(event.target.value)}
+            aria-label={write("dashboard.text_size")}
+            value={size}
+            onChange={(event) => chooseSize(event.target.value)}
           >
-            {languages.map((choice) => (
-              <option key={choice.code} value={choice.code}>
-                {choice.name}
+            {textSizes.map(({ scale, title }) => (
+              <option key={scale} value={scale}>
+                {write(title)}
               </option>
             ))}
           </select>
-        )}
-        <select
-          aria-label={write("dashboard.text_size")}
-          value={size}
-          onChange={(event) => chooseSize(event.target.value)}
-        >
-          {textSizes.map(({ scale, title }) => (
-            <option key={scale} value={scale}>
-              {write(title)}
-            </option>
-          ))}
-        </select>
-        <Button look="plain" icon="log-out" isBusy={leaving.isPending} onClick={() => leaving.mutate()}>
-          {write("dashboard.sign_out")}
-        </Button>
-      </header>
-      <main id="content" tabIndex={-1}>
-        <Problems error={leaving.error} />
-        <Loaded query={permissions}>{() => <Outlet />}</Loaded>
-      </main>
-    </div>
+          <Button look="plain" icon="log-out" isBusy={leaving.isPending} onClick={() => leaving.mutate()}>
+            {write("dashboard.sign_out")}
+          </Button>
+        </>
+      }
+    >
+      <Problems error={leaving.error} />
+      <Loaded query={permissions}>{() => <Outlet />}</Loaded>
+    </Frame>
   );
 }

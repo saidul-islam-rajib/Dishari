@@ -44,7 +44,10 @@ android {
     versionCode = providers.environmentVariable("BUILD_NUMBER").map(String::toInt).getOrElse(1)
     manifestPlaceholders["googleMapsKey"] = providers.environmentVariable("GOOGLE_MAPS_ANDROID_KEY").getOrElse("")
     resValue("string", "app_name", branding["name"] as String)
-    resValue("color", "icon_back", ((design["colors"] as Map<*, *>)["light"] as Map<*, *>)["main"] as String)
+    val light = (design["colors"] as Map<*, *>)["light"] as Map<*, *>
+    mapOf("icon_back" to "mainDeep", "icon_sign" to "warn", "icon_road" to "onWarn").forEach { (name, color) ->
+      resValue("color", name, light[color] as String)
+    }
   }
 
   buildFeatures {

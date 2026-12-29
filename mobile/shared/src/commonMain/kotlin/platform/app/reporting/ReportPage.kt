@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -22,7 +21,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -48,6 +46,7 @@ import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.parts.Wrong
+import platform.app.looks.parts.rounded
 import platform.app.maps.MapPlace
 import platform.app.maps.MapProblem
 import platform.app.maps.MapSetUp
@@ -270,7 +269,7 @@ private fun PlaceMap(
     Words(texts.write(if (spot.standing == null) "app.report_choose_place" else "app.report_check_place"))
     MapProblem(choice)
     Box(
-        Modifier.fillMaxWidth().aspectRatio(MAP_SHAPE).clip(MaterialTheme.shapes.medium),
+        Modifier.fillMaxWidth().aspectRatio(MAP_SHAPE).rounded(),
         contentAlignment = Alignment.Center,
     ) {
         key(choice.adapter) {

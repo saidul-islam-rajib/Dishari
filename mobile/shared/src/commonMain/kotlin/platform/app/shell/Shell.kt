@@ -9,12 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -29,12 +24,12 @@ import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
 import platform.app.looks.Looks
-import platform.app.looks.Symbol
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
 import platform.app.looks.parts.Sheet
+import platform.app.looks.parts.TabBar
 import platform.app.maps.MapPage
 import platform.app.maps.MapState
 import platform.app.reporting.ReportPage
@@ -87,7 +82,7 @@ fun Shell(
     }
 
     Scaffold(
-        bottomBar = { TabBar(tab) { tab = it } },
+        bottomBar = { TabBar(Tab.entries, tab, { texts.write(it.title) }, Tab::icon) { tab = it } },
     ) { space ->
         BoxWithConstraints(Modifier.padding(space)) {
             val most = maxHeight * MOST_NOTICES
@@ -134,29 +129,6 @@ fun Shell(
 }
 
 private val RideNow.key: String get() = startedAt.toString()
-
-@Composable
-private fun TabBar(
-    chosen: Tab,
-    onChoose: (Tab) -> Unit,
-) = NavigationBar(containerColor = Looks.colors.card) {
-    Tab.entries.forEach { entry ->
-        NavigationBarItem(
-            selected = entry == chosen,
-            onClick = { onChoose(entry) },
-            icon = { Symbol(entry.icon) },
-            label = { Text(LocalTexts.current.write(entry.title), style = MaterialTheme.typography.titleSmall) },
-            colors =
-                NavigationBarItemDefaults.colors(
-                    selectedIconColor = Looks.colors.main,
-                    selectedTextColor = Looks.colors.main,
-                    indicatorColor = Looks.colors.mainSoft,
-                    unselectedIconColor = Looks.colors.soft,
-                    unselectedTextColor = Looks.colors.soft,
-                ),
-        )
-    }
-}
 
 @Composable
 private fun RideStrip(

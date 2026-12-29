@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -31,7 +30,9 @@ import platform.app.looks.Symbol
 import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Figure
 import platform.app.looks.parts.Headline
+import platform.app.looks.parts.Measure
 import platform.app.looks.parts.RoundButton
 import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Tone
@@ -119,13 +120,11 @@ private fun Ahead(
 ) {
     val texts = LocalTexts.current
 
-    FlowRow(
-        Modifier.semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small),
-    ) {
-        Text(facing.shownMetres.toString(), Modifier.alignByBaseline(), style = Looks.letters.warning)
-        Text(texts.write("app.metres"), Modifier.alignByBaseline(), style = Looks.letters.headline)
-    }
+    Measure(
+        Figure(facing.shownMetres.toString(), texts.write("app.metres")),
+        Looks.letters.warning,
+        Looks.letters.headline,
+    )
     Headline(warning, Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
 }
 
@@ -139,23 +138,13 @@ private fun Foot(
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(
-            Modifier.semantics(mergeDescendants = true) {},
-            horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small),
-        ) {
-            speed?.let {
-                Text(
-                    (it * KMH_IN_METRES_PER_SECOND).roundToInt().toString(),
-                    Modifier.alignByBaseline(),
-                    style = Looks.letters.number,
-                )
-                Text(
-                    LocalTexts.current.write("app.kmh"),
-                    Modifier.alignByBaseline(),
-                    style = Looks.letters.large,
-                )
-            }
-        }
+        val shown = speed?.let { (it * KMH_IN_METRES_PER_SECOND).roundToInt().toString() }.orEmpty()
+
+        Measure(
+            Figure(shown, if (speed == null) "" else LocalTexts.current.write("app.kmh")),
+            Looks.letters.number,
+            Looks.letters.large,
+        )
         ActionButton(end.name, end.run, kind = ButtonKind.Warn)
     }
 }

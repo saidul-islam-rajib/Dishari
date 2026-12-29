@@ -213,6 +213,27 @@ export function OnOff({ isOn }: { isOn: boolean }) {
   return <Badge tone={isOn ? "good" : "quiet"}>{write(isOn ? "dashboard.on" : "dashboard.off")}</Badge>;
 }
 
+interface FrameProps extends Inside {
+  skip: string;
+  menu: ReactNode;
+  top: ReactNode;
+}
+
+export function Frame({ skip, menu, top, children }: FrameProps) {
+  return (
+    <div className="shell">
+      <a className="skip" href="#content">
+        {skip}
+      </a>
+      {menu}
+      <header className="top">{top}</header>
+      <main id="content" tabIndex={-1}>
+        {children}
+      </main>
+    </div>
+  );
+}
+
 export function Side({ head, button, children }: Inside & { head: ReactNode; button: ReactNode }) {
   return (
     <aside className="side">

@@ -39,7 +39,7 @@ export function Menu({ pages }: { pages: MenuPage[] }) {
         </Button>
       }
     >
-      <nav id={menuId} aria-label={write("dashboard.menu")} className={isOpen ? "open" : undefined}>
+      <nav id={menuId} aria-label={write("dashboard.menu")} data-open={isOpen}>
         <ul>
           <Item to="/" icon="layout-dashboard" title={write("dashboard.home")} onOpen={close} />
         </ul>

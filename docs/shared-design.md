@@ -38,7 +38,7 @@ These ten tasks redesign every screen of the dashboard and both phone apps from 
 
 ## Exit check
 
-- [ ] One change in `config/design.json` changes the dashboard and the phone app.
-- [ ] No screen holds a fixed text, colour, size or letter, and the build proves it.
-- [ ] Every page passes the accessibility check in both looks.
-- [ ] A warning can be read at a glance, and nothing in it needs a touch.
+- [x] One change in `config/design.json` changes the dashboard and the phone app.
+- [x] No screen holds a fixed text, colour, size or letter, and the build proves it.
+- [x] Every page passes the accessibility check in both looks.
+- [x] A warning can be read at a glance, and nothing in it needs a touch.

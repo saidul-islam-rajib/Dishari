@@ -600,7 +600,7 @@ dialog.wide {
 }
 
 dialog::backdrop {
-  background: rgb(0 0 0 / 60%);
+  background: color-mix(in srgb, var(--mainDeep) 70%, transparent);
 }
 
 dialog .table {
@@ -855,7 +855,7 @@ video {
     display: inline-flex;
   }
 
-  .side nav:not(.open) {
+  .side nav[data-open="false"] {
     display: none;
   }
 
