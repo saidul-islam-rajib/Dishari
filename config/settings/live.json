@@ -28,6 +28,20 @@
     }
   },
   {
+    "key": "dangers.visit_metres",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest distance to a danger that counts as a visit, in metres",
+        "help": "A team member must stand this near, with a position at least this exact, and take a live photo."
+      }
+    }
+  },
+  {
     "key": "hole_map.refresh_seconds",
     "kind": "WholeNumber",
     "default": "40",

@@ -2,6 +2,7 @@ using Platform.Evidence.Api.Misuse;
 using Platform.Evidence.Api.Reports;
 using Platform.Evidence.Api.Rides;
 using Platform.Evidence.Api.Uploads;
+using Platform.Evidence.Api.Visits;
 using Platform.Evidence.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.SignIn;
@@ -21,5 +22,6 @@ app.MapReports();
 app.MapReviews();
 app.MapRides();
 app.MapMisuse();
+app.MapVisits();
 
 await app.RunAsync();

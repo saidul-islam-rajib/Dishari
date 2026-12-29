@@ -9,6 +9,8 @@ public interface IHoleProofStore
 
     Task<IReadOnlyList<Upload>> ListFilesOfAsync(Report report, CancellationToken cancellationToken);
 
+    Task<bool> IsGoneAsync(Guid holeId, CancellationToken cancellationToken);
+
     Task<Guid?> FindHoleOfAsync(Upload file, CancellationToken cancellationToken);
 
     Task<bool> LearnAsync(Guid holeId, int version, bool active, CancellationToken cancellationToken);
@@ -34,6 +36,16 @@ public sealed class HoleProof(IHoleProofStore store, TimeProvider clock)
     public async Task AddAsync(Report report, Guid holeId, CancellationToken cancellationToken)
     {
         foreach (var file in await store.ListFilesOfAsync(report, cancellationToken))
+        {
+            file.Prove(holeId);
+        }
+    }
+
+    public async Task ProveAsync(Upload file, Guid holeId, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+
+        if (!await store.IsGoneAsync(holeId, cancellationToken))
         {
             file.Prove(holeId);
         }

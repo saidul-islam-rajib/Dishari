@@ -28,7 +28,8 @@ interface DangerChange {
     | "Repaired"
     | "Filled"
     | "WashedOut"
-    | "Confirmed";
+    | "Confirmed"
+    | "Visited";
   facts: DangerFacts;
   changedAt: string;
   reason: string | null;

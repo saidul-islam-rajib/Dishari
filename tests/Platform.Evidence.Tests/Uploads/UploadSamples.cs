@@ -17,11 +17,11 @@ internal sealed class SampleFile
     {
     }
 
-    private SampleFile(byte[] content, string contentType)
+    private SampleFile(byte[] content, string contentType, Guid? id = null)
     {
         Content = content;
         _parts = [.. Content.Chunk(PartBytes)];
-        Start = new StartUpload(Guid.CreateVersion7(), contentType, content.Length, PartBytes, Fingerprint.OfParts(_parts.Select(HashOf)));
+        Start = new StartUpload(id ?? Guid.CreateVersion7(), contentType, content.Length, PartBytes, Fingerprint.OfParts(_parts.Select(HashOf)));
     }
 
     public byte[] Content { get; }
@@ -33,6 +33,8 @@ internal sealed class SampleFile
     public string Path => $"/uploads/{Id}";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public SampleFile Named(Guid id) => new(Content, Start.ContentType!, id);
 
     public SampleFile Copy() => new(Content, Start.ContentType!);
 

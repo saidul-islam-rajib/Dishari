@@ -2,6 +2,7 @@ package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -155,6 +156,7 @@ class Parts(
     val recorder: RideRecorder,
     val rideBox: RideBox,
     val collecting: Collecting,
+    val rights: StateFlow<Set<String>>,
     val work: SharedWork,
 )
 
@@ -282,6 +284,7 @@ private suspend fun Device.createParts(): Parts {
                 findPlace = rides::lastPlace,
                 isLocated = ::isLocated,
             ),
+        rights = rights.all,
         recorder = recorder,
         rideBox = rideBox,
         work =

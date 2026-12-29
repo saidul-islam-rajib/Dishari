@@ -28,7 +28,32 @@ data class DangerReport(
     val note: String? = null,
     val seenAt: Instant,
     val files: List<String> = emptyList(),
+    val visit: HoleVisit? = null,
 )
+
+@Serializable
+enum class VisitResult { Found, Repaired }
+
+@Serializable
+data class HoleVisit(
+    val holeId: String,
+    val result: VisitResult,
+)
+
+@Serializable
+data class SentVisit(
+    val id: String,
+    val holeId: String,
+    val result: VisitResult,
+    val place: Place,
+    val accuracyMetres: Double?,
+    val pretended: Boolean,
+    val seenAt: Instant,
+    val files: List<String>,
+)
+
+fun DangerReport.toSentVisit(visit: HoleVisit) =
+    SentVisit(id, visit.holeId, visit.result, place, accuracyMetres, pretended, seenAt, files)
 
 @Serializable
 data class ReportType(

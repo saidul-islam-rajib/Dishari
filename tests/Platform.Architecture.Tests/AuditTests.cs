@@ -28,11 +28,11 @@ public sealed class AuditTests
             .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack"], ignoreOrder: true);
 
     [Fact]
-    public void Only_a_sent_ride_needs_no_reason() =>
+    public void Only_work_sent_from_the_road_needs_no_reason() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IAudited)))
             .Where(command => !((IAudited)RuntimeHelpers.GetUninitializedObject(command)).Audit.NeedsReason)
             .Select(command => command.Name)
-            .ShouldBe(["SendRide"]);
+            .ShouldBe(["SendRide", "SendVisit"], ignoreOrder: true);
 
     private static bool IsCommand(Type contract) =>
         contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(ICommand<>);

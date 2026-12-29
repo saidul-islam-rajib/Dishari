@@ -30,6 +30,7 @@ import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
+import platform.app.collecting.VisitCard
 import platform.app.maps.MapPage
 import platform.app.reporting.ReportButton
 import platform.app.reporting.ReportPage
@@ -105,6 +106,7 @@ fun Shell(
                                     Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) {
                                         RideCard(device, parts, settings, language)
                                         CollectCard(parts, settings, language)
+                                        VisitCard(device, parts, settings, language)
                                         WrongWarningList(parts, language)
                                         ReportState(device, parts) { tab = Tab.Account }
                                     }

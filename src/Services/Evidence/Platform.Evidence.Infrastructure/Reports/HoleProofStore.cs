@@ -53,8 +53,11 @@ internal sealed class HoleProofStore(EvidenceContext context) : IHoleProofStore
         }
 
         var hole = (report.LeadId ?? report.Id).Value;
-        return await context.KnownHoles.AnyAsync(known => known.HoleId == hole && known.Gone, cancellationToken) ? null : hole;
+        return await IsGoneAsync(hole, cancellationToken) ? null : hole;
     }
+
+    public Task<bool> IsGoneAsync(Guid holeId, CancellationToken cancellationToken) =>
+        context.KnownHoles.AnyAsync(known => known.HoleId == holeId && known.Gone, cancellationToken);
 
     public async Task<bool> LearnAsync(Guid holeId, int version, bool active, CancellationToken cancellationToken)
     {

@@ -9,6 +9,7 @@ using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Trust;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Application.Visits;
 
 namespace Platform.Evidence.Application;
 
@@ -36,5 +37,6 @@ public static class EvidenceApplication
             .AddScoped<UploadLimits>()
             .AddScoped<UploadReader>()
             .AddScoped<ViewStop>()
-            .AddScoped<ViewWatch>();
+            .AddScoped<ViewWatch>()
+            .AddScoped<VisitProofs>();
 }
