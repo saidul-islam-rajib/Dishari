@@ -67,6 +67,8 @@ flowchart LR
 | `TicketAnswered` | Support | Talk | 5 |
 | `RefundDecided` | Support | Payments | 5, 7 |
 | `RiderProfileChanged` | Identity | Rides, Tracking, Talk | 6 |
+| `HelmetPhotoReceived` | Identity | Vision | 6 |
+| `HelmetChecked` | Vision | Identity | 6 |
 | `PersonChecked` | Identity | Rides | 6 |
 | `ServiceLicenceChanged` | Identity | Rides, Payments | 6 |
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |

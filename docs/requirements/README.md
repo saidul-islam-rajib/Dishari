@@ -1,6 +1,6 @@
 # Requirements
 
-Dishari has 494 requirements. This folder holds 483 of them, copied from the master list on 29 December 2026. The other 11 stay in the owner's private list. 2 of these are suggestions that the owner hasn't confirmed yet, and say so beside **Agreed**.
+Dishari has 520 requirements. This folder holds 509 of them, copied from the master list on 29 December 2026. The other 11 stay in the owner's private list. 23 of these are suggestions that the owner hasn't confirmed yet, and say so beside **Agreed**.
 
 The master list is the only place where requirements are added or changed. If this copy and the master list differ, the master list is right.
 
@@ -8,38 +8,38 @@ The master list is the only place where requirements are added or changed. If th
 
 | No. | Area | Total | Undeveloped | In development | Ready to test | Later |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | [Warnings](01-warnings.md) | 27 | 2 | 15 | 10 | 0 |
+| 1 | [Warnings](01-warnings.md) | 30 | 5 | 15 | 10 | 0 |
 | 2 | [Road problem types](02-road-problem-types.md) | 21 | 0 | 21 | 0 | 0 |
-| 3 | [Reporting and approval](03-reporting-and-approval.md) | 20 | 1 | 7 | 12 | 0 |
+| 3 | [Reporting and approval](03-reporting-and-approval.md) | 21 | 2 | 7 | 12 | 0 |
 | 4 | [Finding holes](04-finding-holes.md) | 11 | 4 | 7 | 0 | 0 |
 | 5 | [Dhaka roads and conditions](05-dhaka-roads-and-conditions.md) | 15 | 2 | 12 | 1 | 0 |
 | 6 | [AI model](06-ai-model.md) | 19 | 18 | 0 | 1 | 0 |
 | 7 | [Offline and updates](07-offline-and-updates.md) | 8 | 0 | 3 | 5 | 0 |
 | 8 | [Admin and team](08-admin-and-team.md) | 8 | 0 | 4 | 4 | 0 |
 | 9 | [Riders and languages](09-riders-and-languages.md) | 11 | 3 | 6 | 2 | 0 |
-| 10 | [Live vehicles](10-live-vehicles.md) | 6 | 6 | 0 | 0 | 0 |
+| 10 | [Live vehicles](10-live-vehicles.md) | 7 | 7 | 0 | 0 | 0 |
 | 11 | [Privacy, security and law](11-privacy-security-and-law.md) | 18 | 9 | 6 | 3 | 0 |
 | 12 | [Cost, storage and dates](12-cost-storage-and-dates.md) | 8 | 5 | 2 | 1 | 0 |
 | 13 | [Crash response](13-crash-response.md) | 2 | 2 | 0 | 0 | 0 |
 | 14 | [Operations and launch](14-operations-and-launch.md) | 15 | 2 | 8 | 5 | 0 |
 | 15 | [Working together](15-working-together.md) | 9 | 8 | 1 | 0 | 0 |
 | 16 | [App safety and misuse](16-app-safety-and-misuse.md) | 19 | 0 | 3 | 16 | 0 |
-| 17 | [Support and emergency](17-support-and-emergency.md) | 21 | 21 | 0 | 0 | 0 |
+| 17 | [Support and emergency](17-support-and-emergency.md) | 27 | 27 | 0 | 0 | 0 |
 | 18 | [Ride services](18-ride-services.md) | 16 | 9 | 0 | 0 | 7 |
-| 19 | [Ride booking](19-ride-booking.md) | 60 | 60 | 0 | 0 | 0 |
+| 19 | [Ride booking](19-ride-booking.md) | 66 | 66 | 0 | 0 | 0 |
 | 20 | [Accounts and sign up](20-accounts-and-sign-up.md) | 29 | 23 | 6 | 0 | 0 |
-| 21 | [Drivers and couriers](21-drivers-and-couriers.md) | 24 | 20 | 0 | 0 | 4 |
+| 21 | [Drivers and couriers](21-drivers-and-couriers.md) | 31 | 27 | 0 | 0 | 4 |
 | 22 | [Food delivery](22-food-delivery.md) | 23 | 0 | 0 | 0 | 23 |
 | 23 | [Parcel and courier](23-parcel-and-courier.md) | 21 | 0 | 0 | 0 | 21 |
-| 24 | [Vehicle rentals](24-vehicle-rentals.md) | 5 | 0 | 0 | 0 | 5 |
+| 24 | [Vehicle rentals](24-vehicle-rentals.md) | 6 | 0 | 0 | 0 | 6 |
 | 25 | [Online shop](25-online-shop.md) | 12 | 0 | 0 | 0 | 12 |
 | 26 | [Wallet and payments](26-wallet-and-payments.md) | 11 | 4 | 0 | 0 | 7 |
 | 27 | [Complaints and refunds](27-complaints-and-refunds.md) | 7 | 6 | 0 | 0 | 1 |
 | 28 | [Running the services](28-running-the-services.md) | 12 | 8 | 2 | 0 | 2 |
 | 29 | [Chat, calls and ratings](29-chat-calls-and-ratings.md) | 10 | 10 | 0 | 0 | 0 |
 | 30 | [Technology](30-technology.md) | 6 | 2 | 3 | 1 | 0 |
-| 31 | [Discounts and company money](31-discounts-and-company-money.md) | 9 | 9 | 0 | 0 | 0 |
-| | **All areas** | **483** | **234** | **106** | **61** | **82** |
+| 31 | [Discounts and company money](31-discounts-and-company-money.md) | 10 | 10 | 0 | 0 | 0 |
+| | **All areas** | **509** | **259** | **106** | **61** | **83** |
 
 ## How to read a requirement
 

@@ -211,3 +211,63 @@ Uber shows how many safety steps are done, such as 2 of 5. Suggested way: emerge
 **Example:** Nila sees 2 of 5. She adds her sister as an emergency contact, and it becomes 3 of 5.
 
 **How to check:** Each finished step raises the number, and an open step leads to the right page.
+
+## REQ-498: Emergency alert by shaking the phone, with a loud siren
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Odisha Yatri in India has this. After a short countdown that can be stopped, it alerts the chosen contacts and our team. It never calls 999 by itself. Road bumps must not start it, so it is off while riding a bike.
+
+**Example:** Salma feels unsafe in a car. She shakes her phone, the countdown ends, and her brother and the team get her place.
+
+**How to check:** Shaking starts the countdown, and one tap stops it. A recorded ride over bad roads never starts it.
+
+## REQ-499: Sound recording during a trip for safety
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Grab, Yango and DiDi have this. Not built before the owner says yes and the law is checked, because it is very private. Both people are told before it starts. The sound is locked, opened only for a report, and deleted after a number of days set by admin. Calls stay unrecorded, see REQ-366.
+
+**Example:** Salma reports that a driver shouted at her. Sadia opens the recording of that trip only, and her name is saved in the record.
+
+**How to check:** Both people see that recording is on. Nobody can open the sound without a report. It is gone after the set days.
+
+## REQ-500: The rider can film the trip with their own phone
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has this in India. Suggested way: mainly for cars and CNGs, with the phone on a mount. The passenger is told. The video stays locked until it is sent with a report. It is kept apart from the pothole videos.
+
+**Example:** A passenger says Jamal took a wrong road. Jamal sends the locked video of that trip with his answer, and the team can check it.
+
+**How to check:** The passenger is told before filming starts. The video can't be opened or shared outside a report.
+
+## REQ-501: Medical card for a crash
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. REALRIDER in the United Kingdom has this. The person may add blood group, allergies and medicines. It is optional and saved only on the phone. It shows on the screen after a suspected crash (REQ-197).
+
+**Example:** Karim falls and can't speak. A helper picks up his phone and sees his blood group and his allergy.
+
+**How to check:** After a test crash, the card shows on the screen without internet. The information is never sent to our server.
+
+## REQ-512: A helper that answers riders by voice or text
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Grab has this. It answers questions about earnings, packages and rules from our own help pages, and gives the question to a person when it isn't sure. It works only when the rider has stopped. An emergency always shows 999 first.
+
+**Example:** Jamal asks how many kilometres are left in his package. The helper tells him. He asks about a lost bag, and a person takes over.
+
+**How to check:** Twenty test questions get answers that match the help pages. A question that isn't in them goes to a person.
+
+## REQ-514: Secret help signal
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Cabify has this for drivers. A person chooses a hidden action on the phone. It tells our team, and the other person sees and hears nothing. For riders and customers. It never calls 999 by itself. Different from REQ-498, which is loud.
+
+**Example:** A passenger threatens Jamal. He uses his hidden action, and Sadia sees the alert and his place. The passenger notices nothing.
+
+**How to check:** The hidden action sends an alert to the team, and the screen looks the same as before. The team sees the place and the trip.
