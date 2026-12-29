@@ -16,6 +16,13 @@ internal sealed class ViewStore(EvidenceContext context) : IViewStore
     public Task<StaffViewer?> FindViewerAsync(Guid accountId, CancellationToken cancellationToken) =>
         context.StaffViewers.SingleOrDefaultAsync(viewer => viewer.AccountId == accountId, cancellationToken);
 
+    public async Task<IReadOnlyList<StaffViewer>> ListStoppedAsync(
+        DateTimeOffset after, CancellationToken cancellationToken) =>
+        await context.StaffViewers.AsNoTracking()
+            .Where(viewer => viewer.StoppedAt > after)
+            .OrderBy(viewer => viewer.StoppedAt)
+            .ToListAsync(cancellationToken);
+
     public Task<ViewedFile?> FindViewAsync(Guid accountId, UploadId id, CancellationToken cancellationToken) =>
         context.ViewedFiles.SingleOrDefaultAsync(
             view => view.AccountId == accountId && view.UploadId == id.Value, cancellationToken);

@@ -149,3 +149,5 @@ function sendSigned(service: Service, method: string, path: string, body: unknow
 
 export const read = <T>(path: string) => call<T>("GET", path);
 export const readLive = <T>(path: string) => callLive<T>("GET", path);
+
+export const readEvidence = <T>(path: string) => callEvidence<T>("GET", path);

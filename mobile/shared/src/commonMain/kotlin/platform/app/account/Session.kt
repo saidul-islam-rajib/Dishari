@@ -81,24 +81,26 @@ class Session(
 
     suspend fun send(
         path: String,
+        service: String = ACCOUNTS,
         fill: HttpRequestBuilder.() -> Unit = {},
     ): HttpResponse {
         val used = access ?: renew(null)
 
         return try {
-            sendWith(used, path, fill)
+            sendWith(used, service, path, fill)
         } catch (refusal: ServerRefusal) {
             if (!refusal.isSignedOut) throw refusal
-            sendWith(renew(used), path, fill)
+            sendWith(renew(used), service, path, fill)
         }
     }
 
     private suspend fun sendWith(
         token: String,
+        service: String,
         path: String,
         fill: HttpRequestBuilder.() -> Unit,
     ): HttpResponse =
-        server.send(ACCOUNTS, path) {
+        server.send(service, path) {
             bearerAuth(token)
             fill()
         }

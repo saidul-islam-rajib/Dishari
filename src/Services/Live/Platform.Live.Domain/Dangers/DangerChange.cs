@@ -14,7 +14,7 @@ public sealed class DangerChange
 
     public required DateTimeOffset ChangedAt { get; init; }
 
-    public required Guid ChangedBy { get; init; }
+    public required Guid? ChangedBy { get; init; }
 
     public string? Reason { get; init; }
 

@@ -3,6 +3,8 @@ using Platform.Application;
 using Platform.Dangers;
 using Platform.Dangers.Catalog;
 using Platform.Domain;
+using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Trust;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Uploads;
 
@@ -19,6 +21,10 @@ public sealed record SendReport : ICommand<ReportView>
     public PlaceInput? Place { get; init; }
 
     public double? AccuracyMetres { get; init; }
+
+    public double? PhoneMetres { get; init; }
+
+    public bool Pretended { get; init; }
 
     public int? Direction { get; init; }
 
@@ -39,6 +45,8 @@ public sealed record SendReport : ICommand<ReportView>
             Latitude = place.Latitude,
             Longitude = place.Longitude,
             AccuracyMetres = AccuracyMetres,
+            PhoneMetres = PhoneMetres,
+            Pretended = Pretended,
             Direction = Direction,
             Height = Height,
             Note = string.IsNullOrWhiteSpace(Note) ? null : Note.Trim(),
@@ -66,7 +74,11 @@ public sealed class SendReportValidator : AbstractValidator<SendReport>
 
 public sealed class SendReportHandler(
     IReportStore reports,
+    SenderCheck senders,
     ReportRules rules,
+    SameHole holes,
+    FraudCheck fraud,
+    RiderConfirmation confirmation,
     ICurrentUser user,
     TimeProvider clock) : IRequestHandler<SendReport, ReportView>
 {
@@ -86,7 +98,12 @@ public sealed class SendReportHandler(
                 : new Error(ReportErrorCodes.AlreadyThere, ErrorKind.Conflict, "id");
         }
 
-        var allowed = rules.Check(sighting, files.Length);
+        var allowed = (await senders.ReadStandingAsync(reporter, cancellationToken)).CheckReports();
+
+        if (allowed.Succeeded)
+        {
+            allowed = rules.Check(sighting, files.Length);
+        }
 
         if (allowed.Succeeded)
         {
@@ -111,7 +128,10 @@ public sealed class SendReportHandler(
         }
 
         var report = new Report(id, reporter, sighting, files, clock.GetUtcNow());
+        var lead = await holes.JoinAsync(report, cancellationToken);
+        await fraud.MarkAsync(report, lead, cancellationToken);
         reports.Add(report);
+        await confirmation.TryAsync(lead, report, cancellationToken);
         return ReportView.Of(report, uploads);
     }
 }

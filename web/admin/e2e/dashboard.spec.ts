@@ -1,11 +1,12 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectAccessible, join, type Person, signIn } from "./people.ts";
-import { firstCheck, sendPicture, sendReport, signUpRider } from "./riders.ts";
+import { firstCheck, type Rider, sendPicture, sendReport, signUpRider } from "./riders.ts";
 
 test.describe.configure({ mode: "serial" });
 
 let owner: Person;
 let page: Page;
+let rider: Rider;
 
 test.beforeAll(async ({ browser }) => {
   page = await (await browser.newContext()).newPage();
@@ -163,7 +164,7 @@ test("a hole is put on the map, moved, undone and split", async () => {
 
 test("a rider's report is approved and then warns riders", async ({ request }) => {
   test.setTimeout(2 * firstCheck.timeout);
-  const rider = await signUpRider(request, "+8801700000003", "Rafi");
+  rider = await signUpRider(request, "+8801700000003", "Rafi");
   const picture = await sendPicture(request, rider, "../../tests/pictures/road.jpg");
   await sendReport(request, rider, {
     type: "pothole",
@@ -194,6 +195,49 @@ test("a rider's report is approved and then warns riders", async ({ request }) =
     await page.goto("/map");
     await expect(page.getByText("3 on the map")).toBeVisible({ timeout: 3_000 });
   }).toPass();
+});
+
+test("a rider is blocked for misuse, and their live danger is looked at again", async ({ request }) => {
+  await sendReport(request, rider, {
+    type: "pothole",
+    place: { latitude: 23.77, longitude: 90.42 },
+    accuracyMetres: 5,
+    direction: 90,
+    note: "Nothing is there",
+    seenAt: new Date().toISOString(),
+    files: [],
+  });
+
+  await page.getByRole("navigation").getByRole("link", { name: "Check reports" }).click();
+  await page.getByRole("button", { name: "Take the next report" }).click();
+  await expect(page.getByText("Nothing is there")).toBeVisible();
+  await page.getByRole("button", { name: "Show who reported it" }).click();
+  await page.getByRole("link", { name: /^Rider / }).click();
+  await expect(page.getByRole("region", { name: "Reports" })).toContainText("Nothing is there");
+  await expectAccessible(page);
+
+  await page.getByRole("button", { name: "Take a step" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Step").selectOption("Suspension");
+  await dialog.getByLabel("Hours").fill("1");
+  await dialog.getByLabel("Reason").fill("False holes");
+  await dialog.getByRole("button", { name: "Take a step" }).click();
+  await expect(dialog.getByText(/An earlier step comes first/)).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByLabel("Step").selectOption("Block");
+  await dialog.getByLabel("Very serious misuse").check();
+  await dialog.getByRole("button", { name: "Take a step" }).click();
+  await expect(page.getByRole("region", { name: "Steps against misuse" })).toContainText("In force");
+  await page.getByRole("link", { name: "All riders" }).click();
+  await expect(page.getByRole("region", { name: "Riders to look at" })).toContainText("Block");
+  await expectAccessible(page);
+
+  await page.getByRole("navigation").getByRole("link", { name: "Dangers from blocked riders" }).click();
+  await expectAccessible(page);
+  await page.getByRole("button", { name: /^Keep Pothole/ }).click();
+  await dialog.getByLabel("Reason").fill("Seen by the team");
+  await dialog.getByRole("button", { name: "Keep" }).click();
+  await expect(page.getByText("Nothing is waiting for you.")).toBeVisible();
 });
 
 test("rain is switched on for the whole city", async () => {
@@ -243,6 +287,8 @@ test("the record of actions is read by keyboard alone, with the largest text on 
     "/",
     "/map",
     "/reviews",
+    "/doubted",
+    "/riders",
     "/rechecks",
     "/warnings",
     "/staff",

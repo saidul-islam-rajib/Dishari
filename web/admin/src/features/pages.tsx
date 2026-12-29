@@ -7,6 +7,8 @@ import { WarningsPage } from "@/features/map/WarningsPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
+import { DoubtedPage } from "@/features/riders/DoubtedPage.tsx";
+import { RidersPage } from "@/features/riders/RidersPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
@@ -35,6 +37,20 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.reviews_help",
     permission: "reports.review",
     content: <ReviewsPage />,
+  },
+  {
+    path: "/doubted",
+    title: "dashboard.doubted",
+    help: "dashboard.doubted_help",
+    permission: "reports.review",
+    content: <DoubtedPage />,
+  },
+  {
+    path: "/riders",
+    title: "dashboard.riders",
+    help: "dashboard.riders_help",
+    permission: "riders.manage",
+    content: <RidersPage />,
   },
   {
     path: "/rechecks",

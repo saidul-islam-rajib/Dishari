@@ -137,6 +137,7 @@ function Facts({ danger, types }: { danger: Danger; types: DangerType[] }) {
     { title: "dashboard.warning", value: write(danger.warns ? "dashboard.warns" : "dashboard.warns_not") },
     ...describe(danger),
     { title: "dashboard.recheck_at", value: danger.recheckAt, isMoment: true },
+    { title: "dashboard.wrong_warnings", value: danger.wrongWarnings || null },
   ];
 
   return (

@@ -5,7 +5,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.files.Path
 import platform.app.account.AnswerSender
+import platform.app.account.OwnAge
+import platform.app.account.OwnSteps
 import platform.app.account.Session
 import platform.app.account.SignUp
 import platform.app.agreements.Agreement
@@ -15,9 +18,11 @@ import platform.app.agreements.LOCATION
 import platform.app.agreements.readAgreements
 import platform.app.connection.AppDetails
 import platform.app.connection.Install
+import platform.app.connection.NetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.connection.RandomBytes
 import platform.app.connection.Server
+import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
@@ -30,6 +35,16 @@ import platform.app.looks.readTheme
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.reporting.Camera
+import platform.app.reporting.FileSender
+import platform.app.reporting.LaterSending
+import platform.app.reporting.NoCamera
+import platform.app.reporting.NoLaterSending
+import platform.app.reporting.ReportBox
+import platform.app.reporting.ReportGuide
+import platform.app.reporting.SendRules
+import platform.app.reporting.ShotFolder
+import platform.app.reporting.readReportGuide
 import platform.app.riding.CalmPhone
 import platform.app.riding.Elapsed
 import platform.app.riding.LocationSource
@@ -40,6 +55,8 @@ import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
+import platform.app.riding.Trail
+import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
@@ -59,6 +76,8 @@ import platform.app.texts.nameLanguages
 import platform.app.texts.readTexts
 import kotlin.time.TimeSource
 
+private const val MEGABYTE = 1024 * 1024
+
 class Device(
     val system: PhoneSystem,
     val engine: HttpClientEngine,
@@ -76,6 +95,10 @@ class Device(
     val phoneLanguage: () -> String = { DEFAULT_LANGUAGE },
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),
+    val camera: Camera = NoCamera,
+    val shots: ShotFolder = ShotFolder(Path("reports")),
+    val network: NetworkWatch = SteadyNetwork,
+    val laterSending: LaterSending = NoLaterSending,
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
 ) {
@@ -105,10 +128,16 @@ class Parts(
     val rides: RideKeeper,
     val agreements: Agreements,
     val session: Session,
+    val age: OwnAge,
+    val steps: OwnSteps,
     val signUp: SignUp,
     val update: Update,
     val signals: Signals,
     val watch: RideWatch,
+    val guide: ReportGuide,
+    val reports: ReportBox,
+    val trail: Trail,
+    val warnings: WrongWarnings,
     val work: SharedWork,
 )
 
@@ -130,7 +159,26 @@ private suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
+    val age = OwnAge(session, server, install)
+    val guide = files.readReportGuide()
+    val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
+    val dangerReports =
+        ReportBox(
+            storage = mapStorage,
+            session = session,
+            sender = FileSender(session, shots, age, app.uploadSeconds),
+            age = age,
+            shots = shots,
+            network = network,
+            preferences = preferences.current,
+            later = laterSending,
+            rules =
+                SendRules(app.retrySeconds, guide.limits.oldestDays) {
+                    settings.values.value.wholeNumber("uploads.part_mb") * MEGABYTE
+                },
+        )
     val reports = RideReports(storage, server, answers, app, system)
+    val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val rides =
         RideKeeper(
             settings = settings.values,
@@ -140,6 +188,9 @@ private suspend fun Device.createParts(): Parts {
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
             onEnd = reports::add,
+            onFix = trail::take,
+            onStart = warnings::begin,
+            onWarning = warnings::note,
         )
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
@@ -167,10 +218,16 @@ private suspend fun Device.createParts(): Parts {
         rides = rides,
         agreements = files.readAgreements(),
         session = session,
+        age = age,
+        steps = OwnSteps(session),
         signUp = SignUp(safeStorage, server, install, session, answers),
         update = update,
         signals = signals,
         watch = RideWatch(rides, locations, settings.values, signals),
+        guide = guide,
+        reports = dangerReports,
+        trail = trail,
+        warnings = warnings,
         work =
             SharedWork {
                 coroutineScope {
@@ -178,6 +235,8 @@ private suspend fun Device.createParts(): Parts {
                     launch { holeMap.keepFresh { rides.lastPlace } }
                     launch { answerSender.keepSent() }
                     launch { reports.keepSent() }
+                    launch { dangerReports.keepSent() }
+                    launch { warnings.keepSent() }
                 }
             },
     )

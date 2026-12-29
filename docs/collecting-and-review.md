@@ -17,8 +17,36 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Indecent pictures | A ready model with an open licence gives a score. Over the limit, the file is locked and the account is flagged. |
 | Checked copies | Every picture becomes a new JPEG and every video a new MP4. Only the pixels and the moment of each frame are kept. Sound is left out, because it can hold private talk. |
 | Rider clips | 10 seconds or a few pictures, sent on Wi-Fi unless the rider chooses otherwise (REQ-129). |
-| Rider reports | They join within 10 m on the same road and direction, until the owner answers [open decision 2](planning.md#open-decisions). |
+| Rider reports | They join within 10 m when danger, direction and road height are the same, until the owner answers [open decision 2](planning.md#open-decisions). |
+| Fresh pictures | A report takes only pictures and videos made at that moment, never old ones from the phone. |
+| Reports without an account | They wait on the phone and go when the rider signs in. |
+| Order of sending | The report goes at once with any network, and its pictures follow on Wi-Fi. The rider can allow mobile data. A picture that waits longer than 14 days is dropped. |
+| App closed | Android and iPhone wake the app when there is a network, so waiting reports still go. The phone chooses the moment. |
+| Place chosen by hand | It has no accuracy, so the server and the reviewer know that GPS did not confirm it. |
 | Manual review | On from the start (REQ-428). |
+| Holes without a manual check | With the manual check off, a hole goes live when 3 different riders reported it, or one trusted rider. One rider who reports it three times still waits for the team. The number is a setting (REQ-039, 040, 041). |
+| Trusted riders | A team member with the right to manage riders makes a rider trusted, with a reason. |
+| Same trip | Reports of one rider about one hole within 30 minutes count as one trip, as a setting (REQ-053). |
+| Details of such a hole | Its place is the middle of all reports, where exact ones count more. It gets the level Serious until a person measures it. |
+| Once decided by a person | A hole that a person decided, or undid, never goes live by itself again. |
+| Signs of fraud | A report with a sign never counts for a hole that goes live by itself, so a person looks at it. The signs are a pretended place, a place that the phone never came near, an impossible speed, the third report of one hole by one rider, a rider in the first 3 days, phones that report together at 3 holes, and low trust. All numbers are settings (REQ-051, 052). |
+| No GPS, such as in a tunnel | The rider chooses the place by hand. The report waits for a person, and the rider loses no trust. |
+| Where the phone was | The phone keeps its last places only in its memory. It sends how many metres it was from the danger, and never the route. |
+| Hidden trust score | It goes from 0 to 100 and starts at 50. Approved reports raise it, rejected reports and signs lower it. The rider never sees it. The points are in `config/trust-points.json`. |
+| Steps against misuse | Warning, upload limit (2 files a day for 7 days), suspension (7 days), then block. A step counts for 180 days. Very serious misuse may skip steps. The order, lengths and numbers are settings (REQ-170, 176). |
+| What a step stops | Reports, pictures and videos, or only pictures and videos. The hole map and the warnings always go on (REQ-179). |
+| What a rider sees | The kind of step, its reason and its end, but not who gave it. |
+| Waiting reports | Reports made during a suspension wait on the phone and go afterwards. A block drops them. |
+| Review of a step | A rider can ask once for each step, in the app. A team member other than the one who gave it decides, and the rider sees the answer. |
+| A block follows the number | A blocked person who installs the app again, deletes the account or opens a new one with the same number stays blocked. Only a protected form of the number is kept, and only while the block lasts. A new owner of the number can ask for a review. Keeping it after a deletion is part of the legal check before launch (REQ-186). |
+| Old reports of a blocked person | Every live hole that used one of their reports is listed, also when others confirmed it. The hole goes on warning until a person keeps it or takes it back to the review. When the block is lifted, the list forgets those holes (REQ-188). |
+| Who a report came from | The review page never names the rider. A person who may also manage riders can open the rider from there, by a number without a name. |
+| Files on the page of a rider | They open only when asked, so that a long history never counts as unusual viewing. |
+| Viewing stopped for a team member | Another person with the right to manage riders can end the stop early, with a reason. The count then starts again. |
+| Wrong warnings | After the ride the app lists its warnings, each with one button. The list stays on the phone and goes when the next ride starts. |
+| Where a wrong warning goes | The danger joins the list of dangers to check again, with the number of riders who said so. It goes on warning until a person decides. A person who confirms, repairs or removes it settles all earlier ones. |
+| Who called a warning wrong | Only the Evidence service knows. The hole map gets a random number, so one rider counts once for each danger. |
+| Wrong warnings in a day | At most 20 for each rider, as a setting. Offline ones go when the app runs again with a network. |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |

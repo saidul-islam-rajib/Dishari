@@ -1,6 +1,7 @@
 using System.Diagnostics.Metrics;
 using System.Globalization;
 using System.Net;
+using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -9,6 +10,7 @@ using Platform.Domain;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Domain.Misuse;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Domain.Viewing;
 using Platform.Evidence.Infrastructure.Files;
@@ -63,6 +65,32 @@ public sealed class ViewWatchTests(Containers containers)
         (await ViewAsync(staff, files[0])).ShouldBe([HttpStatusCode.TooManyRequests]);
         app.Clock.Move(_justOverAnHour);
         (await ViewAsync(staff, files[0])).ShouldBe([HttpStatusCode.OK]);
+    }
+
+    [Fact]
+    public async Task Another_team_member_ends_the_stop_early_and_the_count_starts_again()
+    {
+        await using var app = await StartAsync(Noon, day: 2, night: 1);
+        using var staff = app.SignIn(out var account, Permissions.ReviewReports, Permissions.ManageRiders);
+        using var leader = app.SignIn(out _, Permissions.ManageRiders);
+        var files = await AddAsync(app, 4);
+        (await ReadStoppedAsync(leader)).ShouldBeEmpty();
+        await ViewAsync(staff, files[..3]);
+
+        var stopped = (await ReadStoppedAsync(leader)).ShouldHaveSingleItem();
+        (stopped.AccountId, stopped.MayDecide).ShouldBe((account, true));
+        (await ReadStoppedAsync(staff)).ShouldHaveSingleItem().MayDecide.ShouldBeFalse();
+        (await (await ResumeAsync(staff, account)).ReadCodesAsync()).ShouldBe([MisuseErrorCodes.OwnAccount]);
+        (await ResumeAsync(leader, account, " ")).StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await (await ResumeAsync(leader, Guid.NewGuid())).ReadCodesAsync()).ShouldBe([UploadErrorCodes.NotStopped]);
+
+        var both = await Task.WhenAll(ResumeAsync(leader, account), ResumeAsync(leader, account));
+
+        both.Count(answer => answer.IsSuccessStatusCode).ShouldBe(1);
+        (await ReadStoppedAsync(leader)).ShouldBeEmpty();
+        app.Clock.Move(TimeSpan.FromMinutes(1));
+        (await ViewAsync(staff, files[0], files[1], files[2])).ShouldBe(
+            [HttpStatusCode.OK, HttpStatusCode.OK, HttpStatusCode.TooManyRequests]);
     }
 
     [Fact]
@@ -162,6 +190,12 @@ public sealed class ViewWatchTests(Containers containers)
 
         return statuses;
     }
+
+    private static async Task<StoppedViewer[]> ReadStoppedAsync(HttpClient staff) =>
+        await (await staff.GetAsync("/admin/viewers/stopped", Token)).ReadAsync<StoppedViewer[]>();
+
+    private static Task<HttpResponseMessage> ResumeAsync(HttpClient staff, Guid account, string reason = "Busy day") =>
+        staff.PostAsJsonAsync("/admin/viewers/resume", new EndViewStop(account, reason), Token);
 
     private static async Task<Guid[]> AddAsync(EvidenceApp app, int count)
     {

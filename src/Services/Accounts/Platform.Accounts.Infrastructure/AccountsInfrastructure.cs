@@ -31,6 +31,7 @@ using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Infrastructure.Settings;
 using Platform.Accounts.Infrastructure.Staff;
 using Platform.Application;
+using Platform.Evidence.Contracts;
 using Platform.Messaging;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
@@ -72,6 +73,7 @@ public static class AccountsInfrastructure
         builder.Services.AddSingleton<RightsIntake>();
         builder.Services.AddScoped<RightsAnnouncer>();
         builder.Services.AddScoped<IBeforeCommit, RightsAnnouncer>();
+        builder.Services.AddScoped<IBeforeCommit, BlockedNumberWatch>();
         builder.Services.AddScoped<IAnswerStore, AnswerStore>();
         builder.Services.AddSingleton<IAgreements, AgreementFiles>();
         builder.Services.AddScoped<IMembershipStore, MembershipStore>();
@@ -82,7 +84,7 @@ public static class AccountsInfrastructure
         builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(
-            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
+            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(EvidenceContracts).Assembly],
             [typeof(AccountsInfrastructure).Assembly]);
         builder.Services.AddHostedService<OwnSettings>();
         return builder;

@@ -9,6 +9,12 @@ public interface IReportStore
 
     Task WaitForTurnAsync(Guid reporterId, CancellationToken cancellationToken);
 
+    Task WaitForPlaceAsync(PlaceBox box, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Report>> ListOpenHolesAsync(PlaceBox box, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Report>> ListJoinedAsync(ReportId lead, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<DateTimeOffset>> ListTimesAsync(Guid reporterId, DateTimeOffset since, CancellationToken cancellationToken);
 
     Task<bool> UsesAnyAsync(IReadOnlyCollection<Guid> files, CancellationToken cancellationToken);

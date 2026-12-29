@@ -37,6 +37,7 @@ data class AppDetails(
     val server: String,
     val answerSeconds: Int,
     val retrySeconds: Int,
+    val uploadSeconds: Int,
 )
 
 enum class PhoneSystem(

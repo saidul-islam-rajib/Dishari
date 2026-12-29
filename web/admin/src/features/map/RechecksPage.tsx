@@ -46,6 +46,7 @@ function Rechecks({ types }: { types: DangerType[] }) {
       ),
     },
     { title: "dashboard.recheck_since", show: ({ recheckAt }) => recheckAt && <Moment at={recheckAt} /> },
+    { title: "dashboard.wrong_warnings", show: ({ wrongWarnings }) => wrongWarnings },
     { title: "dashboard.last_confirmed", show: ({ confirmedAt }) => <Moment at={confirmedAt} /> },
     { title: "dashboard.filled", show: ({ filled }) => filled && write("dashboard.yes") },
   ];

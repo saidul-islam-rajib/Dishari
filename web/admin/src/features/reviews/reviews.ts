@@ -23,8 +23,25 @@ export interface Report {
   files: ReportFile[];
 }
 
+export type FraudSign =
+  | "PretendedPlace"
+  | "PlaceNotConfirmed"
+  | "WasElsewhere"
+  | "TooFast"
+  | "RepeatedReport"
+  | "NewRider"
+  | "TravelTogether"
+  | "LowTrust"
+  | "BlockedRider";
+
 export interface ReviewTurn {
-  item: { report: Report; heldUntil: string } | null;
+  item: {
+    report: Report;
+    joined: Report[];
+    support: { riders: number; trips: number };
+    signs: FraudSign[];
+    heldUntil: string;
+  } | null;
   waiting: number;
 }
 

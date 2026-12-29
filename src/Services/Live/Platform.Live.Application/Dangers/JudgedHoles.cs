@@ -12,7 +12,7 @@ public interface IJudgedHoleStore
 }
 
 public sealed record HoleVerdict(
-    Guid HoleId, int Number, bool Approved, DangerDetails Details, DateTimeOffset SeenAt, Guid By, DateTimeOffset At, string? Reason);
+    Guid HoleId, int Number, bool Approved, DangerDetails Details, DateTimeOffset SeenAt, Guid? By, DateTimeOffset At, string? Reason);
 
 public sealed class JudgedHoles(IJudgedHoleStore judged, IDangerStore dangers, DangerWork work, IIdentifierSource identifiers)
 {

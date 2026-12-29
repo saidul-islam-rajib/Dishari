@@ -15,16 +15,48 @@ internal sealed class HoleProofStore(EvidenceContext context) : IHoleProofStore
 {
     public async Task<IReadOnlyList<Upload>> ListFilesAsync(Guid holeId, CancellationToken cancellationToken)
     {
-        var report = await context.Reports.AsNoTracking()
-            .SingleOrDefaultAsync(report => report.Id == new ReportId(holeId), cancellationToken);
-        UploadId[] own = [.. (report?.Files ?? []).Select(UploadId.From)];
-        var owner = report?.ReporterId;
+        var lead = new ReportId(holeId);
+        var reports = await context.Reports.AsNoTracking()
+            .Where(report => report.Id == lead || report.LeadId == lead)
+            .ToListAsync(cancellationToken);
+        var owners = reports
+            .SelectMany(report => report.Files, (report, file) => (File: UploadId.From(file), report.ReporterId))
+            .ToDictionary(pair => pair.File, pair => pair.ReporterId);
+        UploadId[] sent = [.. owners.Keys];
+        var files = await context.Uploads
+            .Where(upload => upload.ProvesHoleId == holeId || sent.Contains(upload.Id))
+            .ToListAsync(cancellationToken);
+        return [.. files.Where(file => file.ProvesHoleId == holeId || owners[file.Id] == file.OwnerId)];
+    }
+
+    public async Task<IReadOnlyList<Upload>> ListFilesOfAsync(Report report, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(report);
+        UploadId[] sent = [.. report.Files.Select(UploadId.From)];
         return await context.Uploads
-            .Where(upload => upload.ProvesHoleId == holeId || (own.Contains(upload.Id) && upload.OwnerId == owner))
+            .Where(upload => sent.Contains(upload.Id) && upload.OwnerId == report.ReporterId)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<bool> LearnAsync(Guid holeId, int version, CancellationToken cancellationToken)
+    public async Task<Guid?> FindHoleOfAsync(Upload file, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+        var report = await context.Reports.AsNoTracking().SingleOrDefaultAsync(
+            report => report.Files.Contains(file.Id.Value)
+                && report.ReporterId == file.OwnerId
+                && report.State == ReportState.Approved,
+            cancellationToken);
+
+        if (report is null)
+        {
+            return null;
+        }
+
+        var hole = (report.LeadId ?? report.Id).Value;
+        return await context.KnownHoles.AnyAsync(known => known.HoleId == hole && known.Gone, cancellationToken) ? null : hole;
+    }
+
+    public async Task<bool> LearnAsync(Guid holeId, int version, bool active, CancellationToken cancellationToken)
     {
         if (await context.KnownHoles.FindAsync([holeId], cancellationToken) is not { } hole)
         {
@@ -32,7 +64,7 @@ internal sealed class HoleProofStore(EvidenceContext context) : IHoleProofStore
             context.KnownHoles.Add(hole);
         }
 
-        return hole.Learn(version);
+        return hole.Learn(version, active);
     }
 }
 

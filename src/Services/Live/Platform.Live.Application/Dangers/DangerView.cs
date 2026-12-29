@@ -20,9 +20,12 @@ public sealed record DangerView(
     DateTimeOffset? RecheckAt,
     Guid? MergedInto,
     DateTimeOffset AddedAt,
-    Guid AddedBy,
+    Guid? AddedBy,
     DateTimeOffset ChangedAt,
-    int Version);
+    int Version)
+{
+    public int WrongWarnings { get; init; }
+}
 
 public sealed class DangerViewer(
     IReadOnlyDictionary<string, DangerType> types,

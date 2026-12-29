@@ -49,6 +49,7 @@ public static class LiveInfrastructure
         builder.Services.AddSingleton<IConditionCatalog>(new ConditionFile());
         builder.Services.AddScoped<IConditionStore, ConditionStore>();
         builder.Services.AddScoped<IDangerStore, DangerStore>();
+        builder.Services.AddScoped<IDoubtStore, DoubtStore>();
         builder.Services.AddScoped<IJudgedHoleStore, JudgedHoleStore>();
         builder.Services.AddScoped<IRoadStore, RoadStore>();
         builder.Services.AddScoped<IRideReportStore, RideReportStore>();

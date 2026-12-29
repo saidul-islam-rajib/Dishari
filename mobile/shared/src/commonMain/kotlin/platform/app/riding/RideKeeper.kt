@@ -47,6 +47,9 @@ class RideKeeper(
     private val findMuted: () -> Set<String> = { emptySet() },
     private val readBattery: () -> Int? = { null },
     private val onEnd: (RideCounts) -> Unit = {},
+    private val onFix: (Fix) -> Unit = {},
+    private val onStart: () -> Unit = {},
+    private val onWarning: (Warning) -> Unit = {},
 ) {
     private class Running(
         val startedAt: Instant,
@@ -88,7 +91,10 @@ class RideKeeper(
     }
 
     fun start() {
-        if (running == null) begin(clock.now(), settings.value)
+        if (running == null) {
+            onStart()
+            begin(clock.now(), settings.value)
+        }
     }
 
     fun stop() {
@@ -110,6 +116,7 @@ class RideKeeper(
     fun take(fix: Fix) {
         if (!fix.isReal) return
         lastPlace = fix.place
+        onFix(fix)
         val active = running
 
         if (active != null) {
@@ -128,7 +135,10 @@ class RideKeeper(
             moment.position?.let { it.isSteady && it.speed >= active.ride.rules.position.stillSpeed } ?: false
         if (isMoving) active.movedAt = at
         active.tally.take(at, moment.state, isMoving)
-        moment.warning?.let { active.tally.count(it.kind) }
+        moment.warning?.let {
+            active.tally.count(it.kind)
+            onWarning(it)
+        }
 
         if (at - active.movedAt >= active.stopAfter) {
             stop()

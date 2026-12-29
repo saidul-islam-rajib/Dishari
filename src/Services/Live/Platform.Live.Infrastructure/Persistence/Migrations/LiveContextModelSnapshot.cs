@@ -149,7 +149,7 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("added_at");
 
-                    b.Property<Guid>("AddedBy")
+                    b.Property<Guid?>("AddedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("added_by");
 
@@ -238,7 +238,7 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("changed_at");
 
-                    b.Property<Guid>("ChangedBy")
+                    b.Property<Guid?>("ChangedBy")
                         .HasColumnType("uuid")
                         .HasColumnName("changed_by");
 
@@ -268,6 +268,26 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_danger_changes_operation");
 
                     b.ToTable("danger_changes");
+                });
+
+            modelBuilder.Entity("Platform.Live.Domain.Dangers.DangerDoubt", b =>
+                {
+                    b.Property<Guid>("DangerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("danger_id");
+
+                    b.Property<Guid>("DoubtId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("doubt_id");
+
+                    b.Property<DateTimeOffset>("WarnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("warned_at");
+
+                    b.HasKey("DangerId", "DoubtId")
+                        .HasName("pk_danger_doubts");
+
+                    b.ToTable("danger_doubts");
                 });
 
             modelBuilder.Entity("Platform.Live.Domain.Dangers.JudgedHole", b =>
@@ -477,6 +497,16 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_danger_changes_dangers_danger_id");
+                });
+
+            modelBuilder.Entity("Platform.Live.Domain.Dangers.DangerDoubt", b =>
+                {
+                    b.HasOne("Platform.Live.Domain.Dangers.Danger", null)
+                        .WithMany()
+                        .HasForeignKey("DangerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_danger_doubts_dangers_danger_id");
                 });
         }
     }

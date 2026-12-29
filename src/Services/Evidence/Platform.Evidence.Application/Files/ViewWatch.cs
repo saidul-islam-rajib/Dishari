@@ -12,6 +12,8 @@ public interface IViewStore
 
     Task<StaffViewer?> FindViewerAsync(Guid accountId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<StaffViewer>> ListStoppedAsync(DateTimeOffset after, CancellationToken cancellationToken);
+
     Task<ViewedFile?> FindViewAsync(Guid accountId, UploadId id, CancellationToken cancellationToken);
 
     Task<int> CountAsync(Guid accountId, DateTimeOffset after, CancellationToken cancellationToken);
@@ -68,7 +70,8 @@ public sealed class ViewWatch(
                     return Refuse(left);
                 }
 
-                var (after, limit) = ReadLimit(values, now);
+                var (start, limit) = ReadLimit(values, now);
+                var after = viewer.CountFrom(start);
                 var known = await views.FindViewAsync(accountId, id, token);
 
                 if (known?.ViewedAt > after)

@@ -74,6 +74,7 @@ dependencies {
   implementation(libs.activity.compose)
   implementation(libs.coroutines.core)
   testImplementation(libs.play.services.location)
+  testImplementation(libs.io.core)
   testImplementation(libs.robolectric)
   testImplementation(libs.junit)
   testImplementation(libs.android.compose.test)

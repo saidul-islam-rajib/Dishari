@@ -6,7 +6,9 @@ public sealed class KnownHole(Guid holeId)
 
     public int Version { get; private set; }
 
-    public bool Learn(int version)
+    public bool Gone { get; private set; }
+
+    public bool Learn(int version, bool active)
     {
         if (version <= Version)
         {
@@ -14,6 +16,7 @@ public sealed class KnownHole(Guid holeId)
         }
 
         Version = version;
+        Gone = !active;
         return true;
     }
 }

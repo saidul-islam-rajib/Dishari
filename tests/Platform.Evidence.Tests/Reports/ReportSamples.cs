@@ -10,13 +10,18 @@ namespace Platform.Evidence.Tests.Reports;
 
 internal static class ReportSamples
 {
+    private const double Apart = 0.0002;
+    private const int PlacesInTurn = 1000;
+
+    private static int _placed;
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     public static SendReport Create(DateTimeOffset seenAt, params Guid[] files) => new()
     {
         Id = Guid.CreateVersion7(),
         Type = "pothole",
-        Place = new PlaceInput(23.8001, 90.4001),
+        Place = new PlaceInput(23.7001 + (Interlocked.Increment(ref _placed) % PlacesInTurn * Apart), 90.4001),
         AccuracyMetres = 6.5,
         Direction = 90,
         Note = " Beside the drain ",

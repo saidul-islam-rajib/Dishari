@@ -39,12 +39,18 @@ data class SignUpState(
     val name: String = "",
 )
 
+internal enum class CodePurpose {
+    OwnNumber,
+    Guardian,
+}
+
 @Serializable
-private data class RequestCode(
+internal data class RequestCode(
     val phone: PhoneProof,
     val number: String,
     val channel: String?,
     val language: String,
+    val purpose: CodePurpose = CodePurpose.OwnNumber,
 )
 
 @Serializable
@@ -55,7 +61,7 @@ private data class ResendCode(
 )
 
 @Serializable
-private data class CodeRequest(
+internal data class CodeRequest(
     val requestId: String,
     val digits: Int,
     val channels: List<String>,

@@ -2,9 +2,11 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Contracts.Events;
 using Platform.Application;
+using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Application.Warnings;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Infrastructure.Persistence;
 
@@ -18,15 +20,22 @@ public sealed class SenderStore(EvidenceContext context) : ISenderStore
     public async Task ChangeAsync(Guid accountId, Action<Sender> change, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(change);
+        change(await OpenAsync(accountId, cancellationToken));
+        await context.SaveChangesAsync(cancellationToken);
+    }
 
+    public Task<bool> TrustsAnyAsync(IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken) =>
+        context.Senders.AnyAsync(sender => sender.Trusted && accountIds.Contains(sender.AccountId), cancellationToken);
+
+    public async Task<Sender> OpenAsync(Guid accountId, CancellationToken cancellationToken)
+    {
         if (await context.Senders.FindAsync([accountId], cancellationToken) is not { } sender)
         {
             sender = new Sender(accountId);
             context.Senders.Add(sender);
         }
 
-        change(sender);
-        await context.SaveChangesAsync(cancellationToken);
+        return sender;
     }
 }
 
@@ -42,7 +51,9 @@ public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChange
     }
 }
 
-public sealed class LeavingConsumer(ISenderStore senders, IUploadStore uploads, IReportStore reports) : IEventConsumer<AccountDeleted>
+public sealed class LeavingConsumer(
+    ISenderStore senders, IUploadStore uploads, IReportStore reports, IMisuseStore steps, IWarningStore warnings)
+    : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
@@ -51,6 +62,8 @@ public sealed class LeavingConsumer(ISenderStore senders, IUploadStore uploads, 
             integrationEvent.AccountId, sender => sender.Leave(integrationEvent.DeletedAt), cancellationToken);
         await uploads.ForgetOwnerAsync(integrationEvent.AccountId, cancellationToken);
         await reports.ForgetReporterAsync(integrationEvent.AccountId, cancellationToken);
+        await steps.ForgetAsync(integrationEvent.AccountId, cancellationToken);
+        await warnings.ForgetAsync(integrationEvent.AccountId, cancellationToken);
     }
 }
 

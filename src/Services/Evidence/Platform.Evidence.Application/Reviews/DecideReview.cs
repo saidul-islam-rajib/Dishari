@@ -16,7 +16,7 @@ public sealed record DecisionView(
     ReviewKind Kind,
     DangerDetails? Hole,
     string? Reason,
-    Guid ReviewerId,
+    Guid? ReviewerId,
     bool SecondLook,
     DateTimeOffset DecidedAt,
     DateTimeOffset? UndoneAt,
@@ -75,6 +75,7 @@ public sealed class DecideReviewHandler(
     IReviewStore reviews,
     ReportRules rules,
     HoleProof proof,
+    SameHole holes,
     ISettings settings,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<DecideReview, DecisionView>
@@ -110,6 +111,7 @@ public sealed class DecideReviewHandler(
             RandomNumberGenerator.GetInt32(Whole) < values.WholeNumber(EvidenceSettings.SecondLookPercent));
         var decision = report.Decide(judgement, desk.ReviewerId, policy, identifiers.Next(), clock.GetUtcNow());
         reviews.Add(decision);
+        await holes.FollowAsync(report, cancellationToken);
         await proof.PointAsync(id.Value, report.State == ReportState.Approved ? id.Value : null, cancellationToken);
 
         return DecisionView.Of(decision);
@@ -128,6 +130,7 @@ public sealed class UndoReviewHandler(
     IReportStore reports,
     IReviewStore reviews,
     HoleProof proof,
+    SameHole holes,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<UndoReview, DecisionView>
 {
@@ -149,6 +152,7 @@ public sealed class UndoReviewHandler(
             return Result.Failure<DecisionView>(undone.Errors);
         }
 
+        await holes.FollowAsync(report, cancellationToken);
         await proof.PointAsync(id.Value, null, cancellationToken);
         return DecisionView.Of(decision);
     }

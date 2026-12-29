@@ -12,7 +12,7 @@ public sealed record DangerChangeView(
     DangerChangeKind Kind,
     DangerFacts Facts,
     DateTimeOffset ChangedAt,
-    Guid ChangedBy,
+    Guid? ChangedBy,
     string? Reason);
 
 public sealed record ReadDangerHistory(Guid Id, int? Before, int? Size) : IQuery<Page<DangerChangeView>>

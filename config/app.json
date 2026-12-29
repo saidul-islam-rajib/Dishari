@@ -2,5 +2,6 @@
   "version": "0.1.0",
   "server": "http://localhost:8080",
   "answerSeconds": 20,
-  "retrySeconds": 10
+  "retrySeconds": 10,
+  "uploadSeconds": 180
 }

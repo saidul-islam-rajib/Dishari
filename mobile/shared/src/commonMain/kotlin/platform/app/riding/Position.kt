@@ -11,6 +11,7 @@ data class Fix(
     val speedAccuracy: Double? = null,
     val direction: Double? = null,
     val directionAccuracy: Double? = null,
+    val isPretended: Boolean = false,
 ) {
     val isReal: Boolean
         get() =

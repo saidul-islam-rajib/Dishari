@@ -2,11 +2,18 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Uploads;
 
-public sealed class UploadLimits(IUploadStore uploads, IPermissionChecker permissions, StorageRoom room, ISettings settings, TimeProvider clock)
+public sealed class UploadLimits(
+    IUploadStore uploads,
+    SenderCheck senders,
+    IPermissionChecker permissions,
+    StorageRoom room,
+    ISettings settings,
+    TimeProvider clock)
 {
     private const long Megabyte = 1024 * 1024;
 
@@ -39,9 +46,17 @@ public sealed class UploadLimits(IUploadStore uploads, IPermissionChecker permis
         }
 
         await uploads.WaitForTurnAsync(ownerId.ToString(), cancellationToken);
+        var countsAll = isStaff;
         var limit = values.WholeNumber(count);
         var now = clock.GetUtcNow();
-        FileKind[] kinds = isStaff ? Enum.GetValues<FileKind>() : [plan.Kind];
+
+        if ((await senders.ReadStandingAsync(ownerId, cancellationToken)).HasUploadLimit)
+        {
+            limit = Math.Min(limit, values.WholeNumber(EvidenceSettings.LimitedUploads));
+            countsAll = true;
+        }
+
+        FileKind[] kinds = countsAll ? Enum.GetValues<FileKind>() : [plan.Kind];
         var starts = await uploads.ListStartsAsync(ownerId, kinds, now - _window, cancellationToken);
 
         if (starts.Count < limit)

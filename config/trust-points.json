@@ -1,0 +1,17 @@
+{
+  "start": 50,
+  "most": 100,
+  "approved": 5,
+  "rejected": -10,
+  "signs": {
+    "PretendedPlace": -30,
+    "WasElsewhere": -20,
+    "TooFast": -15,
+    "TravelTogether": -5,
+    "RepeatedReport": -1,
+    "PlaceNotConfirmed": 0,
+    "NewRider": 0,
+    "LowTrust": 0,
+    "BlockedRider": 0
+  }
+}

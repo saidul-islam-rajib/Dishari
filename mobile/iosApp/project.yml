@@ -38,7 +38,9 @@ targets:
         GoogleMapsKey: ${GOOGLE_MAPS_IOS_KEY}
         NSLocationWhenInUseUsageDescription: ${LOCATION_REASON}
         NSLocationAlwaysAndWhenInUseUsageDescription: ${BACKGROUND_REASON}
-        UIBackgroundModes: [location, audio]
+        NSCameraUsageDescription: ${CAMERA_REASON}
+        UIBackgroundModes: [location, audio, processing]
+        BGTaskSchedulerPermittedIdentifiers: ["${APP_ID}.reports"]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UILaunchScreen: {}

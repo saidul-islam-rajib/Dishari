@@ -1,5 +1,6 @@
 using Platform.Dangers;
 using Platform.Domain;
+using Platform.Evidence.Domain.Trust;
 
 namespace Platform.Evidence.Domain.Reports;
 
@@ -26,6 +27,12 @@ public sealed record Sighting
 
     public double? AccuracyMetres { get; init; }
 
+    public double? PhoneMetres { get; init; }
+
+    public bool Pretended { get; init; }
+
+    public bool IsMeasured => AccuracyMetres is not null && !Pretended;
+
     public int? Direction { get; init; }
 
     public RoadHeight Height { get; init; }
@@ -45,6 +52,7 @@ public sealed class Report : AggregateRoot<ReportId>
         ArgumentNullException.ThrowIfNull(files);
         ReporterId = reporterId;
         Sighting = sighting;
+        Spot = new Place(sighting.Latitude, sighting.Longitude);
         Files = [.. files.Order()];
         SentAt = now;
     }
@@ -58,6 +66,20 @@ public sealed class Report : AggregateRoot<ReportId>
     public Sighting Sighting { get; private set; } = null!;
 
     public IReadOnlyList<Guid> Files { get; private set; } = [];
+
+    public IReadOnlyList<FraudSign> Signs { get; private set; } = [];
+
+    public Place Spot { get; private set; } = null!;
+
+    public ReportId? LeadId { get; private set; }
+
+    public ReportId HoleId => LeadId ?? Id;
+
+    public DateTimeOffset? DoubtedAt { get; private set; }
+
+    public int Joined { get; private set; }
+
+    public DateTimeOffset? SeenAgainAt { get; private set; }
 
     public DateTimeOffset SentAt { get; private set; }
 
@@ -77,6 +99,47 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public bool IsSameAs(Guid reporterId, Sighting sighting, IReadOnlyCollection<Guid> files) =>
         ReporterId == reporterId && Sighting == sighting && Files.SequenceEqual(files.Order());
+
+    public bool IsSameHoleAs(Sighting sighting, int withinMetres)
+    {
+        ArgumentNullException.ThrowIfNull(sighting);
+        var (type, height, direction) = Hole is { } hole
+            ? (hole.Type, hole.Height, hole.Direction)
+            : (Sighting.Type, Sighting.Height, Sighting.Direction);
+        var isSameWay = direction is not { } own
+            || sighting.Direction is not { } theirs
+            || Compass.Difference(own, theirs) <= Compass.QuarterCircle;
+        return type == sighting.Type && height == sighting.Height && isSameWay && MetresTo(sighting) <= withinMetres;
+    }
+
+    public double MetresTo(Sighting sighting)
+    {
+        ArgumentNullException.ThrowIfNull(sighting);
+        return Spot.MetresTo(new Place(sighting.Latitude, sighting.Longitude));
+    }
+
+    public void Mark(IReadOnlyList<FraudSign> signs) => Signs = signs;
+
+    public void SetSign(FraudSign sign, bool isSeen) =>
+        Signs = isSeen ? [.. Signs.Union([sign])] : [.. Signs.Except([sign])];
+
+    public void Doubt(DateTimeOffset? since) =>
+        DoubtedAt = State == ReportState.Approved && since is not null ? DoubtedAt ?? since : null;
+
+    public void JoinTo(Report lead)
+    {
+        ArgumentNullException.ThrowIfNull(lead);
+        LeadId = lead.Id;
+        State = lead.State;
+        lead.Joined++;
+        lead.SeenAgainAt = Later(lead.SeenAgainAt, Sighting.SeenAt);
+    }
+
+    public void Follow(Report lead)
+    {
+        ArgumentNullException.ThrowIfNull(lead);
+        State = lead.State;
+    }
 
     public void Hold(Guid reviewerId, DateTimeOffset until)
     {
@@ -121,6 +184,21 @@ public sealed class Report : AggregateRoot<ReportId>
         return new ReviewDecision(Id, Decisions, judgement, reviewerId, isSecondLook, now);
     }
 
+    public ReviewDecision? Confirm(Judgement judgement, Guid eventId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(judgement);
+
+        if (State != ReportState.Waiting || Decisions > 0)
+        {
+            return null;
+        }
+
+        LetGo();
+        Decisions++;
+        MoveTo(ReportState.Approved, judgement.Hole, new HoleStep(eventId, now, null, judgement.Reason));
+        return new ReviewDecision(Id, Decisions, judgement, null, isSecondLook: false, now);
+    }
+
     public Result<Unit> Undo(ReviewDecision decision, Guid by, string? reason, Guid eventId, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(decision);
@@ -154,9 +232,18 @@ public sealed class Report : AggregateRoot<ReportId>
         Files = [];
     }
 
+    private DateTimeOffset LastSeenAt => Later(SeenAgainAt, Sighting.SeenAt);
+
+    private static DateTimeOffset Later(DateTimeOffset? first, DateTimeOffset second) => first > second ? first.Value : second;
+
     private void MoveTo(ReportState next, DangerDetails? hole, HoleStep step)
     {
         var approved = next == ReportState.Approved;
+
+        if (!approved)
+        {
+            DoubtedAt = null;
+        }
 
         if (approved == (State == ReportState.Approved))
         {
@@ -166,9 +253,10 @@ public sealed class Report : AggregateRoot<ReportId>
 
         State = next;
         Raise(new HoleJudged(
-            step.EventId, step.At, Id, Decisions, approved, (approved ? hole : Hole)!, Sighting.SeenAt, step.By, step.Reason));
+            step.EventId, step.At, Id, Decisions, approved, (approved ? hole : Hole)!, LastSeenAt, step.By, step.Reason));
         Hole = approved ? hole : null;
+        Spot = Hole?.Place ?? new Place(Sighting.Latitude, Sighting.Longitude);
     }
 
-    private sealed record HoleStep(Guid EventId, DateTimeOffset At, Guid By, string? Reason);
+    private sealed record HoleStep(Guid EventId, DateTimeOffset At, Guid? By, string? Reason);
 }

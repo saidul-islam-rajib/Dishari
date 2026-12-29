@@ -1,7 +1,7 @@
 namespace Platform.Evidence.Contracts.Events;
 
 public sealed record HoleDecided(
-    Guid HoleId, int Number, bool Approved, HoleDetails Details, DateTimeOffset SeenAt, Guid DecidedBy, DateTimeOffset DecidedAt, string? Reason);
+    Guid HoleId, int Number, bool Approved, HoleDetails Details, DateTimeOffset SeenAt, Guid? DecidedBy, DateTimeOffset DecidedAt, string? Reason);
 
 public sealed record HoleDetails
 {

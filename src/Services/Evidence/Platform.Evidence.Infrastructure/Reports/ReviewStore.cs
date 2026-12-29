@@ -14,8 +14,12 @@ internal sealed class ReviewStore(EvidenceContext context) : IReviewStore
         """
         SELECT report.id AS "Value"
         FROM reports AS report
-        WHERE (report.state = 'Waiting' OR report.needs_second_look)
-            AND report.reporter_id IS DISTINCT FROM {0}
+        WHERE report.lead_id IS NULL
+            AND (report.state = 'Waiting' OR report.needs_second_look)
+            AND NOT EXISTS (
+                SELECT 1
+                FROM reports AS own
+                WHERE (own.id = report.id OR own.lead_id = report.id) AND own.reporter_id = {0})
             AND NOT EXISTS (
                 SELECT 1
                 FROM review_decisions AS decision

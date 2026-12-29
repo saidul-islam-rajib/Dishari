@@ -96,6 +96,20 @@
     }
   },
   {
+    "key": "uploads.part_mb",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 5,
+    "maximum": 8,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Size of one part of an upload, in megabytes",
+        "help": "The phone sends a file in parts and goes on where it stopped. Small parts lose less on a weak signal."
+      }
+    }
+  },
+  {
     "key": "uploads.pictures_a_day",
     "kind": "WholeNumber",
     "default": "20",
@@ -162,6 +176,256 @@
       "en": {
         "name": "Reports a person can send in 24 hours",
         "help": "More reports are refused until the time is over. Warnings on the ride go on."
+      }
+    }
+  },
+  {
+    "key": "warnings.wrong_a_day",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Warnings a person can call wrong in 24 hours",
+        "help": "More are refused until the time is over."
+      }
+    }
+  },
+  {
+    "key": "reports.join_metres",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between two reports of the same hole",
+        "help": "Reports of the same danger in the same direction join when they are at most this far apart."
+      }
+    }
+  },
+  {
+    "key": "reports.riders_needed",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Different riders needed for a hole",
+        "help": "When holes aren't checked by hand, a hole goes live after this many different riders reported it. A trusted rider alone is enough."
+      }
+    }
+  },
+  {
+    "key": "reports.trip_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes that count as the same trip",
+        "help": "Reports of one rider about the same hole within this time count once."
+      }
+    }
+  },
+  {
+    "key": "reports.far_metres",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 50,
+    "maximum": 5000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between the phone and the danger",
+        "help": "A report counts as doubtful when the phone never came closer to the danger than this."
+      }
+    }
+  },
+  {
+    "key": "reports.fastest_kmh",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 60,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Fastest possible speed",
+        "help": "Two reports of one rider are doubtful when nobody could ride so fast between their places."
+      }
+    }
+  },
+  {
+    "key": "reports.repeats",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Reports of one hole by one rider",
+        "help": "From this number on, more reports of the same hole by the same rider are doubtful."
+      }
+    }
+  },
+  {
+    "key": "reports.new_rider_days",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 0,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a rider counts as new",
+        "help": "Reports of a new rider are always checked by a person. 0 turns this off."
+      }
+    }
+  },
+  {
+    "key": "reports.together_holes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Holes that show riders travel together",
+        "help": "Riders who reported this many same holes at the same time may be one person with several phones."
+      }
+    }
+  },
+  {
+    "key": "reports.together_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes that count as the same time",
+        "help": "Used to find phones that travel together."
+      }
+    }
+  },
+  {
+    "key": "reports.trust_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 7,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that count for trust",
+        "help": "Older reports no longer change how far a rider is trusted."
+      }
+    }
+  },
+  {
+    "key": "reports.low_trust",
+    "kind": "WholeNumber",
+    "default": "25",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Low trust",
+        "help": "A person checks every report of a rider whose hidden score, from 0 to 100, is below this number."
+      }
+    }
+  },
+  {
+    "key": "misuse.steps",
+    "kind": "Text",
+    "default": "Warning, UploadLimit, Suspension, Block",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Steps against misuse, in order",
+        "help": "The team follows these steps one after another. Very serious misuse may skip steps. Use the words Warning, UploadLimit, Suspension and Block, with commas between them."
+      }
+    }
+  },
+  {
+    "key": "misuse.remember_days",
+    "kind": "WholeNumber",
+    "default": "180",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that a step counts",
+        "help": "After this many days, an old step no longer leads to the next one."
+      }
+    }
+  },
+  {
+    "key": "misuse.warning_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that a rider sees a warning",
+        "help": "How long the Account page of the app shows a warning."
+      }
+    }
+  },
+  {
+    "key": "misuse.upload_limit_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days of an upload limit",
+        "help": "Used when the team gives no other length."
+      }
+    }
+  },
+  {
+    "key": "misuse.limited_uploads_a_day",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Files in 24 hours with an upload limit",
+        "help": "Pictures and videos together."
+      }
+    }
+  },
+  {
+    "key": "misuse.suspension_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days of a suspension",
+        "help": "Used when the team gives no other length."
       }
     }
   },
@@ -358,6 +622,62 @@
       "en": {
         "name": "Stop uploads when this percent of the room is used",
         "help": "New pictures and videos wait. Warnings and reports without a picture go on."
+      }
+    }
+  },
+  {
+    "key": "report.still_kmh",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed below which a phone counts as standing, in km/h",
+        "help": "The report button works only when the phone stands still."
+      }
+    }
+  },
+  {
+    "key": "report.still_seconds",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds a phone must stand before a report",
+        "help": "A longer time stops reports at a slow crawl."
+      }
+    }
+  },
+  {
+    "key": "report.wait_seconds",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to look for the place",
+        "help": "After this time the person can choose the place on the map."
+      }
+    }
+  },
+  {
+    "key": "report.clip_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest video of a rider, in seconds",
+        "help": "Riders send only a short clip around the danger."
       }
     }
   }

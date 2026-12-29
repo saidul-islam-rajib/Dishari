@@ -27,8 +27,16 @@ const report = (id: string, more: Partial<Report> = {}): Report => ({
   ...more,
 });
 
-const turn = (item?: Report) => ({
-  item: item ? { report: item, heldUntil: "2027-01-01T01:00:00Z" } : null,
+const turn = (item?: Report, joined: Report[] = []) => ({
+  item: item
+    ? {
+        report: item,
+        joined,
+        support: { riders: joined.length + 1, trips: 5 },
+        signs: joined.length > 0 ? ["TooFast", "NewRider"] : [],
+        heldUntil: "2027-01-01T01:00:00Z",
+      }
+    : null,
   waiting: item ? 1 : 0,
 });
 
@@ -103,6 +111,23 @@ describe("the check of reports", () => {
         size: { depthCm: 9, widthCm: null },
       },
     });
+  });
+
+  it("shows the other reports of the same hole with their files", async () => {
+    const others = [
+      report("b", { note: "I nearly fell", files: [file("picture")] }),
+      report("c", { note: null }),
+    ];
+    start([]).on("POST /admin/reviews/take", () => turn(report("a"), others));
+    await take();
+
+    const joined = within(await screen.findByRole("region", { name: "2 more reports of the same danger" }));
+    expect(joined.getByText("I nearly fell")).toBeVisible();
+    expect(screen.getByText("Riders: 3. Separate trips: 5.")).toBeVisible();
+    expect(screen.getByText("Nobody can ride so fast between two reports")).toBeVisible();
+    expect(screen.getByText("New rider")).toBeVisible();
+    expect(joined.getByRole("list", { name: "Pictures and videos" })).toBeVisible();
+    expect(joined.getByText("This report has no picture or video.")).toBeVisible();
   });
 
   it.each([

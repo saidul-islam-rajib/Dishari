@@ -4,10 +4,15 @@ import android.content.Context
 import android.os.SystemClock
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.io.files.Path
+import platform.app.connection.AndroidNetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
 import platform.app.location.AndroidLocationSource
 import platform.app.maps.GoogleMapAdapter
+import platform.app.reporting.AndroidCamera
+import platform.app.reporting.LaterSending
+import platform.app.reporting.NoLaterSending
+import platform.app.reporting.ShotFolder
 import platform.app.riding.AndroidPhoneState
 import platform.app.riding.AndroidRideBackground
 import platform.app.signals.AndroidVibration
@@ -24,6 +29,7 @@ import kotlin.time.Duration.Companion.nanoseconds
 fun createAndroidDevice(
     context: Context,
     background: AndroidRideBackground,
+    laterSending: LaterSending = NoLaterSending,
     readKey: () -> SecretKey = PhoneKey::read,
 ): Device {
     val random = SecureRandom()
@@ -41,6 +47,10 @@ fun createAndroidDevice(
         voice = AndroidVoice(context),
         vibration = AndroidVibration(context),
         phone = AndroidPhoneState(context),
+        camera = AndroidCamera(context),
+        shots = ShotFolder(Path(File(context.filesDir, "reports").path)),
+        network = AndroidNetworkWatch(context),
+        laterSending = laterSending,
         askForNotices = background::askForNotices,
         phoneLanguage = { Locale.getDefault().language },
         maps = mapOf("google" to GoogleMapAdapter(context)),

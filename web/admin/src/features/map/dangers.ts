@@ -46,6 +46,7 @@ export interface Danger extends DangerFacts {
   warns: boolean;
   ended: boolean;
   recheckAt: string | null;
+  wrongWarnings: number;
   addedAt: string;
   changedAt: string;
   version: number;

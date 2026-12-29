@@ -62,6 +62,98 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Misuse.MisuseStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
+                    b.Property<DateTimeOffset?>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<Guid>("GivenBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("given_by");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("LiftReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("lift_reason");
+
+                    b.Property<DateTimeOffset?>("LiftedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lifted_at");
+
+                    b.Property<Guid?>("LiftedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lifted_by");
+
+                    b.Property<string>("Question")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("question");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset?>("RepliedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("replied_at");
+
+                    b.Property<Guid?>("RepliedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replied_by");
+
+                    b.Property<string>("Reply")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reply");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Scope")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("scope");
+
+                    b.HasKey("Id")
+                        .HasName("pk_misuse_steps");
+
+                    b.HasIndex("AskedAt")
+                        .HasDatabaseName("ix_misuse_steps_asked_at")
+                        .HasFilter("replied_at IS NULL AND lifted_at IS NULL");
+
+                    b.HasIndex("AccountId", "GivenAt")
+                        .HasDatabaseName("ix_misuse_steps_account_id_given_at");
+
+                    b.ToTable("misuse_steps");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
                 {
                     b.Property<Guid>("Id")
@@ -71,6 +163,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<int>("Decisions")
                         .HasColumnType("integer")
                         .HasColumnName("decisions");
+
+                    b.Property<DateTimeOffset?>("DoubtedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("doubted_at");
 
                     b.PrimitiveCollection<Guid[]>("Files")
                         .IsRequired()
@@ -89,6 +185,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("hole");
 
+                    b.Property<int>("Joined")
+                        .HasColumnType("integer")
+                        .HasColumnName("joined");
+
+                    b.Property<Guid?>("LeadId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lead_id");
+
                     b.Property<bool>("NeedsSecondLook")
                         .HasColumnType("boolean")
                         .HasColumnName("needs_second_look");
@@ -103,9 +207,18 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<DateTimeOffset?>("SeenAgainAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_again_at");
+
                     b.Property<DateTimeOffset>("SentAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("sent_at");
+
+                    b.PrimitiveCollection<string[]>("Signs")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("signs");
 
                     b.Property<string>("State")
                         .IsRequired()
@@ -145,6 +258,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                                 .HasColumnType("text")
                                 .HasColumnName("note");
 
+                            b1.Property<double?>("PhoneMetres")
+                                .HasColumnType("double precision")
+                                .HasColumnName("phone_metres");
+
+                            b1.Property<bool>("Pretended")
+                                .HasColumnType("boolean")
+                                .HasColumnName("pretended");
+
                             b1.Property<DateTimeOffset>("SeenAt")
                                 .HasColumnType("timestamp with time zone")
                                 .HasColumnName("seen_at");
@@ -155,17 +276,37 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                                 .HasColumnName("type");
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Spot", "Platform.Evidence.Domain.Reports.Report.Spot#Place", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("spot_latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("spot_longitude");
+                        });
+
                     b.HasKey("Id")
                         .HasName("pk_reports");
+
+                    b.HasIndex("DoubtedAt")
+                        .HasDatabaseName("ix_reports_doubted_at")
+                        .HasFilter("doubted_at IS NOT NULL");
 
                     b.HasIndex("Files")
                         .HasDatabaseName("ix_reports_files");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Files"), "gin");
 
+                    b.HasIndex("LeadId")
+                        .HasDatabaseName("ix_reports_lead_id");
+
                     b.HasIndex("SentAt")
                         .HasDatabaseName("ix_reports_sent_at")
-                        .HasFilter("state = 'Waiting' OR needs_second_look");
+                        .HasFilter("lead_id IS NULL AND (state = 'Waiting' OR needs_second_look)");
 
                     b.HasIndex("ReporterId", "SentAt")
                         .HasDatabaseName("ix_reports_reporter_id_sent_at");
@@ -205,7 +346,7 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(500)")
                         .HasColumnName("reason");
 
-                    b.Property<Guid>("ReviewerId")
+                    b.Property<Guid?>("ReviewerId")
                         .HasColumnType("uuid")
                         .HasColumnName("reviewer_id");
 
@@ -241,6 +382,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("left_at");
 
+                    b.Property<bool>("Trusted")
+                        .HasColumnType("boolean")
+                        .HasColumnName("trusted");
+
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
                         .HasColumnType("integer")
@@ -257,6 +402,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("HoleId")
                         .HasColumnType("uuid")
                         .HasColumnName("hole_id");
+
+                    b.Property<bool>("Gone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("gone");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -433,6 +582,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
 
+                    b.Property<DateTimeOffset?>("ResumedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resumed_at");
+
                     b.Property<DateTimeOffset?>("StoppedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("stopped_at");
@@ -469,6 +622,47 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("viewed_files");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Warnings.WrongWarning", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("HoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hole_id");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset>("WarnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("warned_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_wrong_warnings");
+
+                    b.HasIndex("RiderId", "HoleId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wrong_warnings_rider_id_hole_id");
+
+                    b.HasIndex("RiderId", "SentAt")
+                        .HasDatabaseName("ix_wrong_warnings_rider_id_sent_at");
+
+                    b.ToTable("wrong_warnings");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -489,6 +683,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
+                {
+                    b.HasOne("Platform.Evidence.Domain.Reports.Report", null)
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .HasConstraintName("fk_reports_reports_lead_id");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Reports.ReviewDecision", b =>

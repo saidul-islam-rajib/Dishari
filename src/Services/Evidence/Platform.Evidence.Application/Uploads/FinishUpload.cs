@@ -1,6 +1,7 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Domain.Uploads;
 
@@ -16,6 +17,7 @@ public sealed class FinishUploadHandler(
     UploadReader reader,
     SenderCheck senders,
     IFileStore files,
+    HoleProof proof,
     ICurrentUser user,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<FinishUpload, UploadView>
@@ -56,6 +58,7 @@ public sealed class FinishUploadHandler(
                 return Result.Failure<UploadView>(received.Errors);
             }
 
+            await proof.ProtectAsync(upload, cancellationToken);
             await files.FinishAsync(
                 upload.FileKey,
                 upload.StorageName,

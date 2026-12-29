@@ -40,6 +40,7 @@ data class DangerType(
     val on: Boolean,
     val canBeMuted: Boolean,
     val texts: Map<String, DangerWords>,
+    val placed: Boolean = true,
 ) {
     fun wordsIn(language: String): DangerWords? = texts[language] ?: texts[DEFAULT_LANGUAGE]
 }

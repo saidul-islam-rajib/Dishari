@@ -18,6 +18,7 @@ import platform.app.location.toFix
 import platform.app.riding.Fix
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -72,6 +73,8 @@ class AndroidLocationSourceTest {
         assertNull(bare.speed)
         assertNull(bare.direction)
         assertTrue(bare.accuracyMetres > 100)
+        assertFalse(bare.isPretended)
+        assertTrue(place(1).apply { isMock = true }.toFix().isPretended)
 
         val full =
             place(1)

@@ -1,7 +1,9 @@
 package platform.app.shell
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -28,11 +30,15 @@ import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.maps.MapPage
+import platform.app.reporting.ReportButton
+import platform.app.reporting.ReportPage
+import platform.app.reporting.ReportState
 import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
 import platform.app.riding.RideCard
+import platform.app.riding.WrongWarningList
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
 import platform.app.support.Notices
@@ -47,6 +53,8 @@ enum class Tab(
     Settings("app.settings", Res.drawable.tab_settings),
 }
 
+private const val MOST_ABOVE_MAP = 0.6f
+
 @Composable
 fun Shell(
     device: Device,
@@ -54,6 +62,7 @@ fun Shell(
     language: String,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
+    var isReporting by rememberSaveable { mutableStateOf(false) }
     val pages = rememberSaveableStateHolder()
     val texts = LocalTexts.current
 
@@ -70,6 +79,11 @@ fun Shell(
                 }
             }
         },
+        floatingActionButton = {
+            if (tab == Tab.Map && !isReporting) {
+                ReportButton { isReporting = true }
+            }
+        },
     ) { space ->
         val settings by parts.settings.values.collectAsState()
 
@@ -80,9 +94,21 @@ fun Shell(
             pages.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.Map -> {
-                        Column {
-                            RideCard(device, parts, settings, language)
-                            MapPage(device, parts, settings, language)
+                        if (isReporting) {
+                            ReportPage(device, parts, settings, language) { isReporting = false }
+                        } else {
+                            BoxWithConstraints {
+                                val most = maxHeight * MOST_ABOVE_MAP
+
+                                Column {
+                                    Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) {
+                                        RideCard(device, parts, settings, language)
+                                        WrongWarningList(parts, language)
+                                        ReportState(device, parts) { tab = Tab.Account }
+                                    }
+                                    MapPage(device, parts, settings, language)
+                                }
+                            }
                         }
                     }
 
