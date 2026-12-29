@@ -28,7 +28,10 @@ import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
 import platform.app.riding.CalmPhone
+import platform.app.riding.Elapsed
+import platform.app.riding.LocationSource
 import platform.app.riding.NoBackground
+import platform.app.riding.NoLocations
 import platform.app.riding.PhoneState
 import platform.app.riding.RIDE_COUNTS
 import platform.app.riding.RideBackground
@@ -41,6 +44,7 @@ import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.Update
+import kotlin.time.TimeSource
 
 typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
 
@@ -88,6 +92,8 @@ fun fakeDevice(
     vibration: Vibration = NoVibration,
     phone: PhoneState = CalmPhone,
     askForNotices: () -> Unit = {},
+    locations: LocationSource = NoLocations,
+    elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -109,6 +115,8 @@ fun fakeDevice(
         vibration = vibration,
         phone = phone,
         askForNotices = askForNotices,
+        locations = locations,
+        elapsed = elapsed,
         maps = maps,
         missingParts = missing,
         files = files,

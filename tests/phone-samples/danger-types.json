@@ -1,0 +1,58 @@
+[
+  {
+    "key": "pothole",
+    "on": true,
+    "canBeMuted": false,
+    "placed": true,
+    "sized": true,
+    "texts": {
+      "en": {
+        "name": "Pothole",
+        "warning": "Pothole ahead, slow down",
+        "several": "Several potholes ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "water",
+    "on": true,
+    "canBeMuted": false,
+    "placed": true,
+    "sized": false,
+    "texts": {
+      "en": {
+        "name": "Road covered with water",
+        "warning": "Road covered with water ahead, slow down",
+        "several": null
+      }
+    }
+  },
+  {
+    "key": "road_block",
+    "on": true,
+    "canBeMuted": true,
+    "placed": true,
+    "sized": false,
+    "texts": {
+      "en": {
+        "name": "Temporary road block",
+        "warning": "Road blocked ahead",
+        "several": null
+      }
+    }
+  },
+  {
+    "key": "speed_breaker",
+    "on": true,
+    "canBeMuted": true,
+    "placed": true,
+    "sized": false,
+    "texts": {
+      "en": {
+        "name": "Speed breaker",
+        "warning": "Speed breaker ahead, slow down",
+        "several": "Several speed breakers ahead, slow down"
+      }
+    }
+  }
+]

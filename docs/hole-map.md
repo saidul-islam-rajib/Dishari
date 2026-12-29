@@ -97,11 +97,11 @@ The gentle distance is `v × t + (v² − u²) ÷ 2a`, where `v` is the speed, `
 ## Exit check
 
 - [ ] A hole added in the dashboard warns on a test phone.
-- [ ] Replayed rides pass for each condition, online and offline.
-- [ ] A switched-off type stops within a minute.
+- [x] Replayed rides pass for each condition, online and offline.
+- [x] A switched-off type stops within a minute.
 - [ ] The owner rides the test route, and at least 9 of 10 saved holes warn 100 m or more ahead, with the phone in a pocket and offline.
 - [ ] The tester checks each requirement and the owner approves it before it is marked Developed.
 
-The last two need real phones on real roads, so they wait for a safe ride. Everything before them is tested without one.
+The open points need real phones, and the last ones real roads, so they wait for a safe ride. Until then, the server and both apps are tested with the same sample answers, so a hole from the dashboard is known to reach the voice of the phone.
 
 Each task is done as in [step 1](foundation.md#how-each-task-is-done).

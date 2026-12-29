@@ -68,6 +68,28 @@ val gatherResources =
     }
   }
 
+val phoneSamples =
+  tasks.register("phoneSamples") {
+    val samples =
+      layout.settingsDirectory
+        .dir("../tests/phone-samples")
+        .asFileTree
+        .matching { include("*.json") }
+    val written = layout.buildDirectory.dir("phone-samples")
+    inputs.files(samples)
+    outputs.dir(written)
+    doLast {
+      val quotes = "\"".repeat(3)
+      val entries =
+        samples.files.sorted().joinToString(",\n") {
+          "\"${it.nameWithoutExtension}\" to $quotes${it.readText()}$quotes"
+        }
+      written.get().file("PhoneSamples.kt").asFile.writeText(
+        "package platform.app\n\ninternal val phoneSamples = mapOf(\n$entries\n)\n",
+      )
+    }
+  }
+
 kotlin {
   android {
     namespace = "platform.app"
@@ -126,6 +148,7 @@ kotlin {
       implementation(libs.play.services.location)
     }
     iosMain.dependencies { implementation(libs.ktor.ios) }
+    commonTest { kotlin.srcDir(phoneSamples) }
     commonTest.dependencies {
       implementation(kotlin("test"))
       implementation(libs.compose.ui.test)
@@ -152,4 +175,8 @@ kover {
     filters { excludes { classes("platform.app.resources.*") } }
     verify { rule { minBound(limits["minimumLineCoverage"] as Int) } }
   }
+}
+
+tasks.matching { it.name.contains("lint", ignoreCase = true) && it.name.contains("HostTest") }.configureEach {
+  dependsOn(phoneSamples)
 }

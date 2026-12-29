@@ -1,0 +1,17 @@
+{
+  "id": "01a2bff8-0000-7000-8000-000000000004",
+  "system": "android",
+  "version": "1.0.0",
+  "counts": {
+    "minutes": 12,
+    "pausedSeconds": 30,
+    "noMapSeconds": 60,
+    "warnings": 3,
+    "repeats": 2,
+    "late": 1,
+    "beeps": 1,
+    "failures": 1,
+    "restarts": 1,
+    "batteryUsed": 4
+  }
+}
