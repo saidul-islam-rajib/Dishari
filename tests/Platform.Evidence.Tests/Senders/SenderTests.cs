@@ -51,6 +51,19 @@ public sealed class SenderTests(Containers containers)
     }
 
     [Fact]
+    public async Task Somebody_without_a_number_confirms_one_first()
+    {
+        await using var app = new EvidenceApp(containers);
+        using var person = app.SignIn(out var account);
+        await app.LearnAsync(new AgeChanged(account, null, HasGuardian: false, 1, HasNumber: false));
+        (await TryAsync(person)).ShouldBe([UploadErrorCodes.NumberNeeded]);
+
+        await app.LearnAsync(new AgeChanged(account, null, HasGuardian: false, 2));
+
+        (await new SampleFile().StartAsync(person)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
     public async Task Old_news_changes_nothing()
     {
         await using var app = new EvidenceApp(containers);

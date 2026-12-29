@@ -5,6 +5,7 @@ namespace Platform.Accounts.Domain.Ages;
 
 public static class AgeErrorCodes
 {
+    public const string NumberNeeded = "ages.number_needed";
     public const string AlreadyStated = "ages.already_stated";
     public const string WrongDate = "ages.wrong_date";
     public const string NoGuardianNeeded = "ages.no_guardian_needed";
@@ -19,6 +20,7 @@ public sealed record AccountAgeChanged(
     AccountId AccountId,
     DateTimeOffset? AdultAt,
     bool HasGuardian,
+    bool HasNumber,
     int Version) : DomainEvent(EventId, OccurredAt);
 
 public sealed class AccountAge : AggregateRoot<AccountId>
@@ -43,6 +45,8 @@ public sealed class AccountAge : AggregateRoot<AccountId>
     public byte[]? GuardianIndex { get; private set; }
 
     public DateTimeOffset? GuardianAgreedAt { get; private set; }
+
+    public bool HasNumber { get; private set; } = true;
 
     public int Version { get; private set; }
 
@@ -77,9 +81,20 @@ public sealed class AccountAge : AggregateRoot<AccountId>
         Announce(eventId, now);
     }
 
+    public void FollowNumber(bool hasNumber, Guid eventId, DateTimeOffset now)
+    {
+        if (HasNumber == hasNumber)
+        {
+            return;
+        }
+
+        HasNumber = hasNumber;
+        Announce(eventId, now);
+    }
+
     private void Announce(Guid eventId, DateTimeOffset now)
     {
         Version++;
-        Raise(new AccountAgeChanged(eventId, now, Id, AdultAt, GuardianAgreedAt is not null, Version));
+        Raise(new AccountAgeChanged(eventId, now, Id, AdultAt, GuardianAgreedAt is not null, HasNumber, Version));
     }
 }

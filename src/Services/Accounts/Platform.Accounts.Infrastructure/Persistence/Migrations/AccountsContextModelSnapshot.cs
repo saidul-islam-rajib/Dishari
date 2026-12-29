@@ -377,6 +377,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("guardian_index");
 
+                    b.Property<bool>("HasNumber")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_number");
+
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

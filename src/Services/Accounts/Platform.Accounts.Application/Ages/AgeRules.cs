@@ -35,7 +35,10 @@ public sealed class GuardianNumbers(IAgeStore ages, IIdentifierSource identifier
             child.MoveGuardian(number);
         }
 
-        if (await ages.FindAsync(account.Id, cancellationToken) is { GuardianIndex: { } guardian } own
+        var own = await ages.FindAsync(account.Id, cancellationToken);
+        own?.FollowNumber(hasNumber: true, identifiers.Next(), clock.GetUtcNow());
+
+        if (own?.GuardianIndex is { } guardian
             && guardian.AsSpan().SequenceEqual(number.Index))
         {
             own.LoseGuardian(identifiers.Next(), clock.GetUtcNow());
@@ -50,6 +53,9 @@ public sealed class GuardianNumbers(IAgeStore ages, IIdentifierSource identifier
         {
             child.LoseGuardian(identifiers.Next(), clock.GetUtcNow());
         }
+
+        (await ages.FindAsync(account.Id, cancellationToken))
+            ?.FollowNumber(hasNumber: false, identifiers.Next(), clock.GetUtcNow());
     }
 
     private async Task<IReadOnlyList<AccountAge>> ListChildrenAsync(Account account, CancellationToken cancellationToken) =>
@@ -63,7 +69,7 @@ public sealed class AnnounceAge(IEventPublisher publisher) : IDomainEventHandler
         ArgumentNullException.ThrowIfNull(domainEvent);
         var account = domainEvent.AccountId.Value;
         return publisher.PublishAsync(
-            new Contracts.Events.AgeChanged(account, domainEvent.AdultAt, domainEvent.HasGuardian, domainEvent.Version),
+            new Contracts.Events.AgeChanged(account, domainEvent.AdultAt, domainEvent.HasGuardian, domainEvent.Version, domainEvent.HasNumber),
             account.ToString());
     }
 }
