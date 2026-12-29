@@ -11,11 +11,14 @@ import { type RoadLine, roadsKey, type Taught, teachRoads, useKnownLines } from 
 import {
   cutAt,
   joinWithBefore,
+  laneCounts,
+  lanesOf,
   roadHeights,
   roadKinds,
   type Stretch,
   toLessons,
   wholeRide,
+  withLanes,
 } from "./stretches.ts";
 
 interface TeachRoadsProps {
@@ -136,7 +139,7 @@ function Lesson({ ride, known, onDone, onCancel }: TeachRoadsProps & { ride: Rid
         onPlace={(place) => setStretches(cutAt(stretches, ride.points, place))}
         {...(start && { start })}
       />
-      {stretches.map(({ from, road, height }, index) => {
+      {stretches.map(({ from, road, height, lanes, lane }, index) => {
         const name = write("dashboard.road_stretch", { number: index + 1 });
         return (
           <section key={from} className="group" aria-label={name}>
@@ -161,6 +164,31 @@ function Lesson({ ride, known, onDone, onCancel }: TeachRoadsProps & { ride: Rid
                   value: level,
                   label: write(`dashboard.height.${level}`),
                 }))}
+              />
+            )}
+            {road && (
+              <Chooser
+                label={write("dashboard.road_lanes")}
+                value={lanes?.toString() ?? ""}
+                onChoose={(value) => update(index, withLanes(Number(value) || null))}
+                choices={[
+                  { value: "", label: write("dashboard.road_lanes_unknown") },
+                  ...laneCounts.map((count) => ({ value: count.toString(), label: count.toString() })),
+                ]}
+              />
+            )}
+            {road && lanes && (
+              <Chooser
+                label={write("dashboard.road_lane_kept")}
+                value={lane?.toString() ?? ""}
+                onChoose={(value) => update(index, { lane: Number(value) || null })}
+                choices={[
+                  { value: "", label: write("dashboard.road_lane_unsure") },
+                  ...lanesOf(lanes).map((number) => ({
+                    value: number.toString(),
+                    label: write("dashboard.road_lane_number", { number }),
+                  })),
+                ]}
               />
             )}
             {index > 0 && (

@@ -71,6 +71,10 @@ function KnownRoads({ lines, canChange }: { lines: RoadLine[]; canChange: boolea
   const start = lines.find(({ id }) => id === chosen)?.points[0];
   const columns: Column<RoadLine>[] = [
     { title: "dashboard.road", show: nameRoad },
+    {
+      title: "dashboard.road_lanes",
+      show: ({ lanes }) => lanes?.count ?? write("dashboard.fact_empty"),
+    },
     { title: "dashboard.road_rides", show: ({ rides }) => rides },
     { title: "dashboard.when", show: ({ learnedAt }) => <Moment at={learnedAt} /> },
     {

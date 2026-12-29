@@ -4,7 +4,7 @@ import type { TrackPoint } from "@/shared/ownRides.ts";
 import { danger, startWithDangers } from "@/testing/dangers.ts";
 import { open, Refusal } from "@/testing/server.tsx";
 import type { RoadLine } from "./roads.ts";
-import { cutAt, joinWithBefore, type RoadPart, toLessons, wholeRide } from "./stretches.ts";
+import { cutAt, joinWithBefore, type RoadPart, type Stretch, toLessons, wholeRide } from "./stretches.ts";
 
 const metre = 1 / 111_195;
 const point = (second: number): TrackPoint => ({
@@ -23,6 +23,7 @@ const line = (id: string, more: Partial<RoadLine> = {}): RoadLine => ({
   road: "Main",
   height: "Ground",
   points: [point(0), point(20)].map(({ latitude, longitude }) => ({ latitude, longitude })),
+  lanes: null,
   rides: 2,
   learnedAt: "2027-01-01T00:00:00Z",
   version: 3,
@@ -53,6 +54,17 @@ describe("the parts of a ride", () => {
     expect(joinWithBefore(cut, 1)).toEqual(wholeRide(points));
   });
 
+  it("forget the lane when joined parts were ridden in different lanes", () => {
+    const cut = cutAt(wholeRide(points), points, point(8)).map((stretch) => ({
+      ...stretch,
+      lanes: 3,
+      lane: 1,
+    }));
+    expect(joinWithBefore(cut, 1)[0]).toMatchObject({ to: 20, lanes: 3, lane: 1 });
+    const changed = cut.map((stretch, index) => ({ ...stretch, lane: index + 1 }));
+    expect(joinWithBefore(changed, 1)[0]).toMatchObject({ to: 20, lanes: null, lane: null });
+  });
+
   it("are sent in lessons no larger than the server takes, and share the point between them", () => {
     const lessons = toLessons(wholeRide(points), points, 8, 50);
     const seconds = lessons.map((parts) => parts.map(({ fixes }) => fixes.map((fix) => fix.seconds)));
@@ -68,20 +80,21 @@ describe("the parts of a ride", () => {
   });
 
   it("that are left out or empty are not sent", () => {
-    expect(toLessons([{ from: 0, to: 20, road: null, height: "Ground" }], points)).toEqual([]);
+    expect(toLessons([{ ...(wholeRide(points)[0] as Stretch), road: null }], points)).toEqual([]);
     expect(toLessons(wholeRide([]), [])).toEqual([]);
   });
 });
 
 describe("the road lines", () => {
   it("are on the map and in the list, and a wrong one is removed", async () => {
-    const server = start([line("a"), line("b", { height: "Raised", rides: 7 })]).on(
-      "POST /admin/road-lines/remove",
-      () => line("b"),
-    );
+    const server = start([
+      line("a"),
+      line("b", { height: "Raised", rides: 7, lanes: { count: 4, metres: 3, rides: 2 } }),
+    ]).on("POST /admin/road-lines/remove", () => line("b"));
     const user = await open("/roads");
     const rows = within(await screen.findByRole("region", { name: "Road lines" })).getAllByRole("row");
     expect(rows[2]).toHaveTextContent("Main road, On a flyover or bridge");
+    expect(within(rows[2] as HTMLElement).getByRole("cell", { name: "4" })).toBeVisible();
     await waitFor(() => expect(document.querySelectorAll("polyline.known")).toHaveLength(2));
 
     await user.click(within(rows[2] as HTMLElement).getByRole("button", { name: "Show on the map" }));
@@ -161,6 +174,42 @@ describe("teaching roads", () => {
     expect(sent?.reason).toBe("New flyover");
     expect(parts.map(({ road, height }) => [road, height])).toEqual([["Main", "Raised"]]);
     expect([parts[0]?.fixes[0]?.seconds, parts[0]?.fixes.at(-1)?.seconds]).toEqual([10, 20]);
+  });
+
+  it("tells the lane that was kept, and forgets it when the number of lanes changes", async () => {
+    const server = start([]).on("POST /admin/road-lines/learn", () => ({
+      id: "x",
+      newLines: 1,
+      betterLines: 0,
+    }));
+    const user = await chooseRide();
+    const lanes = screen.getByLabelText("Lanes in this direction");
+    expect(within(lanes).getAllByRole("option")).toHaveLength(7);
+    expect(screen.queryByLabelText("Lane you kept to the whole way")).toBeNull();
+    await user.selectOptions(lanes, "1");
+    expect(screen.getByLabelText("Lane you kept to the whole way")).toHaveValue("1");
+    await user.selectOptions(lanes, "3");
+    const lane = screen.getByLabelText("Lane you kept to the whole way");
+    expect(lane).toHaveValue("");
+    await user.type(screen.getByLabelText("Reason"), "Lanes");
+    await user.click(screen.getByRole("button", { name: "Teach these roads" }));
+    await screen.findByText(/New road lines: 1/);
+
+    await user.click(screen.getByRole("button", { name: "Teach from one of your rides" }));
+    await user.selectOptions(await screen.findByLabelText("Ride"), "r");
+    await user.selectOptions(await screen.findByLabelText("Lanes in this direction"), "3");
+    await user.selectOptions(
+      screen.getByLabelText("Lane you kept to the whole way"),
+      "2, counted from the left",
+    );
+    await user.type(screen.getByLabelText("Reason"), "Lanes");
+    await user.click(screen.getByRole("button", { name: "Teach these roads" }));
+    await screen.findByText(/New road lines: 1/);
+    expect(
+      server
+        .sent("POST /admin/road-lines/learn")
+        .map(({ body }) => (body as { parts: RoadPart[] }).parts.map(({ kept }) => kept)),
+    ).toEqual([[null], [{ lanes: 3, lane: 2 }]]);
   });
 
   it("joins two parts again", async () => {

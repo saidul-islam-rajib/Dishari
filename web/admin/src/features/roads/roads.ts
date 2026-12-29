@@ -11,6 +11,7 @@ export interface RoadLine {
   road: (typeof roadKinds)[number];
   height: (typeof roadHeights)[number];
   points: MapPlace[];
+  lanes: { count: number; metres: number; rides: number } | null;
   rides: number;
   learnedAt: string;
   version: number;
