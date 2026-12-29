@@ -13,7 +13,8 @@ public sealed record OwnUpload(
     UploadState State,
     DateTimeOffset StartedAt,
     DateTimeOffset? ReceivedAt,
-    DateTimeOffset? DeletedAt);
+    DateTimeOffset? DeletedAt,
+    string? Refusal);
 
 public sealed record ListOwnUploads(Guid? After, int? Size) : IQuery<Page<OwnUpload>>
 {
@@ -41,7 +42,8 @@ public sealed class ListOwnUploadsHandler(IUploadStore uploads, ICurrentUser use
             upload.State,
             upload.StartedAt,
             upload.ReceivedAt,
-            upload.DeletedAt)).ToPage(size);
+            upload.DeletedAt,
+            upload.Refusal)).ToPage(size);
     }
 }
 

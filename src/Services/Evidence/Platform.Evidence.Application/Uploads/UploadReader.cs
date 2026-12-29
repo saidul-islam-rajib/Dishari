@@ -4,12 +4,12 @@ using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Uploads;
 
-public sealed record UploadView(Guid Id, UploadState State, int PartBytes, int Parts, IReadOnlyList<int> Kept)
+public sealed record UploadView(Guid Id, UploadState State, int PartBytes, int Parts, IReadOnlyList<int> Kept, string? Refusal = null)
 {
     public static UploadView Of(Upload upload, IEnumerable<int> kept)
     {
         ArgumentNullException.ThrowIfNull(upload);
-        return new(upload.Id.Value, upload.State, upload.Plan.PartBytes, upload.Plan.Parts, [.. kept.Order()]);
+        return new(upload.Id.Value, upload.State, upload.Plan.PartBytes, upload.Plan.Parts, [.. kept.Order()], upload.Refusal);
     }
 }
 

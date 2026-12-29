@@ -33,6 +33,9 @@ scrape_configs:
       - targets: [http://evidence:8080/health/ready]
         labels:
           part: evidence
+      - targets: [http://vision:8080/health/ready]
+        labels:
+          part: vision
       - targets: [http://dashboard:8080/]
         labels:
           part: dashboard

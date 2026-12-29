@@ -17,6 +17,7 @@ public sealed class FinishUploadHandler(
     SenderCheck senders,
     IFileStore files,
     ICurrentUser user,
+    IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<FinishUpload, UploadView>
 {
     public async Task<Result<UploadView>> HandleAsync(FinishUpload request, CancellationToken cancellationToken)
@@ -48,7 +49,7 @@ public sealed class FinishUploadHandler(
                 return new Error(UploadErrorCodes.SentBefore, ErrorKind.Conflict);
             }
 
-            var received = upload.Receive(parts, clock.GetUtcNow());
+            var received = upload.Receive(parts, identifiers.Next(), clock.GetUtcNow());
 
             if (!received.Succeeded)
             {

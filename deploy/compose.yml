@@ -133,6 +133,23 @@ services:
       kafka:
         condition: service_healthy
 
+  vision:
+    <<: *service
+    image: platform-vision:${VERSION:-0.1.0}
+    environment:
+      TELEMETRY__ENDPOINT: http://telemetry:4317
+      STORAGE__ADDRESS: http://storage:8333
+      STORAGE__KEY: ${VISION_STORAGE_KEY}
+      MESSAGES__ADDRESS: kafka:9092
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    depends_on:
+      kafka:
+        condition: service_healthy
+
   dashboard:
     <<: *service
     image: dashboard:${DASHBOARD_VERSION:-latest}

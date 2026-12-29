@@ -15,5 +15,6 @@ public static class UploadErrorCodes
     public const string SentBefore = "uploads.sent_before";
     public const string AgeNeeded = "uploads.age_needed";
     public const string GuardianNeeded = "uploads.guardian_needed";
+    public const string Unreadable = "uploads.unreadable";
     public const string Paused = "uploads.paused";
 }

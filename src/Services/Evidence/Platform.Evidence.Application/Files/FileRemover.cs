@@ -8,13 +8,15 @@ namespace Platform.Evidence.Application.Files;
 public sealed record FileAges(
     DateTimeOffset OpenBefore, DateTimeOffset PicturesBefore, DateTimeOffset VideosBefore, DateTimeOffset FirstCopiesBefore);
 
+public sealed record WaitingFiles(int Late, int Unchecked);
+
 public interface IRemovalList
 {
     Task MarkDueAsync(FileAges ages, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<UploadId>> ListAsync(FileAges ages, int size, CancellationToken cancellationToken);
 
-    Task<int> CountAsync(FileAges ages, CancellationToken cancellationToken);
+    Task<WaitingFiles> CountAsync(FileAges ages, DateTimeOffset receivedBefore, CancellationToken cancellationToken);
 }
 
 public sealed class FileRemover(
@@ -27,8 +29,8 @@ public sealed class FileRemover(
         return await list.ListAsync(ages, size, cancellationToken);
     }
 
-    public async Task<int> CountDueAsync(CancellationToken cancellationToken) =>
-        await list.CountAsync(await ReadAgesAsync(cancellationToken), cancellationToken);
+    public async Task<WaitingFiles> CountWaitingAsync(TimeSpan checkedWithin, CancellationToken cancellationToken) =>
+        await list.CountAsync(await ReadAgesAsync(cancellationToken), clock.GetUtcNow() - checkedWithin, cancellationToken);
 
     public Task<Result<Unit>> RemoveAsync(UploadId id, CancellationToken cancellationToken) => work.ExecuteAsync<Unit>(
         async token =>

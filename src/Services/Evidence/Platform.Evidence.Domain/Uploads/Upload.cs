@@ -17,6 +17,7 @@ public enum UploadState
 {
     Open,
     Received,
+    Checked,
     Leaving,
     Deleted,
 }
@@ -30,6 +31,11 @@ public sealed record UploadPlan(FileKind Kind, string ContentType, long Bytes, i
 
     public int BytesOf(int number) => number < Parts ? PartBytes : (int)(Bytes - ((long)PartBytes * (Parts - 1)));
 }
+
+public sealed record UploadReceived(Guid EventId, DateTimeOffset OccurredAt, UploadId UploadId, UploadPlan Plan)
+    : DomainEvent(EventId, OccurredAt);
+
+public sealed record CheckedCopy(string ContentType, long Bytes, string CheckedBy);
 
 public sealed class Upload : AggregateRoot<UploadId>
 {
@@ -63,6 +69,14 @@ public sealed class Upload : AggregateRoot<UploadId>
 
     public DateTimeOffset? KeptSince { get; private set; }
 
+    public string? CheckedType { get; private set; }
+
+    public long CheckedBytes { get; private set; }
+
+    public string? CheckedBy { get; private set; }
+
+    public string? Refusal { get; private set; }
+
     public Guid? ProvesHoleId { get; private set; }
 
     public DateTimeOffset? FirstCopyGoneAt { get; private set; }
@@ -81,7 +95,7 @@ public sealed class Upload : AggregateRoot<UploadId>
         _ => Unit.Value,
     };
 
-    public Result<Unit> Receive(IReadOnlyCollection<UploadPart> parts, DateTimeOffset now)
+    public Result<Unit> Receive(IReadOnlyCollection<UploadPart> parts, Guid eventId, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(parts);
         var numbers = parts.Select(part => part.Number).ToHashSet();
@@ -103,7 +117,42 @@ public sealed class Upload : AggregateRoot<UploadId>
         State = UploadState.Received;
         ReceivedAt = now;
         KeptSince = now;
+        Raise(new UploadReceived(eventId, now, Id, Plan));
         return Unit.Value;
+    }
+
+    public void Accept(CheckedCopy copy)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+
+        if (State == UploadState.Checked)
+        {
+            return;
+        }
+
+        CheckedBytes = copy.Bytes;
+        KeptBytes += copy.Bytes;
+
+        if (State == UploadState.Received)
+        {
+            CheckedType = copy.ContentType;
+            CheckedBy = copy.CheckedBy;
+            State = UploadState.Checked;
+        }
+        else
+        {
+            State = UploadState.Leaving;
+        }
+    }
+
+    public void Refuse(string reason, string checkedBy)
+    {
+        if (State == UploadState.Received)
+        {
+            Refusal = reason;
+            CheckedBy = checkedBy;
+            State = UploadState.Leaving;
+        }
     }
 
     public void Prove(Guid holeId) => ProvesHoleId = holeId;
@@ -131,13 +180,14 @@ public sealed class Upload : AggregateRoot<UploadId>
     public void LoseFirstCopy(DateTimeOffset now)
     {
         FirstCopyGoneAt = now;
-        KeptBytes = 0;
+        KeptBytes = CheckedBytes;
     }
 
     public void Delete(DateTimeOffset now)
     {
         FirstCopyGoneAt ??= now;
         KeptBytes = 0;
+        CheckedBytes = 0;
         DeletedAt = now;
         State = UploadState.Deleted;
     }

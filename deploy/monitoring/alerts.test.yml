@@ -208,3 +208,18 @@ tests:
               severity: urgent
             exp_annotations:
               summary: 4 pictures or videos should be deleted by now and are still there. Check the file storage.
+  - name: Files that nobody checks are reported and a short wait is not
+    interval: 1m
+    input_series:
+      - series: platform_files_unchecked{job="evidence"}
+        values: 0x19 2x5 0x20 2x40
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: FilesUnchecked
+      - eval_time: 80m
+        alertname: FilesUnchecked
+        exp_alerts:
+          - exp_labels:
+              severity: soon
+            exp_annotations:
+              summary: 2 pictures or videos have waited too long for their check. Look at the vision service.

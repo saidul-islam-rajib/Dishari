@@ -1,0 +1,169 @@
+import logging
+from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
+from threading import Event
+
+from confluent_kafka import Consumer, KafkaError, KafkaException, Message, Producer, TopicPartition
+from confluent_kafka.admin import AdminClient
+from confluent_kafka.cimpl import NewTopic
+
+from vision.application.check_file import CheckFile
+from vision.domain.files import CheckedCopy
+from vision.infrastructure import envelopes
+from vision.infrastructure.sandbox import StoppedError
+from vision.infrastructure.settings import MessageSettings
+from vision.infrastructure.telemetry import Meters
+
+logger = logging.getLogger(__name__)
+
+
+class NotSentError(Exception):
+    pass
+
+
+class MessageLoop:
+    def __init__(
+        self, settings: MessageSettings, check: CheckFile, meters: Meters, beat: Callable[[], None], stop: Event
+    ) -> None:
+        self._settings = settings
+        self._check = check
+        self._meters = meters
+        self._beat = beat
+        self._stop = stop
+        self._busy = False
+        address: dict[str, str | int | float | bool] = {
+            "bootstrap.servers": settings.address,
+            "reconnect.backoff.ms": settings.reconnect_ms,
+        }
+        self._admin = AdminClient(address)
+        self._producer = Producer(address | {"enable.idempotence": True})
+        self._consumer = Consumer(
+            address | {"group.id": settings.service, "enable.auto.commit": False, "auto.offset.reset": "earliest"}
+        )
+
+    def run(self) -> None:
+        with ThreadPoolExecutor(max_workers=1) as work:
+            try:
+                if self._repeat(self._create_topics):
+                    self._consumer.subscribe([self._settings.listen_to], on_assign=self._hold_new)
+                    self._listen(work)
+            finally:
+                self._consumer.close()
+
+    def handle(self, message: Message) -> None:
+        try:
+            file = envelopes.read(message.headers(), message.value())
+        except envelopes.UnreadableMessageError:
+            logger.exception("A message could not be read and is skipped")
+            return
+
+        if file is None:
+            return
+
+        with self._meters.measure():
+            result = self._check.run(file)
+
+            if result is None:
+                self._meters.count("missing")
+                return
+
+            self._send(envelopes.write(result, self._settings.service))
+
+        self._meters.count("checked" if isinstance(result.outcome, CheckedCopy) else "refused")
+
+    def _listen(self, work: ThreadPoolExecutor) -> None:
+        while not self._stop.is_set():
+            message = self._consumer.poll(self._settings.poll_seconds)
+            self._beat()
+
+            if message is None:
+                continue
+
+            if error := message.error():
+                logger.warning("Kafka answered with an error: %s", error)
+                continue
+
+            if self._repeat(partial(self._finish, work, message)):
+                self._commit(message)
+
+    def _finish(self, work: ThreadPoolExecutor, message: Message) -> None:
+        task = work.submit(self.handle, message)
+        self._busy = True
+        self._consumer.pause(self._consumer.assignment())
+
+        try:
+            while not task.done():
+                self._stay_known()
+            task.result()
+        finally:
+            self._busy = False
+            self._consumer.resume(self._consumer.assignment())
+
+    def _repeat(self, attempt: Callable[[], None]) -> bool:
+        waits = iter(self._settings.retry_seconds)
+        wait = next(waits)
+
+        while not self._stop.is_set():
+            try:
+                attempt()
+            except StoppedError:
+                return False
+            except Exception:
+                logger.exception("The work failed and is tried again in %s seconds", wait)
+                self._stop.wait(wait)
+                wait = next(waits, wait)
+            else:
+                return True
+
+        return False
+
+    def _stay_known(self) -> None:
+        early = self._consumer.poll(self._settings.poll_seconds)
+        self._beat()
+
+        if early is None or early.error() is not None:
+            return
+
+        topic, partition, offset = early.topic(), early.partition(), early.offset()
+
+        if topic is not None and partition is not None and offset is not None:
+            self._consumer.seek(TopicPartition(topic, partition, offset))
+
+    def _hold_new(self, consumer: Consumer, partitions: list[TopicPartition]) -> None:
+        if self._busy:
+            consumer.pause(partitions)
+
+    def _commit(self, message: Message) -> None:
+        try:
+            self._consumer.commit(message=message, asynchronous=False)
+        except KafkaException:
+            logger.warning("A finished message will come again", exc_info=True)
+
+    def _send(self, envelope: envelopes.Envelope) -> None:
+        failures: list[KafkaError] = []
+
+        def note(error: KafkaError | None, _: Message) -> None:
+            if error is not None:
+                failures.append(error)
+
+        self._producer.produce(
+            self._settings.send_to, envelope.body, envelope.key, headers=list(envelope.headers), on_delivery=note
+        )
+
+        if self._producer.flush(self._settings.send_seconds) > 0 or failures:
+            self._producer.purge()
+            raise NotSentError(failures)
+
+    def _create_topics(self) -> None:
+        topics = [
+            NewTopic(topic, self._settings.partitions, self._settings.copies)
+            for topic in (self._settings.listen_to, self._settings.send_to)
+        ]
+
+        for task in self._admin.create_topics(topics, request_timeout=self._settings.send_seconds).values():
+            try:
+                task.result()
+            except KafkaException as error:
+                if error.args[0].code() != KafkaError.TOPIC_ALREADY_EXISTS:
+                    raise

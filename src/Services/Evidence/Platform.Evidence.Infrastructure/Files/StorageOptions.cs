@@ -28,6 +28,9 @@ public sealed class StorageOptions : IValidatableObject
     [Required]
     public TimeSpan? DeleteEvery { get; set; }
 
+    [Required]
+    public TimeSpan? CheckedWithin { get; set; }
+
     [Range(0, 10)]
     public int Retries { get; set; }
 

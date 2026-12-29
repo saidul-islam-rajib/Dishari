@@ -1,4 +1,3 @@
-using Aspire.Hosting.Dotnet;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
@@ -10,7 +9,8 @@ internal static partial class LatestCodeExtensions
     private const string ReadyPath = "/health/ready";
     private const string HttpEndpoint = "http";
 
-    public static IResourceBuilder<DotnetProjectResource> RequireLatestCode(this IResourceBuilder<DotnetProjectResource> service)
+    public static IResourceBuilder<TResource> RequireLatestCode<TResource>(this IResourceBuilder<TResource> service)
+        where TResource : IResourceWithEndpoints
     {
         service.WithHttpHealthCheck(ReadyPath);
         service.OnResourceReady(async (resource, ready, cancellationToken) =>

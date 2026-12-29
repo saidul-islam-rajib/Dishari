@@ -97,6 +97,18 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("CheckedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("checked_by");
+
+                    b.Property<long>("CheckedBytes")
+                        .HasColumnType("bigint")
+                        .HasColumnName("checked_bytes");
+
+                    b.Property<string>("CheckedType")
+                        .HasColumnType("text")
+                        .HasColumnName("checked_type");
+
                     b.Property<DateTimeOffset?>("DeletedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("deleted_at");
@@ -124,6 +136,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("ReceivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("received_at");
+
+                    b.Property<string>("Refusal")
+                        .HasColumnType("text")
+                        .HasColumnName("refusal");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()

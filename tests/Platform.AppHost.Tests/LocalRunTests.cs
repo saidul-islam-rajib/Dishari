@@ -18,7 +18,10 @@ public sealed class LocalRunTests
     public async Task One_start_runs_every_service_from_the_working_copy()
     {
         await using var builder = await DistributedApplicationTestingBuilder.CreateAsync<LocalOptions>(
-            [$"--Local:GatewayPort={FindFreePort()}"],
+            [
+                $"--Local:GatewayPort={FindFreePort()}",
+                $"--Local:ExtraCertificates={Environment.GetEnvironmentVariable("EXTRA_CERTIFICATES")}",
+            ],
             Token);
         await using var app = await builder.BuildAsync(Token);
         await app.StartAsync(Token).WaitAsync(_startLimit, Token);
@@ -26,9 +29,10 @@ public sealed class LocalRunTests
         await app.ResourceNotifications.WaitForResourceHealthyAsync("accounts", Token).WaitAsync(_startLimit, Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("live", Token).WaitAsync(_startLimit, Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("evidence", Token).WaitAsync(_startLimit, Token);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("vision", Token).WaitAsync(_startLimit, Token);
         var expected = SourceCheck.ReadOwnSource();
 
-        foreach (var service in new[] { "gateway", "accounts", "live", "evidence" })
+        foreach (var service in new[] { "gateway", "accounts", "live", "evidence", "vision" })
         {
             using var client = app.CreateHttpClient(service, "http");
             var version = await client.GetFromJsonAsync<Dictionary<string, string>>("/version", Token);

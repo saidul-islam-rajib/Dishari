@@ -61,6 +61,18 @@ jobs:
           path: artifacts/coverage
           if-no-files-found: ignore
 
+  vision:
+    name: Vision tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: src/Services/Vision
+      - name: Check rules, format and types, test and measure coverage
+        run: tools/test-vision.sh
+
   dashboard:
     name: Dashboard tests
     runs-on: ubuntu-latest

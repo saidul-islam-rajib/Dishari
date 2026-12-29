@@ -24,7 +24,7 @@ public sealed class StorageMeter
     public const string MeterName = "Platform.Evidence";
 
     private StorageView? _latest;
-    private int _late;
+    private WaitingFiles _waiting = new(0, 0);
 
     public StorageMeter(IMeterFactory meters)
     {
@@ -32,12 +32,13 @@ public sealed class StorageMeter
         var meter = meters.Create(MeterName);
         meter.CreateObservableGauge("platform.storage_used_percent", () => Show(view => view.Percent));
         meter.CreateObservableGauge("platform.storage_level", () => Show(view => (int)view.Level));
-        meter.CreateObservableGauge("platform.files_late", () => Volatile.Read(ref _late));
+        meter.CreateObservableGauge("platform.files_late", () => Volatile.Read(ref _waiting).Late);
+        meter.CreateObservableGauge("platform.files_unchecked", () => Volatile.Read(ref _waiting).Unchecked);
     }
 
     public void Note(StorageView view) => Volatile.Write(ref _latest, view);
 
-    public void NoteLate(int files) => Volatile.Write(ref _late, files);
+    public void Note(WaitingFiles waiting) => Volatile.Write(ref _waiting, waiting);
 
     private IEnumerable<Measurement<int>> Show(Func<StorageView, int> read) =>
         Volatile.Read(ref _latest) is { } view ? [new Measurement<int>(read(view))] : [];

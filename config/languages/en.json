@@ -308,6 +308,7 @@
   "uploads.sent_before": "This file was sent before.",
   "uploads.age_needed": "Enter your birth date before you send pictures or videos.",
   "uploads.guardian_needed": "A guardian must agree before you send pictures or videos.",
+  "uploads.unreadable": "This file could not be opened. Send another picture or video.",
   "uploads.paused": "Pictures and videos can't be sent right now. You can still report without them.",
   "dangers.unknown": "This danger doesn't exist.",
   "dangers.already_there": "This danger was already added with other details.",

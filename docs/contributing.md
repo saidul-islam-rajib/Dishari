@@ -2,7 +2,7 @@
 
 ## Set up a clone
 
-Install the .NET 10 SDK, then run once in each clone:
+Install the .NET 10 SDK, and [uv](https://docs.astral.sh/uv/) for the Python service. Then run once in each clone:
 
 ```sh
 git config core.hooksPath .githooks
@@ -18,6 +18,7 @@ The first line turns on the checks before each commit. The second holds the word
 | Build everything | `dotnet build` |
 | Run everything locally | `dotnet run --project src/AppHost` |
 | Run every server test with coverage | `tools/test.sh` |
+| Run every test of the Python service | `tools/test-vision.sh` |
 | Build every container image | `tools/images.sh` |
 | Add a database change | `tools/add-migration.sh Accounts NameOfChange` |
 | Check the format | `dotnet format --verify-no-changes` |
@@ -29,6 +30,8 @@ The first line turns on the checks before each commit. The second holds the word
 Docker must be running. One command builds every service from the files on disk, starts the database and Kafka, and prints the address of the local control page. The gateway answers on the port in [appsettings.json](../src/AppHost/appsettings.json).
 
 Each service reports the exact source it was built from at `/version`. If a service answers with older code, the run stops and says so. If the gateway port is busy, the run says which port to free.
+
+Behind a company proxy with its own certificate, give its file with `--Local:ExtraCertificates` for a local run, or `EXTRA_CERTIFICATES` for `tools/images.sh`.
 
 ## Phone apps
 
@@ -51,7 +54,7 @@ Each service lists its settings in [config/settings](../config/settings) with a 
 
 ## Checks on GitHub
 
-Every push runs three jobs: rules and format, server tests with coverage, and container images. A failing test, a broken rule, or line coverage under the number in [config/test-limits.json](../config/test-limits.json) blocks the check.
+Every push checks rules and format, the server, the Python service, the dashboard, both phone apps and the container images. A failing test, a broken rule, or line coverage under the number in [config/test-limits.json](../config/test-limits.json) blocks the check.
 
 ## Branches
 

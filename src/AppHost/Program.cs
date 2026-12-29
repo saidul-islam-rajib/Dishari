@@ -19,11 +19,12 @@ var evidenceDatabase = postgres.AddDatabase("evidence-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 var evidenceStorageKey = LocalSecrets.CreatePassword();
+var visionStorageKey = LocalSecrets.CreatePassword();
 var storage = builder.AddContainer("storage", local.StorageImage, local.StorageTag)
     .WithBindMount("../../deploy/storage", "/opt/storage", isReadOnly: true)
     .WithEntrypoint("/opt/storage/start.sh")
     .WithEnvironment("EVIDENCE_STORAGE_KEY", evidenceStorageKey)
-    .WithEnvironment("VISION_STORAGE_KEY", LocalSecrets.CreatePassword())
+    .WithEnvironment("VISION_STORAGE_KEY", visionStorageKey)
     .WithHttpEndpoint(targetPort: 8333, name: "http")
     .WithHttpHealthCheck("/healthz");
 
@@ -61,6 +62,22 @@ var evidence = builder.AddDotnetProject("evidence", "../Services/Evidence/Platfo
     .WaitFor(kafka)
     .WaitFor(storage)
     .RequireLatestCode();
+
+var vision = builder.AddDockerfile("vision", "../Services/Vision")
+    .WithBuildArg("SOURCE", SourceCheck.ReadOwnSource())
+    .WithHttpEndpoint(targetPort: 8080, name: "http")
+    .WithEnvironment("STORAGE__ADDRESS", storage.GetEndpoint("http"))
+    .WithEnvironment("STORAGE__KEY", visionStorageKey)
+    .WithEnvironment("MESSAGES__ADDRESS", kafka.Resource.InternalEndpoint.Property(EndpointProperty.HostAndPort))
+    .WaitFor(kafka)
+    .WaitFor(storage)
+    .RequireLatestCode();
+
+if (local.ExtraCertificates.Length > 0)
+{
+    vision.Resource.Annotations.OfType<DockerfileBuildAnnotation>().Single()
+        .BuildSecrets["certificates"] = new FileInfo(local.ExtraCertificates);
+}
 
 var dashboard = builder.AddViteApp("dashboard", "../../web/admin")
     .WithPnpm()

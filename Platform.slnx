@@ -23,6 +23,9 @@
     <Project Path="src/Services/Accounts/Platform.Accounts.Domain/Platform.Accounts.Domain.csproj" />
     <Project Path="src/Services/Accounts/Platform.Accounts.Infrastructure/Platform.Accounts.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Vision/">
+    <Project Path="src/Services/Vision/Platform.Vision.Contracts/Platform.Vision.Contracts.csproj" />
+  </Folder>
   <Folder Name="/src/Services/Evidence/">
     <Project Path="src/Services/Evidence/Platform.Evidence.Api/Platform.Evidence.Api.csproj" />
     <Project Path="src/Services/Evidence/Platform.Evidence.Application/Platform.Evidence.Application.csproj" />

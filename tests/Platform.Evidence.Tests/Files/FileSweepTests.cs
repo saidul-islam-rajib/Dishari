@@ -53,7 +53,7 @@ public sealed class FileSweepTests(Containers containers)
         var file = await SendAsync(app, phone);
         app.Clock.Move(TimeSpan.FromDays(2));
         await SweepAsync(app);
-        (await ReadAsync(phone, file)).State.ShouldBe(UploadState.Received);
+        (await ReadAsync(phone, file)).State.ShouldBe(UploadState.Checked);
 
         await app.SetAsync(EvidenceSettings.PictureDays, "1");
         await SweepAsync(app);
@@ -75,7 +75,7 @@ public sealed class FileSweepTests(Containers containers)
 
         (await ExistsAsync(app, FilePlace.Incoming, file)).ShouldBeFalse();
         (await ExistsAsync(app, FilePlace.Checked, file)).ShouldBeTrue();
-        (await ReadAsync(phone, file)).State.ShouldBe(UploadState.Received);
+        (await ReadAsync(phone, file)).State.ShouldBe(UploadState.Checked);
     }
 
     [Fact]
@@ -194,7 +194,7 @@ public sealed class FileSweepTests(Containers containers)
         {
             off.Clock.Move(TimeSpan.FromDays(30));
             await SweepAsync(off);
-            (await off.UseAsync(services => services.GetRequiredService<FileRemover>().CountDueAsync(Token))).ShouldBe(4);
+            (await off.UseAsync(services => services.GetRequiredService<FileRemover>().CountWaitingAsync(TimeSpan.Zero, Token))).Late.ShouldBe(4);
         }
 
         (await ReadAsync(phone, files[0])).State.ShouldBe(UploadState.Leaving);
@@ -226,6 +226,7 @@ public sealed class FileSweepTests(Containers containers)
         (await file.SendAsync(phone)).State.ShouldBe(UploadState.Received);
         await app.Services.GetRequiredService<IAmazonS3>().PutObjectAsync(
             new PutObjectRequest { BucketName = "checked", Key = file.Id.ToString(), ContentBody = "blurred" }, Token);
+        await ChangeAsync(app, file, upload => upload.Accept(new CheckedCopy("image/jpeg", 7, "test")));
         return file;
     }
 

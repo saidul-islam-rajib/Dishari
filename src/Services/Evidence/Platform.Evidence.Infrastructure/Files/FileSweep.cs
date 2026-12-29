@@ -23,7 +23,7 @@ public sealed partial class FileSweep(
             goesOn = await RemoveAllAsync(due, cancellationToken) && due.Count == AtOnce;
         }
 
-        meter.NoteLate(await UseAsync(remover => remover.CountDueAsync(cancellationToken)));
+        meter.Note(await UseAsync(remover => remover.CountWaitingAsync(options.CheckedWithin!.Value, cancellationToken)));
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)

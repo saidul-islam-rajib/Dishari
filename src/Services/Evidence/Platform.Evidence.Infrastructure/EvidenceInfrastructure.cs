@@ -10,6 +10,7 @@ using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Contracts;
+using Platform.Evidence.Infrastructure.Checks;
 using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Evidence.Infrastructure.Senders;
@@ -19,6 +20,7 @@ using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
+using Platform.Vision.Contracts;
 using Wolverine.EntityFrameworkCore;
 
 namespace Platform.Evidence.Infrastructure;
@@ -37,6 +39,7 @@ public static class EvidenceInfrastructure
             [
                 typeof(EvidenceContracts).Assembly,
                 typeof(AccountsContracts).Assembly,
+                typeof(VisionContracts).Assembly,
                 typeof(SettingsDeclared).Assembly,
                 typeof(RightsDeclared).Assembly,
             ],
@@ -44,6 +47,7 @@ public static class EvidenceInfrastructure
         builder.AddFileStorage();
         builder.Services.AddSingleton<IUploadKinds>(new UploadKindFile());
         builder.Services.AddScoped<IUploadStore, UploadStore>();
+        builder.Services.AddScoped<ICheckResults, CheckResults>();
         builder.Services.AddScoped<IRemovalList, RemovalList>();
         builder.Services.AddScoped<ISenderStore, SenderStore>();
         builder.Services.AddScoped<IStorageLedger, StorageLedger>();

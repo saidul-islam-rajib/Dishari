@@ -47,12 +47,20 @@ The map is chosen by the `maps.provider` setting. Google is first and gets its k
 | Language | Python | Decided in REQ-426. | It meets the other services only through Kafka. |
 | Model | Chosen by score on our hidden roads (REQ-445) | No model is chosen before it is measured. | A model file with a version, and one tap to return to the old one (REQ-090). |
 
+## Vision service
+
+| Need | Choice | Why | How it is replaced |
+| --- | --- | --- | --- |
+| Language and packages | Python 3.13 with uv | Every picture tool and model has a Python version, and uv locks all of them. | It meets the other services only through Kafka and the file storage. |
+| Rules, format and types | Ruff and mypy | Fast, strict and open. MIT licences. | They only read the code. |
+
 ## Tests
 
 | Need | Choice |
 | --- | --- |
 | Server | xUnit, Shouldly, NSubstitute and Testcontainers with real PostgreSQL, Kafka and Redis |
 | Dashboard | Vitest and Playwright, with axe for accessibility |
+| Vision service | pytest and Testcontainers with the real Kafka and file storage |
 | Phone apps | Kotlin test, and Compose UI tests |
 | Load | k6 |
 
