@@ -496,6 +496,7 @@
   "app.self_start_ios": "For this the app uses your location even when it is closed or not in use. It does this only to warn you about dangers ahead. If you close the app with a swipe, the iPhone doesn't start it again. Then open it before you ride.",
   "app.self_start_ask": "Let it start by itself",
   "app.ride_channel": "Running ride",
+  "app.warning_channel": "Written warnings",
   "app.ride_waiting": "Ready. Warnings start when you ride.",
   "app.ride_on": "Warnings are on",
   "app.ride_paused": "Warnings are paused until the position is steady",

@@ -1,6 +1,7 @@
 package platform.app.android
 
 import android.Manifest
+import android.app.Notification
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
@@ -14,6 +15,10 @@ import com.google.android.gms.location.ActivityTransition
 import com.google.android.gms.location.ActivityTransitionEvent
 import com.google.android.gms.location.ActivityTransitionResult
 import com.google.android.gms.location.DetectedActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -31,6 +36,9 @@ import platform.app.agreements.AgreementKind
 import platform.app.agreements.LOCATION
 import platform.app.riding.AndroidRideBackground
 import platform.app.riding.SelfStart
+import platform.app.settings.Preferences
+import platform.app.signals.SignalWay
+import platform.app.signals.VibrationLevel
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -119,6 +127,25 @@ class RideServiceTest {
                 .single()
                 .title,
         )
+    }
+
+    @Test
+    fun `a written warning shows on the locked screen and leaves by itself`() {
+        allow()
+        app.device.preferences.change(Preferences(signals = setOf(SignalWay.Text)))
+        Robolectric.buildService(RideService::class.java).create().startCommand(0, 1)
+        val notices = shadowOf(app.getSystemService(NotificationManager::class.java))
+        val signals = runBlocking { app.device.open() }.signals
+
+        waitFor {
+            CoroutineScope(Dispatchers.Unconfined).launch { signals.tell("Pothole ahead", VibrationLevel.Serious) }
+            notices.getNotification(RideService.WARNING) != null
+        }
+
+        val notice = notices.getNotification(RideService.WARNING)
+        assertEquals("Pothole ahead", notice.extras.getString("android.title"))
+        assertEquals(Notification.VISIBILITY_PUBLIC, notice.visibility)
+        assertEquals(8000L, notice.timeoutAfter)
     }
 
     @Test

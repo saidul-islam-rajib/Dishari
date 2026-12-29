@@ -83,7 +83,7 @@ class RideWatchTest : ScreenTest() {
     @Test
     fun waiting_ends_after_a_while_without_a_ride() =
         runTest {
-            val watch = RideWatch(keeper(), NoLocations, settings)
+            val watch = RideWatch(keeper(), NoLocations, settings, fakeSignals())
             val job = launch { watch.run() }
             advanceTimeBy(14.minutes)
             assertTrue(job.isActive)
@@ -98,7 +98,7 @@ class RideWatchTest : ScreenTest() {
     fun a_ride_keeps_the_watch_going_and_it_waits_again_after_the_ride() =
         runTest {
             val rides = keeper()
-            val job = launch { RideWatch(rides, riding(3600), settings).run() }
+            val job = launch { RideWatch(rides, riding(3600), settings, fakeSignals()).run() }
             advanceTimeBy(30.minutes)
             assertNotNull(rides.now.value)
             assertTrue(job.isActive)
@@ -110,6 +110,18 @@ class RideWatchTest : ScreenTest() {
         }
 
     @Test
+    fun the_voice_is_ready_during_the_watch_and_off_afterwards() =
+        runTest {
+            val voice = FakeVoice()
+            val job = launch { RideWatch(keeper(), NoLocations, settings, fakeSignals(voice)).run() }
+            runCurrent()
+            assertEquals(listOf("ready en"), voice.heard)
+            job.cancel()
+            runCurrent()
+            assertEquals(listOf("ready en", "off"), voice.heard)
+        }
+
+    @Test
     fun positions_are_asked_for_again_when_the_phone_stopped_giving_them() =
         runTest {
             var asked = 0
@@ -118,7 +130,7 @@ class RideWatchTest : ScreenTest() {
                     asked++
                     NoLocations.fixes(it)
                 }
-            val watch = RideWatch(keeper(), source, settings)
+            val watch = RideWatch(keeper(), source, settings, fakeSignals())
             backgroundScope.launch { watch.run() }
             runCurrent()
             watch.waitLonger()

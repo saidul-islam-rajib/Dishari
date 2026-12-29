@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
 import platform.app.looks.Look
 import platform.app.looks.TextSize
+import platform.app.signals.SignalWay
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 
@@ -13,6 +14,7 @@ data class Preferences(
     val language: String? = null,
     val look: Look = Look.System,
     val textSize: TextSize = TextSize.Normal,
+    val signals: Set<SignalWay> = setOf(SignalWay.Voice),
 )
 
 interface PreferenceStore {

@@ -11,6 +11,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.app.settings.SettingValues
+import platform.app.signals.Signals
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -27,6 +28,7 @@ class RideWatch(
     private val rides: RideKeeper,
     private val source: LocationSource,
     private val settings: StateFlow<SettingValues>,
+    private val signals: Signals,
 ) {
     private val asked = MutableStateFlow(0)
 
@@ -37,10 +39,17 @@ class RideWatch(
             val work =
                 launch {
                     launch { asked.collect { source.fixes(readEvery()).collect(rides::take) } }
+                    launch { rides.warnings.collect(signals::play) }
+                    launch { signals.keepReady() }
                     launch { rides.run() }
                 }
-            waitForEnd()
-            work.cancel()
+
+            try {
+                waitForEnd()
+            } finally {
+                work.cancel()
+                signals.release()
+            }
         }
 
     private fun readEvery() = settings.value.number("position.every_seconds").seconds

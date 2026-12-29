@@ -40,16 +40,19 @@ import platform.app.riding.RideWatch
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
+import platform.app.signals.NoVibration
+import platform.app.signals.NoVoice
+import platform.app.signals.Signals
+import platform.app.signals.Vibration
+import platform.app.signals.Voice
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
 import platform.app.support.SharedWork
 import platform.app.support.Update
-import platform.app.texts.Texts
+import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
-import platform.app.texts.listLanguages
 import platform.app.texts.nameLanguages
-import platform.app.texts.readTexts
 import kotlin.time.TimeSource
 
 class Device(
@@ -62,6 +65,9 @@ class Device(
     val location: LocationAccess,
     val locations: LocationSource = NoLocations,
     val background: RideBackground = NoBackground,
+    val voice: Voice = NoVoice,
+    val vibration: Vibration = NoVibration,
+    val phoneLanguage: () -> String = { DEFAULT_LANGUAGE },
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),
     val files: AppFiles = BuiltInFiles,
@@ -95,6 +101,7 @@ class Parts(
     val session: Session,
     val signUp: SignUp,
     val update: Update,
+    val signals: Signals,
     val watch: RideWatch,
     val work: SharedWork,
 )
@@ -120,10 +127,14 @@ private suspend fun Device.createParts(): Parts {
     val rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed)
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
+    val languages = files.nameLanguages()
+    val signals =
+        Signals(voice, vibration, settings.values, preferences.current, holeMap.copy) { chooseLanguage(languages.keys) }
+
     return Parts(
         app = app,
         theme = files.readTheme(),
-        languages = files.nameLanguages(),
+        languages = languages,
         server = server,
         install = install,
         settings = settings,
@@ -133,7 +144,8 @@ private suspend fun Device.createParts(): Parts {
         session = session,
         signUp = SignUp(safeStorage, server, install, session, answers),
         update = update,
-        watch = RideWatch(rides, locations, settings.values),
+        signals = signals,
+        watch = RideWatch(rides, locations, settings.values, signals),
         work =
             SharedWork {
                 coroutineScope {
@@ -157,7 +169,5 @@ fun Device.answer(
     }
 }
 
-suspend fun Device.readTexts(phoneLanguage: String): Texts {
-    val chosen = preferences.current.value.language
-    return files.readTexts(chooseLanguage(listOf(chosen, phoneLanguage), files.listLanguages()))
-}
+fun Device.chooseLanguage(known: Set<String>): String =
+    chooseLanguage(listOf(preferences.current.value.language, phoneLanguage()), known.toList())

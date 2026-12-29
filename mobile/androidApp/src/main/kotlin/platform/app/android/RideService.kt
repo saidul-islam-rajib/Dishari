@@ -21,10 +21,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
-import platform.app.readTexts
+import platform.app.chooseLanguage
 import platform.app.riding.RideNow
 import platform.app.texts.Texts
+import platform.app.texts.readTexts
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 class RideService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -59,12 +61,13 @@ class RideService : Service() {
 
     private suspend fun watch() {
         val ready = device.open()
-        val texts = device.readTexts(resources.configuration.locales[0].language)
+        val texts = device.files.readTexts(device.chooseLanguage(ready.languages.keys))
         parts = ready
         val helpers =
             scope.launch {
                 launch { ready.work.run() }
                 launch { stayAwake() }
+                launch { ready.signals.texts.collect { write(texts, it, ready) } }
                 launch {
                     ready.rides.now
                         .map(::textFor)
@@ -141,6 +144,34 @@ class RideService : Service() {
         }
     }
 
+    private fun write(
+        texts: Texts,
+        warning: String,
+        parts: Parts,
+    ) {
+        val manager = getSystemService(NotificationManager::class.java)
+        val channel =
+            NotificationChannel(WARNINGS, texts.write("app.warning_channel"), NotificationManager.IMPORTANCE_HIGH)
+        channel.setSound(null, null)
+        channel.enableVibration(false)
+        channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        manager.createNotificationChannel(channel)
+        val seconds =
+            parts.settings.values.value
+                .wholeNumber("signal.text_seconds")
+        manager.notify(
+            WARNING,
+            Notification
+                .Builder(this, WARNINGS)
+                .setSmallIcon(R.drawable.ride_icon)
+                .setContentTitle(warning)
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setTimeoutAfter(seconds.seconds.inWholeMilliseconds)
+                .build(),
+        )
+    }
+
     private fun createEnd(texts: Texts): Notification.Action =
         Notification.Action
             .Builder(
@@ -153,6 +184,8 @@ class RideService : Service() {
         const val END = "platform.app.END_RIDE"
         const val CHANNEL = "ride"
         const val NOTICE = 1
+        const val WARNINGS = "warnings"
+        const val WARNING = 2
         private val AWAKE = 1.minutes
     }
 }
