@@ -46,6 +46,22 @@ internal sealed class DangerStore(LiveContext context) : IDangerStore
         context.DangerChanges.AsNoTracking()
             .SingleOrDefaultAsync(change => change.DangerId == id && change.Version == version, cancellationToken);
 
+    public async Task<IReadOnlyList<DangerChange>> ListChangesAsync(
+        DangerId id,
+        int before,
+        int size,
+        CancellationToken cancellationToken) =>
+        await context.DangerChanges.AsNoTracking()
+            .Where(change => change.DangerId == id && change.Version < before)
+            .OrderByDescending(change => change.Version)
+            .Take(size)
+            .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<DangerChange>> ListOperationAsync(Guid operation, CancellationToken cancellationToken) =>
+        await context.DangerChanges.AsNoTracking()
+            .Where(change => change.Operation == operation)
+            .ToListAsync(cancellationToken);
+
     public void Add(Danger danger) => context.Dangers.Add(danger);
 
     public void Add(DangerChange change) => context.DangerChanges.Add(change);

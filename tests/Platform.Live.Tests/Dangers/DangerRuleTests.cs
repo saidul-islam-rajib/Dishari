@@ -70,6 +70,25 @@ public sealed class DangerRuleTests
     }
 
     [Theory]
+    [InlineData(350, 10, 20)]
+    [InlineData(10, 350, 20)]
+    [InlineData(0, 180, 180)]
+    [InlineData(90, 90, 0)]
+    [InlineData(359, 0, 1)]
+    public void Directions_are_compared_across_north(int first, int second, int expected) =>
+        Compass.Difference(first, second).ShouldBe(expected);
+
+    [Fact]
+    public void Distances_match_known_values()
+    {
+        new Place(23.78, 90.4).MetresTo(new Place(23.78, 90.4)).ShouldBe(0);
+        new Place(0, 0).MetresTo(new Place(1, 0)).ShouldBe(111_195, 1);
+        new Place(60, 10).MetresTo(new Place(60, 11)).ShouldBe(55_597, 3);
+        new Place(0, 179.5).MetresTo(new Place(0, -179.5)).ShouldBe(111_195, 1);
+        new Place(0, 0).MetresTo(new Place(0, 180)).ShouldBe(20_015_115, 10);
+    }
+
+    [Theory]
     [InlineData(1, true)]
     [InlineData(300, true)]
     [InlineData(301, false)]

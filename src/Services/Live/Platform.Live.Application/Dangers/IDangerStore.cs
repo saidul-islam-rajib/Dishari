@@ -14,6 +14,14 @@ public interface IDangerStore
 
     Task<DangerChange?> FindChangeAsync(DangerId id, int version, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<DangerChange>> ListChangesAsync(
+        DangerId id,
+        int before,
+        int size,
+        CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<DangerChange>> ListOperationAsync(Guid operation, CancellationToken cancellationToken);
+
     void Add(Danger danger);
 
     void Add(DangerChange change);

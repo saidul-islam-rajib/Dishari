@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Platform.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Domain.Dangers;
@@ -37,6 +38,21 @@ internal static class DangerSamples
 
     public static Task<HttpResponseMessage> ChangeAsync(this HttpClient team, DangerView danger, DangerInput input) =>
         team.PutAsJsonAsync(Path, new ChangeDanger(danger.Id, input, danger.Version, "Test"), Responses.Format, Token);
+
+    public static Task<HttpResponseMessage> UndoAsync(this HttpClient team, DangerView danger) =>
+        team.PostAsJsonAsync($"{Path}/undo", new UndoDangerChange(danger.Id, danger.Version, "Test"), Token);
+
+    public static Task<HttpResponseMessage> MergeAsync(this HttpClient team, DangerView kept, params DangerView[] others) =>
+        team.PostAsJsonAsync(
+            $"{Path}/merge",
+            new MergeDangers(kept.Id, kept.Version, [.. others.Select(other => new DangerAt(other.Id, other.Version))], "Test"),
+            Token);
+
+    public static Task<HttpResponseMessage> SplitAsync(this HttpClient team, DangerView danger, params DangerInput[] parts) =>
+        team.PostAsJsonAsync($"{Path}/split", new SplitDanger(danger.Id, danger.Version, parts, "Test"), Responses.Format, Token);
+
+    public static async Task<DangerChangeView[]> ReadHistoryAsync(this HttpClient team, Guid id) =>
+        [.. (await (await team.GetAsync($"{Path}/{id}/history", Token)).ReadAsync<Page<DangerChangeView>>()).Items];
 
     public static async Task<DangerView> ReadDangerAsync(this HttpClient team, Guid id) =>
         await (await team.GetAsync($"{Path}/{id}", Token)).ReadAsync<DangerView>();

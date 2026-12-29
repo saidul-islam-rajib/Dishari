@@ -14,12 +14,14 @@ public sealed record HoleMapLimits
     public required int MaximumLengthCm { get; init; }
 
     public required int MaximumNoteLength { get; init; }
+
+    public required int MergeWithinMetres { get; init; }
+
+    public required int MaximumTogether { get; init; }
 }
 
 public sealed class DangerRules(HoleMapLimits limits)
 {
-    private const int FullCircle = 360;
-
     private readonly Area _area = new(limits.Area);
 
     public HoleMapLimits Limits => limits;
@@ -39,6 +41,41 @@ public sealed class DangerRules(HoleMapLimits limits)
         return errors.Length > 0 ? Result.Failure<Unit>(errors) : Unit.Value;
     }
 
+    public Result<Unit> CheckMerge(Danger kept, IReadOnlyList<Danger> others)
+    {
+        ArgumentNullException.ThrowIfNull(kept);
+        ArgumentNullException.ThrowIfNull(others);
+        var details = kept.Facts.Details;
+
+        foreach (var other in others.Select(other => other.Facts.Details))
+        {
+            if (other.Type != details.Type)
+            {
+                return new Error(DangerErrorCodes.DifferentTypes, ErrorKind.Conflict);
+            }
+
+            if (other.Road != details.Road || other.Height != details.Height)
+            {
+                return new Error(DangerErrorCodes.DifferentRoads, ErrorKind.Conflict);
+            }
+
+            if (!details.CoversDirectionOf(other))
+            {
+                return new Error(DangerErrorCodes.DifferentDirections, ErrorKind.Conflict);
+            }
+
+            if (details.Place.MetresTo(other.Place) > limits.MergeWithinMetres)
+            {
+                return new Error(
+                    DangerErrorCodes.TooFarApart,
+                    ErrorKind.Conflict,
+                    details: new Dictionary<string, object> { ["metres"] = limits.MergeWithinMetres });
+            }
+        }
+
+        return Unit.Value;
+    }
+
     private static IEnumerable<Error> CheckType(DangerDetails details, DangerTypeDefinition type)
     {
         if (!type.Placed)
@@ -46,7 +83,7 @@ public sealed class DangerRules(HoleMapLimits limits)
             yield return new Error(DangerErrorCodes.NotPlaced, ErrorKind.Invalid, "type");
         }
 
-        if (details.Direction is < 0 or >= FullCircle)
+        if (details.Direction is < 0 or >= Compass.FullCircle)
         {
             yield return new Error(DangerErrorCodes.WrongDirection, ErrorKind.Invalid, "direction");
         }

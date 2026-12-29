@@ -36,5 +36,7 @@
   "maximumDepthCm": 300,
   "maximumWidthCm": 3000,
   "maximumLengthCm": 10000,
-  "maximumNoteLength": 500
+  "maximumNoteLength": 500,
+  "mergeWithinMetres": 50,
+  "maximumTogether": 20
 }

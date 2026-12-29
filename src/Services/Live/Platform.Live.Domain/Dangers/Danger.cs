@@ -28,6 +28,9 @@ public enum DangerChangeKind
 {
     Added,
     Changed,
+    Merged,
+    Split,
+    Undone,
 }
 
 public sealed record DangerFacts
@@ -41,6 +44,8 @@ public sealed record DangerFacts
     public required DateTimeOffset ConfirmedAt { get; init; }
 
     public DateTimeOffset? EndsAt { get; init; }
+
+    public Guid? MergedInto { get; init; }
 }
 
 public sealed record DangerStamp(Guid Operation, DateTimeOffset At, Guid By, string? Reason);
@@ -113,12 +118,62 @@ public sealed class Danger : AggregateRoot<DangerId>
             return new Error(DangerErrorCodes.Unchanged, ErrorKind.Conflict);
         }
 
-        var facts = Facts with { Details = details };
+        Apply(FactsWith(details, type, stamp), DangerChangeKind.Changed, stamp);
+        return Unit.Value;
+    }
+
+    public Danger SplitOff(DangerId id, DangerDetails details, DangerType type, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(stamp);
+        var part = new Danger(id, stamp);
+        part.Apply(FactsWith(details, type, stamp), DangerChangeKind.Split, stamp);
+        return part;
+    }
+
+    public Result<Unit> KeepPart(DangerDetails details, DangerType type, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(stamp);
+
+        if (State != DangerState.Active)
+        {
+            return new Error(DangerErrorCodes.Closed, ErrorKind.Conflict);
+        }
+
+        Apply(FactsWith(details, type, stamp), DangerChangeKind.Split, stamp);
+        return Unit.Value;
+    }
+
+    public Result<Unit> Absorb(IReadOnlyList<Danger> others, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(others);
+        ArgumentNullException.ThrowIfNull(stamp);
+
+        if (others.Prepend(this).Any(danger => danger.State != DangerState.Active))
+        {
+            return new Error(DangerErrorCodes.Closed, ErrorKind.Conflict);
+        }
+
+        foreach (var other in others)
+        {
+            other.Apply(
+                other.Facts with { State = DangerState.Merged, MergedInto = Id.Value }, DangerChangeKind.Merged, stamp);
+        }
+
         Apply(
-            details.Type == Type ? facts : facts with { EndsAt = type.EndOf(stamp.At) },
-            DangerChangeKind.Changed,
+            Facts with { Details = others.Aggregate(Facts.Details, (details, other) => details.With(other.Facts.Details)) },
+            DangerChangeKind.Merged,
             stamp);
         return Unit.Value;
+    }
+
+    public void Restore(DangerFacts? before, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(stamp);
+        Apply(before ?? Facts with { State = DangerState.Removed }, DangerChangeKind.Undone, stamp);
     }
 
     public bool HasEnded(DateTimeOffset now) => Facts.EndsAt <= now;
@@ -131,6 +186,12 @@ public sealed class Danger : AggregateRoot<DangerId>
             && !HasEnded(now)
             && Facts.Details.LevelFor(seriousDepthCm) == DangerLevel.Serious;
     }
+
+    private DangerFacts FactsWith(DangerDetails details, DangerType type, DangerStamp stamp) => Facts with
+    {
+        Details = details,
+        EndsAt = details.Type == Type ? Facts.EndsAt : type.EndOf(stamp.At),
+    };
 
     private void Apply(DangerFacts facts, DangerChangeKind kind, DangerStamp stamp)
     {

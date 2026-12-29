@@ -6,6 +6,14 @@ public static class DangerErrorCodes
     public const string AlreadyThere = "dangers.already_there";
     public const string Unchanged = "dangers.unchanged";
     public const string Closed = "dangers.closed";
+    public const string NothingToUndo = "dangers.nothing_to_undo";
+    public const string ChangedLater = "dangers.changed_later";
+    public const string OthersNeeded = "dangers.others_needed";
+    public const string PartsNeeded = "dangers.parts_needed";
+    public const string DifferentTypes = "dangers.different_types";
+    public const string DifferentRoads = "dangers.different_roads";
+    public const string DifferentDirections = "dangers.different_directions";
+    public const string TooFarApart = "dangers.too_far_apart";
     public const string WrongPlace = "dangers.wrong_place";
     public const string OutsideArea = "dangers.outside_area";
     public const string WrongDirection = "dangers.wrong_direction";
