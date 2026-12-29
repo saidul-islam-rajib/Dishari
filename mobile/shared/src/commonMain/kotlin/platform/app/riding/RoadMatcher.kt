@@ -26,6 +26,7 @@ data class RoadRules(
     val clearMetres: Double,
     val pathLength: Duration,
     val aheadMetres: Double,
+    val oppositeIsSilent: Boolean,
 ) {
     companion object {
         fun from(settings: SettingValues) =
@@ -37,6 +38,7 @@ data class RoadRules(
                 clearMetres = settings.number("road.clear_metres"),
                 pathLength = settings.number("road.path_seconds").seconds,
                 aheadMetres = settings.number("road.ahead_metres"),
+                oppositeIsSilent = settings.isOn("road.opposite_silent"),
             )
     }
 }
@@ -139,8 +141,7 @@ class RoadMatcher(
         return road.line
             .spots(danger.place, rules.lineMetres)
             .filter { spot ->
-                danger.direction?.let { angleBetween(it.toDouble(), spot.direction) <= rules.turnDegrees }
-                    ?: true
+                danger.warnsTowards(spot.direction)
             }.map { (it.metresAlong - road.metresAlong) * sign }
             .filter { it >= 0 }
             .minOrNull()
@@ -171,13 +172,17 @@ class RoadMatcher(
         way: Flat,
         direction: Double,
     ): Double? {
-        val isOtherWay = danger.direction?.let { angleBetween(it.toDouble(), direction) > rules.turnDegrees } ?: false
-        if (isOtherWay) return null
+        if (!danger.warnsTowards(direction)) return null
 
         val turned = radians(angleBetween(way.direction ?: direction, direction))
         val ahead = way.length * cos(turned)
         val beside = way.length * sin(turned)
         return ahead.takeIf { it >= 0 && beside <= rules.besideMetres + it * tan(radians(rules.besideDegrees)) }
+    }
+
+    private fun Danger.warnsTowards(way: Double): Boolean {
+        val isSameWay = direction?.let { angleBetween(it.toDouble(), way) <= rules.turnDegrees } ?: true
+        return isSameWay || (!rules.oppositeIsSilent && isOpposite(way, rules.turnDegrees))
     }
 
     private fun findRoad(position: Position): RoadMatch? {

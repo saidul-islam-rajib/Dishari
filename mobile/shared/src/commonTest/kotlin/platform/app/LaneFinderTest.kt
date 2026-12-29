@@ -179,7 +179,7 @@ class LaneFinderTest : ScreenTest() {
                     Fix(start.moved(0.0, metres).moved(90.0, right), 0.5, second.seconds, 10.0, 0.5, 0.0, 1.0),
                 )
                 val moment = ride.check(second.seconds, Replay.noon, map)
-                assertTrue(moment.warning == null || moment.inOtherLanes.isEmpty())
+                assertTrue(moment.warning == null || moment.view.inOtherLanes.isEmpty())
                 moment.warning?.let { 1000 - metres }
             }
         }

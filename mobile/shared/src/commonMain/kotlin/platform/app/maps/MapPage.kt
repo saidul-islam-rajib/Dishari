@@ -28,6 +28,7 @@ import platform.app.holemap.HoleMap
 import platform.app.holemap.MapCopy
 import platform.app.holemap.Place
 import platform.app.location.Access
+import platform.app.riding.RideView
 import platform.app.settings.SettingValues
 import platform.app.signals.nameIn
 import platform.app.texts.LocalTexts
@@ -57,9 +58,15 @@ fun MapPage(
     val chosenPlace = moved?.let { tolerantJson.decodeFromString<MapPlace>(it) } ?: settings.readStart()
     val ridePlace = ride?.moment?.position?.place
     val place = ridePlace?.let { chosenPlace.copy(latitude = it.latitude, longitude = it.longitude) } ?: chosenPlace
+    val view = ride?.moment?.view ?: RideView()
     val points =
-        remember(map, place, language) {
-            map.pointsNear(Place(place.latitude, place.longitude), settings.wholeNumber("maps.most_points"), language)
+        remember(map, place, language, view) {
+            map.pointsNear(
+                Place(place.latitude, place.longitude),
+                settings.wholeNumber("maps.most_points"),
+                language,
+                view,
+            )
         }
 
     Column(Modifier.fillMaxSize()) {
@@ -86,8 +93,10 @@ private fun MapCopy.pointsNear(
     middle: Place,
     most: Int,
     language: String,
+    view: RideView,
 ): List<MapPoint> =
     activeDangers(Clock.System.now())
+        .filter(view::shows)
         .sortedBy { it.place.metresTo(middle) }
         .take(most)
         .map { MapPoint(it.id, it.latitude, it.longitude, types[it.type]?.nameIn(language) ?: it.type) }

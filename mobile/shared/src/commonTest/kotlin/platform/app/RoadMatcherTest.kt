@@ -18,7 +18,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-val sampleRoadRules = RoadRules(45.0, 15.0, 8.0, 15.0, 6.0, 8.seconds, 600.0)
+val sampleRoadRules = RoadRules(45.0, 15.0, 8.0, 15.0, 6.0, 8.seconds, 600.0, true)
 
 class RoadMatcherTest : ScreenTest() {
     private val start = Place(23.8, 90.4)
@@ -46,6 +46,8 @@ class RoadMatcherTest : ScreenTest() {
         road: Road = Road.Main,
         height: RoadHeight = RoadHeight.Ground,
     ) = RoadLine(RoadShape(points.hashCode().toString(), road, height, points.toList()))
+
+    private val both = sampleRoadRules.copy(oppositeIsSilent = false)
 
     private fun matcher(vararg lines: RoadLine) = RoadMatcher(sampleRoadRules, lines.toList())
 
@@ -224,6 +226,17 @@ class RoadMatcherTest : ScreenTest() {
         assertNull(matcher.ride(start.north(10.0), 0.0, 200, onTop))
         assertNull(matcher.ride(start.north(220.0), 0.0, 50, hole(start.north(500.0), needsMatch = true)))
         assertNotNull(matcher.ride(start.north(280.0), 0.0, 50, hole(start.north(500.0))))
+    }
+
+    @Test
+    fun the_team_can_let_the_opposite_side_warn_but_never_a_crossing_road() {
+        val road = line(start, start.north(1000.0))
+        listOf(emptyList(), listOf(road)).forEach { lines ->
+            mapOf(0 to true, 180 to true, 90 to false).forEach { (direction, warns) ->
+                val found = RoadMatcher(both, lines).ride(start, 0.0, 50, hole(start.north(300.0), direction))
+                assertEquals(warns, found != null, "$direction with ${lines.size} lines")
+            }
+        }
     }
 
     @Test

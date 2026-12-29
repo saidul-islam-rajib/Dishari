@@ -252,6 +252,18 @@
     }
   },
   {
+    "key": "road.opposite_silent",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Leave out dangers on the opposite side",
+        "help": "During a ride they are not spoken and not on the map. When this is off, a danger that only affects the opposite direction warns too."
+      }
+    }
+  },
+  {
     "key": "lane.other_lanes_silent",
     "kind": "Switch",
     "default": "true",
