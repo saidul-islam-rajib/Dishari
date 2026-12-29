@@ -120,6 +120,7 @@ function Reviews({ types }: { types: KnownType[] }) {
   const { turn, error, isTaking, take, giveBack, lose } = useReview();
   const [done, setDone] = useState<Done>();
   const report = turn?.item?.report;
+  const joined = turn?.item?.joined ?? [];
   const state = turn ? "dashboard.reviews_none" : error ? "dashboard.review_stopped" : undefined;
 
   async function finish(next: Done) {
@@ -143,6 +144,7 @@ function Reviews({ types }: { types: KnownType[] }) {
           <Review
             key={report.id}
             report={report}
+            joined={joined}
             types={types}
             onDone={finish}
             onGiveBack={giveBack}
@@ -195,15 +197,38 @@ function LastDecision({ done, types, onUndone }: { done: Done; types: KnownType[
   );
 }
 
+function JoinedReports({ reports }: { reports: Report[] }) {
+  const { write } = useTexts();
+
+  if (reports.length === 0) {
+    return null;
+  }
+
+  return (
+    <section aria-label={write("dashboard.joined_reports", { count: reports.length })}>
+      <h3>{write("dashboard.joined_reports", { count: reports.length })}</h3>
+      {reports.map(({ id, seenAt, note, files }) => (
+        <article key={id}>
+          <p>
+            <Moment at={seenAt} /> {note}
+          </p>
+          <ReportFiles files={files} />
+        </article>
+      ))}
+    </section>
+  );
+}
+
 interface ReviewProps {
   report: Report;
+  joined: Report[];
   types: KnownType[];
   onDone: (done: Done) => Promise<void>;
   onGiveBack: () => void;
   onLost: (id: string, problem: unknown) => void;
 }
 
-function Review({ report, types, onDone, onGiveBack, onLost }: ReviewProps) {
+function Review({ report, joined, types, onDone, onGiveBack, onLost }: ReviewProps) {
   const { write } = useTexts();
   const { nameType, nameDanger, nameDirection } = useDangerTexts(types);
   const pins = usePins([
@@ -276,6 +301,7 @@ function Review({ report, types, onDone, onGiveBack, onLost }: ReviewProps) {
         )}
       </dl>
       <ReportFiles files={report.files} />
+      <JoinedReports reports={joined} />
       <MapView points={points} start={place} onPlace={pins.moveActive} />
       {refusing ? (
         <Form

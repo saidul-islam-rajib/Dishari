@@ -89,6 +89,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("hole");
 
+                    b.Property<int>("Joined")
+                        .HasColumnType("integer")
+                        .HasColumnName("joined");
+
+                    b.Property<Guid?>("LeadId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("lead_id");
+
                     b.Property<bool>("NeedsSecondLook")
                         .HasColumnType("boolean")
                         .HasColumnName("needs_second_look");
@@ -102,6 +110,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SeenAgainAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_again_at");
 
                     b.Property<DateTimeOffset>("SentAt")
                         .HasColumnType("timestamp with time zone")
@@ -155,6 +167,19 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                                 .HasColumnName("type");
                         });
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Spot", "Platform.Evidence.Domain.Reports.Report.Spot#Place", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("spot_latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("spot_longitude");
+                        });
+
                     b.HasKey("Id")
                         .HasName("pk_reports");
 
@@ -163,9 +188,12 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Files"), "gin");
 
+                    b.HasIndex("LeadId")
+                        .HasDatabaseName("ix_reports_lead_id");
+
                     b.HasIndex("SentAt")
                         .HasDatabaseName("ix_reports_sent_at")
-                        .HasFilter("state = 'Waiting' OR needs_second_look");
+                        .HasFilter("lead_id IS NULL AND (state = 'Waiting' OR needs_second_look)");
 
                     b.HasIndex("ReporterId", "SentAt")
                         .HasDatabaseName("ix_reports_reporter_id_sent_at");
@@ -257,6 +285,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("HoleId")
                         .HasColumnType("uuid")
                         .HasColumnName("hole_id");
+
+                    b.Property<bool>("Gone")
+                        .HasColumnType("boolean")
+                        .HasColumnName("gone");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()
@@ -489,6 +521,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
+                {
+                    b.HasOne("Platform.Evidence.Domain.Reports.Report", null)
+                        .WithMany()
+                        .HasForeignKey("LeadId")
+                        .HasConstraintName("fk_reports_reports_lead_id");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Reports.ReviewDecision", b =>

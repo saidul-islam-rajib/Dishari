@@ -180,6 +180,20 @@
     }
   },
   {
+    "key": "reports.join_metres",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between two reports of the same hole",
+        "help": "Reports of the same danger in the same direction join when they are at most this far apart."
+      }
+    }
+  },
+  {
     "key": "files.open_hours",
     "kind": "WholeNumber",
     "default": "72",

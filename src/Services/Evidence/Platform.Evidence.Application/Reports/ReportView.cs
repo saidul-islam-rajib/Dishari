@@ -17,6 +17,7 @@ public sealed record ReportView(
     DateTimeOffset SeenAt,
     DateTimeOffset SentAt,
     ReportState State,
+    Guid? JoinedTo,
     IReadOnlyList<ReportFileView> Files)
 {
     public static ReportView Of(Report report, IReadOnlyCollection<Upload> files)
@@ -34,7 +35,18 @@ public sealed record ReportView(
             sighting.SeenAt,
             report.SentAt,
             report.State,
+            report.LeadId?.Value,
             [.. report.Files.Select(id => Show(id, FindOwn(report, id, files)))]);
+    }
+
+    public static async Task<IReadOnlyList<ReportView>> ListJoinedAsync(
+        Report lead, IReportStore reports, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(lead);
+        ArgumentNullException.ThrowIfNull(reports);
+        var joined = await reports.ListJoinedAsync(lead.Id, cancellationToken);
+        var files = await reports.ListFilesAsync([.. joined.SelectMany(report => report.Files)], cancellationToken);
+        return [.. joined.Select(report => Of(report, files))];
     }
 
     private static Upload? FindOwn(Report report, Guid id, IEnumerable<Upload> files) =>

@@ -20,6 +20,7 @@ public static class EvidenceApplication
             .AddScoped<HoleProof>()
             .AddScoped<ReportRules>()
             .AddScoped<ReviewDesk>()
+            .AddScoped<SameHole>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
             .AddScoped<UploadLimits>()

@@ -67,6 +67,7 @@ public sealed class SendReportValidator : AbstractValidator<SendReport>
 public sealed class SendReportHandler(
     IReportStore reports,
     ReportRules rules,
+    SameHole holes,
     ICurrentUser user,
     TimeProvider clock) : IRequestHandler<SendReport, ReportView>
 {
@@ -111,6 +112,7 @@ public sealed class SendReportHandler(
         }
 
         var report = new Report(id, reporter, sighting, files, clock.GetUtcNow());
+        await holes.JoinAsync(report, cancellationToken);
         reports.Add(report);
         return ReportView.Of(report, uploads);
     }

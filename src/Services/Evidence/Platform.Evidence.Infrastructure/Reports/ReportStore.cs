@@ -12,12 +12,60 @@ namespace Platform.Evidence.Infrastructure.Reports;
 
 public sealed class ReportStore(EvidenceContext context) : IReportStore
 {
+    private const double CellDegrees = 0.01;
+
+    private const string OpenHoles =
+        """
+        SELECT report.id AS "Value"
+        FROM reports AS report
+        WHERE report.lead_id IS NULL
+            AND report.spot_latitude BETWEEN {0} AND {1}
+            AND report.spot_longitude BETWEEN {2} AND {3}
+            AND (report.state = 'Waiting' OR (report.state = 'Approved' AND NOT EXISTS (
+                SELECT 1
+                FROM known_holes AS hole
+                WHERE hole.hole_id = report.id AND hole.gone)))
+        ORDER BY report.id
+        FOR UPDATE OF report
+        """;
+
     public Task<Report?> FindAsync(ReportId id, CancellationToken cancellationToken) =>
         context.Reports.FirstOrDefaultAsync(report => report.Id == id, cancellationToken);
 
     public Task WaitForTurnAsync(Guid reporterId, CancellationToken cancellationToken) =>
         context.Database.ExecuteSqlAsync(
             $"SELECT pg_advisory_xact_lock(hashtextextended({$"report {reporterId}"}, 0))", cancellationToken);
+
+    public async Task WaitForPlaceAsync(PlaceBox box, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+
+        for (var row = Cell(box.South); row <= Cell(box.North); row++)
+        {
+            for (var column = Cell(box.West); column <= Cell(box.East); column++)
+            {
+                await context.Database.ExecuteSqlAsync(
+                    $"SELECT pg_advisory_xact_lock(hashtextextended({$"reports at {row} {column}"}, 0))", cancellationToken);
+            }
+        }
+    }
+
+    public async Task<IReadOnlyList<Report>> ListOpenHolesAsync(PlaceBox box, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(box);
+        var found = await context.Database.SqlQueryRaw<Guid>(OpenHoles, box.South, box.North, box.West, box.East)
+            .ToListAsync(cancellationToken);
+        ReportId[] ids = [.. found.Select(ReportId.From)];
+        return ids.Length == 0
+            ? []
+            : await context.Reports.Where(report => ids.Contains(report.Id)).ToListAsync(cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<Report>> ListJoinedAsync(ReportId lead, CancellationToken cancellationToken) =>
+        await context.Reports
+            .Where(report => report.LeadId == lead)
+            .OrderBy(report => report.Sighting.SeenAt)
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<DateTimeOffset>> ListTimesAsync(
         Guid reporterId, DateTimeOffset since, CancellationToken cancellationToken) =>
@@ -64,6 +112,8 @@ public sealed class ReportStore(EvidenceContext context) : IReportStore
     }
 
     public void Add(Report report) => context.Reports.Add(report);
+
+    private static int Cell(double degrees) => (int)Math.Floor(degrees / CellDegrees);
 }
 
 internal static class ReportLimitFile
@@ -79,11 +129,18 @@ internal sealed class ReportMapping : IEntityTypeConfiguration<Report>
     {
         builder.ComplexProperty(
             report => report.Sighting, sighting => sighting.Property(part => part.Height).HasConversion<string>());
+        builder.ComplexProperty(report => report.Spot, spot =>
+        {
+            spot.Ignore(place => place.IsReal);
+            spot.Property(place => place.Latitude).HasColumnName("spot_latitude");
+            spot.Property(place => place.Longitude).HasColumnName("spot_longitude");
+        });
+        builder.HasOne<Report>().WithMany().HasForeignKey(report => report.LeadId);
         builder.Property(report => report.State).HasConversion<string>();
         builder.Property(report => report.Hole!).HasJson().IsRequired(false);
         builder.PrimitiveCollection(report => report.Files);
         builder.HasIndex(report => report.Files).HasMethod("gin");
-        builder.HasIndex(report => report.SentAt).HasFilter("state = 'Waiting' OR needs_second_look");
+        builder.HasIndex(report => report.SentAt).HasFilter("lead_id IS NULL AND (state = 'Waiting' OR needs_second_look)");
         builder.HasIndex(report => new { report.ReporterId, report.SentAt });
     }
 }

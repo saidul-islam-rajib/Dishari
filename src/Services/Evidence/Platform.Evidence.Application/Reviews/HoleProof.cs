@@ -1,3 +1,4 @@
+using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Reviews;
@@ -6,7 +7,11 @@ public interface IHoleProofStore
 {
     Task<IReadOnlyList<Upload>> ListFilesAsync(Guid holeId, CancellationToken cancellationToken);
 
-    Task<bool> LearnAsync(Guid holeId, int version, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Upload>> ListFilesOfAsync(Report report, CancellationToken cancellationToken);
+
+    Task<Guid?> FindHoleOfAsync(Upload file, CancellationToken cancellationToken);
+
+    Task<bool> LearnAsync(Guid holeId, int version, bool active, CancellationToken cancellationToken);
 }
 
 public sealed class HoleProof(IHoleProofStore store, TimeProvider clock)
@@ -26,9 +31,27 @@ public sealed class HoleProof(IHoleProofStore store, TimeProvider clock)
         }
     }
 
+    public async Task AddAsync(Report report, Guid holeId, CancellationToken cancellationToken)
+    {
+        foreach (var file in await store.ListFilesOfAsync(report, cancellationToken))
+        {
+            file.Prove(holeId);
+        }
+    }
+
+    public async Task ProtectAsync(Upload file, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(file);
+
+        if (await store.FindHoleOfAsync(file, cancellationToken) is { } hole)
+        {
+            file.Prove(hole);
+        }
+    }
+
     public async Task FollowAsync(Guid holeId, int version, bool active, Guid? mergedInto, CancellationToken cancellationToken)
     {
-        if (await store.LearnAsync(holeId, version, cancellationToken))
+        if (await store.LearnAsync(holeId, version, active, cancellationToken))
         {
             await PointAsync(holeId, active ? holeId : mergedInto, cancellationToken);
         }

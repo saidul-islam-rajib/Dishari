@@ -6,7 +6,7 @@ using Platform.Evidence.Domain.Reports;
 
 namespace Platform.Evidence.Application.Reviews;
 
-public sealed record ReviewedReport(ReportView Report, IReadOnlyList<DecisionView> Decisions);
+public sealed record ReviewedReport(ReportView Report, IReadOnlyList<ReportView> Joined, IReadOnlyList<DecisionView> Decisions);
 
 public sealed record ReadReport(Guid Id) : IQuery<ReviewedReport>
 {
@@ -27,6 +27,7 @@ public sealed class ReadReportHandler(IReportStore reports, IReviewStore reviews
 
         var files = await reports.ListFilesAsync(report.Files, cancellationToken);
         var decisions = await reviews.ListDecisionsAsync(id, cancellationToken);
-        return new ReviewedReport(ReportView.Of(report, files), [.. decisions.Select(DecisionView.Of)]);
+        var joined = await ReportView.ListJoinedAsync(report, reports, cancellationToken);
+        return new ReviewedReport(ReportView.Of(report, files), joined, [.. decisions.Select(DecisionView.Of)]);
     }
 }

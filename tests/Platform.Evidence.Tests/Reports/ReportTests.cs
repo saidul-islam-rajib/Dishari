@@ -32,7 +32,7 @@ public sealed class ReportTests(Containers containers)
         var again = await (await phone.SendAsync(report)).ReadAsync<ReportView>();
 
         (first.State, first.Type, first.Place, first.Note).ShouldBe(
-            (ReportState.Waiting, "pothole", new Place(23.8001, 90.4001), "Beside the drain"));
+            (ReportState.Waiting, "pothole", Place.Create(report.Place!.Latitude!.Value, 90.4001), "Beside the drain"));
         again.SentAt.ShouldBe(first.SentAt, TimeSpan.FromMilliseconds(1));
         (await ListAsync(phone)).Items.ShouldHaveSingleItem().Id.ShouldBe(report.Id);
     }

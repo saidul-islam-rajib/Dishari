@@ -14,6 +14,7 @@ public static class EvidenceSettings
     public const string StaffMegabytes = "uploads.staff_mb";
     public const string StaffADay = "uploads.staff_a_day";
     public const string ReportsADay = "reports.a_day";
+    public const string JoinMetres = "reports.join_metres";
     public const string OpenHours = "files.open_hours";
     public const string FirstCopyDays = "files.first_copy_days";
     public const string PictureDays = "files.picture_days";

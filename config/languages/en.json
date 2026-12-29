@@ -169,6 +169,7 @@
   "dashboard.accuracy": "Accuracy of the place",
   "dashboard.chosen_on_map": "Chosen on the map",
   "dashboard.metres": "{metres} metres",
+  "dashboard.joined_reports": "{count} more reports of the same danger",
   "dashboard.files": "Pictures and videos",
   "dashboard.no_files": "This report has no picture or video.",
   "dashboard.file_missing": "This file didn't arrive, or it was deleted.",

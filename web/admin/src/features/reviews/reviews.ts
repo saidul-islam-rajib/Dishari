@@ -24,7 +24,7 @@ export interface Report {
 }
 
 export interface ReviewTurn {
-  item: { report: Report; heldUntil: string } | null;
+  item: { report: Report; joined: Report[]; heldUntil: string } | null;
   waiting: number;
 }
 
