@@ -5,7 +5,7 @@ import { hasText, useTexts } from "@/shared/texts.ts";
 
 export const roads = ["Main", "ServiceLane", "Alley"] as const;
 export const heights = ["Ground", "Raised", "Below"] as const;
-export const sources = ["Rider", "Team", "Authority", "Other"] as const;
+export const sources = ["Team", "Rider", "Authority", "Other"] as const;
 export const levels = ["Serious", "Ignorable"] as const;
 export const states = ["Active", "Ended", "Repaired", "Merged", "Removed"] as const;
 

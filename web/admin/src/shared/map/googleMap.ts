@@ -1,4 +1,5 @@
 import maps from "@config/maps.json";
+import theme from "@config/theme.json";
 import type { MapAdapter, MapSetUp, ShownMap } from "./adapter.ts";
 import { MapProblem } from "./adapter.ts";
 
@@ -10,6 +11,7 @@ declare global {
 }
 
 const second = 1000;
+const arrow = "M 0 -16 L 9 8 L 0 3 L -9 8 Z";
 const quietOpacity = 0.4;
 
 function addScript(key: string, language: string) {
@@ -81,7 +83,17 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
   box.className = "google-map";
   element.append(box);
   const map = new GoogleMap(box, { center: { lat: latitude, lng: longitude }, zoom });
+  const drawArrow = (direction: number): google.maps.Symbol => ({
+    path: arrow,
+    rotation: direction,
+    fillColor: theme.light.main,
+    fillOpacity: 1,
+    strokeWeight: 1,
+  });
   map.data.setStyle((feature) => ({
+    ...(typeof feature.getProperty("direction") === "number" && {
+      icon: drawArrow(Number(feature.getProperty("direction"))),
+    }),
     title: String(feature.getProperty("title")),
     opacity: feature.getProperty("look") === "quiet" ? quietOpacity : 1,
     zIndex: feature.getProperty("look") === "pin" ? 1 : 0,
@@ -105,7 +117,7 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
         features: points.map((point) => ({
           type: "Feature",
           id: point.id,
-          properties: { title: point.title, look: point.look },
+          properties: { title: point.title, look: point.look, direction: point.direction },
           geometry: { type: "Point", coordinates: [point.longitude, point.latitude] },
         })),
       });

@@ -103,6 +103,8 @@ interface FieldProps {
   isLong?: boolean;
   choices?: { value: string; label: string }[];
   suggestions?: string[];
+  step?: number;
+  onChange?: (value: string) => void;
 }
 
 export function Field({
@@ -115,6 +117,8 @@ export function Field({
   isLong = false,
   choices,
   suggestions,
+  step,
+  onChange,
 }: FieldProps) {
   const id = useId();
   const problems = useProblems(name);
@@ -122,7 +126,9 @@ export function Field({
   const shared = {
     id,
     name,
-    defaultValue: value,
+    ...(onChange
+      ? { value, onChange: (event: { target: { value: string } }) => onChange(event.target.value) }
+      : { defaultValue: value }),
     "aria-invalid": problems.length > 0,
     ...(notes && { "aria-describedby": notes }),
   };
@@ -145,7 +151,7 @@ export function Field({
           {...shared}
           type={type}
           autoComplete={autoComplete}
-          step="any"
+          step={step ?? "any"}
           list={suggestions && `${id}-list`}
         />
       )}
@@ -198,6 +204,40 @@ export function ReasonField() {
   const { write } = useTexts();
   return (
     <Field name="reason" label={write("dashboard.reason")} help={write("dashboard.reason_help")} isLong />
+  );
+}
+
+interface CheckProps {
+  name: string;
+  label: string;
+  help?: string;
+  isChecked?: boolean;
+  onChange?: (isChecked: boolean) => void;
+}
+
+export function Check({ name, label, help, isChecked = false, onChange }: CheckProps) {
+  const id = useId();
+
+  return (
+    <div className="field">
+      <label className="check">
+        <input
+          type="checkbox"
+          name={name}
+          value="true"
+          aria-describedby={help && id}
+          {...(onChange
+            ? { checked: isChecked, onChange: (event) => onChange(event.target.checked) }
+            : { defaultChecked: isChecked })}
+        />
+        {label}
+      </label>
+      {help && (
+        <p id={id} className="help">
+          {help}
+        </p>
+      )}
+    </div>
   );
 }
 

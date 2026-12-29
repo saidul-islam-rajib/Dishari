@@ -6,6 +6,7 @@ export interface MapPoint {
   longitude: number;
   title: string;
   look: "loud" | "quiet" | "pin";
+  direction?: number | null;
 }
 
 export interface MapPlace {

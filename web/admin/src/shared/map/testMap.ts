@@ -4,6 +4,7 @@ const namespace = "http://www.w3.org/2000/svg";
 const size = 100;
 const lines = 10;
 const pointRadius = 1.5;
+const arrowLength = 8;
 const wholeWorld = 360;
 
 function draw<Name extends keyof SVGElementTagNameMap>(name: Name, values: Record<string, string | number>) {
@@ -67,7 +68,7 @@ export const showTestMap: MapAdapter = async ({
   return {
     showPoints: (points) =>
       layer.replaceChildren(
-        ...points.map((point) => {
+        ...points.flatMap((point) => {
           const circle = draw("circle", {
             ...place(point),
             r: pointRadius,
@@ -77,7 +78,21 @@ export const showTestMap: MapAdapter = async ({
           const name = draw("title", {});
           name.textContent = point.title;
           circle.append(name);
-          return circle;
+
+          if (typeof point.direction !== "number") {
+            return [circle];
+          }
+
+          const { cx, cy } = place(point);
+          const arrow = draw("line", {
+            x1: cx,
+            y1: cy,
+            x2: cx,
+            y2: cy - arrowLength,
+            transform: `rotate(${point.direction} ${cx} ${cy})`,
+            class: "arrow",
+          });
+          return [arrow, circle];
         }),
       ),
     remove: () => picture.remove(),

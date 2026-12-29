@@ -24,7 +24,9 @@ const refreshEvery = 30_000;
 
 const showUnknownMap: MapAdapter = () => Promise.reject(new MapProblem("dashboard.map_unknown"));
 
-interface MapViewProps extends Partial<MapActions> {
+interface MapViewProps {
+  onChoose?: MapActions["onChoose"] | undefined;
+  onPlace?: MapActions["onPlace"] | undefined;
   points: MapPoint[];
   adapters?: MapAdapters;
 }
