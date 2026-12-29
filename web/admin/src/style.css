@@ -465,4 +465,29 @@ code {
 
 .test-map circle {
   fill: var(--bad);
+  cursor: pointer;
+}
+
+.test-map circle.quiet {
+  fill: var(--soft);
+}
+
+.test-map circle.pin {
+  fill: var(--main);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1.25rem;
+}
+
+.facts dt {
+  color: var(--soft);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }

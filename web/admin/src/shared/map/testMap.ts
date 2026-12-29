@@ -6,7 +6,7 @@ const lines = 10;
 const pointRadius = 1.5;
 const wholeWorld = 360;
 
-function draw(name: string, values: Record<string, string | number>) {
+function draw<Name extends keyof SVGElementTagNameMap>(name: Name, values: Record<string, string | number>) {
   const shape = document.createElementNS(namespace, name);
 
   for (const [key, value] of Object.entries(values)) {
@@ -16,7 +16,15 @@ function draw(name: string, values: Record<string, string | number>) {
   return shape;
 }
 
-export const showTestMap: MapAdapter = async ({ element, latitude, longitude, zoom, title }) => {
+export const showTestMap: MapAdapter = async ({
+  element,
+  latitude,
+  longitude,
+  zoom,
+  title,
+  onChoose,
+  onPlace,
+}) => {
   const picture = draw("svg", {
     viewBox: `0 0 ${size} ${size}`,
     role: "img",
@@ -38,6 +46,21 @@ export const showTestMap: MapAdapter = async ({ element, latitude, longitude, zo
     cx: size / 2 + ((point.longitude - longitude) / degrees) * size,
     cy: size / 2 - ((point.latitude - latitude) / degrees) * size,
   });
+  picture.addEventListener("click", (event) => {
+    const chosen = (event.target as Element).closest("circle")?.dataset.id;
+
+    if (chosen) {
+      onChoose(chosen);
+      return;
+    }
+
+    const { left, top, width, height } = picture.getBoundingClientRect();
+    const side = Math.min(width, height);
+    onPlace({
+      latitude: latitude - ((event.clientY - top - height / 2) / side) * degrees,
+      longitude: longitude + ((event.clientX - left - width / 2) / side) * degrees,
+    });
+  });
   picture.append(layer);
   element.append(picture);
 
@@ -45,7 +68,12 @@ export const showTestMap: MapAdapter = async ({ element, latitude, longitude, zo
     showPoints: (points) =>
       layer.replaceChildren(
         ...points.map((point) => {
-          const circle = draw("circle", { ...place(point), r: pointRadius });
+          const circle = draw("circle", {
+            ...place(point),
+            r: pointRadius,
+            class: point.look,
+            "data-id": point.id,
+          });
           const name = draw("title", {});
           name.textContent = point.title;
           circle.append(name);

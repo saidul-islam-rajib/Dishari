@@ -2,8 +2,15 @@ import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { read } from "../session.ts";
 import { type TextKey, useTexts } from "../texts.ts";
-import { Button, Loaded, Notice, Table } from "../ui/basics.tsx";
-import { type MapAdapter, type MapPoint, MapProblem, type MapSetUp, type ShownMap } from "./adapter.ts";
+import { Button, Loaded, Notice } from "../ui/basics.tsx";
+import {
+  type MapActions,
+  type MapAdapter,
+  type MapPoint,
+  MapProblem,
+  type MapSetUp,
+  type ShownMap,
+} from "./adapter.ts";
 import { createGoogleMap } from "./googleMap.ts";
 import { showTestMap } from "./testMap.ts";
 
@@ -17,7 +24,14 @@ const refreshEvery = 30_000;
 
 const showUnknownMap: MapAdapter = () => Promise.reject(new MapProblem("dashboard.map_unknown"));
 
-export function MapView({ points, adapters = builtIn }: { points: MapPoint[]; adapters?: MapAdapters }) {
+interface MapViewProps extends Partial<MapActions> {
+  points: MapPoint[];
+  adapters?: MapAdapters;
+}
+
+const ignore = () => {};
+
+export function MapView({ points, onChoose = ignore, onPlace = ignore, adapters = builtIn }: MapViewProps) {
   const [tries, setTries] = useState(0);
   const settings = useQuery({
     queryKey: ["public-settings"],
@@ -32,6 +46,8 @@ export function MapView({ points, adapters = builtIn }: { points: MapPoint[]; ad
           key={tries}
           onRetry={() => setTries(tries + 1)}
           points={points}
+          onChoose={onChoose}
+          onPlace={onPlace}
           showMap={adapters[values["maps.provider"] ?? ""] ?? showUnknownMap}
           mapKey={values["maps.google_browser_key"] ?? ""}
           latitude={Number(values["maps.start_latitude"])}
@@ -43,7 +59,7 @@ export function MapView({ points, adapters = builtIn }: { points: MapPoint[]; ad
   );
 }
 
-interface ChosenMapProps {
+interface ChosenMapProps extends MapActions {
   onRetry: () => void;
   points: MapPoint[];
   showMap: MapAdapter;
@@ -53,12 +69,18 @@ interface ChosenMapProps {
   zoom: number;
 }
 
-function ChosenMap({ onRetry, points, showMap, mapKey, latitude, longitude, zoom }: ChosenMapProps) {
+function ChosenMap(props: ChosenMapProps) {
+  const { onRetry, points, showMap, mapKey, latitude, longitude, zoom } = props;
   const { write, language } = useTexts();
   const box = useRef<HTMLDivElement>(null);
+  const actions = useRef<MapActions>(props);
   const [problem, setProblem] = useState<TextKey>();
   const [shown, setShown] = useState<ShownMap>();
   const title = write("dashboard.test_map", { latitude, longitude });
+
+  useEffect(() => {
+    actions.current = props;
+  });
 
   useEffect(() => {
     const element = box.current;
@@ -77,6 +99,8 @@ function ChosenMap({ onRetry, points, showMap, mapKey, latitude, longitude, zoom
       key: mapKey,
       language,
       title,
+      onChoose: (id) => actions.current.onChoose(id),
+      onPlace: (place) => actions.current.onPlace(place),
     };
 
     function use(map: ShownMap) {
@@ -128,13 +152,6 @@ function ChosenMap({ onRetry, points, showMap, mapKey, latitude, longitude, zoom
         </Notice>
       )}
       <section ref={box} className="map" aria-label={write("dashboard.map")} />
-      <Table
-        label={write("dashboard.place")}
-        rows={points}
-        columns={[{ title: "dashboard.place", show: (point) => point.title }]}
-        keyOf={(point) => point.id}
-        empty="dashboard.map_empty"
-      />
     </>
   );
 }

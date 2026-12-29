@@ -18,7 +18,9 @@ export interface SignInDetails {
   code: string;
 }
 
-const accounts = "/api/accounts";
+type Service = "accounts" | "live";
+
+const addressOf = (service: Service) => `/api/${service}`;
 const badRequest = 400;
 const unauthorized = 401;
 const refusals = [badRequest, unauthorized];
@@ -46,7 +48,7 @@ export function useSession() {
 }
 
 async function exchange(values: Record<string, string>) {
-  const response = await send(`${accounts}/connect/token`, {
+  const response = await send(`${addressOf("accounts")}/connect/token`, {
     method: "POST",
     body: new URLSearchParams({ ...values, keep: "cookie" }),
   });
@@ -80,9 +82,15 @@ export async function signOut() {
   change({ stage: "signedOut", hasExpired: false });
 }
 
-export async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
+export const call = <T>(method: string, path: string, body?: unknown) =>
+  callService<T>("accounts", method, path, body);
+
+export const callLive = <T>(method: string, path: string, body?: unknown) =>
+  callService<T>("live", method, path, body);
+
+async function callService<T>(service: Service, method: string, path: string, body: unknown): Promise<T> {
   try {
-    return await sendSigned<T>(method, path, body);
+    return await sendSigned<T>(service, method, path, body);
   } catch (error) {
     if (!isSignedOut(error)) {
       throw error;
@@ -100,7 +108,7 @@ export async function call<T>(method: string, path: string, body?: unknown): Pro
   }
 
   try {
-    return await sendSigned<T>(method, path, body);
+    return await sendSigned<T>(service, method, path, body);
   } catch (error) {
     if (isSignedOut(error)) {
       expire();
@@ -117,8 +125,8 @@ function expire() {
 
 const isSignedOut = (error: unknown) => error instanceof ApiError && error.status === unauthorized;
 
-async function sendSigned<T>(method: string, path: string, body: unknown): Promise<T> {
-  const response = await send(`${accounts}${path}`, {
+async function sendSigned<T>(service: Service, method: string, path: string, body: unknown): Promise<T> {
+  const response = await send(`${addressOf(service)}${path}`, {
     method,
     headers: {
       ...(access && { Authorization: `Bearer ${access}` }),
@@ -131,3 +139,4 @@ async function sendSigned<T>(method: string, path: string, body: unknown): Promi
 }
 
 export const read = <T>(path: string) => call<T>("GET", path);
+export const readLive = <T>(path: string) => callLive<T>("GET", path);

@@ -5,9 +5,20 @@ export interface MapPoint {
   latitude: number;
   longitude: number;
   title: string;
+  look: "loud" | "quiet" | "pin";
 }
 
-export interface MapSetUp {
+export interface MapPlace {
+  latitude: number;
+  longitude: number;
+}
+
+export interface MapActions {
+  onChoose: (id: string) => void;
+  onPlace: (place: MapPlace) => void;
+}
+
+export interface MapSetUp extends MapActions {
   element: HTMLElement;
   latitude: number;
   longitude: number;

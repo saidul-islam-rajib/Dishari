@@ -29,6 +29,12 @@ public sealed class DangerViewer(
     int fillingRecheckHours,
     DateTimeOffset now)
 {
+    public bool Warns(Danger danger)
+    {
+        ArgumentNullException.ThrowIfNull(danger);
+        return types.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepthCm, now);
+    }
+
     public DangerView Show(Danger danger)
     {
         ArgumentNullException.ThrowIfNull(danger);
@@ -37,7 +43,7 @@ public sealed class DangerViewer(
             danger.Id.Value,
             danger.Facts.Details,
             danger.Facts.Details.LevelFor(seriousDepthCm),
-            type is not null && danger.Warns(type, seriousDepthCm, now),
+            Warns(danger),
             danger.State,
             danger.Facts.Confirmation,
             danger.ConfirmedAt,

@@ -10,6 +10,7 @@ declare global {
 }
 
 const second = 1000;
+const quietOpacity = 0.4;
 
 function addScript(key: string, language: string) {
   const script = document.createElement("script");
@@ -65,7 +66,7 @@ export function createGoogleMap(): MapAdapter {
 }
 
 async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoader>): Promise<ShownMap> {
-  const { element, latitude, longitude, zoom, key, language, onProblem } = setUp;
+  const { element, latitude, longitude, zoom, key, language, onProblem, onChoose, onPlace } = setUp;
 
   if (!key) {
     throw new MapProblem("dashboard.map_no_key");
@@ -80,7 +81,19 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
   box.className = "google-map";
   element.append(box);
   const map = new GoogleMap(box, { center: { lat: latitude, lng: longitude }, zoom });
-  map.data.setStyle((feature) => ({ title: String(feature.getProperty("title")) }));
+  map.data.setStyle((feature) => ({
+    title: String(feature.getProperty("title")),
+    opacity: feature.getProperty("look") === "quiet" ? quietOpacity : 1,
+    zIndex: feature.getProperty("look") === "pin" ? 1 : 0,
+  }));
+  map.data.addListener("click", ({ feature }: google.maps.Data.MouseEvent) =>
+    onChoose(String(feature.getId())),
+  );
+  map.addListener("click", ({ latLng }: google.maps.MapMouseEvent) => {
+    if (latLng) {
+      onPlace({ latitude: latLng.lat(), longitude: latLng.lng() });
+    }
+  });
 
   return {
     showPoints: (points) => {
@@ -92,7 +105,7 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
         features: points.map((point) => ({
           type: "Feature",
           id: point.id,
-          properties: { title: point.title },
+          properties: { title: point.title, look: point.look },
           geometry: { type: "Point", coordinates: [point.longitude, point.latitude] },
         })),
       });

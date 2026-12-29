@@ -11,6 +11,7 @@ internal static class DangerEndpoints
     public static void MapDangers(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapQuery<ListDangers, Page<DangerView>>(Path);
+        endpoints.MapQuery<ListDangerPoints, IReadOnlyList<DangerPoint>>($"{Path}/points");
         endpoints.MapQuery<ReadDanger, DangerView>($"{Path}/{{id:guid}}");
         endpoints.MapCommand<AddDanger, DangerView>(HttpMethod.Post, Path);
         endpoints.MapCommand<ChangeDanger, DangerView>(HttpMethod.Put, Path);

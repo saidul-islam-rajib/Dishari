@@ -194,6 +194,26 @@ public sealed class DangerEndpointTests(LiveApp app) : IClassFixture<LiveApp>
     }
 
     [Fact]
+    public async Task Every_point_of_the_map_comes_at_once()
+    {
+        await using var own = new LiveApp(app.Containers);
+        using var team = own.SignInTeam();
+        var hole = await team.AddAsync(DangerSamples.Hole());
+        var shallow = await team.AddAsync(DangerSamples.Hole(depth: 1));
+        var block = await team.AddAsync(DangerSamples.Other("road_block"));
+
+        (await ReadPointsAsync("")).Select(point => (point.Id, point.Warns))
+            .ShouldBe([(block.Id, true), (shallow.Id, false), (hole.Id, true)]);
+        (await ReadPointsAsync("?type=pothole")).Length.ShouldBe(2);
+        own.Clock.Move(TimeSpan.FromHours(2));
+        (await ReadPointsAsync("?ended=true")).ShouldHaveSingleItem().Id.ShouldBe(block.Id);
+        (await ReadPointsAsync("?state=Removed")).ShouldBeEmpty();
+
+        async Task<DangerPoint[]> ReadPointsAsync(string query) =>
+            await (await team.GetAsync($"{DangerSamples.Path}/points{query}", Token)).ReadAsync<DangerPoint[]>();
+    }
+
+    [Fact]
     public async Task Only_people_with_the_right_see_and_change_dangers()
     {
         using var guest = app.CreateClient();

@@ -170,6 +170,30 @@ export function Field({
   );
 }
 
+interface ChooserProps {
+  label: string;
+  value: string;
+  choices: { value: string; label: string }[];
+  onChoose: (value: string) => void;
+}
+
+export function Chooser({ label, value, choices, onChoose }: ChooserProps) {
+  const id = useId();
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <select id={id} value={value} onChange={(event) => onChoose(event.target.value)}>
+        {choices.map((choice) => (
+          <option key={choice.value} value={choice.value}>
+            {choice.label}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 export function ReasonField() {
   const { write } = useTexts();
   return (

@@ -11,12 +11,13 @@ interface PagedOptions<T> {
   filter?: Record<string, string>;
   from: string;
   idOf: (row: T) => string | number;
+  load?: typeof read;
 }
 
-export function usePaged<T>({ queryKey, path, filter = {}, from, idOf }: PagedOptions<T>) {
+export function usePaged<T>({ queryKey, path, filter = {}, from, idOf, load = read }: PagedOptions<T>) {
   return useInfiniteQuery({
     queryKey: [...queryKey, filter],
-    queryFn: ({ pageParam }) => read<PageOf<T>>(addValues(path, { ...filter, [from]: pageParam })),
+    queryFn: ({ pageParam }) => load<PageOf<T>>(addValues(path, { ...filter, [from]: pageParam })),
     initialPageParam: null as string | number | null,
     getNextPageParam: ({ items, hasMore }) => {
       const last = items.at(-1);
