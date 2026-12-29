@@ -101,6 +101,27 @@ flowchart TB
 - A campaign can't start without a working company account, and it stops by itself at its end or when the budget is used.
 - One National ID works for one passenger account. Identity compares a protected form of the number, and tells Rides only "checked" (REQ-487).
 
+## Points and a free day
+
+A customer gets 2 points for every Tk 100 spent on rides, and 5,000 points give 24 hours of free rides (REQ-257, 492). Both numbers are settings.
+
+```mermaid
+flowchart LR
+    Paid["Trip paid"] --> Add["Points added once for the trip"]
+    Refund["Refund finished"] --> Take["The same points taken back"]
+    Add & Take --> Book[("Points book in Rides")]
+    Book --> Enough{"Enough points?"}
+    Enough -- yes --> Start["Customer starts the free day,<br/>points taken in the same step"]
+    Start --> Free["Free trips for 24 hours,<br/>the company pays the rider"]
+
+    classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
+    class Paid,Add,Refund,Take,Book,Enough,Start,Free planned
+```
+
+- Points are not money. They have their own book, where entries are only added, and the total is their sum.
+- A free day works like a free campaign for one person, so the budget, the payout and the checks above are the same.
+- Suggested: points come only from money really paid, free trips give none, and admins limit the price of one trip and of the day.
+
 ## Paying the rider
 
 ```mermaid
@@ -164,6 +185,7 @@ stateDiagram-v2
 | The company sends its notice again | The company's number is unique among charges, and a paid charge can't be paid again |
 | Kafka delivers a message again | The inbox knows it, and a booking is unique for its subject and kind |
 | A trip takes kilometres or budget twice | One use for each trip and pass, and one for each trip and campaign |
+| A trip gives points twice, or a free day is started twice | One points entry for each trip and kind, and one free day for each number made by the phone |
 | Two payout runs start together | A booked line can be in one living payout only. The database refuses the second |
 | No answer from the company | The state stays "waiting", and the same number is asked again |
 | Two team members approve together | The version of the row decides, and the second is told |

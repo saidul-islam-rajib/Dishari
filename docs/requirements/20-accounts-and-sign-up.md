@@ -92,15 +92,15 @@ The app shows what must be finished first, and returns wallet money before closi
 
 **How to check:** An account with a balance can't be closed until the money is returned.
 
-## REQ-257: Points and levels
+## REQ-257: Points and levels: 2 points for every 100 taka
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Pathao gives points for spending and has four levels. Suggested way: points from finished trips and orders, spent on discounts. Never for speed or number of trips by riders.
+A customer gets 2 points for every 100 taka spent on rides. 5,000 points give a full day of free rides, see REQ-492. Pathao also gives points for spending and has four levels. Suggested way: admin can change the 2 points and the 100 taka. Points come after a finished trip, from the money the customer really paid, and are taken back after a refund. Never for speed or number of trips by riders.
 
-**Example:** Salma collects points from her rides. She uses them for a discount on lunch.
+**Example:** Salma pays 250 taka for a ride to her office. After the trip, 5 new points appear. Her next ride is cancelled, so it gives no points.
 
-**How to check:** Points appear after a finished trip and are taken back after a refund.
+**How to check:** A paid 100 taka ride gives 2 points, and a paid 250 taka ride gives 5. A free or cancelled ride gives none. A refund takes the points back.
 
 ## REQ-258: Accounts for companies
 

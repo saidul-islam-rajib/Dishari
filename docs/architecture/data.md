@@ -425,6 +425,8 @@ erDiagram
     trips |o--o| pass_uses : takes
     campaigns ||--o{ campaign_uses : gives
     trips |o--o| campaign_uses : gets
+    trips |o--o{ point_entries : gives
+    free_days |o--o| point_entries : takes
     packages {
         uuid id PK
         string measure "days, hours, km"
@@ -463,6 +465,17 @@ erDiagram
         uuid passenger_id
         long paisa
         string state "reserved, used, given back"
+    }
+    point_entries {
+        uuid subject_id PK "trip or free day"
+        string kind PK "earned, taken back, spent"
+        uuid account_id
+        int points "plus or minus"
+    }
+    free_days {
+        uuid id PK "made by the phone"
+        uuid account_id
+        time ends_at
     }
 ```
 

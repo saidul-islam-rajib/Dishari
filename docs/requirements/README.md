@@ -1,6 +1,6 @@
 # Requirements
 
-Dishari has 491 requirements. This folder holds 480 of them, copied from the master list on 29 December 2026. The other 11 stay in the owner's private list. 2 of these are suggestions that the owner hasn't confirmed yet, and say so beside **Agreed**.
+Dishari has 492 requirements. This folder holds 481 of them, copied from the master list on 29 December 2026. The other 11 stay in the owner's private list. 2 of these are suggestions that the owner hasn't confirmed yet, and say so beside **Agreed**.
 
 The master list is the only place where requirements are added or changed. If this copy and the master list differ, the master list is right.
 
@@ -38,8 +38,8 @@ The master list is the only place where requirements are added or changed. If th
 | 28 | [Running the services](28-running-the-services.md) | 12 | 8 | 2 | 0 | 2 |
 | 29 | [Chat, calls and ratings](29-chat-calls-and-ratings.md) | 10 | 10 | 0 | 0 | 0 |
 | 30 | [Technology](30-technology.md) | 6 | 2 | 3 | 1 | 0 |
-| 31 | [Discounts and company money](31-discounts-and-company-money.md) | 7 | 7 | 0 | 0 | 0 |
-| | **All areas** | **480** | **231** | **106** | **61** | **82** |
+| 31 | [Discounts and company money](31-discounts-and-company-money.md) | 8 | 8 | 0 | 0 | 0 |
+| | **All areas** | **481** | **232** | **106** | **61** | **82** |
 
 ## How to read a requirement
 

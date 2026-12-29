@@ -71,3 +71,13 @@ Customers and riders may add a credit card or another digital payment, but they 
 **Example:** Nila never adds a card and pays Jamal in cash. Salma adds her card once and pays with one tap.
 
 **How to check:** A customer and a rider without any digital payment can finish a cash trip. A search of our database finds no card number.
+
+## REQ-492: A full day of free rides for 5,000 points
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+A customer can use 5,000 points for one full day (24 hours) of free rides. Our company pays the riders for these rides, see REQ-488. Suggested way: the customer chooses when the 24 hours start and confirms it first. The app shows the time left. A ride booked in time stays free, even if it ends later. Free rides earn no points. The checks in REQ-489 cover these rides too. Admin can change the 5,000, and can set the highest price for one ride and for the whole day, so the cost has a limit. The customer sees these limits before using the points.
+
+**Example:** Salma has 5,200 points. On Friday at 9 am she starts her free day and visits her family. She pays nothing until 9 am on Saturday. She has 200 points left, and each rider is paid by the company.
+
+**How to check:** With 4,999 points the free day can't be started. With 5,000 it starts once, takes exactly 5,000 points and ends after 24 hours. Each rider gets the full normal price.
