@@ -109,7 +109,7 @@ nav a {
 }
 
 nav a:hover {
-  background: var(--good);
+  background: var(--mainSoft);
 }
 
 nav a.active {
@@ -270,11 +270,11 @@ fieldset {
   margin-bottom: 1rem;
   padding: 0.75rem 1rem;
   border-radius: 0.5rem;
-  background: var(--good);
+  background: var(--mainSoft);
 }
 
 .notice.bad {
-  background: var(--badBack);
+  background: var(--badSoft);
   color: var(--bad);
 }
 

@@ -3,6 +3,7 @@ package platform.app
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -17,20 +18,22 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.height
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.SerializationException
+import kotlinx.serialization.json.Json
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.looks.AppTheme
-import platform.app.looks.Colors
+import platform.app.looks.Design
 import platform.app.looks.Look
+import platform.app.looks.Looks
 import platform.app.looks.TextSize
-import platform.app.looks.Theme
-import platform.app.looks.readTheme
-import platform.app.looks.toColor
+import platform.app.looks.readDesign
 import platform.app.settings.MemoryPreferences
 import platform.app.settings.Preferences
 import platform.app.texts.chooseLanguage
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 private const val READABLE = 4.5f
@@ -57,24 +60,44 @@ class LooksTest : ScreenTest() {
     @Test
     fun every_text_colour_is_readable_on_its_background() =
         runTest {
-            val theme = BuiltInFiles.readTheme()
+            val design = BuiltInFiles.readDesign()
 
-            listOf(theme.light, theme.dark).forEach { colors ->
+            listOf(design.colors.light, design.colors.dark).forEach { colors ->
                 listOf(
                     colors.ink to colors.page,
                     colors.ink to colors.card,
-                    colors.ink to colors.good,
+                    colors.ink to colors.mainSoft,
                     colors.soft to colors.page,
                     colors.soft to colors.card,
                     colors.onMain to colors.main,
                     colors.main to colors.page,
                     colors.bad to colors.page,
-                    colors.bad to colors.badBack,
+                    colors.bad to colors.badSoft,
+                    colors.onWarn to colors.warn,
+                    colors.onDeep to colors.mainDeep,
                 ).forEach { (text, back) ->
-                    val measured = contrast(toColor(text), toColor(back))
+                    val measured = contrast(text, back)
                     assertTrue(measured >= READABLE, "$text on $back has only $measured")
                 }
             }
+        }
+
+    @Test
+    fun a_missing_name_in_the_design_is_noticed_at_once() =
+        runTest {
+            val broken = AppFiles { path -> BuiltInFiles.read(path).replace("\"mainDeep\"", "\"other\"") }
+
+            assertFailsWith<SerializationException> { broken.readDesign() }
+        }
+
+    @Test
+    fun a_design_is_written_the_way_it_was_read() =
+        runTest {
+            val design = BuiltInFiles.readDesign()
+
+            val copy = Json.decodeFromString<Design>(Json.encodeToString(design))
+
+            assertEquals(design, copy)
         }
 
     @Test
@@ -144,37 +167,30 @@ class LooksTest : ScreenTest() {
         runComposeUiTest {
             val store = MemoryPreferences()
             var page: Color? = null
-            val theme = twoThemes()
+            var design: Design? = null
             setContent {
                 val preferences by store.current.collectAsState()
-                AppTheme(theme, preferences.look, preferences.textSize) { page = MaterialTheme.colorScheme.background }
+                val read by produceState<Design?>(null) { value = BuiltInFiles.readDesign() }
+
+                read?.let {
+                    design = it
+                    AppTheme(it, preferences.look, preferences.textSize) {
+                        page = Looks.colors.page
+                        assertEquals(page, MaterialTheme.colorScheme.background)
+                    }
+                }
             }
+            waitUntil { design != null }
+            val colors = design!!.colors
 
             listOf(
-                Look.Dark to theme.dark,
-                Look.Light to theme.light,
-                Look.System to theme.light,
-            ).forEach { (look, colors) ->
+                Look.Dark to colors.dark,
+                Look.Light to colors.light,
+                Look.System to colors.light,
+            ).forEach { (look, chosen) ->
                 store.change(Preferences(look = look))
                 waitForIdle()
-                assertEquals(toColor(colors.page), page)
+                assertEquals(chosen.page, page)
             }
         }
-
-    private fun twoThemes(): Theme {
-        val light =
-            Colors(
-                "#FFFFFF",
-                "#FFFFFF",
-                "#000000",
-                "#000000",
-                "#000000",
-                "#000000",
-                "#FFFFFF",
-                "#FFFFFF",
-                "#000000",
-                "#FFFFFF",
-            )
-        return Theme(light, light.copy(page = "#000000"))
-    }
 }

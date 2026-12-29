@@ -41,8 +41,8 @@ import platform.app.files.tolerantJson
 import platform.app.holemap.HoleMap
 import platform.app.location.Access
 import platform.app.location.LocationAccess
-import platform.app.looks.Theme
-import platform.app.looks.readTheme
+import platform.app.looks.Design
+import platform.app.looks.readDesign
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
@@ -136,7 +136,7 @@ class Device(
 
 class Parts(
     val app: AppDetails,
-    val theme: Theme,
+    val design: Design,
     val languages: Map<String, String>,
     val server: Server,
     val install: Install,
@@ -264,7 +264,7 @@ private suspend fun Device.createParts(): Parts {
 
     return Parts(
         app = app,
-        theme = files.readTheme(),
+        design = files.readDesign(),
         languages = languages,
         server = server,
         install = install,

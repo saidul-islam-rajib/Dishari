@@ -12,7 +12,7 @@ fun readConfig(name: String) =
 
 val branding = readConfig("branding")
 val app = readConfig("app")
-val theme = readConfig("theme")
+val design = readConfig("design")
 
 android {
   namespace = "platform.app.android"
@@ -44,7 +44,7 @@ android {
     versionCode = providers.environmentVariable("BUILD_NUMBER").map(String::toInt).getOrElse(1)
     manifestPlaceholders["googleMapsKey"] = providers.environmentVariable("GOOGLE_MAPS_ANDROID_KEY").getOrElse("")
     resValue("string", "app_name", branding["name"] as String)
-    resValue("color", "icon_back", (theme["light"] as Map<*, *>)["main"] as String)
+    resValue("color", "icon_back", ((design["colors"] as Map<*, *>)["light"] as Map<*, *>)["main"] as String)
   }
 
   buildFeatures {
