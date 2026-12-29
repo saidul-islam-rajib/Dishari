@@ -6,7 +6,7 @@ using Platform.Live.Domain.Dangers;
 
 namespace Platform.Live.Application.Dangers;
 
-public sealed record DangerPoint(Guid Id, string Type, double Latitude, double Longitude, bool Warns);
+public sealed record DangerPoint(Guid Id, string Type, double Latitude, double Longitude, bool Warns, int Version);
 
 public sealed record ListDangerPoints(string? Type, DangerState? State, bool? Ended) : IQuery<IReadOnlyList<DangerPoint>>
 {
@@ -37,7 +37,12 @@ public sealed class ListDangerPointsHandler(IDangerStore dangers, DangerViewers 
         return Result.Success<IReadOnlyList<DangerPoint>>(
         [
             .. found.Select(danger => new DangerPoint(
-                danger.Id.Value, danger.Type, danger.Latitude, danger.Longitude, viewer.Warns(danger))),
+                danger.Id.Value,
+                danger.Type,
+                danger.Latitude,
+                danger.Longitude,
+                viewer.Warns(danger),
+                danger.Version)),
         ]);
     }
 }

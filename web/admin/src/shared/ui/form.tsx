@@ -30,7 +30,10 @@ export function Form({ send, action, children, isDangerous = false, onCancel }: 
   const [problems, setProblems] = useState<Problem[]>([]);
   const [isSending, setIsSending] = useState(false);
   const isShownByField = (problem: Problem) =>
-    Boolean(problem.field && form.current?.elements.namedItem(lastPart(problem.field)));
+    Boolean(
+      problem.field &&
+        [problem.field, lastPart(problem.field)].some((name) => form.current?.elements.namedItem(name)),
+    );
 
   useEffect(() => {
     if (problems.length > 0) {
@@ -89,7 +92,7 @@ const lastPart = (field: string) => field.split(".").at(-1) ?? field;
 export function useProblems(name: string) {
   const { write } = useTexts();
   return useContext(FormProblems)
-    .filter((problem) => problem.field && lastPart(problem.field) === name)
+    .filter((problem) => problem.field && [problem.field, lastPart(problem.field)].includes(name))
     .map((problem) => explain(problem, write));
 }
 

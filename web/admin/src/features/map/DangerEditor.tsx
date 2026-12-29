@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ApiError } from "@/shared/api.ts";
 import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
@@ -15,11 +15,12 @@ import {
   sources,
   useDangerTexts,
 } from "./dangers.ts";
+import { Panel } from "./Panel.tsx";
 import { emptyPin, numberOf, type Pin, type Pins } from "./pins.ts";
 
 export const placeStep = 0.00001;
 const badRequest = 400;
-const sizes = ["depthCm", "widthCm", "lengthCm"] as const;
+export const sizes = ["depthCm", "widthCm", "lengthCm"] as const;
 
 export const sizeTitles = {
   depthCm: "dashboard.depth_cm",
@@ -52,7 +53,6 @@ export function DangerEditor({ danger, types, pins, onClose }: DangerEditorProps
   const { write } = useTexts();
   const { nameType, nameDirection } = useDangerTexts(types);
   const change = useChange(dangersKey);
-  const heading = useRef<HTMLHeadingElement>(null);
   const [id] = useState(() => danger?.id ?? crypto.randomUUID());
   const [version] = useState(danger?.version);
   const placed = types.filter(({ type }) => type.placed);
@@ -61,8 +61,6 @@ export function DangerEditor({ danger, types, pins, onClose }: DangerEditorProps
   const pin = pins.pins[0] ?? emptyPin;
   const details = danger?.details;
   const title = write(danger ? "dashboard.change_danger" : "dashboard.add_danger");
-
-  useEffect(() => heading.current?.focus(), []);
 
   async function save(given: FormValues) {
     const wanted = {
@@ -93,10 +91,7 @@ export function DangerEditor({ danger, types, pins, onClose }: DangerEditorProps
   }
 
   return (
-    <section className="card" aria-label={title}>
-      <h2 ref={heading} tabIndex={-1}>
-        {title}
-      </h2>
+    <Panel title={title}>
       <Form action="dashboard.save" send={save} onCancel={onClose}>
         <Field
           name="type"
@@ -209,6 +204,6 @@ export function DangerEditor({ danger, types, pins, onClose }: DangerEditorProps
         />
         <ReasonField />
       </Form>
-    </section>
+    </Panel>
   );
 }

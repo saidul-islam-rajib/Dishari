@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback } from "react";
+import type { MapPlace } from "@/shared/map/adapter.ts";
 import { readLive } from "@/shared/session.ts";
 import { hasText, useTexts } from "@/shared/texts.ts";
 
@@ -29,19 +30,22 @@ export interface DangerDetails {
   note: string | null;
 }
 
-export interface Danger {
-  id: string;
+export interface DangerFacts {
   details: DangerDetails;
-  level: (typeof levels)[number];
-  warns: boolean;
   state: Exclude<(typeof states)[number], "Ended">;
   confirmation: Confirmation;
   confirmedAt: string;
   endsAt: string | null;
-  ended: boolean;
   filled: boolean;
-  recheckAt: string | null;
   mergedInto: string | null;
+}
+
+export interface Danger extends DangerFacts {
+  id: string;
+  level: (typeof levels)[number];
+  warns: boolean;
+  ended: boolean;
+  recheckAt: string | null;
   addedAt: string;
   changedAt: string;
   version: number;
@@ -53,6 +57,7 @@ export interface DangerPoint {
   latitude: number;
   longitude: number;
   warns: boolean;
+  version: number;
 }
 
 export interface Limits {
@@ -103,6 +108,18 @@ export const useDanger = (id: string) =>
     queryFn: () => readLive<Danger>(`${dangersPath}/${id}`),
     staleTime: 0,
   });
+
+const earthRadius = 6_371_000;
+const radians = (degrees: number) => (degrees * Math.PI) / 180;
+
+export function metresBetween(from: MapPlace, to: MapPlace) {
+  const latitude = radians(to.latitude - from.latitude);
+  const longitude = radians(to.longitude - from.longitude);
+  const chord =
+    Math.sin(latitude / 2) ** 2 +
+    Math.cos(radians(from.latitude)) * Math.cos(radians(to.latitude)) * Math.sin(longitude / 2) ** 2;
+  return 2 * earthRadius * Math.asin(Math.sqrt(chord));
+}
 
 export function useDangerTexts(types: DangerType[] = []) {
   const { write, language } = useTexts();

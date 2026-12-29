@@ -1,8 +1,8 @@
-import { type ReactNode, useState } from "react";
+import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callLive } from "@/shared/session.ts";
-import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Moment } from "@/shared/ui/basics.tsx";
+import { useTexts } from "@/shared/texts.ts";
+import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
@@ -13,7 +13,9 @@ import {
   useDanger,
   useDangerTexts,
 } from "./dangers.ts";
+import { type Fact, FactValue, useFacts } from "./facts.tsx";
 
+export type DangerWork = "edit" | "merge" | "split" | "history";
 type Step = "repair" | "confirm" | "fill" | "washed_out";
 
 const steps = {
@@ -26,11 +28,12 @@ const steps = {
 interface DangerDialogProps {
   id: string;
   types: DangerType[];
-  onChange: (danger: Danger) => void;
+  onWork: (kind: DangerWork, danger: Danger) => void;
+  onShow: (id: string) => void;
   onClose: () => void;
 }
 
-export function DangerDialog({ id, types, onChange, onClose }: DangerDialogProps) {
+export function DangerDialog({ id, types, onWork, onShow, onClose }: DangerDialogProps) {
   const { write } = useTexts();
   const danger = useDanger(id);
   const { nameDanger } = useDangerTexts(types);
@@ -45,11 +48,23 @@ export function DangerDialog({ id, types, onChange, onClose }: DangerDialogProps
         {(found) => (
           <>
             <Facts danger={found} types={types} />
-            <Steps danger={found} types={types} onChange={() => onChange(found)} />
+            <Steps danger={found} types={types} onWork={onWork} />
+            {found.mergedInto && (
+              <div className="actions">
+                <Button look="plain" onClick={() => found.mergedInto && onShow(found.mergedInto)}>
+                  {write("dashboard.merged_into")}
+                </Button>
+              </div>
+            )}
           </>
         )}
       </Loaded>
       <div className="actions">
+        {danger.data && (
+          <Button look="plain" onClick={() => danger.data && onWork("history", danger.data)}>
+            {write("dashboard.history")}
+          </Button>
+        )}
         <Button look="plain" onClick={onClose}>
           {write("dashboard.close")}
         </Button>
@@ -61,10 +76,10 @@ export function DangerDialog({ id, types, onChange, onClose }: DangerDialogProps
 interface StepsProps {
   danger: Danger;
   types: DangerType[];
-  onChange: () => void;
+  onWork: DangerDialogProps["onWork"];
 }
 
-function Steps({ danger, types, onChange }: StepsProps) {
+function Steps({ danger, types, onWork }: StepsProps) {
   const { write } = useTexts();
   const canChange = useIsAllowed("dangers.change");
   const change = useChange(dangersKey);
@@ -99,7 +114,13 @@ function Steps({ danger, types, onChange }: StepsProps) {
     </Form>
   ) : (
     <div className="actions">
-      <Button onClick={onChange}>{write("dashboard.change")}</Button>
+      <Button onClick={() => onWork("edit", danger)}>{write("dashboard.change")}</Button>
+      <Button look="plain" onClick={() => onWork("merge", danger)}>
+        {write("dashboard.merge")}
+      </Button>
+      <Button look="plain" onClick={() => onWork("split", danger)}>
+        {write("dashboard.split")}
+      </Button>
       {possible.map((step) => (
         <Button key={step} look="plain" onClick={() => setChosen({ step, version: danger.version })}>
           {write(steps[step].title)}
@@ -111,37 +132,27 @@ function Steps({ danger, types, onChange }: StepsProps) {
 
 function Facts({ danger, types }: { danger: Danger; types: DangerType[] }) {
   const { write } = useTexts();
-  const { nameType, nameDirection } = useDangerTexts(types);
-  const { details } = danger;
-  const facts: [TextKey, ReactNode][] = [
-    ["dashboard.danger_type", nameType(details.type)],
-    ["dashboard.danger_state", write(`dashboard.danger_state.${danger.ended ? "Ended" : danger.state}`)],
-    ["dashboard.warning", write(danger.warns ? "dashboard.warns" : "dashboard.warns_not")],
-    ["dashboard.confirmation", write(`dashboard.confirmation.${danger.confirmation}`)],
-    ["dashboard.last_confirmed", <Moment key="at" at={danger.confirmedAt} />],
-    ["dashboard.direction", nameDirection(details.direction)],
-    ["dashboard.road", write(`dashboard.road.${details.road}`)],
-    ["dashboard.height", write(`dashboard.height.${details.height}`)],
-    ["dashboard.near_other_road", details.nearOtherRoad && write("dashboard.yes")],
-    ["dashboard.depth_cm", details.size?.depthCm],
-    ["dashboard.width_cm", details.size?.widthCm],
-    ["dashboard.length_cm", details.size?.lengthCm],
-    ["dashboard.sharp_edge", details.size?.sharpEdge && write("dashboard.yes")],
-    ["dashboard.filled", danger.filled && write("dashboard.yes")],
-    ["dashboard.ends_at", danger.endsAt && <Moment key="ends" at={danger.endsAt} />],
-    ["dashboard.recheck_at", danger.recheckAt && <Moment key="recheck" at={danger.recheckAt} />],
-    ["dashboard.source", write(`dashboard.source.${details.source}`)],
-    ["dashboard.note", details.note],
+  const describe = useFacts(types);
+  const facts: Fact[] = [
+    { title: "dashboard.warning", value: write(danger.warns ? "dashboard.warns" : "dashboard.warns_not") },
+    ...describe(danger),
+    { title: "dashboard.recheck_at", value: danger.recheckAt, isMoment: true },
   ];
 
   return (
     <dl className="facts">
       {facts
-        .filter(([, value]) => value)
-        .map(([title, value]) => (
-          <div key={title}>
-            <dt>{write(title)}</dt>
-            <dd>{value}</dd>
+        .filter(({ value }) => value)
+        .map((fact) => (
+          <div key={fact.title}>
+            <dt>{write(fact.title)}</dt>
+            <dd>
+              {fact.title === "dashboard.danger_state" && danger.ended ? (
+                write("dashboard.danger_state.Ended")
+              ) : (
+                <FactValue {...fact} />
+              )}
+            </dd>
           </div>
         ))}
     </dl>

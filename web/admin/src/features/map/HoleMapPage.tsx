@@ -9,8 +9,9 @@ import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Page, Problems, Table } from "@/shared/ui/basics.tsx";
 import { Chooser } from "@/shared/ui/form.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
-import { DangerDialog } from "./DangerDialog.tsx";
+import { DangerDialog, type DangerWork } from "./DangerDialog.tsx";
 import { DangerEditor } from "./DangerEditor.tsx";
+import { DangerHistory } from "./DangerHistory.tsx";
 import {
   type Danger,
   type DangerType,
@@ -21,9 +22,15 @@ import {
   useDangerTexts,
   useDangerTypes,
 } from "./dangers.ts";
+import { MergePanel } from "./MergePanel.tsx";
 import { emptyPin, pinOf, showPins, usePins } from "./pins.ts";
+import { SplitPanel } from "./SplitPanel.tsx";
 
-type Work = { kind: "details"; id: string } | { kind: "edit"; danger?: Danger };
+type Work =
+  | { kind: "details"; id: string }
+  | { kind: "edit"; danger?: Danger }
+  | { kind: "history" | "split"; danger: Danger }
+  | { kind: "merge"; danger: Danger; others: string[] };
 
 export function HoleMapPage() {
   const { write } = useTexts();
@@ -43,15 +50,17 @@ function HoleMap({ types }: { types: DangerType[] }) {
   const canChange = useIsAllowed("dangers.change");
   const [work, setWork] = useState<Work>();
   const pins = usePins();
-  const isEditing = work?.kind === "edit";
-  const editedId = isEditing ? work.danger?.id : undefined;
+  const isEditing = work?.kind === "edit" || work?.kind === "split" || work?.kind === "merge";
+  const edited = isEditing ? work.danger : undefined;
   const type = address.get("type") ?? "";
   const state = states.find((name) => name === address.get("state")) ?? "Active";
   const filter: Record<string, string> = {
     ...(type && { type }),
     ...(state === "Ended" ? { ended: "true" } : { state }),
   };
-  const points = useDangerPoints(addValues("", filter));
+  const points = useDangerPoints(
+    addValues("", work?.kind === "merge" ? { type: work.danger.details.type, state: "Active" } : filter),
+  );
   const dangers = usePaged<Danger>({
     queryKey: [...dangersKey, "list"],
     path: dangersPath,
@@ -60,6 +69,7 @@ function HoleMap({ types }: { types: DangerType[] }) {
     idOf: ({ id }) => id,
     load: readLive,
   });
+  const merged = work?.kind === "merge" ? work.others : undefined;
   const known = useMemo<MapPoint[]>(
     () =>
       (points.data ?? []).map((point) => ({
@@ -67,17 +77,17 @@ function HoleMap({ types }: { types: DangerType[] }) {
         latitude: point.latitude,
         longitude: point.longitude,
         title: nameDanger(point.type, point.latitude, point.longitude),
-        look: point.warns ? "loud" : "quiet",
+        look: merged?.includes(point.id) ? "pin" : point.warns ? "loud" : "quiet",
       })),
-    [points.data, nameDanger],
+    [points.data, nameDanger, merged],
   );
 
   const shown = useMemo(
     () => [
-      ...known.filter(({ id }) => id !== editedId),
+      ...known.filter(({ id }) => id !== edited?.id),
       ...showPins(pins.pins, write("dashboard.chosen_place")),
     ],
-    [known, editedId, pins.pins, write],
+    [known, edited, pins.pins, write],
   );
 
   function close() {
@@ -85,16 +95,31 @@ function HoleMap({ types }: { types: DangerType[] }) {
     pins.start([]);
   }
 
-  function edit(danger?: Danger) {
-    pins.start([danger ? pinOf(danger.details) : emptyPin]);
-    setWork({ kind: "edit", ...(danger && { danger }) });
+  function add() {
+    pins.start([emptyPin]);
+    setWork({ kind: "edit" });
   }
 
-  function showDetails(id: string) {
-    if (!isEditing) {
-      setWork({ kind: "details", id });
-    }
+  function start(kind: DangerWork, danger: Danger) {
+    const pin = pinOf(danger.details);
+    pins.start(kind === "history" ? [] : kind === "split" ? [pin, emptyPin] : [pin]);
+    setWork(kind === "merge" ? { kind, danger, others: [] } : { kind, danger });
   }
+
+  function toggle(id: string) {
+    setWork((before) =>
+      before?.kind === "merge"
+        ? {
+            ...before,
+            others: before.others.includes(id)
+              ? before.others.filter((other) => other !== id)
+              : [...before.others, id],
+          }
+        : before,
+    );
+  }
+
+  const showDetails = (id: string) => setWork({ kind: "details", id });
 
   function choose(name: string, value: string) {
     setAddress(
@@ -164,11 +189,17 @@ function HoleMap({ types }: { types: DangerType[] }) {
       <Problems error={points.error} />
       {canChange && !isEditing && (
         <div className="actions chosen">
-          <Button onClick={() => edit()}>{write("dashboard.add_danger")}</Button>
+          <Button onClick={add}>{write("dashboard.add_danger")}</Button>
         </div>
       )}
-      <MapView points={shown} onChoose={showDetails} onPlace={isEditing ? pins.moveActive : undefined} />
-      {isEditing && <DangerEditor danger={work.danger} types={types} pins={pins} onClose={close} />}
+      <MapView
+        points={shown}
+        onChoose={work?.kind === "merge" ? toggle : isEditing ? undefined : showDetails}
+        onPlace={work?.kind === "edit" || work?.kind === "split" ? pins.moveActive : undefined}
+      />
+      {work?.kind === "edit" && (
+        <DangerEditor danger={work.danger} types={types} pins={pins} onClose={close} />
+      )}
       {!isEditing && (
         <Paged query={dangers}>
           {(rows) => (
@@ -182,8 +213,20 @@ function HoleMap({ types }: { types: DangerType[] }) {
           )}
         </Paged>
       )}
+      {work?.kind === "merge" && (
+        <MergePanel
+          danger={work.danger}
+          types={types}
+          points={points.data ?? []}
+          chosen={work.others}
+          onToggle={toggle}
+          onClose={close}
+        />
+      )}
+      {work?.kind === "split" && <SplitPanel danger={work.danger} pins={pins} onClose={close} />}
+      {work?.kind === "history" && <DangerHistory danger={work.danger} types={types} onClose={close} />}
       {work?.kind === "details" && (
-        <DangerDialog id={work.id} types={types} onChange={edit} onClose={close} />
+        <DangerDialog id={work.id} types={types} onWork={start} onShow={showDetails} onClose={close} />
       )}
     </>
   );

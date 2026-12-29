@@ -21,7 +21,7 @@ public sealed record Error
 
     public ErrorKind Kind { get; }
 
-    public string? Field { get; }
+    public string? Field { get; init; }
 
     public IReadOnlyDictionary<string, object> Details { get; }
 

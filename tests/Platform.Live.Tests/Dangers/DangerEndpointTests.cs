@@ -202,8 +202,8 @@ public sealed class DangerEndpointTests(LiveApp app) : IClassFixture<LiveApp>
         var shallow = await team.AddAsync(DangerSamples.Hole(depth: 1));
         var block = await team.AddAsync(DangerSamples.Other("road_block"));
 
-        (await ReadPointsAsync("")).Select(point => (point.Id, point.Warns))
-            .ShouldBe([(block.Id, true), (shallow.Id, false), (hole.Id, true)]);
+        (await ReadPointsAsync("")).Select(point => (point.Id, point.Warns, point.Version))
+            .ShouldBe([(block.Id, true, 1), (shallow.Id, false, 1), (hole.Id, true, 1)]);
         (await ReadPointsAsync("?type=pothole")).Length.ShouldBe(2);
         own.Clock.Move(TimeSpan.FromHours(2));
         (await ReadPointsAsync("?ended=true")).ShouldHaveSingleItem().Id.ShouldBe(block.Id);

@@ -60,7 +60,8 @@ public sealed class SplitDangerHandler(
 
             if (!type.Succeeded)
             {
-                return Result.Failure<IReadOnlyList<DangerView>>(type.Errors);
+                return Result.Failure<IReadOnlyList<DangerView>>(
+                    [.. type.Errors.Select(error => error with { Field = $"parts[{parts.Count}].{error.Field}" })]);
             }
 
             parts.Add((details, type.Value));

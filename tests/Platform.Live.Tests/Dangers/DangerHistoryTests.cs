@@ -121,6 +121,11 @@ public sealed class DangerHistoryTests(LiveApp app) : IClassFixture<LiveApp>
         (await (await team.SplitAsync(hole, DangerSamples.Hole())).ReadCodesAsync()).ShouldBe([DangerErrorCodes.PartsNeeded]);
         (await (await team.SplitAsync(hole, DangerSamples.Hole(), DangerSamples.Hole(0, 0))).ReadCodesAsync())
             .ShouldBe([DangerErrorCodes.OutsideArea]);
+        (await (await team.SplitAsync(hole, DangerSamples.Hole(), DangerSamples.Hole(depth: 9999))).ReadFieldsAsync())
+            .ShouldBe(["parts[1].depthCm"]);
+        (await (await team.SplitAsync(
+            hole, DangerSamples.Hole(), DangerSamples.Hole() with { Place = new PlaceInput(null, 90.4) })).ReadFieldsAsync())
+            .ShouldBe(["parts[1].place.latitude"]);
 
         var parts = await (await team.SplitAsync(hole, DangerSamples.Hole(), DangerSamples.Hole(23.7803)))
             .ReadAsync<DangerView[]>();

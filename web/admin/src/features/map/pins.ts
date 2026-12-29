@@ -36,7 +36,15 @@ export function usePins() {
     change,
     start: (first: Pin[]) => {
       setPins(first);
-      setActive(0);
+      setActive(Math.max(first.length - 1, 0));
+    },
+    add: (pin: Pin) => {
+      setPins([...pins, pin]);
+      setActive(pins.length);
+    },
+    remove: (index: number) => {
+      setPins(pins.filter((_, at) => at !== index));
+      setActive(active > index || active === pins.length - 1 ? active - 1 : active);
     },
     moveActive: ({ latitude, longitude }: MapPlace) =>
       change(active, { latitude: latitude.toFixed(decimals), longitude: longitude.toFixed(decimals) }),

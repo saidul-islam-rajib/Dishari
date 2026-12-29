@@ -496,3 +496,9 @@ code {
   margin: 0;
   overflow-wrap: anywhere;
 }
+
+.plain {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

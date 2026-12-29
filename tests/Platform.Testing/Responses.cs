@@ -21,10 +21,15 @@ public static class Responses
             : throw new InvalidOperationException(await response.Content.ReadAsStringAsync());
     }
 
-    public static async Task<string[]> ReadCodesAsync(this HttpResponseMessage response)
+    public static async Task<string[]> ReadCodesAsync(this HttpResponseMessage response) =>
+        [.. (await response.ReadErrorsAsync()).Errors.Select(error => error.Code)];
+
+    public static async Task<string?[]> ReadFieldsAsync(this HttpResponseMessage response) =>
+        [.. (await response.ReadErrorsAsync()).Errors.Select(error => error.Field)];
+
+    private static async Task<ErrorResponse> ReadErrorsAsync(this HttpResponseMessage response)
     {
         ArgumentNullException.ThrowIfNull(response);
-        var body = await response.Content.ReadFromJsonAsync<ErrorResponse>(Format);
-        return [.. body!.Errors.Select(error => error.Code)];
+        return (await response.Content.ReadFromJsonAsync<ErrorResponse>(Format))!;
     }
 }

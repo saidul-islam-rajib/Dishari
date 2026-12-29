@@ -56,11 +56,12 @@ export const danger = (
   ...more,
 });
 
-export const pointOf = ({ id, details, warns }: Danger): DangerPoint => ({
+export const pointOf = ({ id, details, warns, version }: Danger): DangerPoint => ({
   id,
   type: details.type,
   ...details.place,
   warns,
+  version,
 });
 
 export function startWithDangers(dangers: Danger[], permissions = ["dangers.view"]) {
