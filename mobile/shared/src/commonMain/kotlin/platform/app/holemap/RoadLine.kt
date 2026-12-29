@@ -22,6 +22,7 @@ data class RoadSpot(
     val metresAlong: Double,
     val metresAside: Double,
     val direction: Double,
+    val metresRight: Double = 0.0,
 )
 
 class RoadLine(
@@ -37,7 +38,9 @@ class RoadLine(
 
         fun nearest(point: Flat): RoadSpot {
             val share = (((point - start) dot way) / (length * length)).coerceIn(0.0, 1.0)
-            return RoadSpot(startsAt + share * length, (point - (start + way * share)).length, direction)
+            val aside = point - (start + way * share)
+            val metresRight = (aside dot Flat(way.north, -way.east)) / length
+            return RoadSpot(startsAt + share * length, aside.length, direction, metresRight)
         }
     }
 

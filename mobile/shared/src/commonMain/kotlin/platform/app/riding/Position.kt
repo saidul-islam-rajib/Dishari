@@ -32,4 +32,5 @@ data class Position(
     val uncertaintyMetres: Double,
     val isSteady: Boolean,
     val at: Duration,
+    val accuracyMetres: Double = uncertaintyMetres,
 )

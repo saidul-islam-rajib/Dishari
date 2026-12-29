@@ -30,7 +30,16 @@ class RoadMatcherTest : ScreenTest() {
         road: Road = Road.Main,
         height: RoadHeight = RoadHeight.Ground,
         needsMatch: Boolean = false,
-    ) = Danger("h", "pothole", place.latitude, place.longitude, direction, road, height, needsMatch)
+    ) = Danger(
+        "h",
+        "pothole",
+        place.latitude,
+        place.longitude,
+        direction,
+        road = road,
+        height = height,
+        needsRoadMatch = needsMatch,
+    )
 
     private fun line(
         vararg points: Place,

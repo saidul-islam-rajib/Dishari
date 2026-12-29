@@ -246,9 +246,9 @@ class InventedCity(
             place.latitude,
             place.longitude,
             toDirection(direction + turned).toInt(),
-            kind,
-            height,
-            needsMatch,
+            road = kind,
+            height = height,
+            needsRoadMatch = needsMatch,
         )
     }
 

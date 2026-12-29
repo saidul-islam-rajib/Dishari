@@ -95,6 +95,7 @@ private class Track(
     private var way: Flat,
     private var doubt: Doubt,
     private var direction: Double?,
+    private var accuracyMetres: Double,
     var at: Duration,
 ) {
     var believedAt: Duration = at
@@ -130,6 +131,7 @@ private class Track(
         refused = 0
         believed += 1
         believedAt = at
+        accuracyMetres = fix.accuracyMetres
         if (way.length >= rules.stillSpeed) direction = way.direction
         return true
     }
@@ -158,6 +160,7 @@ private class Track(
                     uncertainty <= rules.widestMetres &&
                     now - believedAt <= rules.lostAfter,
             at = now,
+            accuracyMetres = accuracyMetres,
         )
     }
 
@@ -195,6 +198,7 @@ private class Track(
                 way = way ?: Flat.Zero,
                 doubt = Doubt(fix.placeNoise, 0.0, speedDoubt),
                 direction = way?.takeIf { it.length >= rules.stillSpeed }?.direction,
+                accuracyMetres = fix.accuracyMetres,
                 at = fix.at,
             )
         }

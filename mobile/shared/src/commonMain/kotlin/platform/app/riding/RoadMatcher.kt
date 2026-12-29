@@ -44,12 +44,14 @@ data class RoadRules(
 data class Ahead(
     val danger: Danger,
     val metres: Double,
+    val lineId: String? = null,
 )
 
 data class RoadMatch(
     val line: RoadLine,
     val metresAlong: Double,
     val isAgainst: Boolean,
+    val metresRight: Double = 0.0,
 )
 
 class RoadMatcher(
@@ -91,39 +93,38 @@ class RoadMatcher(
                 plane
                     .toFlat(danger.place)
                     .takeIf { it.length <= rules.aheadMetres }
-                    ?.let { metresTo(danger, it, direction) }
-                    ?.let { Ahead(danger, it) }
+                    ?.let { findDanger(danger, it, direction) }
             }.filter { it.metres in 0.0..rules.aheadMetres }
             .sortedBy { it.metres }
     }
 
-    private fun metresTo(
+    private fun findDanger(
         danger: Danger,
         way: Flat,
         direction: Double,
-    ): Double? {
+    ): Ahead? {
         val road = match
-        val alongRoad = road?.let { metresAlong(it, danger) }
+        val alongRoad = road?.let { findAlong(it, danger) }
 
         return when {
             alongRoad != null -> alongRoad
             danger.needsLine -> null
             road != null && !road.line.isSameKind(danger) -> null
-            else -> metresStraight(danger, way, direction)
+            else -> metresStraight(danger, way, direction)?.let { Ahead(danger, it) }
         }
     }
 
-    private fun metresAlong(
+    private fun findAlong(
         road: RoadMatch,
         danger: Danger,
-    ): Double? {
+    ): Ahead? {
         if (!road.line.isSameKind(danger)) return null
         val passed = mutableSetOf<String>()
         var part: RoadMatch? = road
         var metresBefore = 0.0
 
         while (part != null && metresBefore <= rules.aheadMetres && passed.add(part.line.shape.id)) {
-            metresOn(part, danger)?.let { return metresBefore + it }
+            metresOn(part, danger)?.let { return Ahead(danger, metresBefore + it, part.line.shape.id) }
             metresBefore += part.metresLeft
             part = findNext(part)
         }
@@ -191,7 +192,7 @@ class RoadMatcher(
 
         refused += (all - chosen).filter { it.count >= KNOWN_AFTER }.map { it.line.shape.id }
         refused.retainAll(all.map { it.line.shape.id }.toSet())
-        return RoadMatch(chosen.line, chosen.last.metresAlong, chosen.isAgainst)
+        return RoadMatch(chosen.line, chosen.last.metresAlong, chosen.isAgainst, chosen.last.metresRight)
     }
 
     private fun Measured.isNearerThanAll(others: List<Measured>) =
