@@ -61,6 +61,49 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.DangerTypes.DangerType", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int?>("EndsAfterMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("ends_after_minutes");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<bool>("On")
+                        .HasColumnType("boolean")
+                        .HasColumnName("on");
+
+                    b.Property<int?>("RecheckAfterHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("recheck_after_hours");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_danger_types");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("ix_danger_types_key");
+
+                    b.ToTable("danger_types");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")

@@ -1,10 +1,13 @@
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
 using Platform.Application;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;
+using Platform.Live.Application.DangerTypes;
 using Platform.Live.Contracts;
+using Platform.Live.Infrastructure.DangerTypes;
 using Platform.Live.Infrastructure.Persistence;
 using Platform.Messaging;
 using Platform.Persistence;
@@ -28,6 +31,8 @@ public static class LiveInfrastructure
         builder.AddMessaging<LiveContext>(
             [typeof(LiveContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(LiveInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.Services.AddSingleton<IDangerTypeCatalog>(new DangerTypeFile());
+        builder.Services.AddScoped<IDangerTypeStore, DangerTypeStore>();
         builder.AddSettings<LiveContext>(typeof(LiveInfrastructure).Assembly);
         builder.AddAccess<LiveContext>(PermissionNames.ReadFrom(typeof(Permissions)));
         return builder;

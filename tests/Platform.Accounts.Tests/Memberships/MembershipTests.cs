@@ -7,6 +7,7 @@ using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Domain.Memberships;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Memberships;
 

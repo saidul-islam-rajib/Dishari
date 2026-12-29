@@ -1,4 +1,4 @@
-namespace Platform.Accounts.Tests.Running;
+namespace Platform.Testing;
 
 public sealed class MovableClock : TimeProvider
 {

@@ -5,6 +5,10 @@
     <PackageReference Include="Testcontainers.Redis" />
   </ItemGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
+  </ItemGroup>
+  <ItemGroup>
     <EmbeddedResource Include="$(RepositoryRoot)config/images.json" LogicalName="images.json" />
   </ItemGroup>
 </Project>

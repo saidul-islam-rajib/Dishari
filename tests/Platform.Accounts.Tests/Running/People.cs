@@ -9,6 +9,7 @@ using Platform.Accounts.Domain.Staff;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Tests.Staff;
 using Platform.Application;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Running;
 

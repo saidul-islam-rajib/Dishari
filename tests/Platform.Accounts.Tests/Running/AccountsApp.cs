@@ -11,21 +11,19 @@ using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Application;
 using Platform.ServiceDefaults.Http;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Running;
 
 public sealed class AccountsApp(Containers containers) : WebApplicationFactory<Program>, IAsyncLifetime
 {
-    public static JsonSerializerOptions Format { get; } = new(JsonSerializerDefaults.Web)
-    {
-        Converters = { new JsonStringEnumConverter() },
-    };
+    public static JsonSerializerOptions Format => Responses.Format;
 
     public string Database { get; init; } = containers.NewDatabase();
 
     public string Kafka { get; init; } = containers.Kafka;
 
-    public ConcurrentDictionary<Guid, string[]> Allowed { get; } = new();
+    public PretendSignIn SignedIn { get; } = new();
 
     public Action<IServiceCollection> Customise { get; init; } = _ => { };
 
@@ -35,10 +33,8 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
 
     public HttpClient SignIn(out Guid account, params string[] permissions)
     {
-        account = Guid.CreateVersion7();
-        Allowed[account] = permissions;
         var client = CreateClient();
-        client.DefaultRequestHeaders.Add(HeaderUser.Header, account.ToString());
+        account = SignedIn.Add(client, permissions);
         return client;
     }
 
@@ -75,32 +71,8 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
-            services.AddScoped<IPermissionChecker>(scope =>
-                new ListedPermissions(Allowed, scope.GetRequiredService<RoleAccess>()));
-            services.AddScoped<ICurrentUser, HeaderUser>();
+            SignedIn.Register(services);
             Customise(services);
         });
-    }
-
-    private sealed class ListedPermissions(ConcurrentDictionary<Guid, string[]> allowed, RoleAccess roles) : IPermissionChecker
-    {
-        public Task<bool> IsAllowedAsync(Guid accountId, string permission, CancellationToken cancellationToken) =>
-            allowed.TryGetValue(accountId, out var permissions)
-                ? Task.FromResult(permissions.Contains(permission))
-                : roles.IsAllowedAsync(accountId, permission, cancellationToken);
-    }
-
-    private sealed class HeaderUser(IHttpContextAccessor accessor) : ICurrentUser
-    {
-        public const string Header = "X-Test-Account";
-
-        private readonly RequestUser _signedIn = new(accessor);
-
-        public Guid? AccountId =>
-            Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : _signedIn.AccountId;
-
-        public Guid? SessionId => _signedIn.SessionId;
-
-        public bool HasTwoSteps => accessor.HttpContext?.Request.Headers.ContainsKey(Header) == true || _signedIn.HasTwoSteps;
     }
 }

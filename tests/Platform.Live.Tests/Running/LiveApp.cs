@@ -1,7 +1,9 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.Testing;
 
 namespace Platform.Live.Tests.Running;
 
@@ -10,6 +12,17 @@ public sealed class LiveApp(Containers containers) : WebApplicationFactory<Progr
     public string Database { get; init; } = containers.NewDatabase();
 
     public string Kafka { get; init; } = containers.Kafka;
+
+    public PretendSignIn SignedIn { get; } = new();
+
+    public MovableClock Clock { get; } = new();
+
+    public HttpClient SignIn(params string[] permissions)
+    {
+        var client = CreateClient();
+        SignedIn.Add(client, permissions);
+        return client;
+    }
 
     public async Task<T> UseAsync<T>(Func<IServiceProvider, Task<T>> work)
     {
@@ -25,5 +38,10 @@ public sealed class LiveApp(Containers containers) : WebApplicationFactory<Progr
         builder.UseSetting("Messaging:SingleCopy", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddSingleton<TimeProvider>(Clock);
+            SignedIn.Register(services);
+        });
     }
 }

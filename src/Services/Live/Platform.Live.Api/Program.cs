@@ -1,3 +1,4 @@
+using Platform.Live.Api.DangerTypes;
 using Platform.Live.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.SignIn;
@@ -10,5 +11,6 @@ builder.AddLive();
 var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
+app.MapDangerTypes();
 
 await app.RunAsync();

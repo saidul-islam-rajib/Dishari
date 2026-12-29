@@ -6,6 +6,7 @@ using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Domain.Settings;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Settings;
 

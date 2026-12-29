@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text.Json.Serialization;
 using Microsoft.IdentityModel.JsonWebTokens;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Running;
 

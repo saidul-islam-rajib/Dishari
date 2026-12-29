@@ -11,6 +11,7 @@ using Platform.Accounts.Infrastructure.Cleaning;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Sessions;
 

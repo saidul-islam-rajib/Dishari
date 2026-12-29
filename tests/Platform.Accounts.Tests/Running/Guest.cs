@@ -8,6 +8,7 @@ using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Tests.Phones;
 using Platform.Application;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Running;
 

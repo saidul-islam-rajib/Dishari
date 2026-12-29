@@ -10,6 +10,7 @@ using Platform.Accounts.Domain.Settings;
 using Platform.Accounts.Tests.Running;
 using Platform.Accounts.Tests.Settings;
 using Platform.Application;
+using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Audit;
 

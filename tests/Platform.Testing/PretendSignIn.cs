@@ -1,0 +1,54 @@
+using System.Collections.Concurrent;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
+using Platform.Application;
+using Platform.ServiceDefaults.Http;
+
+namespace Platform.Testing;
+
+public sealed class PretendSignIn
+{
+    private const string Header = "X-Test-Account";
+
+    private readonly ConcurrentDictionary<Guid, string[]> _allowed = new();
+
+    public Guid Add(HttpClient client, params string[] permissions)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        var account = Guid.CreateVersion7();
+        _allowed[account] = permissions;
+        client.DefaultRequestHeaders.Add(Header, account.ToString());
+        return account;
+    }
+
+    public void Register(IServiceCollection services)
+    {
+        var real = services.Last(service => service.ServiceType == typeof(IPermissionChecker));
+        services.AddScoped<IPermissionChecker>(scope => new ListedPermissions(_allowed, Create(real, scope)));
+        services.AddScoped<ICurrentUser, HeaderUser>();
+    }
+
+    private static IPermissionChecker Create(ServiceDescriptor real, IServiceProvider scope) => (IPermissionChecker)(
+        real.ImplementationFactory?.Invoke(scope)
+        ?? ActivatorUtilities.CreateInstance(scope, real.ImplementationType!));
+
+    private sealed class ListedPermissions(ConcurrentDictionary<Guid, string[]> allowed, IPermissionChecker real) : IPermissionChecker
+    {
+        public Task<bool> IsAllowedAsync(Guid accountId, string permission, CancellationToken cancellationToken) =>
+            allowed.TryGetValue(accountId, out var permissions)
+                ? Task.FromResult(permissions.Contains(permission))
+                : real.IsAllowedAsync(accountId, permission, cancellationToken);
+    }
+
+    private sealed class HeaderUser(IHttpContextAccessor accessor) : ICurrentUser
+    {
+        private readonly RequestUser _signedIn = new(accessor);
+
+        public Guid? AccountId =>
+            Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : _signedIn.AccountId;
+
+        public Guid? SessionId => _signedIn.SessionId;
+
+        public bool HasTwoSteps => accessor.HttpContext?.Request.Headers.ContainsKey(Header) == true || _signedIn.HasTwoSteps;
+    }
+}
