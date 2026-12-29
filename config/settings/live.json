@@ -236,5 +236,145 @@
         "help": "It must be further than the longest warning distance."
       }
     }
+  },
+  {
+    "key": "warning.slower_kmh",
+    "kind": "Number",
+    "default": "40",
+    "minimum": 10,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Slower speed, in km/h",
+        "help": "The first of two speeds with their own warning distance. Between the two speeds the distance grows evenly."
+      }
+    }
+  },
+  {
+    "key": "warning.slower_metres",
+    "kind": "Number",
+    "default": "100",
+    "minimum": 50,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warning distance at the slower speed, in metres",
+        "help": "It is also used below this speed."
+      }
+    }
+  },
+  {
+    "key": "warning.faster_kmh",
+    "kind": "Number",
+    "default": "50",
+    "minimum": 20,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Faster speed, in km/h",
+        "help": "The second of two speeds with their own warning distance."
+      }
+    }
+  },
+  {
+    "key": "warning.faster_metres",
+    "kind": "Number",
+    "default": "150",
+    "minimum": 50,
+    "maximum": 400,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warning distance at the faster speed, in metres",
+        "help": "Above this speed the app warns earlier by itself when the rider needs more room to slow down gently."
+      }
+    }
+  },
+  {
+    "key": "warning.poor_sight_metres",
+    "kind": "Number",
+    "default": "200",
+    "minimum": 100,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warning distance when it is hard to see, in metres",
+        "help": "Used at night and while rain, fog, dust or a power cut is switched on."
+      }
+    }
+  },
+  {
+    "key": "warning.wanted_kmh",
+    "kind": "Number",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed to reach before the danger, in km/h",
+        "help": "The app warns early enough to come down to this speed gently."
+      }
+    }
+  },
+  {
+    "key": "warning.react_seconds",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Time to hear the warning and react, in seconds",
+        "help": "A longer time warns earlier."
+      }
+    }
+  },
+  {
+    "key": "warning.slowing",
+    "kind": "Number",
+    "default": "1.5",
+    "minimum": 0.5,
+    "maximum": 3,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Gentle slowing, in metres per second, every second",
+        "help": "A smaller value is gentler and warns earlier. Hard braking on a motorcycle starts at about 4."
+      }
+    }
+  },
+  {
+    "key": "warning.night_sun_degrees",
+    "kind": "Number",
+    "default": "0",
+    "minimum": -12,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Height of the sun at which night starts, in degrees",
+        "help": "0 is about sunset. A higher value starts night earlier in the evening."
+      }
+    }
+  },
+  {
+    "key": "warning.check_seconds",
+    "kind": "Number",
+    "default": "0.25",
+    "minimum": 0.1,
+    "maximum": 2,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two checks during a ride",
+        "help": "A shorter time is more exact and uses more battery."
+      }
+    }
   }
 ]
