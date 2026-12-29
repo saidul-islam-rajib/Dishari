@@ -9,6 +9,7 @@ namespace Platform.Live.Application.Dangers;
 public sealed record ListDangers(
     string? Type,
     DangerState? State,
+    bool? Ended,
     double? South,
     double? West,
     double? North,
@@ -35,7 +36,7 @@ public sealed class ListDangersValidator : AbstractValidator<ListDangers>
     }
 }
 
-public sealed class ListDangersHandler(IDangerStore dangers, DangerViewers viewers)
+public sealed class ListDangersHandler(IDangerStore dangers, DangerViewers viewers, TimeProvider clock)
     : IRequestHandler<ListDangers, Page<DangerView>>
 {
     public async Task<Result<Page<DangerView>>> HandleAsync(ListDangers request, CancellationToken cancellationToken)
@@ -43,7 +44,7 @@ public sealed class ListDangersHandler(IDangerStore dangers, DangerViewers viewe
         ArgumentNullException.ThrowIfNull(request);
         var size = request.Size ?? PageSize.Default;
         var found = await dangers.ListAsync(
-            new DangerFilter(request.Type, request.State ?? DangerState.Active, request.Box),
+            new DangerFilter(request.Type, request.State ?? DangerState.Active, request.Ended == true, clock.GetUtcNow(), request.Box),
             request.After,
             size + 1,
             cancellationToken);

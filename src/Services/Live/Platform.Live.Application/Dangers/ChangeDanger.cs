@@ -34,7 +34,7 @@ public sealed class ChangeDangerHandler(DangerWork work, DangerViewers viewers) 
         }
 
         var details = request.Danger!.ToDetails();
-        var type = await work.CheckAsync(details, cancellationToken);
+        var type = await work.CheckChangeAsync(found.Value, details, cancellationToken);
 
         if (!type.Succeeded)
         {

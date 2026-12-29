@@ -39,6 +39,18 @@ internal static class DangerSamples
     public static Task<HttpResponseMessage> ChangeAsync(this HttpClient team, DangerView danger, DangerInput input) =>
         team.PutAsJsonAsync(Path, new ChangeDanger(danger.Id, input, danger.Version, "Test"), Responses.Format, Token);
 
+    public static Task<HttpResponseMessage> RepairAsync(this HttpClient team, DangerView danger) =>
+        team.PostAsJsonAsync($"{Path}/repair", new RepairDanger(danger.Id, danger.Version, "Test"), Token);
+
+    public static Task<HttpResponseMessage> FillAsync(this HttpClient team, DangerView danger, bool filled = true) =>
+        team.PostAsJsonAsync($"{Path}/fill", new FillDanger(danger.Id, danger.Version, filled, "Test"), Token);
+
+    public static Task<HttpResponseMessage> ConfirmAsync(this HttpClient team, DangerView danger) =>
+        team.PostAsJsonAsync($"{Path}/confirm", new ConfirmDanger(danger.Id, danger.Version, "Test"), Token);
+
+    public static async Task<Guid[]> ReadRechecksAsync(this HttpClient team) =>
+        [.. (await (await team.GetAsync($"{Path}/rechecks", Token)).ReadAsync<Page<DangerView>>()).Items.Select(danger => danger.Id)];
+
     public static Task<HttpResponseMessage> UndoAsync(this HttpClient team, DangerView danger) =>
         team.PostAsJsonAsync($"{Path}/undo", new UndoDangerChange(danger.Id, danger.Version, "Test"), Token);
 

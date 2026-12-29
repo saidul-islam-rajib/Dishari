@@ -21,6 +21,13 @@ internal sealed class DangerStore(LiveContext context) : IDangerStore
     {
         var found = context.Dangers.AsNoTracking().Where(danger => danger.State == filter.State);
 
+        if (filter.State == DangerState.Active)
+        {
+            found = filter.Ended
+                ? found.Where(danger => danger.EndsAt <= filter.Now)
+                : found.Where(danger => danger.EndsAt == null || danger.EndsAt > filter.Now);
+        }
+
         if (filter.Type is { } type)
         {
             found = found.Where(danger => danger.Type == type);
@@ -41,6 +48,19 @@ internal sealed class DangerStore(LiveContext context) : IDangerStore
 
         return await found.OrderByDescending(danger => danger.Order).Take(size).ToListAsync(cancellationToken);
     }
+
+    public async Task<IReadOnlyList<Danger>> ListUnconfirmedAsync(
+        UnconfirmedFilter filter,
+        int size,
+        CancellationToken cancellationToken) =>
+        await context.Dangers.AsNoTracking()
+            .Where(danger => danger.State == DangerState.Active
+                && (danger.EndsAt == null || danger.EndsAt > filter.Now)
+                && danger.ConfirmedAt <= filter.Until
+                && (filter.Type == null ? danger.Filled : danger.Type == filter.Type))
+            .OrderBy(danger => danger.ConfirmedAt)
+            .Take(size)
+            .ToListAsync(cancellationToken);
 
     public Task<DangerChange?> FindChangeAsync(DangerId id, int version, CancellationToken cancellationToken) =>
         context.DangerChanges.AsNoTracking()
@@ -75,6 +95,7 @@ internal sealed class DangerMapping : IEntityTypeConfiguration<Danger>
         builder.Property(danger => danger.State).HasConversion<string>();
         builder.Property(danger => danger.Order).UseIdentityAlwaysColumn();
         builder.HasIndex(danger => new { danger.State, danger.Order });
+        builder.HasIndex(danger => new { danger.Type, danger.ConfirmedAt });
         builder.HasIndex(danger => new { danger.Latitude, danger.Longitude });
     }
 }

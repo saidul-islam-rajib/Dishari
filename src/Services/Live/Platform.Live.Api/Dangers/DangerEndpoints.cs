@@ -15,6 +15,10 @@ internal static class DangerEndpoints
         endpoints.MapCommand<AddDanger, DangerView>(HttpMethod.Post, Path);
         endpoints.MapCommand<ChangeDanger, DangerView>(HttpMethod.Put, Path);
         endpoints.MapQuery<ReadDangerHistory, Page<DangerChangeView>>($"{Path}/{{id:guid}}/history");
+        endpoints.MapQuery<ListRechecks, Page<DangerView>>($"{Path}/rechecks");
+        endpoints.MapCommand<RepairDanger, DangerView>(HttpMethod.Post, $"{Path}/repair");
+        endpoints.MapCommand<FillDanger, DangerView>(HttpMethod.Post, $"{Path}/fill");
+        endpoints.MapCommand<ConfirmDanger, DangerView>(HttpMethod.Post, $"{Path}/confirm");
         endpoints.MapCommand<UndoDangerChange, DangerView>(HttpMethod.Post, $"{Path}/undo");
         endpoints.MapCommand<MergeDangers, DangerView>(HttpMethod.Post, $"{Path}/merge");
         endpoints.MapCommand<SplitDanger, IReadOnlyList<DangerView>>(HttpMethod.Post, $"{Path}/split");

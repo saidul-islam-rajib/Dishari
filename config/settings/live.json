@@ -12,5 +12,19 @@
         "help": "A hole this deep or deeper warns riders. A hole with a sharp edge always does."
       }
     }
+  },
+  {
+    "key": "dangers.filling_recheck_hours",
+    "kind": "WholeNumber",
+    "default": "48",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours before a filled hole is checked again",
+        "help": "Rain can wash a temporary filling out, so the team is asked again after this time. The hole warns until it is repaired."
+      }
+    }
   }
 ]

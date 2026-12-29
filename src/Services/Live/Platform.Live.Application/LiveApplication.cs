@@ -12,5 +12,6 @@ public static class LiveApplication
             .AddUseCases(typeof(LiveApplication).Assembly)
             .AddScoped<DangerTypeReader>()
             .AddScoped<DangerWork>()
+            .AddScoped<DangerLife>()
             .AddScoped<DangerViewers>();
 }

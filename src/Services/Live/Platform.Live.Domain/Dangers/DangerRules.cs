@@ -41,6 +41,15 @@ public sealed class DangerRules(HoleMapLimits limits)
         return errors.Length > 0 ? Result.Failure<Unit>(errors) : Unit.Value;
     }
 
+    public static Result<Unit> CheckTypeChange(DangerTypeDefinition before, DangerDetails after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        return before.ClosedByVisit && after.Type != before.Key
+            ? new Error(DangerErrorCodes.VisitNeeded, ErrorKind.Conflict, "type")
+            : Unit.Value;
+    }
+
     public Result<Unit> CheckMerge(Danger kept, IReadOnlyList<Danger> others)
     {
         ArgumentNullException.ThrowIfNull(kept);

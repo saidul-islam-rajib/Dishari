@@ -15,27 +15,36 @@ public sealed record DangerView(
     DateTimeOffset ConfirmedAt,
     DateTimeOffset? EndsAt,
     bool Ended,
+    bool Filled,
+    DateTimeOffset? RecheckAt,
     Guid? MergedInto,
     DateTimeOffset AddedAt,
     Guid AddedBy,
     DateTimeOffset ChangedAt,
     int Version);
 
-public sealed class DangerViewer(IReadOnlyDictionary<string, DangerType> types, int seriousDepthCm, DateTimeOffset now)
+public sealed class DangerViewer(
+    IReadOnlyDictionary<string, DangerType> types,
+    int seriousDepthCm,
+    int fillingRecheckHours,
+    DateTimeOffset now)
 {
     public DangerView Show(Danger danger)
     {
         ArgumentNullException.ThrowIfNull(danger);
+        var type = types.GetValueOrDefault(danger.Type);
         return new DangerView(
             danger.Id.Value,
             danger.Facts.Details,
             danger.Facts.Details.LevelFor(seriousDepthCm),
-            types.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepthCm, now),
+            type is not null && danger.Warns(type, seriousDepthCm, now),
             danger.State,
             danger.Facts.Confirmation,
-            danger.Facts.ConfirmedAt,
-            danger.Facts.EndsAt,
+            danger.ConfirmedAt,
+            danger.EndsAt,
             danger.HasEnded(now),
+            danger.Filled,
+            type is null || danger.HasEnded(now) ? null : danger.RecheckAt(type, fillingRecheckHours),
             danger.Facts.MergedInto,
             danger.AddedAt,
             danger.AddedBy,
@@ -53,6 +62,7 @@ public sealed class DangerViewers(DangerTypeReader types, ISettings settings, Ti
         return new DangerViewer(
             known.ToDictionary(type => type.Definition.Key, type => type.State),
             values.WholeNumber(LiveSettings.SeriousDepthCm),
+            values.WholeNumber(LiveSettings.FillingRecheckHours),
             clock.GetUtcNow());
     }
 }

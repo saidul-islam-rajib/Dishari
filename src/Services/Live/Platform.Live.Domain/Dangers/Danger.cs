@@ -31,6 +31,10 @@ public enum DangerChangeKind
     Merged,
     Split,
     Undone,
+    Repaired,
+    Filled,
+    WashedOut,
+    Confirmed,
 }
 
 public sealed record DangerFacts
@@ -46,6 +50,8 @@ public sealed record DangerFacts
     public DateTimeOffset? EndsAt { get; init; }
 
     public Guid? MergedInto { get; init; }
+
+    public bool Filled { get; init; }
 }
 
 public sealed record DangerStamp(Guid Operation, DateTimeOffset At, Guid By, string? Reason);
@@ -80,6 +86,12 @@ public sealed class Danger : AggregateRoot<DangerId>
 
     public DangerState State { get; private set; }
 
+    public bool Filled { get; private set; }
+
+    public DateTimeOffset ConfirmedAt { get; private set; }
+
+    public DateTimeOffset? EndsAt { get; private set; }
+
     public long Order { get; private set; }
 
     public DateTimeOffset AddedAt { get; private set; }
@@ -108,18 +120,59 @@ public sealed class Danger : AggregateRoot<DangerId>
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(stamp);
 
+        return State == DangerState.Active && details == Facts.Details
+            ? new Error(DangerErrorCodes.Unchanged, ErrorKind.Conflict)
+            : ApplyWhileActive(FactsWith(details, type, stamp), DangerChangeKind.Changed, stamp);
+    }
+
+    public Result<Unit> Repair(DangerTypeDefinition definition, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+
+        return definition.ClosedByVisit
+            ? new Error(DangerErrorCodes.VisitNeeded, ErrorKind.Conflict)
+            : ApplyWhileActive(Facts with { State = DangerState.Repaired }, DangerChangeKind.Repaired, stamp);
+    }
+
+    public Result<Unit> Fill(bool filled, DangerTypeDefinition definition, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        ArgumentNullException.ThrowIfNull(stamp);
+
+        if (!definition.Sized)
+        {
+            return new Error(DangerErrorCodes.CantBeFilled, ErrorKind.Conflict);
+        }
+
+        return filled == Filled
+            ? new Error(DangerErrorCodes.Unchanged, ErrorKind.Conflict)
+            : ApplyWhileActive(
+                Facts with { Filled = filled, ConfirmedAt = stamp.At },
+                filled ? DangerChangeKind.Filled : DangerChangeKind.WashedOut,
+                stamp);
+    }
+
+    public Result<Unit> Confirm(DangerType type, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(stamp);
+        return ApplyWhileActive(
+            Facts with { ConfirmedAt = stamp.At, EndsAt = type.EndOf(stamp.At) }, DangerChangeKind.Confirmed, stamp);
+    }
+
+    public DateTimeOffset? RecheckAt(DangerType type, int fillingRecheckHours)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
         if (State != DangerState.Active)
         {
-            return new Error(DangerErrorCodes.Closed, ErrorKind.Conflict);
+            return null;
         }
 
-        if (details == Facts.Details)
-        {
-            return new Error(DangerErrorCodes.Unchanged, ErrorKind.Conflict);
-        }
-
-        Apply(FactsWith(details, type, stamp), DangerChangeKind.Changed, stamp);
-        return Unit.Value;
+        int? hours = Filled
+            ? Math.Min(fillingRecheckHours, type.RecheckAfterHours ?? fillingRecheckHours)
+            : type.RecheckAfterHours;
+        return hours is null ? null : ConfirmedAt.AddHours(hours.Value);
     }
 
     public Danger SplitOff(DangerId id, DangerDetails details, DangerType type, DangerStamp stamp)
@@ -137,14 +190,7 @@ public sealed class Danger : AggregateRoot<DangerId>
         ArgumentNullException.ThrowIfNull(details);
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(stamp);
-
-        if (State != DangerState.Active)
-        {
-            return new Error(DangerErrorCodes.Closed, ErrorKind.Conflict);
-        }
-
-        Apply(FactsWith(details, type, stamp), DangerChangeKind.Split, stamp);
-        return Unit.Value;
+        return ApplyWhileActive(FactsWith(details, type, stamp), DangerChangeKind.Split, stamp);
     }
 
     public Result<Unit> Absorb(IReadOnlyList<Danger> others, DangerStamp stamp)
@@ -176,7 +222,7 @@ public sealed class Danger : AggregateRoot<DangerId>
         Apply(before ?? Facts with { State = DangerState.Removed }, DangerChangeKind.Undone, stamp);
     }
 
-    public bool HasEnded(DateTimeOffset now) => Facts.EndsAt <= now;
+    public bool HasEnded(DateTimeOffset now) => EndsAt <= now;
 
     public bool Warns(DangerType type, int seriousDepthCm, DateTimeOffset now)
     {
@@ -193,6 +239,17 @@ public sealed class Danger : AggregateRoot<DangerId>
         EndsAt = details.Type == Type ? Facts.EndsAt : type.EndOf(stamp.At),
     };
 
+    private Result<Unit> ApplyWhileActive(DangerFacts facts, DangerChangeKind kind, DangerStamp stamp)
+    {
+        if (State != DangerState.Active)
+        {
+            return new Error(DangerErrorCodes.Closed, ErrorKind.Conflict);
+        }
+
+        Apply(facts, kind, stamp);
+        return Unit.Value;
+    }
+
     private void Apply(DangerFacts facts, DangerChangeKind kind, DangerStamp stamp)
     {
         Facts = facts;
@@ -200,6 +257,9 @@ public sealed class Danger : AggregateRoot<DangerId>
         Latitude = facts.Details.Place.Latitude;
         Longitude = facts.Details.Place.Longitude;
         State = facts.State;
+        Filled = facts.Filled;
+        ConfirmedAt = facts.ConfirmedAt;
+        EndsAt = facts.EndsAt;
         ChangedAt = stamp.At;
         Version++;
         Raise(new DangerChanged(Id, Version, kind, facts, stamp));

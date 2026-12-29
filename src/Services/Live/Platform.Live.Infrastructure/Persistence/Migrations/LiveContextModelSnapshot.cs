@@ -122,10 +122,22 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("changed_at");
 
+                    b.Property<DateTimeOffset>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("confirmed_at");
+
+                    b.Property<DateTimeOffset?>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
                     b.Property<string>("Facts")
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("facts");
+
+                    b.Property<bool>("Filled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("filled");
 
                     b.Property<double>("Latitude")
                         .HasColumnType("double precision")
@@ -170,6 +182,9 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("State", "Order")
                         .HasDatabaseName("ix_dangers_state_order");
+
+                    b.HasIndex("Type", "ConfirmedAt")
+                        .HasDatabaseName("ix_dangers_type_confirmed_at");
 
                     b.ToTable("dangers");
                 });

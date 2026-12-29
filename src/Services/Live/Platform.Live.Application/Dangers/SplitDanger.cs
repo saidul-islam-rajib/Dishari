@@ -54,7 +54,9 @@ public sealed class SplitDangerHandler(
 
         foreach (var details in request.Parts!.Select(part => part.ToDetails()))
         {
-            var type = await work.CheckAsync(details, cancellationToken);
+            var type = parts.Count == 0
+                ? await work.CheckChangeAsync(found.Value, details, cancellationToken)
+                : await work.CheckAsync(details, cancellationToken);
 
             if (!type.Succeeded)
             {

@@ -38,6 +38,24 @@ public sealed class DangerWork(
         return accepted.Succeeded ? type : Result.Failure<KnownDangerType>(accepted.Errors);
     }
 
+    public Task<Result<KnownDangerType>> TypeOfAsync(Danger danger, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(danger);
+        return types.FindAsync(danger.Type, cancellationToken);
+    }
+
+    public async Task<Result<KnownDangerType>> CheckChangeAsync(
+        Danger danger,
+        DangerDetails details,
+        CancellationToken cancellationToken)
+    {
+        var before = await TypeOfAsync(danger, cancellationToken);
+        var allowed = before.Succeeded ? DangerRules.CheckTypeChange(before.Value.Definition, details) : Unit.Value;
+        return allowed.Succeeded
+            ? await CheckAsync(details, cancellationToken)
+            : Result.Failure<KnownDangerType>(allowed.Errors);
+    }
+
     private static Error Unknown() => new(DangerErrorCodes.Unknown, ErrorKind.NotFound, "id");
 }
 
