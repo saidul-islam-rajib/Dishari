@@ -30,6 +30,8 @@ class SettingValues(
     fun number(key: String): Double = received[key]?.toDoubleOrNull() ?: builtIn.getValue(key).toDouble()
 
     fun wholeNumber(key: String): Int = received[key]?.toIntOrNull() ?: builtIn.getValue(key).toInt()
+
+    fun isOn(key: String): Boolean = received[key]?.toBooleanStrictOrNull() ?: builtIn.getValue(key).toBooleanStrict()
 }
 
 class RemoteSettings(

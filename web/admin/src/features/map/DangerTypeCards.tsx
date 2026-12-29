@@ -13,12 +13,12 @@ export function DangerTypeCards({ types }: { types: DangerType[] }) {
   const canChange = useIsAllowed("danger_types.change");
   const [chosen, setChosen] = useState<DangerType>();
   const textsOf = ({ type: { key, texts } }: DangerType) =>
-    texts[language] ?? texts.en ?? { name: key, warning: "" };
+    texts[language] ?? texts.en ?? { name: key, warning: "", several: null };
 
   return (
     <>
       {types.map((type) => {
-        const { name, warning } = textsOf(type);
+        const { name, warning, several } = textsOf(type);
         const { endsAfterMinutes: minutes, recheckAfterHours: hours } = type;
 
         return (
@@ -26,6 +26,7 @@ export function DangerTypeCards({ types }: { types: DangerType[] }) {
             <div>
               <h3>{name}</h3>
               <p>{warning}</p>
+              {several && <p>{several}</p>}
               <p className="help">
                 {[
                   minutes !== null && write("dashboard.ends_after", { minutes }),

@@ -30,6 +30,7 @@ data class Danger(
 data class DangerWords(
     val name: String,
     val warning: String,
+    val several: String? = null,
 )
 
 @Serializable

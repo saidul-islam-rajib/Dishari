@@ -73,7 +73,7 @@ export interface DangerType {
     canBeMuted: boolean;
     placed: boolean;
     sized: boolean;
-    texts: Record<string, { name: string; warning: string }>;
+    texts: Record<string, { name: string; warning: string; several?: string | null }>;
   };
   closedByVisit: boolean;
   endsAfterMinutes: number | null;

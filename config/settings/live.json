@@ -376,5 +376,143 @@
         "help": "A shorter time is more exact and uses more battery."
       }
     }
+  },
+  {
+    "key": "warning.times",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 1,
+    "maximum": 3,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warnings for one danger",
+        "help": "1 is recommended. With more, the later warnings are spread over the rest of the way to the danger."
+      }
+    }
+  },
+  {
+    "key": "warning.together_metres",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Dangers that count as one place, in metres",
+        "help": "Dangers of one kind this close together give one warning, such as: Several potholes ahead."
+      }
+    }
+  },
+  {
+    "key": "warning.close_metres",
+    "kind": "Number",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Dangers close enough to compare, in metres",
+        "help": "Of two dangers this close together, the more serious one is announced first."
+      }
+    }
+  },
+  {
+    "key": "warning.speech_seconds",
+    "kind": "Number",
+    "default": "2.5",
+    "minimum": 1,
+    "maximum": 6,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Time one spoken warning takes, in seconds",
+        "help": "The next warning waits until this one is over."
+      }
+    }
+  },
+  {
+    "key": "warning.beep_seconds",
+    "kind": "Number",
+    "default": "0.8",
+    "minimum": 0.3,
+    "maximum": 3,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Shortest time between two beeps, in seconds",
+        "help": "It keeps the beeps for separate dangers apart."
+      }
+    }
+  },
+  {
+    "key": "warning.speech_gap_seconds",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Shortest time between two dangers for speech, in seconds",
+        "help": "When the next danger follows sooner than this, the rider hears a short beep instead of another sentence."
+      }
+    }
+  },
+  {
+    "key": "warning.late_seconds",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 6,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Too late for speech, in seconds before the danger",
+        "help": "A sudden voice this close to a danger could startle the rider, so the app doesn't speak."
+      }
+    }
+  },
+  {
+    "key": "warning.late_metres",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 20,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Too late for speech, in metres before the danger",
+        "help": "The app doesn't speak when a danger first shows up nearer than this."
+      }
+    }
+  },
+  {
+    "key": "warning.late_vibration",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "One short vibration when it is too late for speech",
+        "help": "When this is off, the app stays silent."
+      }
+    }
+  },
+  {
+    "key": "warning.again_metres",
+    "kind": "Number",
+    "default": "50",
+    "minimum": 20,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Metres to ride away before a danger can warn again",
+        "help": "A rider who turns round and comes back is warned again. A rider who waits in a traffic jam is not."
+      }
+    }
   }
 ]

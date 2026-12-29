@@ -31,6 +31,13 @@ public sealed class DangerTypeRuleTests
     public void A_type_needs_a_name_and_a_warning(string name, string warning) =>
         CodeOf(Create(name, warning)).ShouldBe(DangerTypeErrorCodes.NoText);
 
+    [Theory]
+    [InlineData("Several potholes on the left", DangerTypeErrorCodes.RefusedWord)]
+    [InlineData(" ", DangerTypeErrorCodes.NoText)]
+    public void The_text_for_several_dangers_follows_the_same_rules(string several, string code) =>
+        CodeOf(Create() with { Texts = new Dictionary<string, DangerText> { ["en"] = new("Pothole", "Pothole ahead", several) } })
+            .ShouldBe(code);
+
     [Fact]
     public void A_type_needs_at_least_one_language_and_only_checked_ones()
     {
@@ -75,6 +82,8 @@ public sealed class DangerTypeRuleTests
         types["pothole"].CanBeMuted.ShouldBeFalse();
         types["open_manhole"].CanBeMuted.ShouldBeFalse();
         types["open_manhole"].ClosedByVisit.ShouldBeTrue();
+        types["pothole"].Texts["en"].Several.ShouldBe("Several potholes ahead, slow down");
+        types["road_block"].Texts["en"].Several.ShouldBeNull();
         types["speed_breaker"].CanBeMuted.ShouldBeTrue();
         types["construction"].RecheckAfterHours!.Default.ShouldBe(48);
         types["road_block"].EndsAfterMinutes!.Default.ShouldBe(60);

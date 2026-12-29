@@ -2,7 +2,10 @@ using Platform.Domain;
 
 namespace Platform.Live.Domain.DangerTypes;
 
-public sealed record DangerText(string Name, string Warning);
+public sealed record DangerText(string Name, string Warning, string? Several = null)
+{
+    internal IEnumerable<string> Spoken => Several is null ? [Warning] : [Warning, Several];
+}
 
 public sealed record DangerTypeDefinition
 {
@@ -41,12 +44,12 @@ public sealed record DangerTypeDefinition
         }
 
         if (Texts.Count == 0 || Texts.Values.Any(text =>
-            string.IsNullOrWhiteSpace(text.Name) || string.IsNullOrWhiteSpace(text.Warning)))
+            string.IsNullOrWhiteSpace(text.Name) || text.Spoken.Any(string.IsNullOrWhiteSpace)))
         {
             return new Error(DangerTypeErrorCodes.NoText, ErrorKind.Invalid, "texts");
         }
 
-        return Texts.Select(text => words.Check(text.Key, text.Value.Warning))
+        return Texts.SelectMany(text => text.Value.Spoken.Select(spoken => words.Check(text.Key, spoken)))
             .FirstOrDefault(checkedText => !checkedText.Succeeded) ?? Unit.Value;
     }
 }

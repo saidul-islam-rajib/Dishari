@@ -8,7 +8,8 @@
     "texts": {
       "en": {
         "name": "Pothole",
-        "warning": "Pothole ahead, slow down"
+        "warning": "Pothole ahead, slow down",
+        "several": "Several potholes ahead, slow down"
       }
     }
   },
@@ -102,7 +103,8 @@
     "texts": {
       "en": {
         "name": "Speed breaker",
-        "warning": "Speed breaker ahead, slow down"
+        "warning": "Speed breaker ahead, slow down",
+        "several": "Several speed breakers ahead, slow down"
       }
     }
   },
@@ -164,7 +166,8 @@
     "texts": {
       "en": {
         "name": "Missing manhole cover or open drain",
-        "warning": "Open manhole ahead, slow down"
+        "warning": "Open manhole ahead, slow down",
+        "several": "Several open manholes ahead, slow down"
       }
     }
   },
