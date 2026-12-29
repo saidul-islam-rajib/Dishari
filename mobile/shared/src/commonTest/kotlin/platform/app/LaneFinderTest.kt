@@ -25,7 +25,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-private val sampleLaneRules = LaneRules(isOn = true, sureShare = 0.95, lineErrorMetres = 3.0, warnsWhenUnsure = true)
+private val sampleLaneRules = LaneRules(true, 0.95, 0.5, 3.seconds, 3.0, true)
 
 class LaneFinderTest : ScreenTest() {
     private val start = Place(23.8, 90.4)
@@ -41,7 +41,10 @@ class LaneFinderTest : ScreenTest() {
         isAgainst: Boolean = false,
     ) = RoadMatch(line(lanes), 100.0, isAgainst, right)
 
-    private fun position(error: Double) = Position(start, 11.0, 0.0, 0.3, true, 0.seconds, error)
+    private fun position(
+        error: Double,
+        second: Int = 0,
+    ) = Position(start, 11.0, 0.0, 0.3, true, second.seconds, error)
 
     private fun ahead(
         lane: RoadLane?,
@@ -81,6 +84,30 @@ class LaneFinderTest : ScreenTest() {
         RoadLane.entries.forEach { lane -> assertFalse(isSilent(lane, right = 3.0, error = 5.0), "$lane") }
         assertFalse(isSilent(RoadLane.Middle, right = 1.6))
         assertFalse(isSilent(RoadLane.Right, right = 1.4))
+    }
+
+    @Test
+    fun a_sure_lane_is_kept_through_a_short_doubt_and_forgotten_after_a_change() {
+        val finder = LaneFinder(sampleLaneRules)
+        val lanes = RoadLanes(3, 3.0, 100)
+
+        fun sureLane(
+            right: Double,
+            error: Double = 0.5,
+            second: Int = 0,
+            lineId: String = "line",
+        ) = finder.find(RoadMatch(line(lanes, lineId), 100.0, false, right), position(error, second))?.sureLane
+
+        assertNull(sureLane(1.7))
+        assertEquals(2, sureLane(3.0))
+        assertEquals(2, sureLane(1.7))
+        assertNull(sureLane(1.7, lineId = "next"))
+        assertEquals(2, sureLane(3.0))
+        assertNull(sureLane(1.3))
+        assertEquals(1, sureLane(0.0))
+        assertEquals(1, sureLane(1.0, error = 6.0, second = 3))
+        assertNull(sureLane(1.0, error = 6.0, second = 4))
+        assertNull(sureLane(12.0))
     }
 
     @Test

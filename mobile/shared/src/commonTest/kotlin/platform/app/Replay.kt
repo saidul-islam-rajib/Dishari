@@ -58,6 +58,8 @@ class Sky(
     val errorMetres: Double = 5.0,
     val lostShare: Double = 0.02,
     val jumpShare: Double = 0.002,
+    val directionError: Double = 4.0,
+    val directionAccuracy: Double? = null,
 )
 
 class HeardWarning(
@@ -132,6 +134,7 @@ class Replay(
     private val rules: RideRules,
     private val seed: Int = 1,
     private val sky: (Double) -> Sky = { Sky() },
+    private val rightAt: (Double) -> Double = { 0.0 },
     private val speedAt: (Double) -> Double = { 40 / 3.6 },
 ) {
     fun run(
@@ -159,11 +162,18 @@ class Replay(
                 if (random.nextDouble() >= here.lostShare) {
                     ride.take(
                         Fix(
-                            place = road.placeAt(metres).moved(90.0, east + jump).moved(0.0, north),
+                            place =
+                                road
+                                    .placeAt(metres)
+                                    .moved(road.directionAt(metres) + 90, rightAt(metres))
+                                    .moved(90.0, east + jump)
+                                    .moved(0.0, north),
                             accuracyMetres = here.errorMetres,
                             at = at,
+                            speedAccuracy = here.directionAccuracy?.let { 0.4 },
                             speed = (speed + random.nextError(0.4)).coerceAtLeast(0.0),
-                            direction = toDirection(road.directionAt(metres) + random.nextError(4.0)),
+                            directionAccuracy = here.directionAccuracy,
+                            direction = toDirection(road.directionAt(metres) + random.nextError(here.directionError)),
                         ),
                     )
                 }

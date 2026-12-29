@@ -278,6 +278,34 @@
     }
   },
   {
+    "key": "lane.kept_percent",
+    "kind": "Number",
+    "default": "50",
+    "minimum": 50,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How sure the phone must stay to keep a lane it was sure of, in percent",
+        "help": "A phone that was sure of its lane keeps it through a short moment of doubt. A larger value gives more warnings for other lanes."
+      }
+    }
+  },
+  {
+    "key": "lane.kept_seconds",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 0,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How long a lane is kept while the phone is in doubt, in seconds",
+        "help": "It covers a moment without a position. A new lane that is likely enough ends it at once."
+      }
+    }
+  },
+  {
     "key": "lane.line_error_metres",
     "kind": "Number",
     "default": "3",

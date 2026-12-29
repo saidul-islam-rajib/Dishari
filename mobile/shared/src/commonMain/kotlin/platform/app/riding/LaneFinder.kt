@@ -8,10 +8,14 @@ import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.sqrt
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 data class LaneRules(
     val isOn: Boolean,
     val sureShare: Double,
+    val keptShare: Double,
+    val keptFor: Duration,
     val lineErrorMetres: Double,
     val warnsWhenUnsure: Boolean,
 ) {
@@ -22,6 +26,8 @@ data class LaneRules(
             LaneRules(
                 isOn = settings.isOn("lane.other_lanes_silent"),
                 sureShare = settings.number("lane.sure_percent") / PERCENT,
+                keptShare = settings.number("lane.kept_percent") / PERCENT,
+                keptFor = settings.number("lane.kept_seconds").seconds,
                 lineErrorMetres = settings.number("lane.line_error_metres"),
                 warnsWhenUnsure = settings.isOn("lane.warn_when_unsure"),
             )
@@ -30,6 +36,7 @@ data class LaneRules(
 
 class LaneChances(
     val shares: List<Double>,
+    val sureLane: Int? = null,
 ) {
     val likeliest: Int = shares.indices.maxBy { shares[it] }
 
@@ -39,10 +46,44 @@ class LaneChances(
 class LaneFinder(
     private val rules: LaneRules,
 ) {
+    private class Sure(
+        val lineId: String,
+        val lane: Int,
+        val at: Duration,
+    )
+
+    private var sure: Sure? = null
+
     fun find(
         match: RoadMatch?,
         position: Position,
     ): LaneChances? {
+        val shares = findShares(match, position) ?: return null
+        sure = findSure(shares, checkNotNull(match).line.shape.id, position.at)
+        return LaneChances(shares, sure?.lane)
+    }
+
+    private fun findSure(
+        shares: List<Double>,
+        lineId: String,
+        at: Duration,
+    ): Sure? {
+        val known = sure?.takeIf { it.lineId == lineId && it.lane in shares.indices && at - it.at <= rules.keptFor }
+        val likeliest = shares.indices.maxBy { shares[it] }
+
+        return when {
+            shares[likeliest] > rules.sureShare -> Sure(lineId, likeliest, at)
+            known == null -> null
+            shares[known.lane] >= rules.keptShare -> Sure(lineId, known.lane, at)
+            shares[likeliest] >= rules.keptShare -> null
+            else -> known
+        }
+    }
+
+    private fun findShares(
+        match: RoadMatch?,
+        position: Position,
+    ): List<Double>? {
         val lanes = match?.line?.shape?.lanes ?: return null
         if (match.isAgainst || lanes.count < 1 || lanes.metres <= 0) return null
 
@@ -56,7 +97,7 @@ class LaneFinder(
                     shareBelow((left - match.metresRight) / error)
             }
         val onRoad = masses.sum()
-        return if (onRoad < LEAST_ON_ROAD) null else LaneChances(masses.map { it / onRoad })
+        return if (onRoad < LEAST_ON_ROAD) null else masses.map { it / onRoad }
     }
 
     fun isInOtherLane(
@@ -69,6 +110,7 @@ class LaneFinder(
 
         return when {
             lanes.isEmpty() -> false
+            chances.sureLane != null -> chances.sureLane !in lanes
             rules.warnsWhenUnsure -> chances.shareOf(lanes) < 1 - rules.sureShare
             else -> chances.likeliest !in lanes
         }
