@@ -25,9 +25,17 @@ enum class FilmState {
     Starting,
     Filming,
     NotAllowed,
+    LowBattery,
     TooHot,
     PhoneFull,
     CameraBusy,
+}
+
+enum class FilmNews(
+    val text: String,
+) {
+    Stopped("app.film_news_stopped"),
+    Back("app.film_news_back"),
 }
 
 class RideRecorder(
@@ -39,6 +47,7 @@ class RideRecorder(
     private val settings: StateFlow<SettingValues>,
     private val elapsed: Elapsed,
     private val keepReady: () -> Unit = {},
+    private val tell: suspend (FilmNews) -> Unit = {},
     private val clock: Clock = Clock.System,
 ) {
     private val wanted = MutableStateFlow(false)
@@ -83,6 +92,7 @@ class RideRecorder(
             coroutineScope {
                 launch { motion.samples().collect(book::take) }
                 launch { filmParts(book) }
+                launch { tellNews() }
                 rides.now.first { it == null }
                 stop()
             }
@@ -102,6 +112,20 @@ class RideRecorder(
         }
 
         current.value = FilmState.Off
+    }
+
+    private suspend fun tellNews() {
+        var hasStopped = false
+
+        current.collect {
+            if (it in STOPS && !hasStopped) {
+                hasStopped = true
+                tell(FilmNews.Stopped)
+            } else if (it == FilmState.Filming && hasStopped) {
+                hasStopped = false
+                tell(FilmNews.Back)
+            }
+        }
     }
 
     private suspend fun filmParts(book: RideBook) {
@@ -150,6 +174,8 @@ class RideRecorder(
 
     private fun findTrouble(): FilmState? =
         when {
+            isBatteryLow() -> FilmState.LowBattery
+
             phone.isTooHot() -> FilmState.TooHot
 
             phone.readFreeMegabytes(
@@ -159,5 +185,12 @@ class RideRecorder(
             else -> null
         }
 
+    private fun isBatteryLow(): Boolean =
+        phone.readBattery()?.let { it <= settings.value.wholeNumber("collecting.least_battery_percent") } ?: false
+
     private fun checkEvery() = settings.value.number("collecting.check_seconds").seconds
+
+    private companion object {
+        val STOPS = setOf(FilmState.LowBattery, FilmState.TooHot, FilmState.PhoneFull, FilmState.CameraBusy)
+    }
 }

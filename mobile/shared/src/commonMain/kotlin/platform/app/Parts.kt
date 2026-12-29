@@ -211,17 +211,6 @@ private suspend fun Device.createParts(): Parts {
         )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
-    val recorder =
-        RideRecorder(
-            camera = filmCamera,
-            motion = motion,
-            shelf = shelf,
-            rides = rides,
-            phone = phone,
-            settings = settings.values,
-            elapsed = elapsed,
-            keepReady = background::keepReady,
-        )
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
     val languages = files.nameLanguages()
@@ -235,6 +224,19 @@ private suspend fun Device.createParts(): Parts {
             map = holeMap.copy,
             findText = { files.readTexts(findLanguage()).write(it) },
             findLanguage = findLanguage,
+        )
+
+    val recorder =
+        RideRecorder(
+            camera = filmCamera,
+            motion = motion,
+            shelf = shelf,
+            rides = rides,
+            phone = phone,
+            settings = settings.values,
+            elapsed = elapsed,
+            keepReady = background::keepReady,
+            tell = { signals.tellNews(it) },
         )
 
     return Parts(

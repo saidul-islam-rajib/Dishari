@@ -792,5 +792,19 @@
         "help": "The app looks at heat and free space, and tries a busy camera again."
       }
     }
+  },
+  {
+    "key": "collecting.least_battery_percent",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 90,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Battery level at which ride video stops, in percent",
+        "help": "At this level only the video stops, so that the warnings last longer. A phone that is charging goes on."
+      }
+    }
   }
 ]

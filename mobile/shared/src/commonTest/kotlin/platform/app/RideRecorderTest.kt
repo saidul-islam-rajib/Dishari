@@ -16,6 +16,7 @@ import kotlinx.io.files.SystemTemporaryDirectory
 import kotlinx.io.readString
 import kotlinx.io.writeString
 import platform.app.collecting.FilmEnd
+import platform.app.collecting.FilmNews
 import platform.app.collecting.FilmPart
 import platform.app.collecting.FilmPlan
 import platform.app.collecting.FilmState
@@ -51,10 +52,14 @@ class RideRecorderTest : ScreenTest() {
     private val motions = MutableSharedFlow<Motion>()
     private val settings = MutableStateFlow(builtInSettings())
     private var isHot = false
+    private var battery: Int? = 80
+    private val told = mutableListOf<FilmNews>()
     private var free = Long.MAX_VALUE
     private var kept = 0
     private val phone =
         object : PhoneState by CalmPhone {
+            override fun readBattery() = battery
+
             override fun isTooHot() = isHot
 
             override fun readFreeMegabytes(folder: Path) = free
@@ -77,7 +82,18 @@ class RideRecorderTest : ScreenTest() {
                 override fun now() = Replay.noon + currentTime.milliseconds
             }
         val recorder =
-            RideRecorder(camera, { motions }, shelf, rides, phone, settings, { elapsed() }, { kept++ }, clock)
+            RideRecorder(
+                camera,
+                { motions },
+                shelf,
+                rides,
+                phone,
+                settings,
+                { elapsed() },
+                { kept++ },
+                told::add,
+                clock,
+            )
         backgroundScope.launch { recorder.run() }
         backgroundScope.launch { recorder.start() }
         runCurrent()
@@ -177,6 +193,46 @@ class RideRecorderTest : ScreenTest() {
                     .parts.size,
             )
             assertTrue(read(RideBook.PLACES).startsWith("6000,"))
+        }
+
+    @Test
+    fun a_low_battery_stops_the_video_and_never_the_warnings() =
+        runTest {
+            val rides = createRides()
+            val recorder = record(rides)
+            battery = 21
+            advanceTimeBy(6.seconds)
+            assertEquals(FilmState.Filming, recorder.film.value)
+
+            battery = 20
+            advanceTimeBy(5.seconds)
+            assertEquals(FilmState.LowBattery, recorder.film.value)
+            assertEquals(listOf(FilmNews.Stopped), told)
+            isHot = true
+            advanceTimeBy(30.seconds)
+            assertEquals(listOf(FilmNews.Stopped), told)
+            assertTrue(rides.now.value != null)
+            assertTrue(recorder.isWanted.value)
+
+            battery = null
+            isHot = false
+            advanceTimeBy(6.seconds)
+            assertEquals(FilmState.Filming, recorder.film.value)
+            assertEquals(listOf(FilmNews.Stopped, FilmNews.Back), told)
+        }
+
+    @Test
+    fun the_empty_phone_that_records_leaves_the_other_phone_alone() =
+        runTest {
+            battery = 5
+            val recorder = record()
+            assertEquals(FilmState.LowBattery, recorder.film.value)
+            assertTrue(camera.plans.isEmpty())
+            val other = createRides()
+            other.start()
+            other.take(fix(1))
+            assertTrue(other.now.value != null)
+            assertTrue(other.lastPlace != null)
         }
 
     @Test

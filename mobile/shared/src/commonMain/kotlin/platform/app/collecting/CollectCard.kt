@@ -36,7 +36,7 @@ import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 import kotlin.time.Duration.Companion.seconds
 
-private val PROBLEMS = setOf(FilmState.NotAllowed, FilmState.TooHot, FilmState.PhoneFull, FilmState.CameraBusy)
+private val PROBLEMS = FilmState.entries.toSet() - setOf(FilmState.Off, FilmState.Starting, FilmState.Filming)
 
 @Composable
 fun CollectCard(
