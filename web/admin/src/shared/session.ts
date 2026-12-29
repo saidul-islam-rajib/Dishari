@@ -91,6 +91,10 @@ export const callLive = <T>(method: string, path: string, body?: unknown) =>
 export const callEvidence = <T>(method: string, path: string, body?: unknown) =>
   callService<T>("evidence", method, path, body);
 
+export const putEvidence = async (path: string, body: Blob, headers: Record<string, string>) => {
+  await request("evidence", "PUT", path, body, headers);
+};
+
 export const readEvidenceFile = async (path: string) =>
   (await request("evidence", "GET", path, undefined)).blob();
 
@@ -99,9 +103,17 @@ async function callService<T>(service: Service, method: string, path: string, bo
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-async function request(service: Service, method: string, path: string, body: unknown): Promise<Response> {
+async function request(
+  service: Service,
+  method: string,
+  path: string,
+  body: unknown,
+  headers: Record<string, string> = {},
+): Promise<Response> {
+  const attempt = () => sendSigned(service, method, path, body, headers);
+
   try {
-    return await sendSigned(service, method, path, body);
+    return await attempt();
   } catch (error) {
     if (!isSignedOut(error)) {
       throw error;
@@ -119,7 +131,7 @@ async function request(service: Service, method: string, path: string, body: unk
   }
 
   try {
-    return await sendSigned(service, method, path, body);
+    return await attempt();
   } catch (error) {
     if (isSignedOut(error)) {
       expire();
@@ -136,14 +148,23 @@ function expire() {
 
 const isSignedOut = (error: unknown) => error instanceof ApiError && error.status === unauthorized;
 
-function sendSigned(service: Service, method: string, path: string, body: unknown) {
+function sendSigned(
+  service: Service,
+  method: string,
+  path: string,
+  body: unknown,
+  headers: Record<string, string>,
+) {
+  const isFile = body instanceof Blob;
+
   return send(`${addressOf(service)}${path}`, {
     method,
     headers: {
+      ...headers,
       ...(access && { Authorization: `Bearer ${access}` }),
-      ...(body !== undefined && { "Content-Type": "application/json" }),
+      ...(body !== undefined && !isFile && { "Content-Type": "application/json" }),
     },
-    ...(body !== undefined && { body: JSON.stringify(body) }),
+    ...(body !== undefined && { body: isFile ? body : JSON.stringify(body) }),
   });
 }
 

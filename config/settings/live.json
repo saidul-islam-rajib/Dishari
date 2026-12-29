@@ -28,6 +28,20 @@
     }
   },
   {
+    "key": "dangers.visit_metres",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest distance to a danger that counts as a visit, in metres",
+        "help": "A team member must stand this near, with a position at least this exact, and take a live photo."
+      }
+    }
+  },
+  {
     "key": "hole_map.refresh_seconds",
     "kind": "WholeNumber",
     "default": "40",
@@ -238,6 +252,140 @@
     }
   },
   {
+    "key": "road.opposite_silent",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Leave out dangers on the opposite side",
+        "help": "During a ride they are not spoken and not on the map. When this is off, a danger that only affects the opposite direction warns too."
+      }
+    }
+  },
+  {
+    "key": "lane.other_lanes_silent",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Stay silent for dangers in other lanes",
+        "help": "When this is off, every danger on the rider's side of the road warns."
+      }
+    }
+  },
+  {
+    "key": "lane.sure_percent",
+    "kind": "Number",
+    "default": "95",
+    "minimum": 50,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How sure the phone must be that a danger is in another lane, in percent",
+        "help": "A larger value misses fewer dangers and gives more warnings for other lanes. At 100 every lane warns."
+      }
+    }
+  },
+  {
+    "key": "lane.kept_percent",
+    "kind": "Number",
+    "default": "50",
+    "minimum": 50,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How sure the phone must stay to keep a lane it was sure of, in percent",
+        "help": "A phone that was sure of its lane keeps it through a short moment of doubt. A larger value gives more warnings for other lanes."
+      }
+    }
+  },
+  {
+    "key": "lane.kept_seconds",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 0,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How long a lane is kept while the phone is in doubt, in seconds",
+        "help": "It covers a moment without a position. A new lane that is likely enough ends it at once."
+      }
+    }
+  },
+  {
+    "key": "lane.line_error_metres",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 0.5,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Error of a road line after one ride, in metres",
+        "help": "Every further ride that told its lane makes the error smaller."
+      }
+    }
+  },
+  {
+    "key": "lane.warn_when_unsure",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warn when the lane is unclear",
+        "help": "When this is off, the phone trusts the most likely lane, and can miss a danger in the rider's own lane."
+      }
+    }
+  },
+  {
+    "key": "passes.near_metres",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 10,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How near a danger counts as passed, in metres",
+        "help": "For every passed danger the phone notes if it warned, or why it was silent. The notes stay on the phone."
+      }
+    }
+  },
+  {
+    "key": "passes.rides_kept",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Rides with notes kept on the phone",
+        "help": "Older notes are removed first."
+      }
+    }
+  },
+  {
+    "key": "passes.most_in_a_ride",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 50,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most notes in one ride",
+        "help": "After that the oldest notes of the ride are removed."
+      }
+    }
+  },
+  {
     "key": "warning.slower_kmh",
     "kind": "Number",
     "default": "40",
@@ -254,9 +402,9 @@
   {
     "key": "warning.slower_metres",
     "kind": "Number",
-    "default": "100",
+    "default": "200",
     "minimum": 50,
-    "maximum": 300,
+    "maximum": 400,
     "audience": "Everyone",
     "texts": {
       "en": {
@@ -268,7 +416,7 @@
   {
     "key": "warning.faster_kmh",
     "kind": "Number",
-    "default": "50",
+    "default": "60",
     "minimum": 20,
     "maximum": 120,
     "audience": "Everyone",
@@ -282,9 +430,9 @@
   {
     "key": "warning.faster_metres",
     "kind": "Number",
-    "default": "150",
+    "default": "400",
     "minimum": 50,
-    "maximum": 400,
+    "maximum": 600,
     "audience": "Everyone",
     "texts": {
       "en": {
@@ -296,9 +444,9 @@
   {
     "key": "warning.poor_sight_metres",
     "kind": "Number",
-    "default": "200",
+    "default": "400",
     "minimum": 100,
-    "maximum": 500,
+    "maximum": 600,
     "audience": "Everyone",
     "texts": {
       "en": {

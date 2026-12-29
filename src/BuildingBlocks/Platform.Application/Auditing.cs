@@ -3,6 +3,8 @@ namespace Platform.Application;
 public sealed record AuditSubject(string Action, string Target, string? Reason)
 {
     public const int MaximumReasonLength = 500;
+
+    public bool NeedsReason { get; init; } = true;
 }
 
 public interface IAudited

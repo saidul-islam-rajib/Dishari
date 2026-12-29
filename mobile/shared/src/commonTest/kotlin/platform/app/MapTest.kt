@@ -223,6 +223,37 @@ class MapTest : ScreenTest() {
         }
 
     @Test
+    fun during_a_ride_the_opposite_side_leaves_the_map_and_returns_after_it() =
+        runComposeUiTest {
+            val sides =
+                listOf(
+                    0,
+                    180,
+                ).joinToString(prefix = """[{"key":"1190_4520","version":"1","dangers":[""", postfix = "]}]") {
+                    """{"id":"$it","type":"pothole","latitude":23.751,"longitude":90.38,"direction":$it}"""
+                }
+            val device = openWithHoles(sides)
+            val rides = device.open().rides
+            assertEquals(
+                setOf("0", "180"),
+                google.shown!!
+                    .points
+                    .map { it.id }
+                    .toSet(),
+            )
+            CoroutineScope(Dispatchers.Unconfined).launch {
+                rides.start()
+                rides.take(Fix(Place(23.75, 90.38), 4.0, device.elapsed.now(), 10.0, direction = 0.0))
+                rides.check()
+            }
+            waitForIdle()
+            assertEquals(listOf("0"), google.shown!!.points.map { it.id })
+            rides.stop()
+            waitForIdle()
+            assertEquals(2, google.shown!!.points.size)
+        }
+
+    @Test
     fun the_age_of_the_map_is_told_in_the_right_unit() {
         val ages = listOf(59.seconds, 59.minutes, 23.hours, 47.hours, 72.hours).map(::describeAge)
         assertEquals(

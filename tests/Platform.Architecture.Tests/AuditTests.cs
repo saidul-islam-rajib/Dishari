@@ -1,4 +1,5 @@
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using Platform.Application;
 
 namespace Platform.Architecture.Tests;
@@ -25,6 +26,13 @@ public sealed class AuditTests
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IReservesWork)))
             .Select(command => command.Name)
             .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack"], ignoreOrder: true);
+
+    [Fact]
+    public void Only_work_sent_from_the_road_needs_no_reason() =>
+        AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IAudited)))
+            .Where(command => !((IAudited)RuntimeHelpers.GetUninitializedObject(command)).Audit.NeedsReason)
+            .Select(command => command.Name)
+            .ShouldBe(["SendRide", "SendVisit"], ignoreOrder: true);
 
     private static bool IsCommand(Type contract) =>
         contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(ICommand<>);

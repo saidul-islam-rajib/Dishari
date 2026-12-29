@@ -35,8 +35,14 @@ class S3FileStore:
         )
 
     def fetch(self, key: str, target: Path) -> bool:
+        return self._download(self._settings.incoming, key, target)
+
+    def fetch_checked(self, key: str, target: Path) -> bool:
+        return self._download(self._settings.checked, key, target)
+
+    def _download(self, bucket: str, key: str, target: Path) -> bool:
         try:
-            self._client.download_file(self._settings.incoming, key, str(target))
+            self._client.download_file(bucket, key, str(target))
         except ClientError as error:
             if _is_missing(error):
                 return False

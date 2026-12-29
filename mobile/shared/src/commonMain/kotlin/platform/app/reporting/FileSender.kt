@@ -18,6 +18,9 @@ import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
+private val CONTENT_TYPES =
+    ShotKind.entries.associate { it.ending to it.contentType } + ("mov" to "video/quicktime")
+
 const val AGE_NEEDED = "uploads.age_needed"
 const val GUARDIAN_NEEDED = "uploads.guardian_needed"
 const val BLOCKED = "misuse.blocked"
@@ -31,8 +34,9 @@ data class WaitingFile(
     val seenAt: Instant,
     val partBytes: Int,
     val owner: String? = null,
+    val uploadId: String? = null,
 ) {
-    val id: String get() = readFileId(name)
+    val id: String get() = uploadId ?: readFileId(name)
 }
 
 fun Problem.readWait(): Duration? = readDetail("hours")?.toIntOrNull()?.hours
@@ -84,34 +88,52 @@ class FileSender(
     private val age: OwnAge,
     private val uploadSeconds: Int,
 ) {
-    suspend fun send(file: WaitingFile): FileResult =
+    suspend fun send(
+        file: WaitingFile,
+        folder: ShotFolder = shots,
+    ): FileResult =
         try {
             val known = age.state.value?.takeIf { it.isReady } ?: age.read()
 
             when {
                 !known.stated -> FileResult.NeedsPerson(Problem(AGE_NEEDED))
                 known.needsGuardian -> FileResult.NeedsPerson(Problem(GUARDIAN_NEEDED))
-                else -> upload(file)
+                else -> upload(file, folder)
             }
         } catch (refusal: ServerRefusal) {
             explain(refusal)
         }
 
-    private suspend fun upload(file: WaitingFile): FileResult {
-        val kind = ShotKind.entries.first { file.name.endsWith(".${it.ending}") }
-        val bytes = shots.sizeOf(file.name)
+    private suspend fun upload(
+        file: WaitingFile,
+        folder: ShotFolder,
+    ): FileResult {
+        val bytes = folder.sizeOf(file.name)
         if (bytes == 0L) return FileResult.Lost(null)
 
         val prints =
-            (0 until countParts(bytes, file.partBytes)).map { fingerprintOf(shots.read(file.name, it, file.partBytes)) }
-        val plan = StartUpload(file.id, kind.contentType, bytes, file.partBytes, fingerprintOfParts(prints))
+            (
+                0 until
+                    countParts(
+                        bytes,
+                        file.partBytes,
+                    )
+            ).map { fingerprintOf(folder.read(file.name, it, file.partBytes)) }
+        val plan =
+            StartUpload(
+                file.id,
+                CONTENT_TYPES.getValue(file.name.substringAfterLast('.')),
+                bytes,
+                file.partBytes,
+                fingerprintOfParts(prints),
+            )
         val started = session.send(UPLOADS, EVIDENCE) { json(plan) }.read<Upload>()
 
         if (started.state in GONE) return FileResult.Lost(Problem(started.refusal ?: TOO_LATE))
         if (started.state != OPEN) return FileResult.Sent
 
         prints.indices.filter { it + 1 !in started.kept }.forEach { index ->
-            val part = shots.read(file.name, index, file.partBytes)
+            val part = folder.read(file.name, index, file.partBytes)
             session.send("$UPLOADS/${file.id}/parts/${index + 1}", EVIDENCE) {
                 method = HttpMethod.Put
                 header(PART_HEADER, prints[index])

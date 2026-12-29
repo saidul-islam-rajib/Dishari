@@ -183,6 +183,7 @@ public sealed class TellAboutHole(IEventPublisher publisher) : IDomainEventHandl
         Latitude = hole.Place.Latitude,
         Longitude = hole.Place.Longitude,
         Direction = hole.Direction,
+        Lane = hole.Lane?.ToString(),
         Road = hole.Road.ToString(),
         Height = hole.Height.ToString(),
         NearOtherRoad = hole.NearOtherRoad,

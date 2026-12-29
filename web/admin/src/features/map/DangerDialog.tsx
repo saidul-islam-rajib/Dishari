@@ -5,6 +5,7 @@ import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { useChange } from "@/shared/useChange.ts";
+import { DangerVisits } from "./DangerVisits.tsx";
 import {
   type Danger,
   type DangerType,
@@ -48,6 +49,7 @@ export function DangerDialog({ id, types, onWork, onShow, onClose }: DangerDialo
         {(found) => (
           <>
             <Facts danger={found} types={types} />
+            <DangerVisits id={found.id} />
             <Steps danger={found} types={types} onWork={onWork} />
             {found.mergedInto && (
               <div className="actions">

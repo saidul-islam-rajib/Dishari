@@ -42,6 +42,7 @@ export const danger = (
     type: "pothole",
     place: { latitude: 23.8, longitude: 90.4 },
     direction: 90,
+    lane: null,
     road: "Main",
     height: "Ground",
     nearOtherRoad: false,

@@ -31,7 +31,7 @@ public sealed class ValidationStep(IServiceProvider services) : IPipelineStep
 
     private static IEnumerable<Error> CheckReason(IAudited? audited)
     {
-        if (audited is null)
+        if (audited is not { Audit.NeedsReason: true })
         {
             yield break;
         }

@@ -364,6 +364,68 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("review_decisions");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Rides.Ride", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Bumps")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("bumps");
+
+                    b.Property<Guid>("CollectorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collector_id");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("Parts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("parts");
+
+                    b.Property<string>("Points")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("points");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.PrimitiveCollection<Guid[]>("VideoIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("video_ids");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rides");
+
+                    b.HasIndex("VideoIds")
+                        .HasDatabaseName("ix_rides_video_ids");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("VideoIds"), "gin");
+
+                    b.HasIndex("CollectorId", "SentAt")
+                        .HasDatabaseName("ix_rides_collector_id_sent_at");
+
+                    b.ToTable("rides");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Senders.Sender", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -504,6 +566,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("storage_name");
 
+                    b.Property<Guid?>("VideoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("video_id");
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Plan", "Platform.Evidence.Domain.Uploads.Upload.Plan#UploadPlan", b1 =>
                         {
                             b1.IsRequired();
@@ -620,6 +686,72 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_viewed_files_account_id_viewed_at");
 
                     b.ToTable("viewed_files");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Visits.Visit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("AccuracyMetres")
+                        .HasColumnType("double precision")
+                        .HasColumnName("accuracy_metres");
+
+                    b.Property<Guid>("FileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("file_id");
+
+                    b.Property<Guid>("HoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hole_id");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTimeOffset?>("ProvenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("proven_at");
+
+                    b.Property<string>("Result")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("result");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<Guid>("VisitorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("visitor_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_visits");
+
+                    b.HasIndex("HoleId", "SeenAt")
+                        .HasDatabaseName("ix_visits_hole_id_seen_at");
+
+                    b.HasIndex("VisitorId", "FileId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_visits_visitor_id_file_id");
+
+                    b.ToTable("visits");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Warnings.WrongWarning", b =>

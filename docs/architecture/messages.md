@@ -52,8 +52,11 @@ flowchart LR
 | `FileReceived` | evidence.events | Evidence | Vision | Built |
 | `HoleDecided` | evidence.events | Evidence | Live | Built |
 | `RiderBlockChanged` | evidence.events | Evidence | Accounts | Building |
+| `HoleVisited` | evidence.events | Evidence | Live | Building |
+| `PicturesWanted` | evidence.events | Evidence | Vision | Building |
 | `WarningDoubted` | evidence.events | Evidence | Live | Building |
 | `FileChecked` | vision.events | Vision | Evidence | Built |
+| `PicturesCut` | vision.events | Vision | Evidence | Building |
 | `FileRefused` | vision.events | Vision | Evidence | Built |
 | `FileLocked` | vision.events | Vision | Evidence | Built |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |

@@ -3,6 +3,7 @@
   { "key": "privacy", "kind": "Notice", "version": 1, "types": [] },
   { "key": "location", "kind": "Consent", "version": 1, "types": [] },
   { "key": "ride-counts", "kind": "Consent", "version": 1, "types": [] },
+  { "key": "filming-rules", "kind": "Terms", "version": 1, "types": [], "permission": "rides.record" },
   { "key": "passenger-terms", "kind": "Terms", "version": 1, "types": ["passenger"] },
   { "key": "rider-terms", "kind": "Terms", "version": 1, "types": ["rider"] },
   { "key": "courier-terms", "kind": "Terms", "version": 1, "types": ["courier"] },

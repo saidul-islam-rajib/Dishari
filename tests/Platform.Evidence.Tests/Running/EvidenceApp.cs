@@ -6,8 +6,10 @@ using Npgsql;
 using Platform.Accounts.Contracts.Events;
 using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Application.Visits;
 using Platform.Evidence.Application.Warnings;
 using Platform.Evidence.Contracts;
 using Platform.Evidence.Infrastructure.Senders;
@@ -65,7 +67,9 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
             services.GetRequiredService<IUploadStore>(),
             services.GetRequiredService<IReportStore>(),
             services.GetRequiredService<IMisuseStore>(),
-            services.GetRequiredService<IWarningStore>())
+            services.GetRequiredService<IWarningStore>(),
+            services.GetRequiredService<IRideStore>(),
+            services.GetRequiredService<IVisitStore>())
             .HandleAsync(new AccountDeleted(account, Clock.GetUtcNow()), TestContext.Current.CancellationToken);
         return true;
     });

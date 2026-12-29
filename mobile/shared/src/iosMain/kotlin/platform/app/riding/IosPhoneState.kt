@@ -1,5 +1,7 @@
 package platform.app.riding
 
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.io.files.Path
 import platform.AVFAudio.AVAudioSession
 import platform.AVFAudio.AVAudioSessionPortBuiltInReceiver
 import platform.AVFAudio.AVAudioSessionPortBuiltInSpeaker
@@ -7,8 +9,14 @@ import platform.AVFAudio.AVAudioSessionPortDescription
 import platform.AVFAudio.currentRoute
 import platform.AVFAudio.outputVolume
 import platform.CoreLocation.CLLocationManager
+import platform.Foundation.NSFileManager
+import platform.Foundation.NSFileSystemFreeSize
+import platform.Foundation.NSHomeDirectory
+import platform.Foundation.NSNumber
 import platform.Foundation.NSProcessInfo
+import platform.Foundation.NSProcessInfoThermalState
 import platform.Foundation.isLowPowerModeEnabled
+import platform.Foundation.thermalState
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBackgroundRefreshStatus
 import platform.UIKit.UIDevice
@@ -44,10 +52,21 @@ class IosPhoneState(
         return if (isUsed) (device.batteryLevel * WHOLE).roundToInt() else null
     }
 
+    override fun isTooHot(): Boolean =
+        NSProcessInfo.processInfo.thermalState >= NSProcessInfoThermalState.NSProcessInfoThermalStateSerious
+
+    @OptIn(ExperimentalForeignApi::class)
+    override fun readFreeMegabytes(folder: Path): Long {
+        val room = NSFileManager.defaultManager.attributesOfFileSystemForPath(NSHomeDirectory(), null)
+        val bytes = room?.get(NSFileSystemFreeSize) as? NSNumber
+        return bytes?.let { it.longLongValue / BYTES_IN_MEGABYTE } ?: Long.MAX_VALUE
+    }
+
     override fun openSettings(trouble: Trouble) = openPhoneSettings()
 
     private companion object {
         const val WHOLE = 100
+        const val BYTES_IN_MEGABYTE = 1024 * 1024
         val OWN = setOf(AVAudioSessionPortBuiltInSpeaker, AVAudioSessionPortBuiltInReceiver)
     }
 }

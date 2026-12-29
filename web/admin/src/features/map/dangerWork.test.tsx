@@ -266,3 +266,41 @@ describe("a danger that is opened again", () => {
     expect(await screen.findByRole("button", { name: "Split" })).toBeVisible();
   });
 });
+
+describe("the visits to a danger", () => {
+  const visit = (id: string, result: string) => ({
+    id,
+    result,
+    accuracyMetres: 6,
+    seenAt: "2027-01-01T00:00:00Z",
+    file: { id: `photo-${id}`, kind: "Picture", state: "Checked", refusal: null, hidden: false },
+  });
+
+  async function openDetails(permissions: string[], items: unknown[]) {
+    const server = startWithDangers([danger("a")], permissions).on("GET /admin/holes/a/visits", () => ({
+      items,
+      hasMore: false,
+    }));
+    const user = await open("/map");
+    await user.click((await screen.findAllByRole("button", { name: /^Details of/ }))[0] as HTMLElement);
+    await screen.findByRole("button", { name: "History" });
+    return server;
+  }
+
+  it("shows what each visitor saw", async () => {
+    await openDetails([...rights, "reports.review"], [visit("2", "Repaired"), visit("1", "Found")]);
+    const rows = within(await screen.findByRole("region", { name: "Visits" })).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("Repaired");
+    expect(rows[2]).toHaveTextContent("Still there");
+  });
+
+  it("says when nobody was there", async () => {
+    await openDetails([...rights, "reports.review"], []);
+    expect(await screen.findByText("Nobody has visited this danger yet.")).toBeVisible();
+  });
+
+  it("asks for no pictures without the right to see them", async () => {
+    const server = await openDetails(rights, []);
+    expect(server.sent("GET /admin/holes/a/visits")).toHaveLength(0);
+  });
+});

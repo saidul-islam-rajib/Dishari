@@ -2,6 +2,8 @@
 
 Step 2 is 40 tasks, one commit each, pushed in four groups of ten. It ends with saved holes that warn a rider by voice, text or vibration, with the phone in a pocket and without internet.
 
+The warning distances, the opposite side and the lanes were changed later. See [Step 3a](lane-warnings.md).
+
 ## Defaults
 
 | Topic | Default |

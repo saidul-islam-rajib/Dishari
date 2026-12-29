@@ -30,8 +30,9 @@ public sealed class DecisionTests(Containers containers)
         using var staff = app.SignIn(out var reviewer, Permissions.ReviewReports);
         var report = await TakeNewAsync(app, phone, staff);
 
-        var decision = await (await staff.DecideAsync(report, ReviewKind.Approve, ReportSamples.Hole, null)).ReadAsync<DecisionView>();
-        var again = await (await staff.DecideAsync(report, ReviewKind.Approve, ReportSamples.Hole, null)).ReadAsync<DecisionView>();
+        var hole = ReportSamples.Hole with { Lane = RoadLane.Middle };
+        var decision = await (await staff.DecideAsync(report, ReviewKind.Approve, hole, null)).ReadAsync<DecisionView>();
+        var again = await (await staff.DecideAsync(report, ReviewKind.Approve, hole, null)).ReadAsync<DecisionView>();
         (again.Number, again.DecidedAt).ShouldBe((decision.Number, decision.DecidedAt.AddTicks(-(decision.DecidedAt.Ticks % 10))));
         (await staff.ReadReportAsync(report)).Report.State.ShouldBe(ReportState.Approved);
 
@@ -46,6 +47,7 @@ public sealed class DecisionTests(Containers containers)
             .ShouldBe([(1, true, reviewer), (2, false, reviewer)]);
         var details = JsonDocument.Parse(told[0].Body).RootElement.GetProperty("details");
         (details.GetProperty("source").GetString(), details.GetProperty("latitude").GetDouble()).ShouldBe(("Rider", 23.80012));
+        details.GetProperty("lane").GetString().ShouldBe("Middle");
     }
 
     [Fact]

@@ -24,6 +24,8 @@ class FakeEvidence {
     private val uploads = mutableMapOf<String, Kept>()
     private val refusals = ArrayDeque<Triple<String, HttpStatusCode, String>>()
     val reports = mutableMapOf<String, String>()
+    val visits = mutableMapOf<String, String>()
+    val rides = mutableMapOf<String, String>()
     val asked = mutableListOf<String>()
     var isOnline = true
     var age = """{ "stated": true, "needsGuardian": false }"""
@@ -68,6 +70,8 @@ class FakeEvidence {
             path == "accounts/account" -> json("""{ "id": "$account", "name": "Salma" }""")
             path == "accounts/account/age" -> json(age)
             path == "evidence/reports" -> json("{}").also { reports[readId(body)] = body.decodeToString() }
+            path == "evidence/visits" -> json("{}").also { visits[readId(body)] = body.decodeToString() }
+            path == "evidence/rides" -> json("{}").also { rides[readId(body)] = body.decodeToString() }
             path == "evidence/uploads" -> json(start(body))
             path == "evidence/uploads/finish" -> json(finish(readId(body)))
             path.startsWith("evidence/uploads/") -> keepPart(path.split('/'), body, request)

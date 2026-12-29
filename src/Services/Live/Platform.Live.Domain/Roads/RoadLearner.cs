@@ -3,12 +3,12 @@ using Platform.Live.Domain.Dangers;
 
 namespace Platform.Live.Domain.Roads;
 
-public sealed record RideFix(double Latitude, double Longitude, double AccuracyMetres, double Seconds)
+public sealed record RideFix(double Latitude, double Longitude, double AccuracyMetres, double Seconds, bool Pretended = false)
 {
     public Place Place => new(Latitude, Longitude);
 }
 
-public sealed record RidePart(RoadKind Road, RoadHeight Height, IReadOnlyList<RideFix> Fixes);
+public sealed record RidePart(RoadKind Road, RoadHeight Height, IReadOnlyList<RideFix> Fixes, KeptLane? Kept = null);
 
 public sealed record LearnedRoads(IReadOnlyList<RoadLine> New, IReadOnlyList<RoadLine> Better);
 
@@ -37,7 +37,7 @@ public sealed class RoadLearner(RoadLimits limits, Area area)
             foreach (var ridden in Clean(part.Fixes).Where(piece => piece.Count > 1))
             {
                 var plane = new Plane(ridden[0]);
-                var track = Straighten(new Track([.. ridden.Select(plane.ToFlat)]));
+                var track = MoveToMiddle(Straighten(new Track([.. ridden.Select(plane.ToFlat)])), part.Kept);
 
                 if (track.Length < limits.ShortestMetres)
                 {
@@ -52,12 +52,12 @@ public sealed class RoadLearner(RoadLimits limits, Area area)
 
                 foreach (var line in lines.Where(line => matches.Any(match => match?.Line == line)))
                 {
-                    line.Line.Learn(ToPlaces(Join(line, track), plane), at);
+                    Improve(line, track, part.Kept, plane, at);
                     better.Add(line.Line);
                 }
 
                 added.AddRange(FindNew(track, matches).Select(points => RoadLine.Create(
-                    new RoadLineId(nextId()), part.Road, part.Height, ToPlaces(points, plane), at)));
+                    new RoadLineId(nextId()), part.Road, part.Height, ToPlaces(points, plane), at, LanesOf(part.Kept, 1))));
             }
         }
 
@@ -111,7 +111,8 @@ public sealed class RoadLearner(RoadLimits limits, Area area)
     }
 
     private bool IsGood(RideFix fix) =>
-        fix.Place.IsReal
+        !fix.Pretended
+        && fix.Place.IsReal
         && double.IsFinite(fix.Seconds)
         && fix.AccuracyMetres >= 0
         && fix.AccuracyMetres <= limits.WidestMetres
@@ -163,10 +164,50 @@ public sealed class RoadLearner(RoadLimits limits, Area area)
         return null;
     }
 
-    private Track Join(KnownTrack line, Track ridden)
+    private Track MoveToMiddle(Track track, KeptLane? kept) =>
+        kept is null ? track : track.MoveRight(kept.ShareToMiddle * limits.LaneMetres);
+
+    private RoadLanes? LanesOf(KeptLane? kept, int rides) =>
+        kept is null ? null : new RoadLanes(kept.Lanes, limits.LaneMetres, rides);
+
+    private void Improve(KnownTrack known, Track ridden, KeptLane? kept, Plane plane, DateTimeOffset at)
+    {
+        var line = known.Line;
+        var isWhole = IsWhole(known, ridden);
+
+        if (kept is not null && line.Lanes?.Count != kept.Lanes && isWhole)
+        {
+            line.Learn(ToPlaces(Join(known, ridden, 0), plane), at, LanesOf(kept, 1));
+        }
+        else if (line.Lanes is not { } lanes)
+        {
+            line.Learn(ToPlaces(Join(known, ridden, line.Rides), plane), at);
+        }
+        else if (kept?.Lanes == lanes.Count)
+        {
+            line.Learn(
+                ToPlaces(Join(known, ridden, lanes.Rides), plane),
+                at,
+                isWhole ? lanes with { Rides = lanes.Rides + 1 } : lanes);
+        }
+        else
+        {
+            line.Learn(line.Points, at, lanes);
+        }
+    }
+
+    private bool IsWhole(KnownTrack line, Track ridden)
     {
         var old = line.Track.Resample(limits.StepMetres);
-        var weight = 1.0 / (Math.Min(line.Line.Rides, limits.MostRidesCounted) + 1);
+        var found = old.Points.Where((point, index) =>
+            ridden.FindNearest(point, old.WayAt(index), limits.SameMetres, limits.SameDegrees) is not null).Count();
+        return found >= old.Points.Count * limits.WholeLineShare;
+    }
+
+    private Track Join(KnownTrack line, Track ridden, int ridesBefore)
+    {
+        var old = line.Track.Resample(limits.StepMetres);
+        var weight = 1.0 / (Math.Min(ridesBefore, limits.MostRidesCounted) + 1);
         return new Track(
         [
             .. old.Points.Select((point, index) =>

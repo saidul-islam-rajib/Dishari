@@ -47,6 +47,31 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Where a wrong warning goes | The danger joins the list of dangers to check again, with the number of riders who said so. It goes on warning until a person decides. A person who confirms, repairs or removes it settles all earlier ones. |
 | Who called a warning wrong | Only the Evidence service knows. The hole map gets a random number, so one rider counts once for each danger. |
 | Wrong warnings in a day | At most 20 for each rider, as a setting. Offline ones go when the app runs again with a network. |
+| Rules for filming | Staff see them after the first tap on "Start collecting", and again when they change. Nothing is recorded before a yes. The text is a draft for the legal check before launch. |
+| Recording a ride | One tap starts the ride and the video together. The video is 1080p with up to 60 pictures a second, in pieces of 3 minutes, without sound. Place and movement are kept beside it with the same clock. All numbers are settings (REQ-059). |
+| When the video stops | A hot or full phone and a call that takes the camera stop only the video. Place, bumps and warnings go on, and the video starts again by itself. |
+| Finding bumps | The phone finds them itself during the ride, from the push up or down, however it is fixed. Only the bump with its place and 1.5 seconds of its shape is kept. Braking, a standing engine and a falling phone don't count (REQ-058). |
+| Hole or speed breaker | A hole starts with a drop and a breaker with a push up. This is only a hint for the reviewer. |
+| Sending a ride | The route and bumps go first, then the videos, all only on free Wi-Fi. Each file leaves the phone once it has arrived. A ride that couldn't be sent in 14 days is deleted. |
+| Time of a ride | Video, route and bumps share one running time of the phone, so a wrong clock can't move a picture. The server corrects the clock by comparing its own time when the ride arrives. |
+| Pictures from a ride | Two for each bump, taken 4 and 8 metres before it, from the copy with hidden faces and number plates. Both numbers are settings. |
+| Bump without a picture or a sure place | It stays in the ride, but no reviewer sees it. A gap of more than 4 seconds in the route gives no place. |
+| Bumps as reports | A drop becomes a pothole report, a push up a speed breaker report. A reviewer decides on each. |
+| Keeping rides | The route and bumps leave the server after 90 days, and at once when the person's account is deleted. |
+| Video from another camera | On the dashboard page "Video from another camera". The route comes from a GPX file or from an own ride that the app recorded. The page shows picture and map side by side, so staff can check that both fit. |
+| Wrong clock in a camera | The page looks for the nearest shift of whole or half hours, up to 14, that puts the video on the route. Staff can correct the start by the second. |
+| Holes in such a video | Staff press a button at the moment the wheel reaches the hole. An own ride brings the bumps that the phone felt. |
+| Reasons | Every admin action still needs a reason, except sending an own ride, which is only recorded. |
+| What counts as a visit | A team member with the right to visit stands within 20 metres of the danger, with a position at least that exact, and takes a photo with the camera in the app. The gallery can't be used. The distance is a setting |
+| When a visit counts | Once the photo is sent and checked. Until then the danger stays as it was. A visit also works without internet and is sent later |
+| What a visit changes | "Still there" marks the danger as visited. "Repaired" ends its warning, also for an open manhole. A visit older than the latest look at the danger repairs nothing |
+| Who teaches road lines | A team member chooses one of their own recorded rides on the dashboard, cuts the route where the road changes, and says which part is on a flyover. A ride never teaches by itself, because GPS can't tell a flyover from the road below |
+| Bumps of other riders | Only staff rides record bumps for now. Riders join with the pothole model in step 4, because it needs their own yes to send places. |
+| Low battery | At 20 percent, as a setting, only the video stops, and the app says so. A phone that is charging goes on filming (REQ-079). |
+| Sharp pictures at speed | An iPhone gets a longest time for each picture, 1/500 of a second. Android chooses the time itself, so the app asks for a picture one step darker, which halves that time. |
+| Recording with a locked phone | Android goes on. An iPhone lets no app film with a locked screen, so the app keeps the screen on, and only place and bumps go on when it is locked. |
+| Phone switches off during a ride | Whole pieces are kept, and only the last unfinished one is lost. |
+| Light for collecting | The app starts no recording when the sun is lower than 5 degrees, as a setting. Rain is a rule for the person, because the phone can't see it (REQ-429). |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |
@@ -125,10 +150,10 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 
 ## Exit check
 
-- [ ] A hole in a test video reaches the hole map after review and warns in a replayed ride.
-- [ ] No role and no address opens a file before its check.
+- [x] A hole in a test video reaches the hole map after review and warns in a replayed ride.
+- [x] No role and no address opens a file before its check.
 - [ ] No readable face or plate is left in the test set, with real Dhaka pictures from the team.
-- [ ] A flood of uploads doesn't slow the hole map.
+- [x] A flood of uploads doesn't slow the hole map.
 - [ ] Back and front camera are compared on slow, safe rides by day (REQ-064).
 - [ ] The tester checks each requirement and the owner approves it before it is marked Developed.
 

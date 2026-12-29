@@ -5,9 +5,11 @@ using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Riders;
+using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Trust;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Application.Visits;
 
 namespace Platform.Evidence.Application;
 
@@ -21,17 +23,20 @@ public static class EvidenceApplication
             .AddScoped<FileRemover>()
             .AddScoped<FileViewer>()
             .AddScoped<CarryBlock>()
+            .AddScoped<FoundBumps>()
             .AddScoped<FraudCheck>()
             .AddScoped<HoleProof>()
             .AddScoped<ReportRules>()
             .AddScoped<ReviewDesk>()
             .AddScoped<RiderConfirmation>()
             .AddScoped<RiderDesk>()
+            .AddScoped<RideVideos>()
             .AddScoped<SameHole>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
             .AddScoped<UploadLimits>()
             .AddScoped<UploadReader>()
             .AddScoped<ViewStop>()
-            .AddScoped<ViewWatch>();
+            .AddScoped<ViewWatch>()
+            .AddScoped<VisitProofs>();
 }

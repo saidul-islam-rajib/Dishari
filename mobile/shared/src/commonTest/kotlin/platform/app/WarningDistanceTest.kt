@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 val sampleDistanceRules =
-    DistanceRules(40 / 3.6, 100.0, 50 / 3.6, 150.0, 200.0, 20 / 3.6, 4.seconds, 1.5, 0.0, 2.0, 250.milliseconds)
+    DistanceRules(40 / 3.6, 200.0, 60 / 3.6, 400.0, 400.0, 20 / 3.6, 4.seconds, 1.5, 0.0, 2.0, 250.milliseconds)
 
 class WarningDistanceTest : ScreenTest() {
     private val dhaka = Place(23.8, 90.4)
@@ -29,24 +29,25 @@ class WarningDistanceTest : ScreenTest() {
 
     @Test
     fun each_speed_has_its_distance() {
-        assertEquals(100.0, metres(0.0))
-        assertEquals(100.0, metres(15.0))
-        assertEquals(100.0, metres(40.0))
-        assertEquals(125.0, metres(45.0), 0.001)
-        assertEquals(150.0, metres(50.0))
+        assertEquals(200.0, metres(0.0))
+        assertEquals(200.0, metres(15.0))
+        assertEquals(200.0, metres(40.0))
+        assertEquals(250.0, metres(45.0), 0.001)
+        assertEquals(300.0, metres(50.0), 0.001)
+        assertEquals(400.0, metres(60.0), 0.001)
     }
 
     @Test
     fun poor_sight_is_never_nearer_than_its_own_distance() {
-        assertEquals(200.0, metres(10.0, true))
-        assertEquals(200.0, metres(50.0, true))
-        assertTrue(metres(90.0, true) > 200)
+        assertEquals(400.0, metres(10.0, true))
+        assertEquals(400.0, metres(60.0, true))
+        assertTrue(metres(110.0, true) > 400)
     }
 
     @Test
     fun a_very_fast_rider_is_warned_earlier_than_the_setting() {
-        assertEquals(243.0, metres(80.0), 0.5)
-        assertTrue(metres(120.0) > metres(80.0))
+        assertEquals(400.0, metres(80.0))
+        assertEquals(493.4, metres(120.0), 0.5)
     }
 
     @Test
@@ -63,8 +64,8 @@ class WarningDistanceTest : ScreenTest() {
     fun two_equal_or_exchanged_speeds_still_give_a_distance() {
         listOf(40.0, 30.0).forEach { faster ->
             val odd = WarningDistance(sampleDistanceRules.copy(fasterSpeed = faster / 3.6))
-            assertEquals(150.0, odd.metresFor(40 / 3.6, false))
-            assertEquals(100.0, odd.metresFor(20 / 3.6, false))
+            assertEquals(400.0, odd.metresFor(40 / 3.6, false))
+            assertEquals(200.0, odd.metresFor(20 / 3.6, false))
         }
     }
 
@@ -95,10 +96,10 @@ class WarningDistanceTest : ScreenTest() {
     fun every_condition_and_the_night_warn_earlier() {
         val position = Position(dhaka, 40 / 3.6, 0.0, 4.0, true, 0.seconds)
         val extra = 2 * 4.0 + 40 / 3.6 / 4
-        assertEquals(100 + extra, distance.metresFor(position, emptySet(), noon), 0.001)
-        assertEquals(200 + extra, distance.metresFor(position, setOf("a_new_condition"), noon), 0.001)
+        assertEquals(200 + extra, distance.metresFor(position, emptySet(), noon), 0.001)
+        assertEquals(400 + extra, distance.metresFor(position, setOf("a_new_condition"), noon), 0.001)
         assertEquals(
-            200 + extra,
+            400 + extra,
             distance.metresFor(position, emptySet(), Instant.parse("2026-12-21T18:00:00Z")),
             0.001,
         )

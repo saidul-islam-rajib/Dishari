@@ -36,6 +36,7 @@ public enum DangerChangeKind
     Filled,
     WashedOut,
     Confirmed,
+    Visited,
 }
 
 public sealed record DangerFacts
@@ -187,6 +188,27 @@ public sealed class Danger : AggregateRoot<DangerId>
         ArgumentNullException.ThrowIfNull(stamp);
         return ApplyWhileActive(
             Facts with { ConfirmedAt = stamp.At, EndsAt = type.EndOf(stamp.At) }, DangerChangeKind.Confirmed, stamp);
+    }
+
+    public void Visit(bool repaired, DangerType type, DateTimeOffset seenAt, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+
+        if (State != DangerState.Active || (seenAt <= ConfirmedAt && (repaired || Facts.Confirmation == DangerConfirmation.Visited)))
+        {
+            return;
+        }
+
+        var facts = Facts with { Confirmation = DangerConfirmation.Visited };
+
+        if (repaired)
+        {
+            Apply(facts with { State = DangerState.Repaired }, DangerChangeKind.Repaired, stamp);
+            return;
+        }
+
+        var confirmedAt = seenAt > ConfirmedAt ? seenAt : ConfirmedAt;
+        Apply(facts with { ConfirmedAt = confirmedAt, EndsAt = type.EndOf(confirmedAt) }, DangerChangeKind.Visited, stamp);
     }
 
     public DateTimeOffset? RecheckAt(DangerType type, int fillingRecheckHours)

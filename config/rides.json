@@ -1,0 +1,10 @@
+{
+  "mostParts": 500,
+  "mostPoints": 100000,
+  "mostBumps": 5000,
+  "longestShape": 400,
+  "longestHours": 24,
+  "longestGapMs": 4000,
+  "typeOfDrop": "pothole",
+  "typeOfRise": "speed_breaker"
+}

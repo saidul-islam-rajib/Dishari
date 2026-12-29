@@ -20,6 +20,12 @@ public sealed record RoadLimits
 
     public required int MostRidesCounted { get; init; }
 
+    public required double LaneMetres { get; init; }
+
+    public required int MostLanes { get; init; }
+
+    public required double WholeLineShare { get; init; }
+
     public required int MaximumParts { get; init; }
 
     public required int MaximumFixes { get; init; }

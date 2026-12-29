@@ -58,6 +58,8 @@ public sealed class Upload : AggregateRoot<UploadId>
 
     public UploadPlan Plan { get; private set; } = null!;
 
+    public Guid? VideoId { get; private set; }
+
     public string StorageName { get; private set; } = string.Empty;
 
     public UploadState State { get; private set; }
@@ -93,6 +95,23 @@ public sealed class Upload : AggregateRoot<UploadId>
     public DateTimeOffset? DeletedAt { get; private set; }
 
     public string FileKey => Id.Value.ToString();
+
+    public static Upload CutFrom(Guid videoId, UploadId id, Guid ownerId, CheckedCopy copy, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(copy);
+        var plan = new UploadPlan(FileKind.Picture, copy.ContentType, copy.Bytes, UploadPlan.SmallestPartBytes, string.Empty);
+        return new Upload(id, ownerId, plan, now)
+        {
+            VideoId = videoId,
+            ReceivedAt = now,
+            KeptSince = now,
+            FirstCopyGoneAt = now,
+            CheckedType = copy.ContentType,
+            CheckedBytes = copy.Bytes,
+            CheckedBy = copy.CheckedBy,
+            State = UploadState.Checked,
+        };
+    }
 
     public void OpenAt(string storageName) => StorageName = storageName;
 

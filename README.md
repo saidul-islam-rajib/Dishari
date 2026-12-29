@@ -48,6 +48,7 @@ Every choice, its reason and its replacement path are in [Technology](docs/techn
 | [Step 1: foundation](docs/foundation.md) | The 40 tasks, the solution structure and the exit check |
 | [Step 2: hole map and warnings](docs/hole-map.md) | The 40 tasks, how a warning is decided and the exit check |
 | [Step 3: collecting and review](docs/collecting-and-review.md) | The 40 tasks, the path of a file and the exit check |
+| [Step 3a: warnings in the own lane](docs/lane-warnings.md) | The ten tasks, how a lane is found and the exit check |
 | [Contributing](docs/contributing.md) | How to set up a clone, build, test and follow the rules |
 | [Requirements](docs/requirements/README.md) | Every published requirement with a story, a check and a status |
 

@@ -468,6 +468,21 @@ code {
   stroke-width: 1;
 }
 
+.test-map polyline {
+  fill: none;
+  stroke: var(--soft);
+  stroke-width: 0.8;
+}
+
+.test-map polyline.chosen {
+  stroke: var(--main);
+  stroke-width: 1.4;
+}
+
+.test-map polyline.quiet {
+  stroke-dasharray: 1;
+}
+
 .test-map circle {
   fill: var(--bad);
   cursor: pointer;

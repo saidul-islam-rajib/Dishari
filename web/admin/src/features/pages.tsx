@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AuditPage } from "@/features/audit/AuditPage.tsx";
+import { FilmsPage } from "@/features/films/FilmsPage.tsx";
 import { HoleMapPage } from "@/features/map/HoleMapPage.tsx";
 import { RechecksPage } from "@/features/map/RechecksPage.tsx";
 import { RidesPage } from "@/features/map/RidesPage.tsx";
@@ -14,6 +15,7 @@ import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
+import { RoadsPage } from "./roads/RoadsPage.tsx";
 
 export interface MenuPage {
   path: string;
@@ -72,6 +74,20 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.rides_help",
     permission: "dangers.view",
     content: <RidesPage />,
+  },
+  {
+    path: "/roads",
+    title: "dashboard.roads",
+    help: "dashboard.roads_help",
+    permission: "dangers.view",
+    content: <RoadsPage />,
+  },
+  {
+    path: "/films",
+    title: "dashboard.films",
+    help: "dashboard.films_help",
+    permission: "rides.record",
+    content: <FilmsPage />,
   },
   {
     path: "/memberships",

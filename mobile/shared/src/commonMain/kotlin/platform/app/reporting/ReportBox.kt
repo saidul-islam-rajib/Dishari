@@ -29,6 +29,8 @@ import kotlin.time.Instant
 
 const val EVIDENCE = "evidence"
 
+private const val FORBIDDEN = 403
+
 internal val FINAL = setOf(400, 404, 409, 422)
 
 @Serializable
@@ -148,12 +150,12 @@ class ReportBox(
         while (true) {
             try {
                 val owner = readOwner()
-                session.send("reports", EVIDENCE) { json(report.copy(files = report.files.map(::readFileId))) }
+                sendWords(report.copy(files = report.files.map(::readFileId)))
                 val files = report.files.map { WaitingFile(it, report.seenAt, rules.findPartBytes(), owner) }
                 keep(WaitingDangerReports(kept.value.all.without(report), kept.value.files + files))
                 return
             } catch (refusal: ServerRefusal) {
-                if (refusal.status in FINAL || refusal.has(BLOCKED)) {
+                if (refusal.status in FINAL || refusal.has(BLOCKED) || report.isForbidden(refusal)) {
                     refused.value = refusal.problems
                     report.files.forEach(shots::delete)
                     keep(kept.value.copy(all = kept.value.all.without(report)))
@@ -164,6 +166,18 @@ class ReportBox(
             }
         }
     }
+
+    private suspend fun sendWords(report: DangerReport) {
+        val visit = report.visit
+
+        if (visit == null) {
+            session.send("reports", EVIDENCE) { json(report) }
+        } else {
+            session.send("visits", EVIDENCE) { json(report.toSentVisit(visit)) }
+        }
+    }
+
+    private fun DangerReport.isForbidden(refusal: ServerRefusal) = visit != null && refusal.status == FORBIDDEN
 
     private suspend fun sendFile(file: WaitingFile) {
         val waits = Waits(rules.retrySeconds.seconds)

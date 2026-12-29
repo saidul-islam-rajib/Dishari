@@ -91,12 +91,12 @@ private class PickerWatcher(
     }
 }
 
-private fun hasCamera(): Boolean =
+internal fun hasCamera(): Boolean =
     UIImagePickerController.isSourceTypeAvailable(
         UIImagePickerControllerSourceType.UIImagePickerControllerSourceTypeCamera,
     )
 
-private suspend fun askForCamera(): Boolean =
+internal suspend fun askForCamera(): Boolean =
     when (AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) {
         AVAuthorizationStatusAuthorized -> {
             true

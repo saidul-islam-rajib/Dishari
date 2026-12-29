@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -399,6 +400,10 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("height");
 
+                    b.Property<string>("Lanes")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("lanes");
+
                     b.Property<DateTimeOffset>("LearnedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("learned_at");
@@ -460,6 +465,27 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Lane", "Platform.Live.Domain.Roads.RoadRide.Lane#LaneScore", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<int>("SureRight")
+                                .HasColumnType("integer")
+                                .HasColumnName("sure_right");
+
+                            b1.Property<int>("SureWrong")
+                                .HasColumnType("integer")
+                                .HasColumnName("sure_wrong");
+
+                            b1.Property<int>("UnsureRight")
+                                .HasColumnType("integer")
+                                .HasColumnName("unsure_right");
+
+                            b1.Property<int>("UnsureWrong")
+                                .HasColumnType("integer")
+                                .HasColumnName("unsure_wrong");
+                        });
 
                     b.HasKey("Id")
                         .HasName("pk_road_rides");

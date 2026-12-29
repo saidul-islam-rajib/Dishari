@@ -19,6 +19,7 @@ public static class DangerErrorCodes
     public const string WrongPlace = "dangers.wrong_place";
     public const string OutsideArea = "dangers.outside_area";
     public const string WrongDirection = "dangers.wrong_direction";
+    public const string LaneWithoutDirection = "dangers.lane_without_direction";
     public const string NotPlaced = "dangers.not_placed";
     public const string NoSize = "dangers.no_size";
     public const string SizeNeeded = "dangers.size_needed";

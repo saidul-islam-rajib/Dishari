@@ -4,6 +4,9 @@ import android.content.Context
 import android.os.SystemClock
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.io.files.Path
+import platform.app.collecting.AndroidFilmCamera
+import platform.app.collecting.AndroidMotion
+import platform.app.collecting.RideShelf
 import platform.app.connection.AndroidNetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
@@ -49,6 +52,9 @@ fun createAndroidDevice(
         phone = AndroidPhoneState(context),
         camera = AndroidCamera(context),
         shots = ShotFolder(Path(File(context.filesDir, "reports").path)),
+        filmCamera = AndroidFilmCamera(context),
+        motion = AndroidMotion(context),
+        shelf = RideShelf(Path(File(context.noBackupFilesDir, "rides").path)),
         network = AndroidNetworkWatch(context),
         laterSending = laterSending,
         askForNotices = background::askForNotices,

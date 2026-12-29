@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { useSearchParams } from "react-router";
+import { useKnownLines, useRoadLines } from "@/features/roads/roads.ts";
 import { addValues } from "@/shared/api.ts";
 import type { MapPoint } from "@/shared/map/adapter.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
@@ -7,7 +8,7 @@ import { useIsAllowed } from "@/shared/permissions.ts";
 import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Page, Problems, Table } from "@/shared/ui/basics.tsx";
-import { Chooser } from "@/shared/ui/form.tsx";
+import { Check, Chooser } from "@/shared/ui/form.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { DangerDialog, type DangerWork } from "./DangerDialog.tsx";
 import { DangerEditor } from "./DangerEditor.tsx";
@@ -51,6 +52,9 @@ function HoleMap({ types }: { types: DangerType[] }) {
   const asked = address.get("danger");
   const [work, setWork] = useState<Work | undefined>(asked ? { kind: "details", id: asked } : undefined);
   const pins = usePins();
+  const showsRoads = address.get("roads") === "true";
+  const roads = useRoadLines(showsRoads);
+  const lines = useKnownLines(showsRoads ? roads.data : undefined);
   const isEditing = work?.kind === "edit" || work?.kind === "split" || work?.kind === "merge";
   const edited = isEditing ? work.danger : undefined;
   const type = address.get("type") ?? "";
@@ -191,7 +195,15 @@ function HoleMap({ types }: { types: DangerType[] }) {
       <p role="status" className="help chosen">
         {points.data && write("dashboard.dangers_on_map", { count: points.data.length })}
       </p>
-      <Problems error={points.error} />
+      <Problems error={points.error ?? (showsRoads ? roads.error : null)} />
+      {!isEditing && (
+        <Check
+          name="roads"
+          label={write("dashboard.roads_on_map")}
+          isChecked={showsRoads}
+          onChange={(isChecked) => choose("roads", isChecked ? "true" : "")}
+        />
+      )}
       {canChange && !isEditing && (
         <div className="actions chosen">
           <Button onClick={add}>{write("dashboard.add_danger")}</Button>
@@ -199,6 +211,7 @@ function HoleMap({ types }: { types: DangerType[] }) {
       )}
       <MapView
         points={shown}
+        lines={lines}
         onChoose={work?.kind === "merge" ? toggle : isEditing ? undefined : showDetails}
         onPlace={work?.kind === "edit" || work?.kind === "split" ? pins.moveActive : undefined}
       />

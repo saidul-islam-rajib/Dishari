@@ -3,3 +3,4 @@
 *.jar binary
 *.ttf binary
 *.bat text eol=crlf
+*.mp4 binary

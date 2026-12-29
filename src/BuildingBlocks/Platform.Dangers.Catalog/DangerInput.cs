@@ -13,6 +13,8 @@ public sealed record DangerInput
 
     public int? Direction { get; init; }
 
+    public RoadLane? Lane { get; init; }
+
     public RoadKind Road { get; init; }
 
     public RoadHeight Height { get; init; }
@@ -32,6 +34,7 @@ public sealed record DangerInput
         Type = Type!,
         Place = Dangers.Place.Create(Place!.Latitude!.Value, Place.Longitude!.Value),
         Direction = Direction,
+        Lane = Lane,
         Road = Road,
         Height = Height,
         NearOtherRoad = NearOtherRoad,
@@ -52,6 +55,7 @@ public sealed class DangerInputValidator : AbstractValidator<DangerInput>
             .When(input => input.Place is not null);
         RuleFor(input => input.Place!.Longitude).NotNull().WithErrorCode(RequestErrorCodes.Required)
             .When(input => input.Place is not null);
+        RuleFor(input => input.Lane).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(input => input.Road).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(input => input.Height).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(input => input.ChosenLevel).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);

@@ -116,7 +116,7 @@ public sealed class CheckTests(Containers containers)
 
     private static Task<bool> AcceptAsync(EvidenceApp app, Guid upload) => app.UseAsync(async services =>
     {
-        await new CheckedFileConsumer(services.GetRequiredService<ICheckResults>())
+        await new CheckedFileConsumer(services.GetRequiredService<ICheckResults>(), services.GetRequiredService<IServiceScopeFactory>())
             .HandleAsync(new FileChecked(upload, "image/jpeg", 7, CheckedBy), Token);
         return true;
     });

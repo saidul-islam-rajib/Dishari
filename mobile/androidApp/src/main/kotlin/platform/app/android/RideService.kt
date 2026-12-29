@@ -10,14 +10,15 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import androidx.annotation.RequiresApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
@@ -65,13 +66,14 @@ class RideService : Service() {
         val helpers =
             scope.launch {
                 launch { ready.work.run() }
+                launch { ready.recorder.run() }
                 launch { stayAwake() }
                 launch { ready.signals.texts.collect { write(texts, it, ready) } }
                 launch {
-                    ready.rides.now
-                        .map { it?.moment?.state?.text ?: "app.ride_waiting" }
-                        .distinctUntilChanged()
-                        .collect { show(texts, it) }
+                    combine(ready.rides.now, ready.recorder.isWanted) { ride, isFilming ->
+                        (ride?.moment?.state?.text ?: "app.ride_waiting") to isFilming
+                    }.distinctUntilChanged()
+                        .collect { (text, isFilming) -> show(texts, text, isFilming) }
                 }
             }
         ready.watch.run()
@@ -99,6 +101,7 @@ class RideService : Service() {
     private fun show(
         texts: Texts?,
         key: String?,
+        isFilming: Boolean = false,
     ): Boolean {
         val name = getString(R.string.app_name)
         getSystemService(NotificationManager::class.java).createNotificationChannel(
@@ -124,7 +127,7 @@ class RideService : Service() {
 
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                startForeground(NOTICE, notice.build(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+                startForeground(NOTICE, notice.build(), chooseKinds(isFilming))
             } else {
                 startForeground(NOTICE, notice.build())
             }
@@ -135,6 +138,14 @@ class RideService : Service() {
             false
         }
     }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun chooseKinds(isFilming: Boolean): Int =
+        if (isFilming && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION or ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA
+        } else {
+            ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION
+        }
 
     private fun write(
         texts: Texts,

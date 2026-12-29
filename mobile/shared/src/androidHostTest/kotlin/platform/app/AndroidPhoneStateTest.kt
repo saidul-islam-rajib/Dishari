@@ -11,6 +11,7 @@ import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.PowerManager
 import android.provider.Settings
+import kotlinx.io.files.Path
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -22,8 +23,10 @@ import platform.app.riding.Trouble
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
 class AndroidPhoneStateTest {
@@ -85,6 +88,19 @@ class AndroidPhoneStateTest {
         battery.setIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY, Int.MIN_VALUE)
         assertNull(phone.readBattery())
     }
+
+    @Test
+    fun `only great heat counts as too hot`() {
+        val power = shadowOf(app.getSystemService(PowerManager::class.java))
+        power.setCurrentThermalStatus(PowerManager.THERMAL_STATUS_MODERATE)
+        assertFalse(phone.isTooHot())
+        power.setCurrentThermalStatus(PowerManager.THERMAL_STATUS_SEVERE)
+        assertTrue(phone.isTooHot())
+    }
+
+    @Test
+    fun `free space is read also before the folder exists`() =
+        assertTrue(phone.readFreeMegabytes(Path(app.filesDir.path, "not", "there")) > 0)
 
     @Test
     fun `each trouble opens its own settings`() {

@@ -37,5 +37,10 @@ class VideoSettings(SizeLimits):
     threads: PositiveInt
 
 
+class CutSettings(BaseModel):
+    quality: int = Field(ge=1, le=100)
+    nearest_ms: PositiveInt
+
+
 def _to_even(side: float) -> int:
     return max(EVEN, int(side) // EVEN * EVEN)

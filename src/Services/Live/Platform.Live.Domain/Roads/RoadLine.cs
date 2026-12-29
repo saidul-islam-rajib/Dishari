@@ -26,6 +26,8 @@ public sealed class RoadLine : AggregateRoot<RoadLineId>
 
     public IReadOnlyList<Place> Points { get; private set; } = [];
 
+    public RoadLanes? Lanes { get; private set; }
+
     public int Rides { get; private set; }
 
     public DateTimeOffset LearnedAt { get; private set; }
@@ -37,17 +39,19 @@ public sealed class RoadLine : AggregateRoot<RoadLineId>
         RoadKind road,
         RoadHeight height,
         IReadOnlyList<Place> points,
-        DateTimeOffset at)
+        DateTimeOffset at,
+        RoadLanes? lanes = null)
     {
         var line = new RoadLine(id) { Road = road, Height = height };
-        line.Learn(points, at);
+        line.Learn(points, at, lanes);
         return line;
     }
 
-    public void Learn(IReadOnlyList<Place> points, DateTimeOffset at)
+    public void Learn(IReadOnlyList<Place> points, DateTimeOffset at, RoadLanes? lanes = null)
     {
         ArgumentNullException.ThrowIfNull(points);
         Points = points.Count > 1 ? points : throw new ArgumentException("A road line needs two points.", nameof(points));
+        Lanes = lanes;
         Rides++;
         LearnedAt = at;
         Version++;
@@ -83,13 +87,15 @@ public readonly record struct RoadRideId(Guid Value) : IEntityId<RoadRideId>
 
 public sealed class RoadRide : AggregateRoot<RoadRideId>
 {
-    public RoadRide(RoadRideId id, Guid addedBy, DateTimeOffset addedAt, int newLines, int betterLines)
+    public RoadRide(RoadRideId id, Guid addedBy, DateTimeOffset addedAt, LearnedRoads learned, LaneScore lane)
         : base(id)
     {
+        ArgumentNullException.ThrowIfNull(learned);
         AddedBy = addedBy;
         AddedAt = addedAt;
-        NewLines = newLines;
-        BetterLines = betterLines;
+        NewLines = learned.New.Count;
+        BetterLines = learned.Better.Count;
+        Lane = lane;
     }
 
     private RoadRide()
@@ -103,4 +109,6 @@ public sealed class RoadRide : AggregateRoot<RoadRideId>
     public int NewLines { get; private set; }
 
     public int BetterLines { get; private set; }
+
+    public LaneScore Lane { get; private set; } = LaneScore.Nothing;
 }

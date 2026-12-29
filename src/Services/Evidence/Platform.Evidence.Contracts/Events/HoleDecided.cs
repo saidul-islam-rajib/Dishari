@@ -13,6 +13,8 @@ public sealed record HoleDetails
 
     public int? Direction { get; init; }
 
+    public string? Lane { get; init; }
+
     public required string Road { get; init; }
 
     public required string Height { get; init; }

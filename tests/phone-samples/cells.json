@@ -9,6 +9,7 @@
         "latitude": 23.78,
         "longitude": 90.405,
         "direction": 90,
+        "lane": "Left",
         "road": "Main",
         "height": "Ground",
         "needsRoadMatch": false,
@@ -22,6 +23,7 @@
         "latitude": 23.78,
         "longitude": 90.418,
         "direction": null,
+        "lane": null,
         "road": "Main",
         "height": "Ground",
         "needsRoadMatch": false,
@@ -44,7 +46,12 @@
             "latitude": 23.78,
             "longitude": 90.419
           }
-        ]
+        ],
+        "lanes": {
+          "count": 3,
+          "metres": 3,
+          "rides": 1
+        }
       }
     ]
   }

@@ -14,20 +14,25 @@ import kotlinx.io.buffered
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemTemporaryDirectory
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import platform.app.account.OwnAge
 import platform.app.account.Session
 import platform.app.connection.Install
 import platform.app.connection.Network
 import platform.app.connection.NetworkWatch
 import platform.app.connection.PhoneSystem
+import platform.app.files.tolerantJson
 import platform.app.holemap.Place
 import platform.app.reporting.DangerReport
 import platform.app.reporting.FileSender
+import platform.app.reporting.HoleVisit
 import platform.app.reporting.LaterSending
 import platform.app.reporting.ReportBox
 import platform.app.reporting.SendRules
 import platform.app.reporting.ShotFolder
 import platform.app.reporting.ShotKind
+import platform.app.reporting.VisitResult
 import platform.app.reporting.readFileId
 import platform.app.settings.Preferences
 import platform.app.storage.MemoryStorage
@@ -372,6 +377,43 @@ class ReportBoxTest : ScreenTest() {
             assertTrue(box.isEmpty())
             assertTrue(evidence.reports.isEmpty())
             assertEquals(listOf("misuse.blocked"), box.problems.value.map { it.code })
+        }
+
+    @Test
+    fun a_visit_goes_its_own_way_and_its_photo_follows() =
+        runTest {
+            signIn()
+            val name = shoot()
+            val box = open()
+            val visit = report(name).copy(visit = HoleVisit("hole", VisitResult.Repaired))
+            box.add(visit)
+            send(box)
+            assertTrue(box.isEmpty())
+            assertTrue(evidence.reports.isEmpty())
+            val sent = tolerantJson.parseToJsonElement(evidence.visits.getValue(visit.id)).jsonObject
+            assertEquals(
+                setOf("id", "holeId", "result", "place", "accuracyMetres", "pretended", "seenAt", "files"),
+                sent.keys,
+            )
+            assertEquals(
+                listOf("hole", "Repaired"),
+                listOf("holeId", "result").map { sent.getValue(it).jsonPrimitive.content },
+            )
+            assertEquals(1, evidence.finished.size)
+        }
+
+    @Test
+    fun a_visit_of_someone_who_left_the_team_never_blocks_the_next_report() =
+        runTest {
+            signIn()
+            evidence.refuse("evidence/visits", "request.not_allowed", HttpStatusCode.Forbidden)
+            val box = open()
+            box.add(report(shoot()).copy(visit = HoleVisit("hole", VisitResult.Found)))
+            box.add(report())
+            send(box)
+            assertTrue(box.isEmpty())
+            assertEquals(1, evidence.reports.size)
+            assertTrue(evidence.visits.isEmpty())
         }
 
     @Test

@@ -203,6 +203,41 @@ export function Chooser({ label, value, choices, onChoose }: ChooserProps) {
   );
 }
 
+interface FilePickerProps {
+  label: string;
+  help?: string;
+  accept: string[];
+  onChoose: (file: File) => void;
+}
+
+export function FilePicker({ label, help, accept, onChoose }: FilePickerProps) {
+  const id = useId();
+
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        type="file"
+        accept={accept.join(",")}
+        aria-describedby={help && `${id}-help`}
+        onChange={(event) => {
+          const [file] = event.target.files ?? [];
+
+          if (file) {
+            onChoose(file);
+          }
+        }}
+      />
+      {help && (
+        <p id={`${id}-help`} className="help">
+          {help}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function ReasonField() {
   const { write } = useTexts();
   return (

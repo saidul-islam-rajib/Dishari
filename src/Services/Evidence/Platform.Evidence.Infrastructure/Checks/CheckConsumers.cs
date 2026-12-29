@@ -1,5 +1,9 @@
+using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Domain;
+using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Application.Visits;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Vision.Contracts.Events;
@@ -20,15 +24,30 @@ public sealed class CheckResults(EvidenceContext context, IUploadStore uploads) 
     }
 }
 
-public sealed class CheckedFileConsumer(ICheckResults results) : IEventConsumer<FileChecked>
+public sealed class CheckedFileConsumer(ICheckResults results, IServiceScopeFactory scopes) : IEventConsumer<FileChecked>
 {
-    public Task HandleAsync(FileChecked integrationEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(FileChecked integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
-        return results.KeepAsync(
+        await results.KeepAsync(
             integrationEvent.UploadId,
             upload => upload.Accept(new CheckedCopy(integrationEvent.ContentType, integrationEvent.Bytes, integrationEvent.CheckedBy)),
             cancellationToken);
+        await using var scope = scopes.CreateAsyncScope();
+        var kept = await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().ExecuteAsync<Unit>(
+            async token =>
+            {
+                await scope.ServiceProvider.GetRequiredService<RideVideos>().AskAsync(integrationEvent.UploadId, token);
+                await scope.ServiceProvider.GetRequiredService<VisitProofs>().TryAsync(integrationEvent.UploadId, token);
+                return Unit.Value;
+            },
+            keepChangesOnFailure: false,
+            cancellationToken);
+
+        if (!kept.Succeeded)
+        {
+            throw new InvalidOperationException($"The work on file {integrationEvent.UploadId} changed meanwhile.");
+        }
     }
 }
 

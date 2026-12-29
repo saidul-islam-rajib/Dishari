@@ -23,6 +23,9 @@ import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIViewController
+import platform.app.collecting.IosFilmCamera
+import platform.app.collecting.IosMotion
+import platform.app.collecting.RideShelf
 import platform.app.connection.IosNetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.location.IosLocationAccess
@@ -98,6 +101,9 @@ fun createIosDevice(
             phone = IosPhoneState({ notices.isAllowed }, location::openPhoneSettings),
             camera = IosCamera(),
             shots = ShotFolder(Path(findSupportFolder(), "reports")),
+            filmCamera = IosFilmCamera(),
+            motion = IosMotion(),
+            shelf = RideShelf(Path(findSupportFolder(), "rides")),
             network = IosNetworkWatch(),
             laterSending = laterSending,
             askForNotices = notices::ask,

@@ -12,6 +12,7 @@ public sealed record RoadLineView(
     RoadKind Road,
     RoadHeight Height,
     IReadOnlyList<Place> Points,
+    RoadLanes? Lanes,
     int Rides,
     DateTimeOffset LearnedAt,
     int Version)
@@ -19,7 +20,7 @@ public sealed record RoadLineView(
     public static RoadLineView From(RoadLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return new RoadLineView(line.Id.Value, line.Road, line.Height, line.Points, line.Rides, line.LearnedAt, line.Version);
+        return new RoadLineView(line.Id.Value, line.Road, line.Height, line.Points, line.Lanes, line.Rides, line.LearnedAt, line.Version);
     }
 }
 
@@ -35,6 +36,17 @@ public sealed class ListRoadLinesHandler(IRoadStore roads) : IRequestHandler<Lis
         CancellationToken cancellationToken) =>
         Result.Success<IReadOnlyList<RoadLineView>>(
             [.. (await roads.ListAsync(cancellationToken)).Select(RoadLineView.From)]);
+}
+
+public sealed record ReadLaneScore : IQuery<LaneScore>
+{
+    public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ViewDangers);
+}
+
+public sealed class ReadLaneScoreHandler(IRoadStore roads) : IRequestHandler<ReadLaneScore, LaneScore>
+{
+    public async Task<Result<LaneScore>> HandleAsync(ReadLaneScore request, CancellationToken cancellationToken) =>
+        await roads.SumLanesAsync(cancellationToken);
 }
 
 public sealed record RemoveRoadLine(Guid Id, int Version, string? Reason) : ICommand<RoadLineView>, IAudited

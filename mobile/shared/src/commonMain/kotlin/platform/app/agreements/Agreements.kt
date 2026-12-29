@@ -23,6 +23,7 @@ data class Agreement(
     val kind: AgreementKind,
     val version: Int,
     val types: List<String> = emptyList(),
+    val permission: String? = null,
 )
 
 @Serializable
@@ -41,6 +42,8 @@ data class GivenAnswers(
     val all: List<Answer> = emptyList(),
 ) {
     fun isAccepted(key: String): Boolean = find(key)?.accepted == true
+
+    fun accepts(agreement: Agreement): Boolean = isAccepted(agreement.key) && !needs(agreement)
 
     fun needs(agreement: Agreement): Boolean = find(agreement.key)?.version != agreement.version
 

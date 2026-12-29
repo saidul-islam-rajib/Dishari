@@ -1,5 +1,4 @@
 using System.Buffers.Text;
-using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
 using System.Text.Json;
@@ -20,6 +19,7 @@ internal sealed record StaffPerson(Guid Account, string Number, HttpClient Clien
 internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 {
     private const int SmallestPart = 5 * 1024 * 1024;
+    private const string TokenPath = "connect/token";
     private const string Password = "slow rickshaw 47";
     public const string GuestLimit = "gateway.guest_requests";
     private static readonly Dictionary<string, string> _manyRequests = new()
@@ -35,26 +35,13 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 
     public static TimeSpan SettingsArrive { get; } = TimeSpan.FromSeconds(12);
 
+    private Uri Accounts => new(platform.Gateway, $"/api/{Services.Accounts}/");
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     public static string NewNumber() => $"+88017{Interlocked.Increment(ref _numbers):D8}";
 
-    public HttpClient Open(string? accessToken = null)
-    {
-        var client = new HttpClient { BaseAddress = new Uri(platform.Gateway, $"/api/{Services.Accounts}/") };
-
-        if (accessToken is not null)
-        {
-            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
-        }
-
-        lock (_clients)
-        {
-            _clients.Add(client);
-        }
-
-        return client;
-    }
+    public HttpClient Open() => Keep(new HttpClient { BaseAddress = Accounts });
 
     public async Task<HttpClient> SignUpAsync(string number, string name, string channel = "Sms")
     {
@@ -102,24 +89,33 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 
     public static string InEvidence(string path) => $"/api/{Services.Evidence}/{path}";
 
-    public static async Task<Guid> UploadAsync(HttpClient person, byte[] picture)
+    public static Task StateAgeAsync(HttpClient person) =>
+        SendAsync(person, HttpMethod.Post, "account/age", new { birthDate = "1990-01-01" });
+
+    public static async Task<Guid> UploadAsync(HttpClient person, byte[] content, string contentType = "image/jpeg")
     {
-        await SendAsync(person, HttpMethod.Post, "account/age", new { birthDate = "1990-01-01" });
         var id = Guid.CreateVersion7();
-        var part = Convert.ToHexStringLower(SHA256.HashData(picture));
+        var part = Convert.ToHexStringLower(SHA256.HashData(content));
         var start = new
         {
             id,
-            contentType = "image/jpeg",
-            bytes = picture.Length,
+            contentType,
+            bytes = content.Length,
             partBytes = SmallestPart,
             fingerprint = Convert.ToHexStringLower(SHA256.HashData(Convert.FromHexString(part))),
         };
+        string? answer = null;
         (await Eventually.IsTrueAsync(
-            async () => (await person.PostAsJsonAsync(InEvidence("uploads"), start, Token)).IsSuccessStatusCode, Token)).ShouldBeTrue();
+            async () =>
+            {
+                using var response = await person.PostAsJsonAsync(InEvidence("uploads"), start, Token);
+                answer = await response.Content.ReadAsStringAsync(Token);
+                return response.IsSuccessStatusCode;
+            },
+            Token)).ShouldBeTrue(answer);
         using var request = new HttpRequestMessage(HttpMethod.Put, InEvidence($"uploads/{id}/parts/1"))
         {
-            Content = new ByteArrayContent(picture),
+            Content = new ByteArrayContent(content),
         };
         request.Headers.Add("Part-Fingerprint", part);
         (await person.SendAsync(request, Token)).EnsureSuccessStatusCode();
@@ -224,10 +220,23 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     private async Task<HttpClient> ExchangeAsync(HttpClient guest, Dictionary<string, string> form)
     {
         using var content = new FormUrlEncodedContent(form);
-        using var response = await guest.PostAsync("connect/token", content, Token);
+        using var response = await guest.PostAsync(TokenPath, content, Token);
         var text = await response.Content.ReadAsStringAsync(Token);
         response.IsSuccessStatusCode.ShouldBeTrue(text);
-        return Open(JsonElement.Parse(text).GetProperty("access_token").GetString());
+        return Keep(new HttpClient(new RenewingTokens(new Uri(Accounts, TokenPath), OpenTokens.Read(text)))
+        {
+            BaseAddress = Accounts,
+        });
+    }
+
+    private HttpClient Keep(HttpClient client)
+    {
+        lock (_clients)
+        {
+            _clients.Add(client);
+        }
+
+        return client;
     }
 
     private static async Task<string> ReadCodeAsync(HttpClient guest, string number, int digits)

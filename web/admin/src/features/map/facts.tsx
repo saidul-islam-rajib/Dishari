@@ -21,6 +21,7 @@ export function useFacts(types: DangerType[]) {
     { title: "dashboard.latitude", value: details.place.latitude },
     { title: "dashboard.longitude", value: details.place.longitude },
     { title: "dashboard.direction", value: nameDirection(details.direction) },
+    { title: "dashboard.lane", value: write(`dashboard.lane.${details.lane ?? ""}`) },
     { title: "dashboard.road", value: write(`dashboard.road.${details.road}`) },
     { title: "dashboard.height", value: write(`dashboard.height.${details.height}`) },
     { title: "dashboard.near_other_road", value: yes(details.nearOtherRoad) },

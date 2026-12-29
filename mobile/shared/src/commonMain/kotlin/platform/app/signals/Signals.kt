@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
+import platform.app.collecting.FilmNews
 import platform.app.holemap.MapCopy
 import platform.app.riding.RideNews
 import platform.app.riding.Warning
@@ -124,7 +125,13 @@ class Signals(
         }
     }
 
-    suspend fun tellNews(news: RideNews) = tell(findText(news.text), VibrationLevel.Short)
+    suspend fun tellNews(news: RideNews) = tellNews(news.text)
+
+    suspend fun tellNews(news: FilmNews) {
+        tellNews(news.text)
+    }
+
+    private suspend fun tellNews(key: String) = tell(findText(key), VibrationLevel.Short)
 
     suspend fun tell(
         text: String,

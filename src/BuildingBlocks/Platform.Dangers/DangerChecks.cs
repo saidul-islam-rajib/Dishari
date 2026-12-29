@@ -27,6 +27,7 @@ public sealed class DangerChecks(DangerLimits limits)
         [
             .. CheckPlace(details.Place),
             .. CheckPosition(details.Direction, type),
+            .. CheckLane(details),
             .. CheckType(details, type),
             .. CheckSize(details.Size),
             .. CheckNote(details.Note),
@@ -53,6 +54,14 @@ public sealed class DangerChecks(DangerLimits limits)
         if (direction is < 0 or >= Compass.FullCircle)
         {
             yield return new Error(DangerErrorCodes.WrongDirection, ErrorKind.Invalid, "direction");
+        }
+    }
+
+    private static IEnumerable<Error> CheckLane(DangerDetails details)
+    {
+        if (details is { Lane: not null, Direction: null })
+        {
+            yield return new Error(DangerErrorCodes.LaneWithoutDirection, ErrorKind.Invalid, "lane");
         }
     }
 

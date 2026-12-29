@@ -50,6 +50,7 @@ class RideKeeper(
     private val onFix: (Fix) -> Unit = {},
     private val onStart: () -> Unit = {},
     private val onWarning: (Warning) -> Unit = {},
+    private val onPass: (List<Pass>) -> Unit = {},
 ) {
     private class Running(
         val startedAt: Instant,
@@ -59,6 +60,7 @@ class RideKeeper(
         restarts: Int,
     ) {
         val ride = Ride(RideRules.from(settings))
+        val passes = PassWatch(settings.number("passes.near_metres"))
         val teller = RideTeller(ride.rules.news)
         val tally = RideTally(movedAt, ride.rules.news.pauseAfter, battery, restarts)
         val stopAfter = settings.number("ride.stop_minutes").minutes
@@ -104,7 +106,10 @@ class RideKeeper(
         fastSince = null
         current.value = null
         saved.write(null)
-        ended?.let { onEnd(it.tally.finish(readBattery())) }
+        ended?.let {
+            onPass(it.passes.finish())
+            onEnd(it.tally.finish(readBattery()))
+        }
     }
 
     fun count(delivery: Delivery) {
@@ -130,7 +135,9 @@ class RideKeeper(
     fun check(): Warning? {
         val active = running ?: return null
         val at = elapsed.now()
-        val moment = active.ride.check(at, clock.now(), map.value, findMuted())
+        val muted = findMuted()
+        val known = map.value
+        val moment = active.ride.check(at, clock.now(), known, muted)
         val isMoving =
             moment.position?.let { it.isSteady && it.speed >= active.ride.rules.position.stillSpeed } ?: false
         if (isMoving) active.movedAt = at
@@ -139,6 +146,14 @@ class RideKeeper(
             active.tally.count(it.kind)
             onWarning(it)
         }
+        onPass(
+            active.passes.take(
+                moment,
+                known.activeDangers(clock.now()),
+                { it.type in muted && known.types[it.type]?.canBeMuted == true },
+                clock.now(),
+            ),
+        )
 
         if (at - active.movedAt >= active.stopAfter) {
             stop()

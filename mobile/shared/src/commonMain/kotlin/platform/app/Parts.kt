@@ -2,12 +2,14 @@ package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.files.Path
 import platform.app.account.AnswerSender
 import platform.app.account.OwnAge
+import platform.app.account.OwnRights
 import platform.app.account.OwnSteps
 import platform.app.account.Session
 import platform.app.account.SignUp
@@ -16,6 +18,14 @@ import platform.app.agreements.Agreements
 import platform.app.agreements.Answers
 import platform.app.agreements.LOCATION
 import platform.app.agreements.readAgreements
+import platform.app.collecting.Collecting
+import platform.app.collecting.FilmCamera
+import platform.app.collecting.MotionSource
+import platform.app.collecting.NoFilmCamera
+import platform.app.collecting.NoMotion
+import platform.app.collecting.RideBox
+import platform.app.collecting.RideRecorder
+import platform.app.collecting.RideShelf
 import platform.app.connection.AppDetails
 import platform.app.connection.Install
 import platform.app.connection.NetworkWatch
@@ -43,6 +53,7 @@ import platform.app.reporting.NoLaterSending
 import platform.app.reporting.ReportBox
 import platform.app.reporting.ReportGuide
 import platform.app.reporting.SendRules
+import platform.app.reporting.SharedLater
 import platform.app.reporting.ShotFolder
 import platform.app.reporting.readReportGuide
 import platform.app.riding.CalmPhone
@@ -50,6 +61,7 @@ import platform.app.riding.Elapsed
 import platform.app.riding.LocationSource
 import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
+import platform.app.riding.PassNotes
 import platform.app.riding.PhoneState
 import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
@@ -99,6 +111,9 @@ class Device(
     val shots: ShotFolder = ShotFolder(Path("reports")),
     val network: NetworkWatch = SteadyNetwork,
     val laterSending: LaterSending = NoLaterSending,
+    val filmCamera: FilmCamera = NoFilmCamera,
+    val motion: MotionSource = NoMotion,
+    val shelf: RideShelf = RideShelf(Path("rides")),
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
 ) {
@@ -111,9 +126,10 @@ class Device(
 
     suspend fun open(): Parts = opening.withLock { opened ?: createParts().also { opened = it } }
 
+    fun isLocated() = answers.given.value.isAccepted(LOCATION) && location.state.value == Access.Exact
+
     fun prepareRide() {
-        val isAllowed = answers.given.value.isAccepted(LOCATION) && location.state.value == Access.Exact
-        if (isAllowed) background.keepReady() else background.rest()
+        if (isLocated()) background.keepReady() else background.rest()
     }
 }
 
@@ -138,6 +154,11 @@ class Parts(
     val reports: ReportBox,
     val trail: Trail,
     val warnings: WrongWarnings,
+    val passes: PassNotes,
+    val recorder: RideRecorder,
+    val rideBox: RideBox,
+    val collecting: Collecting,
+    val rights: StateFlow<Set<String>>,
     val work: SharedWork,
 )
 
@@ -162,22 +183,27 @@ private suspend fun Device.createParts(): Parts {
     val age = OwnAge(session, server, install)
     val guide = files.readReportGuide()
     val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
+    val later = SharedLater(laterSending)
+    val sendRules =
+        SendRules(app.retrySeconds, guide.limits.oldestDays) {
+            settings.values.value.wholeNumber("uploads.part_mb") * MEGABYTE
+        }
+    val fileSender = FileSender(session, shots, age, app.uploadSeconds)
+    val rideBox = RideBox(shelf, session, fileSender, age, network, later.share(), sendRules)
     val dangerReports =
         ReportBox(
             storage = mapStorage,
             session = session,
-            sender = FileSender(session, shots, age, app.uploadSeconds),
+            sender = fileSender,
             age = age,
             shots = shots,
             network = network,
             preferences = preferences.current,
-            later = laterSending,
-            rules =
-                SendRules(app.retrySeconds, guide.limits.oldestDays) {
-                    settings.values.value.wholeNumber("uploads.part_mb") * MEGABYTE
-                },
+            later = later.share(),
+            rules = sendRules,
         )
     val reports = RideReports(storage, server, answers, app, system)
+    val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val rides =
         RideKeeper(
@@ -188,10 +214,19 @@ private suspend fun Device.createParts(): Parts {
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
             onEnd = reports::add,
-            onFix = trail::take,
-            onStart = warnings::begin,
+            onFix = {
+                trail.take(it)
+                shelf.take(it)
+            },
+            onStart = {
+                warnings.begin()
+                passes.begin()
+            },
             onWarning = warnings::note,
+            onPass = passes::note,
         )
+    val rights = OwnRights(storage, session, app.retrySeconds)
+    val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
     val languages = files.nameLanguages()
@@ -207,6 +242,24 @@ private suspend fun Device.createParts(): Parts {
             findLanguage = findLanguage,
         )
 
+    val recorder =
+        RideRecorder(
+            camera = filmCamera,
+            motion = motion,
+            shelf = shelf,
+            rides = rides,
+            phone = phone,
+            settings = settings.values,
+            elapsed = elapsed,
+            keepReady = background::keepReady,
+            tell = { signals.tellNews(it) },
+            findOwner = {
+                session.state.value.account
+                    ?.id
+            },
+            onEnd = rideBox::look,
+        )
+
     return Parts(
         app = app,
         theme = files.readTheme(),
@@ -216,7 +269,7 @@ private suspend fun Device.createParts(): Parts {
         settings = settings,
         holeMap = holeMap,
         rides = rides,
-        agreements = files.readAgreements(),
+        agreements = agreements,
         session = session,
         age = age,
         steps = OwnSteps(session),
@@ -228,6 +281,20 @@ private suspend fun Device.createParts(): Parts {
         reports = dangerReports,
         trail = trail,
         warnings = warnings,
+        passes = passes,
+        collecting =
+            Collecting(
+                recorder = recorder,
+                rights = rights.all,
+                answers = answers,
+                agreements = agreements,
+                settings = settings.values,
+                findPlace = rides::lastPlace,
+                isLocated = ::isLocated,
+            ),
+        rights = rights.all,
+        recorder = recorder,
+        rideBox = rideBox,
         work =
             SharedWork {
                 coroutineScope {
@@ -236,7 +303,9 @@ private suspend fun Device.createParts(): Parts {
                     launch { answerSender.keepSent() }
                     launch { reports.keepSent() }
                     launch { dangerReports.keepSent() }
+                    launch { rideBox.keepSent() }
                     launch { warnings.keepSent() }
+                    launch { rights.keepFresh() }
                 }
             },
     )

@@ -47,6 +47,7 @@ describe("adding and changing a danger", () => {
         /^rotate\(45 /,
       ),
     );
+    await user.selectOptions(screen.getByLabelText("Lane"), "Right lane");
     await user.selectOptions(screen.getByLabelText("Road level"), "On a flyover or bridge");
     await user.click(screen.getByLabelText("Close to another road or level"));
     await user.click(screen.getByLabelText("It has a sharp edge"));
@@ -62,6 +63,7 @@ describe("adding and changing a danger", () => {
         type: "pothole",
         place: { latitude: 23.8, longitude: expect.closeTo(90.4 + 360 / 2 ** 11 / 4, 5) },
         direction: 45,
+        lane: "Right",
         road: "Main",
         height: "Raised",
         nearOtherRoad: true,
@@ -201,6 +203,30 @@ describe("adding and changing a danger", () => {
       danger: { ...rest, place: { latitude: expect.closeTo(23.8 + 360 / 2 ** 11 / 4, 5), longitude: 90.4 } },
     });
     expect(moved.latitude).toBe(23.8);
+  });
+
+  it("clears the lane, and a danger for both directions has none", async () => {
+    const known = danger("a", { details: { direction: 90, lane: "Left" } });
+    const server = startWithDangers([known], rights).on(put, () => known);
+    const user = await open("/map");
+    await user.click(await screen.findByRole("button", { name: /^Details of/ }));
+    expect(await screen.findByText("Left lane")).toBeVisible();
+    await user.click(await screen.findByRole("button", { name: "Change" }));
+    expect(await screen.findByLabelText("Lane")).toHaveValue("Left");
+    await user.selectOptions(screen.getByLabelText("Lane"), "Not known, warns the whole side");
+    await fill(user, { Reason: "Not sure" });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(server.sent(put)).toHaveLength(1));
+    expect(server.sent(put)[0]?.body).toMatchObject({ danger: { direction: 90, lane: null } });
+
+    await user.click(await screen.findByRole("button", { name: /^Details of/ }));
+    await user.click(await screen.findByRole("button", { name: "Change" }));
+    await user.click(await screen.findByLabelText("It is met in both directions"));
+    expect(screen.queryByLabelText("Lane")).toBeNull();
+    await fill(user, { Reason: "Whole road" });
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(server.sent(put)).toHaveLength(2));
+    expect(server.sent(put)[1]?.body).toMatchObject({ danger: { direction: null, lane: null } });
   });
 
   it("changes nothing when it is cancelled, and other dangers don't open meanwhile", async () => {

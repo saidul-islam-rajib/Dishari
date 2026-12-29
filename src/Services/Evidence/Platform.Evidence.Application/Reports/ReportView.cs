@@ -4,7 +4,11 @@ using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Reports;
 
-public sealed record ReportFileView(Guid Id, FileKind? Kind, UploadState? State, string? Refusal, bool Hidden);
+public sealed record ReportFileView(Guid Id, FileKind? Kind, UploadState? State, string? Refusal, bool Hidden)
+{
+    public static ReportFileView Of(Guid id, Upload? file) =>
+        new(id, file?.Plan.Kind, file?.State, file?.Refusal, file?.HiddenAt is not null);
+}
 
 public sealed record ReportView(
     Guid Id,
@@ -36,7 +40,7 @@ public sealed record ReportView(
             report.SentAt,
             report.State,
             report.LeadId?.Value,
-            [.. report.Files.Select(id => Show(id, FindOwn(report, id, files)))]);
+            [.. report.Files.Select(id => ReportFileView.Of(id, FindOwn(report, id, files)))]);
     }
 
     public static async Task<IReadOnlyList<ReportView>> ShowAsync(
@@ -49,7 +53,4 @@ public sealed record ReportView(
 
     private static Upload? FindOwn(Report report, Guid id, IEnumerable<Upload> files) =>
         files.SingleOrDefault(file => file.Id.Value == id && file.OwnerId == report.ReporterId);
-
-    private static ReportFileView Show(Guid id, Upload? file) =>
-        new(id, file?.Plan.Kind, file?.State, file?.Refusal, file?.HiddenAt is not null);
 }

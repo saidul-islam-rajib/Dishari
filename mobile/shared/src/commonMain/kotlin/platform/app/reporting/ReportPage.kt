@@ -186,7 +186,7 @@ fun ReportPage(
 }
 
 @Composable
-private fun watchPlace(
+internal fun watchPlace(
     device: Device,
     parts: Parts,
     settings: SettingValues,
@@ -362,11 +362,9 @@ private fun Shots(
     fun take(kind: ShotKind) {
         scope.launch {
             isBusy = true
-            val name = device.shots.reserve(kind)
-            val longest = settings.number("report.clip_seconds").seconds
-            val taken = device.camera.take(kind, device.shots.find(name), longest)
-            result = if (taken == ShotResult.Taken && !device.shots.has(name)) ShotResult.NotPossible else taken
-            if (result == ShotResult.Taken) onChange(current + name) else device.shots.delete(name)
+            val shot = device.takeShot(kind, settings)
+            result = shot.result
+            if (shot.result == ShotResult.Taken) onChange(current + shot.name)
             isBusy = false
         }
     }
@@ -384,6 +382,16 @@ private fun Shots(
             }
         }
     }
+    ShotProblem(device, result)
+}
+
+@Composable
+internal fun ShotProblem(
+    device: Device,
+    result: ShotResult?,
+) {
+    val texts = LocalTexts.current
+
     when (result) {
         ShotResult.NotAllowed -> {
             Notice(texts.write("app.camera_not_allowed"))
@@ -399,7 +407,7 @@ private fun Shots(
 }
 
 @Composable
-private fun Notice(text: String) = Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+internal fun Notice(text: String) = Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 private fun Parts.findStart(settings: SettingValues): Place =
     rides.lastPlace ?: settings.readStart().let { Place(it.latitude, it.longitude) }

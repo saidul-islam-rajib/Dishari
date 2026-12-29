@@ -1,6 +1,6 @@
 import maps from "@config/maps.json";
 import theme from "@config/theme.json";
-import type { MapAdapter, MapSetUp, ShownMap } from "./adapter.ts";
+import type { MapAdapter, MapLine, MapSetUp, ShownMap } from "./adapter.ts";
 import { MapProblem } from "./adapter.ts";
 
 declare global {
@@ -13,6 +13,17 @@ declare global {
 const second = 1000;
 const arrow = "M 0 -16 L 9 8 L 0 3 L -9 8 Z";
 const quietOpacity = 0.4;
+const lineLooks: Record<MapLine["look"], google.maps.Data.StyleOptions> = {
+  known: { strokeColor: theme.light.soft, strokeWeight: 4 },
+  chosen: { strokeColor: theme.light.main, strokeWeight: 6, zIndex: 1 },
+  quiet: { strokeColor: theme.light.soft, strokeWeight: 4, strokeOpacity: quietOpacity },
+};
+
+function empty(data: google.maps.Data) {
+  data.forEach((feature) => {
+    data.remove(feature);
+  });
+}
 
 function addScript(key: string, language: string) {
   const script = document.createElement("script");
@@ -68,7 +79,7 @@ export function createGoogleMap(): MapAdapter {
 }
 
 async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoader>): Promise<ShownMap> {
-  const { element, latitude, longitude, zoom, key, language, onProblem, onChoose, onPlace } = setUp;
+  const { element, latitude, longitude, zoom, key, language, onProblem, onChoose, onLine, onPlace } = setUp;
 
   if (!key) {
     throw new MapProblem("dashboard.map_no_key");
@@ -78,7 +89,7 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
     onProblem("dashboard.map_wrong_key");
   };
   await load(key, language);
-  const { Map: GoogleMap } = (await google.maps.importLibrary("maps")) as google.maps.MapsLibrary;
+  const { Map: GoogleMap, Data } = (await google.maps.importLibrary("maps")) as google.maps.MapsLibrary;
   const box = document.createElement("div");
   box.className = "google-map";
   element.append(box);
@@ -89,6 +100,20 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
     fillColor: theme.light.main,
     fillOpacity: 1,
     strokeWeight: 1,
+  });
+  const choosePlace = (place: google.maps.LatLng | null) => {
+    if (place) {
+      onPlace({ latitude: place.lat(), longitude: place.lng() });
+    }
+  };
+  const roads = new Data({ map });
+  roads.setStyle((feature) => ({
+    ...lineLooks[feature.getProperty("look") as MapLine["look"]],
+    title: String(feature.getProperty("title")),
+  }));
+  roads.addListener("click", ({ feature, latLng }: google.maps.Data.MouseEvent) => {
+    onLine(String(feature.getId()));
+    choosePlace(latLng);
   });
   map.data.setStyle((feature) => ({
     ...(typeof feature.getProperty("direction") === "number" && {
@@ -101,17 +126,26 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
   map.data.addListener("click", ({ feature }: google.maps.Data.MouseEvent) =>
     onChoose(String(feature.getId())),
   );
-  map.addListener("click", ({ latLng }: google.maps.MapMouseEvent) => {
-    if (latLng) {
-      onPlace({ latitude: latLng.lat(), longitude: latLng.lng() });
-    }
-  });
+  map.addListener("click", ({ latLng }: google.maps.MapMouseEvent) => choosePlace(latLng));
 
   return {
-    showPoints: (points) => {
-      map.data.forEach((feature) => {
-        map.data.remove(feature);
+    showLines: (lines) => {
+      empty(roads);
+      roads.addGeoJson({
+        type: "FeatureCollection",
+        features: lines.map(({ id, title, look, points }) => ({
+          type: "Feature",
+          id,
+          properties: { title, look },
+          geometry: {
+            type: "LineString",
+            coordinates: points.map((point) => [point.longitude, point.latitude]),
+          },
+        })),
       });
+    },
+    showPoints: (points) => {
+      empty(map.data);
       map.data.addGeoJson({
         type: "FeatureCollection",
         features: points.map((point) => ({

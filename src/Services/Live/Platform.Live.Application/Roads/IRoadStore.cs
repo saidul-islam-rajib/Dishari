@@ -12,6 +12,8 @@ public interface IRoadStore
 
     Task<RoadRide?> FindRideAsync(RoadRideId id, CancellationToken cancellationToken);
 
+    Task<LaneScore> SumLanesAsync(CancellationToken cancellationToken);
+
     void Add(RoadLine line);
 
     void Add(RoadRide ride);

@@ -5,6 +5,7 @@ import { readLive } from "@/shared/session.ts";
 import { hasText, useTexts } from "@/shared/texts.ts";
 
 export const roads = ["Main", "ServiceLane", "Alley"] as const;
+export const lanes = ["Left", "Middle", "Right"] as const;
 export const heights = ["Ground", "Raised", "Below"] as const;
 export const sources = ["Team", "Rider", "Authority", "Other"] as const;
 export const levels = ["Serious", "Ignorable"] as const;
@@ -16,6 +17,7 @@ export interface DangerDetails {
   type: string;
   place: { latitude: number; longitude: number };
   direction: number | null;
+  lane: (typeof lanes)[number] | null;
   road: (typeof roads)[number];
   height: (typeof heights)[number];
   nearOtherRoad: boolean;

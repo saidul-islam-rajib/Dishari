@@ -18,6 +18,7 @@ public static class LiveApplication
             .AddScoped<DangerViewers>()
             .AddScoped<DangerDoubts>()
             .AddScoped<JudgedHoles>()
+            .AddScoped<VisitedHoles>()
             .AddScoped<HoleMapBuilder>()
             .AddSingleton<RideMeter>()
             .AddSingleton<HoleMapReader>();

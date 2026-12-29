@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.location.Location
 import android.location.LocationManager
 import android.os.Looper
@@ -127,6 +128,22 @@ class RideServiceTest {
                 .single()
                 .title,
         )
+    }
+
+    @Test
+    fun `a locked phone may go on filming while a ride is recorded`() {
+        allow(Manifest.permission.CAMERA)
+        val service = Robolectric.buildService(RideService::class.java).create().startCommand(0, 1)
+        waitFor { noticeText(service.get()) == "Ready. Warnings start when you ride." }
+        val recorder = runBlocking { app.device.open() }.recorder
+        assertEquals(ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION, service.get().foregroundServiceType)
+
+        assertTrue(runBlocking { recorder.start() })
+        waitFor { service.get().foregroundServiceType and ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA != 0 }
+
+        recorder.stop()
+        waitFor { service.get().foregroundServiceType == ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION }
+        service.destroy()
     }
 
     @Test

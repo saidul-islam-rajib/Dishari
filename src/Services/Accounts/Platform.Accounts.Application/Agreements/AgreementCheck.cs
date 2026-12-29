@@ -11,12 +11,17 @@ public enum AgreementKind
     Consent,
 }
 
-public sealed record Agreement(string Key, AgreementKind Kind, int Version, IReadOnlyList<string> Types)
+public sealed record Agreement(
+    string Key,
+    AgreementKind Kind,
+    int Version,
+    IReadOnlyList<string> Types,
+    string? Permission = null)
 {
     public bool IsAcceptedBy(AgreementAnswer? answer) => answer is { Accepted: true } && answer.Version == Version;
 
     public bool IsNeededFor(string type) =>
-        Kind != AgreementKind.Consent && (Types.Count == 0 || Types.Contains(type));
+        Kind != AgreementKind.Consent && Permission is null && (Types.Count == 0 || Types.Contains(type));
 }
 
 public sealed record AgreementText(string Title, string Body);
