@@ -253,6 +253,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 | Incoming, first copies | Vision and Evidence only, no person | After 7 days |
 | Checked, blurred copies | Reviewers and the sender, through Evidence | After 30 days, or with the hole they prove |
 | Locked | Nobody. A legal process decides | By that process |
+| Trip videos sent with a report, **planned** | Staff of that case only, each opening is recorded | Some days after the case is closed |
 | Papers of riders and passengers, **planned** | Identity only, with its own key | When the law allows |
 
 ## Support and Talk

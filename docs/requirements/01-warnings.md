@@ -269,3 +269,33 @@ Riders and customers see how many warnings came and how good they were, for each
 **Example:** Karim's December summary shows 64 warnings: 58 correct, 3 wrong and 3 not checked yet. It also shows 2 missed holes and 40 places where the app was rightly silent.
 
 **How to check:** In a replayed ride with known holes, all four numbers match the expected ones. An unchecked warning is never counted as correct.
+
+## REQ-495: Routes and arrival times made for motorbikes
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Waze's motorcycle mode has this. The route uses shortcuts that bikes may use and avoids roads closed to bikes. The arrival time is for a bike, not a car. It adds three danger types: narrow bridge, road shoulder that ends, and raised crossing. Extends REQ-276.
+
+**Example:** Karim chooses his bike. The app shows a shorter road that cars can't use, and warns him about a narrow bridge on the way.
+
+**How to check:** On a test map, the bike route avoids a road closed to bikes. Each new danger type gives its own warning.
+
+## REQ-506: Tell the rider about rain on the way
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. REVER has this. For example, "Rain on your route in 20 minutes", said before the ride. It needs a weather service, chosen in planning. It never says that the road is safe.
+
+**Example:** Karim is about to leave work. The app says rain will reach his road in 20 minutes, so he waits.
+
+**How to check:** With test weather, the message comes before the ride and only for the chosen route. Without weather data, nothing is said.
+
+## REQ-511: Fuel, parking and repair shops on the way
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Kakao T in Korea and calimoto have this. The map shows fuel pumps, tyre repair and safe bike parking near the route. No search on the screen while riding.
+
+**Example:** Karim's tyre loses air. He stops, opens the map and finds a repair shop 300 m ahead.
+
+**How to check:** Along a test route, the app shows the right fuel pumps and repair shops. A closed place can be removed by the team.

@@ -336,7 +336,7 @@ If the first rider doesn't move, the passenger can ask for another at the same p
 
 **Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-The app asks once, and the user chooses the people and the hours. Extends REQ-202.
+The app asks once, and the user chooses the people and the hours. Extends REQ-202. Suggested way: people can also choose to share every ride, not only at night, as Cabify has.
 
 **Example:** Nila turns it on. After 9 pm, her sister gets the trip link without Nila doing anything.
 
@@ -601,3 +601,63 @@ Customers see the total they spent on rides each month. Suggested way: also the 
 **Example:** At the end of December, Salma sees 22 trips, 180 km and Tk 3,400 spent. Jamal sees what he earned in the same month.
 
 **How to check:** The monthly total is the same as the sum of that month's receipts. A refunded trip lowers the total.
+
+## REQ-507: Pictures that show the way to the pickup place
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Grab has this. Our team takes its own pictures of metro stations, malls, hospitals and the airport first. Extends REQ-220.
+
+**Example:** Salma comes out of a big metro station. Three pictures show her which exit to use, and Jamal is waiting there.
+
+**How to check:** A passenger at a test station finds the pickup place with the pictures only. An old picture can be replaced by admin.
+
+## REQ-508: Live trip on the lock screen
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has this on iPhone. Suggested way: iPhone and Android both show the minutes left, the number plate and the trip code without opening the app. Admin and the user can switch it off.
+
+**Example:** Salma waits with her phone locked. She looks at the screen and sees that Jamal is 2 minutes away, with his number plate.
+
+**How to check:** On both phones, the time on the lock screen changes with the trip and disappears when the trip ends.
+
+## REQ-509: Book a ride in WhatsApp
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has this in India. Suggested way: the price, the rider checks and the safety steps are the same as in the app. It needs a WhatsApp business account. The owner gets it.
+
+**Example:** Salma's mother doesn't have the app. She sends her place in WhatsApp, gets the price and says yes.
+
+**How to check:** A test ride booked in WhatsApp has the same price as in the app and appears in the trip history.
+
+## REQ-516: Keep looking for a rider at busy times
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. GO in Japan has this, for up to 30 minutes. The customer presses once and can stop at any time. Admin sets the time. If no rider is found, the customer pays nothing. Extends REQ-259.
+
+**Example:** It rains and every rider is busy. Salma presses "Keep looking" and puts her phone away. After eight minutes, Jamal accepts.
+
+**How to check:** With no riders online, the search goes on for the set time and then ends with a clear message and no charge.
+
+## REQ-517: Fixed airport price
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. GO in Japan has this. One price between an area and the airport, shown beside the normal price before booking. Admin sets the areas and prices. Extends REQ-380.
+
+**Example:** Salma has an early flight. She sees the fixed airport price and pays exactly that, even though the road is full.
+
+**How to check:** A test trip from a set area costs the fixed price, even with traffic. A trip from another area has the normal price.
+
+## REQ-519: School rides in a package
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Careem has this in Dubai. A parent buys a number of rides to and from school at a fixed price. Cars first, with approved riders only. The parent is told when the child gets in and gets out. A guardian must agree first, see REQ-187.
+
+**Example:** Salma buys 40 school rides for her son. Every morning she gets a message when he arrives at school.
+
+**How to check:** Without the guardian's consent, the package can't start. In a test ride, the parent gets both messages.

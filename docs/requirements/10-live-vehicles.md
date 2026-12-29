@@ -61,3 +61,13 @@ While someone rides with the app, they can see other people nearby who are ridin
 **Example:** Karim rides to work and sees two bike icons and one CNG icon near him. One of them is Nila, but he can't see that. When she parks, her icon disappears.
 
 **How to check:** Two test phones ride near each other, and each sees the other's icon. When one ride ends, its icon disappears within a few seconds. A phone with sharing switched off is never seen. No name or number is sent to the other phone.
+
+## REQ-505: Ride together with friends
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. REALRIDER, EatSleepRIDE and REVER have this. A private group sees each other by name on the map, and only after each person agrees. It ends with the ride. A voice message tells the group if someone has stopped for long. Extends REQ-494.
+
+**Example:** Karim and Nila ride out of the city with two friends. One friend stops for long, and the others hear it and wait.
+
+**How to check:** Three test phones in a group see each other, and a fourth phone doesn't. When the ride ends, nobody sees the others.

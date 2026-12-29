@@ -201,3 +201,13 @@ On from the start. Admin can turn it off later, and then holes are added automat
 **Example:** Rafi's ride finds 12 holes. Sadia approves 10 and rejects 2 shadows, and only the 10 warn riders. Months later the model is very accurate, so the admin turns the review off.
 
 **How to check:** With the setting on, a hole found by the model warns nobody until the team approves it. With the setting off, a sure hole goes live by itself, and an unsure one still waits for review.
+
+## REQ-496: Report a danger by speaking
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Grab and Waze have this. The rider says "Hole here" through a headset, without touching the phone (REQ-122). The report goes to the normal review. It stays switched off until the law for riders is checked.
+
+**Example:** Karim passes a new hole and says "Hole here". The app saves the place. After the ride, he checks the report and sends it.
+
+**How to check:** A spoken report saves the right place without a touch and goes to review. While the feature is off, the app doesn't listen.

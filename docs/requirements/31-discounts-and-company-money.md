@@ -91,3 +91,13 @@ A rider gets 1 point for every 50 kilometres ridden. 100,000 points give 10,000 
 **Example:** Jamal carries passengers for 50 km in two days and gets 1 point. He sees his points, and how many he still needs for the money, on his earnings page.
 
 **How to check:** With test settings of 1 point for 50 km and 10 points for 100 taka, a rider with 500 km gets 10 points and 100 taka, once. Changing a number needs no new app version.
+
+## REQ-510: A fixed top price on a regular route
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Lyft has this and calls it Price Lock. For a small monthly fee, the customer never pays more than a set price on one route in one chosen hour. Admin sets every number. The rider still earns the normal price.
+
+**Example:** Salma goes to her office at 9 am every day. Rain makes rides more expensive, but she still pays her fixed 120 taka.
+
+**How to check:** In the chosen hour, a ride above the top price costs the top price. Outside it, the normal price is used. The rider is paid in full.

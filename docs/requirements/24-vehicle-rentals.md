@@ -51,3 +51,13 @@ Pathao has this for rentals. Used only where the government allows it, because f
 **Example:** Nila offers Tk 3,500 for a day. A car owner accepts, and the price can't change later.
 
 **How to check:** The choice can be switched off by admin, and is never shown for normal rides.
+
+## REQ-513: Hire a driver for your own car
+
+**Status:** Later · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Kakao T in Korea has this. It comes after the first launch. The driver has the same checks as other drivers. Close to REQ-225.
+
+**Example:** Rafi is too tired to drive home. He books a driver, who drives him home in his own car.
+
+**How to check:** A checked test driver can be booked for a customer's own car, and the trip has a price and a receipt.

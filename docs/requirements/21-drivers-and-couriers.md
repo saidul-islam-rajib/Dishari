@@ -241,3 +241,73 @@ A checked rider with an active package gets ride requests and can accept them. W
 **Example:** Jamal's package ends at 6 pm, but he is still carrying Salma. The trip finishes as normal. Then the app asks if he wants a new package.
 
 **How to check:** A rider without a package gets no request. After buying one, requests come. A package that ends during a trip doesn't stop the trip.
+
+## REQ-497: Helmet photo before going online
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has this in India. Suggested way: the app asks for a photo from time to time, only while the rider has stopped. Without a helmet in the photo, the rider can't go online. If the check is wrong, a person looks at it. Admin sets how often.
+
+**Example:** Jamal wants to start work. The app asks for a photo with his helmet. He takes it at home and goes online.
+
+**How to check:** A photo with a helmet lets the rider go online. One without a helmet doesn't. The app never asks during a ride.
+
+## REQ-502: Private feedback on riding style
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Yango has this. After the ride, the rider sees hard braking, sharp moves and speed. Only the rider sees it, and it never costs money or work. It must follow REQ-282.
+
+**Example:** After work, Jamal sees that he braked hard three times on one road. Next day he rides there more slowly.
+
+**How to check:** A test ride with three hard brakes shows three. No other person or role can open it.
+
+## REQ-503: Notice before a trip in a risky area
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Yango has this. The rider sees the notice before accepting and can refuse without a penalty. The team sets the area with a reason and an end date. Extends REQ-338.
+
+**Example:** A road is flooded tonight. Jamal gets a trip there, reads the notice and refuses. His rating stays the same.
+
+**How to check:** A trip into a test area shows the notice first. Refusing doesn't change the rider's rating. The notice ends on its date.
+
+## REQ-504: Women riders can choose women customers only
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber and DiDi have this. REQ-272 is the same choice for customers. Suggested way: a switch the rider can change at any time.
+
+**Example:** Nila works in the evening and switches this on. She gets requests only from women customers.
+
+**How to check:** With the switch on, the rider gets requests only from women customers. After switching it off, all requests come again.
+
+## REQ-515: Check the customer's identity for some cash trips
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Cabify and inDrive have this. Asked only in cases that admin sets, for example a new account late at night. The app gives the reason and another way to pass, such as paying digitally. Riders are checked in REQ-280.
+
+**Example:** A new customer wants a long cash trip at midnight. The app asks for a face photo first. After it matches, Jamal gets the request.
+
+**How to check:** A test case set by admin asks for the check, and other trips don't. Paying digitally passes it.
+
+## REQ-518: Keep a good place in the airport line after a short trip
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Freenow has this in the United Kingdom. A rider who gets a short trip from the airport goes back near the front of the line. Admin sets what counts as short. Extends REQ-380.
+
+**Example:** Jamal waits an hour at the airport and gets a trip of only 2 km. When he comes back, he is near the front again.
+
+**How to check:** After a short test trip, the rider is back near the front. After a long one, the rider starts at the end.
+
+## REQ-520: Bike service reminder
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Xanh SM in Vietnam has this. By kilometres ridden, the app reminds the rider about brakes, tyres and oil. The rider confirms when it is done. Admin and the rider can change the kilometres. Never shown while riding.
+
+**Example:** Karim has ridden 2,000 km since his last oil change. After he parks, the app reminds him. He changes the oil and taps Done.
+
+**How to check:** After the set test kilometres, one reminder comes when the bike has stopped. After the rider confirms, the count starts again.
