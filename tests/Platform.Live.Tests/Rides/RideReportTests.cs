@@ -13,7 +13,7 @@ namespace Platform.Live.Tests.Rides;
 
 public sealed class RideReportTests(Containers containers)
 {
-    private static readonly RideCounts Good = new() { Minutes = 60, Warnings = 5, Repeats = 2, Late = 1, BatteryUsed = 8 };
+    private static readonly RideCounts _good = new() { Minutes = 60, Warnings = 5, Repeats = 2, Late = 1, BatteryUsed = 8 };
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -25,10 +25,10 @@ public sealed class RideReportTests(Containers containers)
         using var team = app.SignIn(Permissions.ViewDangers);
         (await ReadWeeksAsync(team)).ShouldBeEmpty();
 
-        (await SendAsync(phone, Good)).ShouldBeEmpty();
-        (await SendAsync(phone, Good with { Minutes = 30, Failures = 1, Beeps = 3, NoMapSeconds = 60, BatteryUsed = null })).ShouldBeEmpty();
+        (await SendAsync(phone, _good)).ShouldBeEmpty();
+        (await SendAsync(phone, _good with { Minutes = 30, Failures = 1, Beeps = 3, NoMapSeconds = 60, BatteryUsed = null })).ShouldBeEmpty();
         app.Clock.Move(TimeSpan.FromDays(7));
-        (await SendAsync(phone, Good with { PausedSeconds = 40, BatteryUsed = 4 })).ShouldBeEmpty();
+        (await SendAsync(phone, _good with { PausedSeconds = 40, BatteryUsed = 4 })).ShouldBeEmpty();
 
         var weeks = await ReadWeeksAsync(team);
         weeks.Length.ShouldBe(2);
@@ -48,8 +48,8 @@ public sealed class RideReportTests(Containers containers)
         using var team = app.SignIn(Permissions.ViewDangers);
         var id = Guid.CreateVersion7();
 
-        (await SendAsync(phone, Good, id)).ShouldBeEmpty();
-        (await SendAsync(phone, Good, id)).ShouldBeEmpty();
+        (await SendAsync(phone, _good, id)).ShouldBeEmpty();
+        (await SendAsync(phone, _good, id)).ShouldBeEmpty();
 
         (await ReadWeeksAsync(team)).ShouldHaveSingleItem().Rides.ShouldBe(1);
     }
@@ -61,14 +61,14 @@ public sealed class RideReportTests(Containers containers)
         using var phone = app.CreateClient();
         RideCounts[] wrong =
         [
-            Good with { Minutes = -1 },
-            Good with { Minutes = 1441 },
-            Good with { PausedSeconds = -1 },
-            Good with { NoMapSeconds = -1 },
-            Good with { PausedSeconds = 3000, NoMapSeconds = 3000 },
-            Good with { Warnings = 10_001 },
-            Good with { Failures = -1 },
-            Good with { BatteryUsed = 101 },
+            _good with { Minutes = -1 },
+            _good with { Minutes = 1441 },
+            _good with { PausedSeconds = -1 },
+            _good with { NoMapSeconds = -1 },
+            _good with { PausedSeconds = 3000, NoMapSeconds = 3000 },
+            _good with { Warnings = 10_001 },
+            _good with { Failures = -1 },
+            _good with { BatteryUsed = 101 },
         ];
 
         foreach (var counts in wrong)
@@ -77,9 +77,9 @@ public sealed class RideReportTests(Containers containers)
         }
 
         (await SendAsync(phone, null)).ShouldBe([RequestErrorCodes.Required]);
-        (await SendAsync(phone, Good, Guid.Empty)).ShouldBe([RequestErrorCodes.Required]);
-        (await SendAsync(phone, Good, system: "")).ShouldBe([RequestErrorCodes.Required]);
-        (await SendAsync(phone, Good, system: new string('a', 33))).ShouldBe([RequestErrorCodes.TooLong]);
+        (await SendAsync(phone, _good, Guid.Empty)).ShouldBe([RequestErrorCodes.Required]);
+        (await SendAsync(phone, _good, system: "")).ShouldBe([RequestErrorCodes.Required]);
+        (await SendAsync(phone, _good, system: new string('a', 33))).ShouldBe([RequestErrorCodes.TooLong]);
     }
 
     [Fact]
