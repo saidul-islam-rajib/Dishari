@@ -497,8 +497,12 @@ code {
   overflow-wrap: anywhere;
 }
 
-.plain {
+.changes {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+.actions + .actions {
+  margin-top: 0.75rem;
 }

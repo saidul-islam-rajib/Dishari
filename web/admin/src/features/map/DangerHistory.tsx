@@ -131,7 +131,7 @@ function WhatChanged({ types, facts, before }: WhatChangedProps) {
 
   return (
     changed.length > 0 && (
-      <ul className="plain">
+      <ul className="changes">
         {changed.map((fact) => (
           <li key={fact.title}>
             <strong>{write(fact.title)}</strong> <FactValue {...fact} />
