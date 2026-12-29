@@ -82,7 +82,7 @@ fun Shell(
                     Tab.Map -> {
                         Column {
                             RideCard(device, parts, settings, language)
-                            MapPage(device, settings, emptyList())
+                            MapPage(device, parts, settings, language)
                         }
                     }
 

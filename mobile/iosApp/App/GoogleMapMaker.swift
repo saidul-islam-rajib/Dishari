@@ -19,6 +19,7 @@ final class GoogleMapMaker: @preconcurrency IosMapMaker {
 final class GoogleMap: NSObject, @preconcurrency IosMap, @preconcurrency GMSMapViewDelegate {
     private let map: GMSMapView
     private let watcher: MapWatcher
+    private var shownPoints: [MapPoint] = []
 
     var view: UIView { map }
 
@@ -38,6 +39,15 @@ final class GoogleMap: NSObject, @preconcurrency IosMap, @preconcurrency GMSMapV
     func show(setUp: MapSetUp) {
         map.isMyLocationEnabled = setUp.showsPerson
         map.overrideUserInterfaceStyle = setUp.isDark ? .dark : .light
+
+        if setUp.follows {
+            map.animate(
+                toLocation: CLLocationCoordinate2D(latitude: setUp.place.latitude, longitude: setUp.place.longitude)
+            )
+        }
+
+        if setUp.points == shownPoints { return }
+        shownPoints = setUp.points
         map.clear()
 
         for point in setUp.points {

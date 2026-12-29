@@ -56,7 +56,7 @@ class GoogleMapAdapter(
                 view.close(lifecycle.currentState)
             }
         }
-        AndroidView({ view }, modifier, update = { it.getMapAsync { map -> map.show(setUp) } })
+        AndroidView({ view }, modifier, update = { it.getMapAsync { map -> map.show(setUp, it) } })
     }
 
     private companion object {
@@ -104,9 +104,15 @@ private fun GoogleMap.start(
 }
 
 @SuppressLint("MissingPermission")
-private fun GoogleMap.show(setUp: MapSetUp) {
+private fun GoogleMap.show(
+    setUp: MapSetUp,
+    view: MapView,
+) {
     isMyLocationEnabled = setUp.showsPerson
     mapColorScheme = if (setUp.isDark) MapColorScheme.DARK else MapColorScheme.LIGHT
+    if (setUp.follows) animateCamera(CameraUpdateFactory.newLatLng(LatLng(setUp.place.latitude, setUp.place.longitude)))
+    if (view.tag == setUp.points) return
+    view.tag = setUp.points
     clear()
     setUp.points.forEach { addMarker(MarkerOptions().position(LatLng(it.latitude, it.longitude)).title(it.title)) }
 }

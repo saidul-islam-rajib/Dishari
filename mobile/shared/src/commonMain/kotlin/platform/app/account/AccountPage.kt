@@ -44,12 +44,19 @@ fun AccountPage(
     val session by parts.session.state.collectAsState()
     val signUp by parts.signUp.state.collectAsState()
     val work = rememberWork(session.isSignedIn, signUp.requestId, signUp.question)
+    val isConnected by parts.server.isConnected.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (!isConnected) {
+            Text(
+                LocalTexts.current.write("app.needs_internet"),
+                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
         when {
             session.isSignedIn -> OwnAccount(parts.session, work)
-            signUp.requestId == null -> NumberForm(parts.signUp, session.wasEnded, language, work)
-            else -> CodeForm(parts, language, work)
+            signUp.requestId == null -> NumberForm(parts.signUp, session.wasEnded, language, work, isConnected)
+            else -> CodeForm(parts, language, work, isConnected)
         }
     }
 }
@@ -86,6 +93,7 @@ private fun NumberForm(
     wasEnded: Boolean,
     language: String,
     work: Work,
+    isConnected: Boolean,
 ) {
     val texts = LocalTexts.current
     val state by signUp.state.collectAsState()
@@ -97,7 +105,7 @@ private fun NumberForm(
     Text(texts.write("app.sign_up_help"))
     Entry("app.number", state.number, KeyboardType.Phone, ContentType.PhoneNumber, send) { signUp.type(number = it) }
     Problem(work)
-    Button(send, Modifier.fillMaxWidth(), enabled = !work.isBusy && state.number.isNotBlank()) {
+    Button(send, Modifier.fillMaxWidth(), enabled = isConnected && !work.isBusy && state.number.isNotBlank()) {
         Text(texts.write("app.send_code"))
     }
 }
@@ -107,6 +115,7 @@ private fun CodeForm(
     parts: Parts,
     language: String,
     work: Work,
+    isConnected: Boolean,
 ) {
     val texts = LocalTexts.current
     val signUp = parts.signUp
@@ -128,7 +137,7 @@ private fun CodeForm(
         }
     }
     Problem(work)
-    Button(confirm, Modifier.fillMaxWidth(), enabled = !work.isBusy && isFilled) {
+    Button(confirm, Modifier.fillMaxWidth(), enabled = isConnected && !work.isBusy && isFilled) {
         Text(texts.write("app.continue"))
     }
 
@@ -138,7 +147,7 @@ private fun CodeForm(
         }
     }
 
-    OtherWays(parts, state, work, language)
+    OtherWays(parts, state, work, language, isConnected)
     TextButton(signUp::changeNumber, enabled = !work.isBusy) { Text(texts.write("app.change_number")) }
 }
 
@@ -155,6 +164,7 @@ private fun OtherWays(
     state: SignUpState,
     work: Work,
     language: String,
+    isConnected: Boolean,
 ) {
     val texts = LocalTexts.current
     val settings by parts.settings.values.collectAsState()
@@ -177,7 +187,7 @@ private fun OtherWays(
         OutlinedButton(
             { work.start { parts.signUp.askAgain(way, language) } },
             Modifier.fillMaxWidth(),
-            enabled = !work.isBusy,
+            enabled = isConnected && !work.isBusy,
         ) {
             Text(texts.write(name))
         }

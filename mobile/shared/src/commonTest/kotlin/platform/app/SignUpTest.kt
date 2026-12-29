@@ -189,7 +189,10 @@ class SignUpTest : ScreenTest() {
             accounts.isOnline = false
             askCode()
             shows("There is no internet right now. Try again when you are connected.")
+            onNodeWithText("Send me a code").assertIsNotEnabled()
             accounts.isOnline = true
+            mainClock.advanceTimeBy(60_000)
+            waitForIdle()
             press("Send me a code")
             type("Code", "123456")
             accounts.isOnline = false

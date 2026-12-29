@@ -9,18 +9,27 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.io.IOException
 import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.LOCATION
+import platform.app.holemap.Place
 import platform.app.location.Access
 import platform.app.maps.MapAdapter
 import platform.app.maps.MapPlace
@@ -28,11 +37,17 @@ import platform.app.maps.MapPoint
 import platform.app.maps.MapSetUp
 import platform.app.maps.Mercator
 import platform.app.maps.TestMap
+import platform.app.maps.describeAge
+import platform.app.riding.Fix
+import platform.app.support.PhonePart
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.seconds
 
 private class FakeMap(
     var problem: String? = null,
@@ -135,6 +150,110 @@ class MapTest : ScreenTest() {
             openTab("Map")
             waitForIdle()
             assertEquals(next, google.shown?.place)
+        }
+
+    private val index =
+        """{"cellDegrees":0.02,"area":[],"types":"1","conditions":[],"cells":[{"key":"1190_4520","version":"1"}]}"""
+    private val types =
+        """[{"key":"pothole","on":true,"canBeMuted":false,"texts":{"en":{"name":"Pothole","warning":"Pothole ahead"}}}]"""
+
+    private fun cellWith(vararg places: Pair<Double, Double>) =
+        places
+            .mapIndexed { at, (north, east) -> """{"id":"$at","type":"pothole","latitude":$north,"longitude":$east}""" }
+            .joinToString(prefix = """[{"key":"1190_4520","version":"1","dangers":[""", postfix = "]}]")
+
+    private fun ComposeUiTest.openWithHoles(
+        cell: String,
+        settings: String = "{}",
+    ): Device {
+        val device =
+            fakeDevice(maps = mapOf("google" to google), missing = setOf(PhonePart.Motion)) {
+                val path = it.url.encodedPath
+                when {
+                    path.endsWith("danger-types") -> json(types)
+                    path.endsWith("cells") -> json(cell)
+                    path.endsWith("hole-map") -> json(index)
+                    else -> json(settings)
+                }
+            }
+        setContent { App(device) }
+        waitForIdle()
+        return device
+    }
+
+    @Test
+    fun the_nearest_holes_are_on_the_map_with_their_names() =
+        runComposeUiTest {
+            openWithHoles(cellWith(23.9 to 90.4, 23.81 to 90.41, 23.82 to 90.41), """{ "maps.most_points": "2" }""")
+            assertEquals(listOf("1", "2"), google.shown?.points?.map { it.id })
+            assertEquals(
+                "Pothole",
+                google.shown
+                    ?.points
+                    ?.first()
+                    ?.title,
+            )
+            onNodeWithText("Last updated just now").assertIsDisplayed()
+            onNodeWithText("No holes are known here yet.").assertDoesNotExist()
+        }
+
+    @Test
+    fun a_map_without_holes_says_so() =
+        runComposeUiTest {
+            openWithHoles(cellWith())
+            onNodeWithText("No holes are known here yet.").assertIsDisplayed()
+        }
+
+    @Test
+    fun during_a_ride_the_map_follows_and_asks_nothing() =
+        runComposeUiTest {
+            val device = openWithHoles(cellWith())
+            onNodeWithText("I understand").assertExists()
+            assertFalse(google.shown!!.follows)
+            CoroutineScope(Dispatchers.Unconfined).launch {
+                val rides = device.open().rides
+                rides.start()
+                rides.take(Fix(Place(23.75, 90.38), 4.0, device.elapsed.now(), 10.0, direction = 0.0))
+                rides.check()
+            }
+            waitForIdle()
+            assertTrue(google.shown!!.follows)
+            assertEquals(23.75, google.shown!!.place.latitude, 0.001)
+            onNodeWithText("I understand").assertDoesNotExist()
+        }
+
+    @Test
+    fun the_age_of_the_map_is_told_in_the_right_unit() {
+        val ages = listOf(59.seconds, 59.minutes, 23.hours, 47.hours, 72.hours).map(::describeAge)
+        assertEquals(
+            listOf<Pair<String, Long>>(
+                "app.updated_now" to 0,
+                "app.updated_minutes" to 59,
+                "app.updated_hours" to 23,
+                "app.updated_day" to 1,
+                "app.updated_days" to 3,
+            ),
+            ages,
+        )
+    }
+
+    @Test
+    fun without_internet_nothing_that_needs_it_can_be_pressed() =
+        runComposeUiTest {
+            var isOnline = false
+            val device = fakeDevice { if (isOnline) json("{}") else throw IOException("off") }
+            setContent { App(device) }
+            waitForIdle()
+            openTab("Account")
+            onNode(hasSetTextAction()).performTextInput("01712345678")
+            onNodeWithText("Needs internet").assertIsDisplayed()
+            onNodeWithText("Send me a code").assertIsNotEnabled()
+
+            isOnline = true
+            mainClock.advanceTimeBy(60_000)
+            waitForIdle()
+            onNodeWithText("Needs internet").assertDoesNotExist()
+            onNodeWithText("Send me a code").assertIsEnabled()
         }
 
     @Test

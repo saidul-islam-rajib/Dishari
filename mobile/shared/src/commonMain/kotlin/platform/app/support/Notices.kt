@@ -52,7 +52,7 @@ fun Notices(
             Notice(texts.write("app.offline"))
         }
 
-        if (hasNews) {
+        if (hasNews && ride == null) {
             Notice(
                 device.parts.missing
                     .map { texts.write(it.explain()) }
