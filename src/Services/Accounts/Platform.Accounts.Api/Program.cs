@@ -1,3 +1,4 @@
+using Platform.Accounts.Api.Ages;
 using Platform.Accounts.Api.Agreements;
 using Platform.Accounts.Api.Audit;
 using Platform.Accounts.Api.Codes;
@@ -32,6 +33,7 @@ app.MapRoles();
 app.MapStaff();
 app.MapOwnData();
 app.MapAgreements();
+app.MapAges();
 app.MapMemberships();
 app.MapPretendMessages();
 

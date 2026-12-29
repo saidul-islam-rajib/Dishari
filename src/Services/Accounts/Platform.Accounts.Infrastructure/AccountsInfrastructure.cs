@@ -16,6 +16,7 @@ using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Contracts;
 using Platform.Accounts.Infrastructure.Access;
 using Platform.Accounts.Infrastructure.Accounts;
+using Platform.Accounts.Infrastructure.Ages;
 using Platform.Accounts.Infrastructure.Agreements;
 using Platform.Accounts.Infrastructure.Audit;
 using Platform.Accounts.Infrastructure.Codes;
@@ -76,6 +77,7 @@ public static class AccountsInfrastructure
         builder.Services.AddScoped<IMembershipStore, MembershipStore>();
         builder.Services.AddSingleton<IUserTypes, UserTypeFile>();
         builder.Services.AddPersonalParts();
+        builder.AddAges();
         builder.AddStaff();
         builder.AddTokens();
         builder.AddMessages();

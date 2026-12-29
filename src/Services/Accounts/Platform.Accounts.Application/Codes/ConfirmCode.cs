@@ -1,4 +1,5 @@
 using Platform.Accounts.Application.Accounts;
+using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Accounts;
@@ -18,6 +19,7 @@ public sealed record ConfirmCode(PhoneProof? Phone, Guid RequestId, string? Code
 public sealed class ConfirmCodeHandler(
     CodeCheck codes,
     IAccountStore accounts,
+    GuardianNumbers guardians,
     ISessionStore sessions,
     SessionKeeper keeper,
     ISettings settings,
@@ -37,7 +39,7 @@ public sealed class ConfirmCodeHandler(
         var code = checkedCode.Value;
         var known = await accounts.FindByNumberAsync(code.NumberIndex, cancellationToken);
         var account = known is null || request.NotMyAccount
-            ? Open(known, code, request.Name)
+            ? await OpenAsync(known, code, request.Name, cancellationToken)
             : await RecogniseAsync(known, code, request.Name, cancellationToken);
 
         if (!account.Succeeded)
@@ -56,7 +58,11 @@ public sealed class ConfirmCodeHandler(
         return await keeper.StartAsync(account.Value.Id, code.PhoneId, twoSteps: false, cancellationToken);
     }
 
-    private Result<Account> Open(Account? previous, CodeRequest code, string? givenName)
+    private async Task<Result<Account>> OpenAsync(
+        Account? previous,
+        CodeRequest code,
+        string? givenName,
+        CancellationToken cancellationToken)
     {
         var name = PersonName.Create(givenName);
 
@@ -65,7 +71,12 @@ public sealed class ConfirmCodeHandler(
             return Result.Failure<Account>(name.Errors);
         }
 
-        previous?.LoseNumber();
+        if (previous is not null)
+        {
+            await guardians.ReleaseAsync(previous, cancellationToken);
+            previous.LoseNumber();
+        }
+
         var account = Account.Open(new AccountId(identifiers.Next()), name.Value, code.Number, clock.GetUtcNow());
         accounts.Add(account);
         return account;

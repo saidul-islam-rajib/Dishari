@@ -46,7 +46,7 @@ public sealed class StorageRoomTests(Containers containers)
     public async Task Uploads_pause_when_the_room_is_used_up_and_go_on_when_there_is_more()
     {
         await using var app = new EvidenceApp(containers);
-        using var staff = app.SignIn(Permissions.RecordRides, Permissions.ReviewReports);
+        using var staff = await app.SignInAsync(Permissions.RecordRides, Permissions.ReviewReports);
         await app.SetAsync(EvidenceSettings.CapacityGigabytes, "1");
         await app.SetAsync(EvidenceSettings.PausePercent, "20");
         await app.SetAsync(EvidenceSettings.WarnPercent, "10");
@@ -66,7 +66,7 @@ public sealed class StorageRoomTests(Containers containers)
     public async Task Only_the_team_sees_the_used_room()
     {
         await using var app = new EvidenceApp(containers);
-        using var person = app.SignIn();
+        using var person = await app.SignInAsync();
         (await person.GetAsync("/admin/storage", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
     }
 

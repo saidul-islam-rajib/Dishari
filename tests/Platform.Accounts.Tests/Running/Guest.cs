@@ -34,14 +34,14 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
 
     public static string NewNumber() => $"+88017{Interlocked.Increment(ref _numbers):D8}";
 
-    public Task<HttpResponseMessage> AskAsync(string? number, CodeChannel? channel = null, string? language = "en") =>
-        Client.PostAsJsonAsync("/codes", new RequestCode(Phone, number, channel, language), AccountsApp.Format, Token);
+    public Task<HttpResponseMessage> AskAsync(string? number, CodeChannel? channel = null, string? language = "en", CodePurpose purpose = CodePurpose.OwnNumber) =>
+        Client.PostAsJsonAsync("/codes", new RequestCode(Phone, number, channel, language, purpose), AccountsApp.Format, Token);
 
     public Task<HttpResponseMessage> ResendAsync(Guid request, CodeChannel? channel = null) =>
         Client.PostAsJsonAsync("/codes/resend", new ResendCode(Phone, request, channel), AccountsApp.Format, Token);
 
-    public async Task<Guid> RequestAsync(string number) =>
-        (await (await AskAsync(number)).ReadAsync<CodeRequestView>()).RequestId;
+    public async Task<Guid> RequestAsync(string number, CodePurpose purpose = CodePurpose.OwnNumber) =>
+        (await (await AskAsync(number, purpose: purpose)).ReadAsync<CodeRequestView>()).RequestId;
 
     public async Task<HttpResponseMessage> ConfirmAsync(Guid request, string? code, string? name = "Salma", bool notMine = false) =>
         await ExchangeAsync(Client, new Dictionary<string, string?>

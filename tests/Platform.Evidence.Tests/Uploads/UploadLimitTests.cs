@@ -19,7 +19,7 @@ public sealed class UploadLimitTests(Containers containers)
     {
         await using var app = new EvidenceApp(containers);
         await app.SetAsync(setting, "1");
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
 
         await (await new SampleFile(Megabyte, kind).StartAsync(phone)).ReadAsync<UploadView>();
         (await (await new SampleFile(Megabyte + 1, kind).StartAsync(phone)).ReadCodesAsync()).ShouldBe([UploadErrorCodes.TooLarge]);
@@ -30,8 +30,8 @@ public sealed class UploadLimitTests(Containers containers)
     {
         await using var app = new EvidenceApp(containers);
         await app.SetAsync(EvidenceSettings.PicturesADay, "2");
-        using var phone = app.SignIn();
-        using var other = app.SignIn();
+        using var phone = await app.SignInAsync();
+        using var other = await app.SignInAsync();
         await StartAsync(phone);
         app.Clock.Move(TimeSpan.FromHours(5));
         await StartAsync(phone);
@@ -57,7 +57,7 @@ public sealed class UploadLimitTests(Containers containers)
     {
         await using var app = new EvidenceApp(containers);
         await app.SetAsync(EvidenceSettings.PicturesADay, "3");
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
 
         var answers = await Task.WhenAll(Enumerable.Range(0, 10).Select(_ => new SampleFile().StartAsync(phone)));
 
@@ -71,7 +71,7 @@ public sealed class UploadLimitTests(Containers containers)
         await app.SetAsync(EvidenceSettings.PictureMegabytes, "1");
         await app.SetAsync(EvidenceSettings.StaffMegabytes, "2");
         await app.SetAsync(EvidenceSettings.StaffADay, "2");
-        using var staff = app.SignIn(Permissions.RecordRides);
+        using var staff = await app.SignInAsync(Permissions.RecordRides);
 
         await (await new SampleFile(2 * Megabyte).StartAsync(staff)).ReadAsync<UploadView>();
         (await (await new SampleFile((2 * Megabyte) + 1).StartAsync(staff)).ReadCodesAsync()).ShouldBe([UploadErrorCodes.TooLarge]);
@@ -83,8 +83,8 @@ public sealed class UploadLimitTests(Containers containers)
     public async Task A_script_that_sends_one_file_many_times_is_refused_after_the_first()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
-        using var other = app.SignIn();
+        using var phone = await app.SignInAsync();
+        using var other = await app.SignInAsync();
         var file = new SampleFile();
         await file.SendAsync(phone);
 
@@ -98,8 +98,8 @@ public sealed class UploadLimitTests(Containers containers)
     public async Task Copies_started_before_one_was_finished_end_as_one_file()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
-        using var other = app.SignIn();
+        using var phone = await app.SignInAsync();
+        using var other = await app.SignInAsync();
         var file = new SampleFile();
         (SampleFile File, HttpClient Person)[] copies = [(file, phone), (file.Copy(), phone), (file.Copy(), other)];
 

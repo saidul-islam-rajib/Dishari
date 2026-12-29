@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Evidence.Domain;
+using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Persistence;
 using Platform.Settings;
@@ -11,6 +12,8 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     : ServiceContext(options, EvidenceDomain.Assembly, typeof(EvidenceContext).Assembly)
 {
     internal DbSet<Upload> Uploads => Set<Upload>();
+
+    internal DbSet<Sender> Senders => Set<Sender>();
 
     internal DbSet<UploadPart> UploadParts => Set<UploadPart>();
 

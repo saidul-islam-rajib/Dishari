@@ -9,9 +9,13 @@ public static class ClockExtensions
         return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(clock.GetUtcNow(), zone).DateTime);
     }
 
-    public static DateTimeOffset GetStartOfDay(this TimeProvider clock, TimeZoneInfo zone)
+    public static DateTimeOffset GetStartOfDay(this TimeProvider clock, TimeZoneInfo zone) =>
+        clock.GetDate(zone).GetStart(zone);
+
+    public static DateTimeOffset GetStart(this DateOnly date, TimeZoneInfo zone)
     {
-        var midnight = clock.GetDate(zone).ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
+        ArgumentNullException.ThrowIfNull(zone);
+        var midnight = date.ToDateTime(TimeOnly.MinValue, DateTimeKind.Unspecified);
 
         while (zone.IsInvalidTime(midnight))
         {

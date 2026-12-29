@@ -1,6 +1,7 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Uploads;
@@ -10,8 +11,12 @@ public sealed record FinishUpload(Guid Id) : ICommand<UploadView>
     public static AccessRule Access { get; } = AccessRule.SignedIn;
 }
 
-public sealed class FinishUploadHandler(IUploadStore uploads, UploadReader reader, IFileStore files, TimeProvider clock)
-    : IRequestHandler<FinishUpload, UploadView>
+public sealed class FinishUploadHandler(
+    IUploadStore uploads,
+    UploadReader reader,
+    SenderCheck senders,
+    IFileStore files,
+    TimeProvider clock) : IRequestHandler<FinishUpload, UploadView>
 {
     public async Task<Result<UploadView>> HandleAsync(FinishUpload request, CancellationToken cancellationToken)
     {
@@ -28,6 +33,13 @@ public sealed class FinishUploadHandler(IUploadStore uploads, UploadReader reade
 
         if (upload.State == UploadState.Open)
         {
+            var sender = await senders.CheckAsync(upload.OwnerId, cancellationToken);
+
+            if (!sender.Succeeded)
+            {
+                return Result.Failure<UploadView>(sender.Errors);
+            }
+
             await uploads.WaitForTurnAsync(upload.Plan.Fingerprint, cancellationToken);
 
             if (await uploads.WasSentAsync(upload, cancellationToken))

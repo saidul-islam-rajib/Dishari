@@ -5,6 +5,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../Platform.Evidence.Application/Platform.Evidence.Application.csproj" />
+    <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Access/Platform.Access.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />

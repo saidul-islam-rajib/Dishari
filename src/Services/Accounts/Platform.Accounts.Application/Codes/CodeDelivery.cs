@@ -39,7 +39,10 @@ public sealed class CodeDelivery(
 
         await senders.Single(sender => sender.Channel == channel).SendAsync(
             personalData.Reveal(request.NumberContent),
-            texts.Write(request.Language, MessageKeys.Code, ("code", personalData.Reveal(request.CodeContent))),
+            texts.Write(request.Language, FindText(request.Purpose), ("code", personalData.Reveal(request.CodeContent))),
             cancellationToken);
     }
+
+    private static string FindText(CodePurpose purpose) =>
+        purpose == CodePurpose.Guardian ? MessageKeys.GuardianCode : MessageKeys.Code;
 }

@@ -62,6 +62,35 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Senders.Sender", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("AdultAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("adult_at");
+
+                    b.Property<bool>("HasGuardian")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_guardian");
+
+                    b.Property<DateTimeOffset?>("LeftAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("left_at");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("AccountId")
+                        .HasName("pk_senders");
+
+                    b.ToTable("senders");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.Upload", b =>
                 {
                     b.Property<Guid>("Id")

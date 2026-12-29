@@ -1,0 +1,61 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Platform.Accounts.Contracts.Events;
+using Platform.Application;
+using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Domain.Senders;
+using Platform.Evidence.Infrastructure.Persistence;
+
+namespace Platform.Evidence.Infrastructure.Senders;
+
+public sealed class SenderStore(EvidenceContext context) : ISenderStore
+{
+    public Task<Sender?> FindAsync(Guid accountId, CancellationToken cancellationToken) =>
+        context.Senders.AsNoTracking().SingleOrDefaultAsync(sender => sender.AccountId == accountId, cancellationToken);
+
+    public async Task ChangeAsync(Guid accountId, Action<Sender> change, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+
+        if (await context.Senders.FindAsync([accountId], cancellationToken) is not { } sender)
+        {
+            sender = new Sender(accountId);
+            context.Senders.Add(sender);
+        }
+
+        change(sender);
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}
+
+public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChanged>
+{
+    public Task HandleAsync(AgeChanged integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return senders.ChangeAsync(
+            integrationEvent.AccountId,
+            sender => sender.Learn(integrationEvent.AdultAt, integrationEvent.HasGuardian, integrationEvent.Version),
+            cancellationToken);
+    }
+}
+
+public sealed class LeavingConsumer(ISenderStore senders) : IEventConsumer<AccountDeleted>
+{
+    public Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return senders.ChangeAsync(
+            integrationEvent.AccountId, sender => sender.Leave(integrationEvent.DeletedAt), cancellationToken);
+    }
+}
+
+internal sealed class SenderMapping : IEntityTypeConfiguration<Sender>
+{
+    public void Configure(EntityTypeBuilder<Sender> builder)
+    {
+        builder.HasKey(sender => sender.AccountId);
+        builder.Property(sender => sender.AccountId).ValueGeneratedNever();
+        builder.Property(sender => sender.Version).IsConcurrencyToken();
+    }
+}

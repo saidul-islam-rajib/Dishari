@@ -1,0 +1,44 @@
+using Platform.Domain;
+using Platform.Evidence.Domain.Uploads;
+
+namespace Platform.Evidence.Domain.Senders;
+
+public sealed class Sender(Guid accountId)
+{
+    public Guid AccountId { get; private set; } = accountId;
+
+    public DateTimeOffset? AdultAt { get; private set; }
+
+    public bool HasGuardian { get; private set; }
+
+    public int Version { get; private set; }
+
+    public DateTimeOffset? LeftAt { get; private set; }
+
+    public void Learn(DateTimeOffset? adultAt, bool hasGuardian, int version)
+    {
+        if (LeftAt is not null || version <= Version)
+        {
+            return;
+        }
+
+        AdultAt = adultAt;
+        HasGuardian = hasGuardian;
+        Version = version;
+    }
+
+    public void Leave(DateTimeOffset now)
+    {
+        LeftAt ??= now;
+        AdultAt = null;
+        HasGuardian = false;
+        Version = 0;
+    }
+
+    public Result<Unit> Check(DateTimeOffset now) => this switch
+    {
+        { Version: 0 } => new Error(UploadErrorCodes.AgeNeeded, ErrorKind.Forbidden),
+        { HasGuardian: false } when AdultAt > now => new Error(UploadErrorCodes.GuardianNeeded, ErrorKind.Forbidden),
+        _ => Unit.Value,
+    };
+}

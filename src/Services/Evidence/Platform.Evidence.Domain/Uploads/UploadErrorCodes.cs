@@ -13,5 +13,7 @@ public static class UploadErrorCodes
     public const string TooLarge = "uploads.too_large";
     public const string TooMany = "uploads.too_many";
     public const string SentBefore = "uploads.sent_before";
+    public const string AgeNeeded = "uploads.age_needed";
+    public const string GuardianNeeded = "uploads.guardian_needed";
     public const string Paused = "uploads.paused";
 }

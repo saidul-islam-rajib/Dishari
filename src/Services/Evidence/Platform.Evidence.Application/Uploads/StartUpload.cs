@@ -2,6 +2,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Uploads;
@@ -36,6 +37,7 @@ public sealed class StartUploadValidator : AbstractValidator<StartUpload>
 public sealed class StartUploadHandler(
     IUploadStore uploads,
     UploadReader reader,
+    SenderCheck senders,
     UploadLimits limits,
     IUploadKinds kinds,
     IFileStore files,
@@ -57,6 +59,13 @@ public sealed class StartUploadHandler(
         }
 
         var owner = user.AccountId!.Value;
+        var sender = await senders.CheckAsync(owner, cancellationToken);
+
+        if (!sender.Succeeded)
+        {
+            return Result.Failure<UploadView>(sender.Errors);
+        }
+
         var allowed = await limits.CheckAsync(owner, plan, cancellationToken);
 
         if (!allowed.Succeeded)

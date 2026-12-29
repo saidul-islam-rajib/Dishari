@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Application.Access;
+using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Application.PersonalParts;
 using Platform.Accounts.Application.Recoveries;
@@ -182,6 +183,7 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         var person = await app.HireAsync().AcceptAllAsync();
         await GiveRoleAsync(owner, person, $"Role {person.Number}");
         (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("rider"))).EnsureSuccessStatusCode();
+        (await person.Client.SendAsync(HttpMethod.Post, "/account/age", new StateAge(new DateOnly(1990, 1, 1)))).EnsureSuccessStatusCode();
         var other = await Guest.CreateAsync(app);
         var code = await other.RequestAsync(Guest.NewNumber());
         (await other.Client.SendAsync(

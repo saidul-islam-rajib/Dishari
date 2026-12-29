@@ -3,7 +3,10 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.Accounts.Contracts.Events;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Contracts;
+using Platform.Evidence.Infrastructure.Senders;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Testing;
@@ -28,12 +31,26 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
 
     public MovableClock Clock { get; } = new();
 
-    public HttpClient SignIn(params string[] permissions)
+    public HttpClient SignIn(out Guid account, params string[] permissions)
     {
         var client = CreateClient();
-        SignedIn.Add(client, permissions);
+        account = SignedIn.Add(client, permissions);
         return client;
     }
+
+    public async Task<HttpClient> SignInAsync(params string[] permissions)
+    {
+        var client = SignIn(out var account, permissions);
+        await LearnAsync(new AgeChanged(account, null, HasGuardian: false, 1));
+        return client;
+    }
+
+    public Task LearnAsync(AgeChanged change) => UseAsync(async services =>
+    {
+        await new AgeConsumer(services.GetRequiredService<ISenderStore>())
+            .HandleAsync(change, TestContext.Current.CancellationToken);
+        return true;
+    });
 
     public async Task<T> UseAsync<T>(Func<IServiceProvider, Task<T>> work)
     {

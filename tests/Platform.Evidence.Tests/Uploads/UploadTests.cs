@@ -20,7 +20,7 @@ public sealed class UploadTests(Containers containers)
     public async Task A_cut_upload_goes_on_and_ends_with_the_right_file()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
         var file = new SampleFile(TwoParts, "video/mp4");
         var started = await (await file.StartAsync(phone)).ReadAsync<UploadView>();
         started.Parts.ShouldBe(2);
@@ -49,7 +49,7 @@ public sealed class UploadTests(Containers containers)
     public async Task Parts_sent_at_the_same_moment_are_all_kept()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
         var file = new SampleFile((UploadPlan.SmallestPartBytes * 3) + 1);
         await file.StartAsync(phone);
 
@@ -64,7 +64,7 @@ public sealed class UploadTests(Containers containers)
     public async Task A_wrong_part_is_refused_and_the_right_one_still_fits()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
         var file = new SampleFile();
         await file.StartAsync(phone);
 
@@ -87,8 +87,8 @@ public sealed class UploadTests(Containers containers)
     public async Task Another_person_can_not_see_fill_or_take_over_an_upload()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
-        using var other = app.SignIn();
+        using var phone = await app.SignInAsync();
+        using var other = await app.SignInAsync();
         using var guest = app.CreateClient();
         var file = new SampleFile();
         await file.StartAsync(phone);
@@ -108,7 +108,7 @@ public sealed class UploadTests(Containers containers)
     public async Task An_impossible_upload_does_not_start()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
         var file = new SampleFile();
         (StartUpload Request, string Code)[] wrong =
         [
@@ -133,7 +133,7 @@ public sealed class UploadTests(Containers containers)
     public async Task A_file_joined_just_before_the_service_stopped_is_finished_on_the_next_try()
     {
         await using var app = new EvidenceApp(containers);
-        using var phone = app.SignIn();
+        using var phone = await app.SignInAsync();
         var file = new SampleFile();
         await file.StartAsync(phone);
         await file.SendPartAsync(phone, 1);

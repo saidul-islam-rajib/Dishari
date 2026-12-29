@@ -2,14 +2,17 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
+using Platform.Accounts.Contracts;
 using Platform.Application;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Contracts;
 using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Persistence;
+using Platform.Evidence.Infrastructure.Senders;
 using Platform.Evidence.Infrastructure.Uploads;
 using Platform.Messaging;
 using Platform.Persistence;
@@ -31,11 +34,17 @@ public static class EvidenceInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<EvidenceContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<EvidenceContext>();
         builder.AddMessaging<EvidenceContext>(
-            [typeof(EvidenceContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
+            [
+                typeof(EvidenceContracts).Assembly,
+                typeof(AccountsContracts).Assembly,
+                typeof(SettingsDeclared).Assembly,
+                typeof(RightsDeclared).Assembly,
+            ],
             [typeof(EvidenceInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.AddFileStorage();
         builder.Services.AddSingleton<IUploadKinds>(new UploadKindFile());
         builder.Services.AddScoped<IUploadStore, UploadStore>();
+        builder.Services.AddScoped<ISenderStore, SenderStore>();
         builder.Services.AddScoped<IStorageLedger, StorageLedger>();
         builder.AddSettings<EvidenceContext>(typeof(EvidenceInfrastructure).Assembly);
         builder.AddAccess<EvidenceContext>(PermissionNames.ReadFrom(typeof(Permissions)));
