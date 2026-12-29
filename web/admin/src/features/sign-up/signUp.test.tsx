@@ -55,14 +55,14 @@ describe("sign-up and codes", () => {
     expect(screen.getByRole("region", { name: "What a new person sees" })).toHaveTextContent(
       "They type their phone number and get the code by WhatsApp.They can also choose SMS.",
     );
-    expect(screen.queryByRole("button", { name: "Move WhatsApp up" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Move Phone call down" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Move up: WhatsApp" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Move down: Phone call" })).toBeNull();
     expect(screen.getByRole("article", { name: "Name of codes.digits" })).toBeVisible();
   });
 
   it.each([
-    ["Move SMS up", "codes.order", "Sms, WhatsApp, Email, Call"],
-    ["Move WhatsApp down", "codes.order", "Sms, WhatsApp, Email, Call"],
+    ["Move up: SMS", "codes.order", "Sms, WhatsApp, Email, Call"],
+    ["Move down: WhatsApp", "codes.order", "Sms, WhatsApp, Email, Call"],
     ["Switch off: SMS", "codes.sms_on", "false"],
     ["Switch on: Phone call", "codes.call_on", "true"],
   ])("%s with a reason", async (name, key, value) => {

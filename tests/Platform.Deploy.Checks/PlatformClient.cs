@@ -21,6 +21,7 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     private const int SmallestPart = 5 * 1024 * 1024;
     private const string TokenPath = "connect/token";
     private const string Password = "slow rickshaw 47";
+    public const string WhatsApp = "WhatsApp";
     public const string GuestLimit = "gateway.guest_requests";
     private static readonly Dictionary<string, string> _manyRequests = new()
     {
@@ -43,32 +44,29 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 
     public HttpClient Open() => Keep(new HttpClient { BaseAddress = Accounts });
 
-    public async Task<HttpClient> SignUpAsync(string number, string name, string channel = "Sms")
+    public async Task<HttpClient> SignUpAsync(string address, string name, string channel = WhatsApp)
     {
         using var guest = Open();
-        var secret = CreateSecret();
-        var phone = await SendAsync(guest, HttpMethod.Post, "phones", new
-        {
-            installId = Guid.NewGuid(),
-            secret,
-            system = "Android",
-            appVersion = "1.0.0",
-        });
-        var phoneId = phone.GetProperty("phoneId").GetGuid();
-        var request = await SendAsync(
-            guest, HttpMethod.Post, "codes", new { phone = new { phoneId, secret }, number, language = "en" });
-        request.GetProperty("channel").GetString().ShouldBe(channel);
-        var digits = request.GetProperty("digits").GetInt32();
+        var phone = await RegisterPhoneAsync(guest);
+        var code = await AskCodeAsync(guest, phone, address, channel);
 
         return await ExchangeAsync(guest, new Dictionary<string, string>
         {
             ["grant_type"] = "phone_code",
-            ["phone_id"] = phoneId.ToString(),
-            ["phone_secret"] = secret,
-            ["request_id"] = request.GetProperty("requestId").GetString()!,
-            ["code"] = await ReadCodeAsync(guest, number, digits),
+            ["phone_id"] = phone.PhoneId.ToString(),
+            ["phone_secret"] = phone.Secret,
+            ["request_id"] = code.RequestId.ToString(),
+            ["code"] = code.Code,
             ["name"] = name,
         });
+    }
+
+    public async Task ConfirmNumberAsync(HttpClient person, string number)
+    {
+        using var guest = Open();
+        var phone = await RegisterPhoneAsync(guest);
+        var code = await AskCodeAsync(guest, phone, number, WhatsApp);
+        await SendAsync(person, HttpMethod.Put, "account/number", new { phone, requestId = code.RequestId, code = code.Code });
     }
 
     public async Task<StaffPerson> OpenOwnerAsync()
@@ -92,18 +90,19 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     public static Task StateAgeAsync(HttpClient person) =>
         SendAsync(person, HttpMethod.Post, "account/age", new { birthDate = "1990-01-01" });
 
+    public static object DescribeUpload(Guid id, byte[] content, string contentType = "image/jpeg") => new
+    {
+        id,
+        contentType,
+        bytes = content.Length,
+        partBytes = SmallestPart,
+        fingerprint = Fingerprint(SHA256.HashData(content)),
+    };
+
     public static async Task<Guid> UploadAsync(HttpClient person, byte[] content, string contentType = "image/jpeg")
     {
         var id = Guid.CreateVersion7();
-        var part = Convert.ToHexStringLower(SHA256.HashData(content));
-        var start = new
-        {
-            id,
-            contentType,
-            bytes = content.Length,
-            partBytes = SmallestPart,
-            fingerprint = Convert.ToHexStringLower(SHA256.HashData(Convert.FromHexString(part))),
-        };
+        var start = DescribeUpload(id, content, contentType);
         string? answer = null;
         (await Eventually.IsTrueAsync(
             async () =>
@@ -117,7 +116,7 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         {
             Content = new ByteArrayContent(content),
         };
-        request.Headers.Add("Part-Fingerprint", part);
+        request.Headers.Add("Part-Fingerprint", Fingerprint(content));
         (await person.SendAsync(request, Token)).EnsureSuccessStatusCode();
         await SendAsync(person, HttpMethod.Post, InEvidence("uploads/finish"), new { id });
         return id;
@@ -239,14 +238,38 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         return client;
     }
 
-    private static async Task<string> ReadCodeAsync(HttpClient guest, string number, int digits)
+    private static async Task<OwnPhone> RegisterPhoneAsync(HttpClient guest)
+    {
+        var secret = CreateSecret();
+        var phone = await SendAsync(guest, HttpMethod.Post, "phones", new
+        {
+            installId = Guid.NewGuid(),
+            secret,
+            system = "Android",
+            appVersion = "1.0.0",
+        });
+        return new OwnPhone(phone.GetProperty("phoneId").GetGuid(), secret);
+    }
+
+    private static async Task<SentCode> AskCodeAsync(HttpClient guest, OwnPhone phone, string address, string channel)
+    {
+        object asked = address.Contains('@')
+            ? new { phone, email = address, language = "en" }
+            : new { phone, number = address, language = "en" };
+        var request = await SendAsync(guest, HttpMethod.Post, "codes", asked);
+        request.GetProperty("channel").GetString().ShouldBe(channel);
+        var code = await ReadCodeAsync(guest, address, request.GetProperty("digits").GetInt32());
+        return new SentCode(request.GetProperty("requestId").GetGuid(), code);
+    }
+
+    private static async Task<string> ReadCodeAsync(HttpClient guest, string address, int digits)
     {
         string? code = null;
         (await Eventually.IsTrueAsync(
             async () =>
             {
                 var message = (await SendAsync(guest, HttpMethod.Get, "pretend/messages")).EnumerateArray()
-                    .LastOrDefault(sent => sent.GetProperty("address").GetString() == number);
+                    .LastOrDefault(sent => sent.GetProperty("address").GetString() == address);
                 code = message.ValueKind == JsonValueKind.Undefined
                     ? null
                     : message.GetProperty("text").GetString()!.Split(' ')
@@ -257,6 +280,12 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         return code!;
     }
 
+    private static string Fingerprint(byte[] content) => Convert.ToHexStringLower(SHA256.HashData(content));
+
     private static string CreateSecret() =>
         Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+
+    private sealed record OwnPhone(Guid PhoneId, string Secret);
+
+    private sealed record SentCode(Guid RequestId, string Code);
 }

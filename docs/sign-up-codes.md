@@ -34,7 +34,7 @@ These ten tasks change sign-up from [step 1](foundation.md), as the owner decide
 
 ## Exit check
 
-- [ ] A new person gets the code in WhatsApp without changing anything.
-- [ ] After an admin changes the first way to SMS and later to email, the next sign-up follows it without a new app.
-- [ ] The last working way can't be switched off.
-- [ ] An email account can't upload before a phone number is confirmed.
+- [x] A new person gets the code in WhatsApp without changing anything.
+- [x] After an admin changes the first way to SMS and later to email, the next sign-up follows it without a new app.
+- [x] The last working way can't be switched off.
+- [x] An email account can't upload before a phone number is confirmed.
