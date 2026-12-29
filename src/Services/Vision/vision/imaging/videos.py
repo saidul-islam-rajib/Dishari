@@ -11,6 +11,7 @@ from av.video.frame import VideoFrame
 from av.video.stream import VideoStream
 
 from vision.domain.files import Refusal
+from vision.imaging.decency import Guard
 from vision.imaging.hiding import Hider
 from vision.imaging.limits import RefusedError, VideoSettings
 from vision.imaging.pixels import Pixels
@@ -23,7 +24,7 @@ QUARTER = 90
 DEFAULT_RATE = 30
 
 
-def remake(source: Path, target: Path, settings: VideoSettings, hider: Hider) -> str:
+def remake(source: Path, target: Path, settings: VideoSettings, guard: Guard, hider: Hider) -> str:
     try:
         opened = av.open(source, format=CONTAINER, options={"protocol_whitelist": "file", "enable_drefs": "0"})
     except FFmpegError as error:
@@ -39,7 +40,7 @@ def remake(source: Path, target: Path, settings: VideoSettings, hider: Hider) ->
         if stream.codec_context.width and stream.codec_context.height:
             settings.check(stream.codec_context.width, stream.codec_context.height)
 
-        _write(hider.hide_all(_read(film, stream, settings)), stream, target, settings)
+        _write(hider.hide_all(guard.check_all(_read(film, stream, settings))), stream, target, settings)
 
     return CONTENT_TYPE
 

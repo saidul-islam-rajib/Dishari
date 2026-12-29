@@ -249,6 +249,7 @@ playwright-report/
 xcuserdata/
 *.xcodeproj/
 src/Services/Vision/vision/models/yolo*
+src/Services/Vision/vision/models/open-nsfw*
 *.part
 *.whl
 .venv/

@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Protocol
 
-from vision.domain.files import CheckedCopy, CheckResult, ReceivedFile, Refusal
+from vision.domain.files import CheckedCopy, CheckResult, Lock, ReceivedFile, Refusal
 
 
 class FileStore(Protocol):
@@ -15,7 +15,7 @@ class FileStore(Protocol):
 
 
 class Checker(Protocol):
-    def check(self, file: ReceivedFile, source: Path, target: Path) -> str | Refusal: ...
+    def check(self, file: ReceivedFile, source: Path, target: Path) -> str | Refusal | Lock: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,7 +40,7 @@ class CheckFile:
             checked = self.checker.check(file, source, target)
             outcome = (
                 checked
-                if isinstance(checked, Refusal)
+                if isinstance(checked, Refusal | Lock)
                 else self.store.keep_checked(key, target, checked, self.checked_by)
             )
             return CheckResult(file.upload_id, self.checked_by, outcome)

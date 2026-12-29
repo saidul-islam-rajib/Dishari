@@ -6,6 +6,7 @@ from PIL import Image, ImageCms, ImageOps
 from pillow_heif import register_heif_opener
 
 from vision.domain.files import Refusal
+from vision.imaging.decency import Guard
 from vision.imaging.hiding import Hider
 from vision.imaging.limits import PictureSettings, RefusedError
 
@@ -16,7 +17,7 @@ WITH_GAPS = "RGBA"
 BACKGROUND = "white"
 
 
-def remake(source: Path, target: Path, settings: PictureSettings, hider: Hider) -> str:
+def remake(source: Path, target: Path, settings: PictureSettings, guard: Guard, hider: Hider) -> str:
     picture = _read(source, settings)
     size = settings.fit(*picture.size)
 
@@ -24,6 +25,7 @@ def remake(source: Path, target: Path, settings: PictureSettings, hider: Hider) 
         picture = picture.resize(size, Image.Resampling.LANCZOS)
 
     pixels = np.array(picture)
+    guard.check(pixels)
     hider.hide(pixels)
     Image.fromarray(pixels).save(target, "JPEG", quality=settings.quality)
     return CONTENT_TYPE

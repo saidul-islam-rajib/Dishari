@@ -1,5 +1,6 @@
 from hashlib import sha256
 from pathlib import Path
+from zipfile import ZipFile
 
 import pytest
 
@@ -26,6 +27,16 @@ def test_another_file_is_refused_and_the_old_one_stays(tmp_path: Path) -> None:
     with pytest.raises(WrongModelError):
         fetch(source.as_uri(), sha256(b"model").hexdigest(), target)
     assert target.read_bytes() == b"old"
+
+
+def test_a_model_inside_a_package_is_taken_out(tmp_path: Path) -> None:
+    source, target = tmp_path / "source.zip", tmp_path / "one.onnx"
+
+    with ZipFile(source, "w") as package:
+        package.writestr("folder/one.onnx", b"model")
+
+    assert fetch(source.as_uri(), sha256(b"model").hexdigest(), target, "folder/one.onnx")
+    assert target.read_bytes() == b"model"
 
 
 def test_the_whole_list_is_fetched(

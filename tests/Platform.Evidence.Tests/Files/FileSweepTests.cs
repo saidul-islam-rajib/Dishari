@@ -10,12 +10,14 @@ using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Uploads;
+using Platform.Evidence.Infrastructure.Checks;
 using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Evidence.Infrastructure.Senders;
 using Platform.Evidence.Tests.Running;
 using Platform.Evidence.Tests.Uploads;
 using Platform.Testing;
+using Platform.Vision.Contracts.Events;
 
 namespace Platform.Evidence.Tests.Files;
 
@@ -210,6 +212,59 @@ public sealed class FileSweepTests(Containers containers)
     }
 
     [Fact]
+    public async Task A_locked_file_leaves_everyones_reach_and_nothing_deletes_it()
+    {
+        await using var app = new EvidenceApp(containers);
+        using var phone = app.SignIn(out var account);
+        await app.LearnAsync(new AgeChanged(account, null, HasGuardian: false, 1));
+        var file = new SampleFile();
+        await file.SendAsync(phone);
+        await LockAsync(app, file.Id);
+        await LockAsync(app, file.Id);
+        await LockAsync(app, Guid.NewGuid());
+
+        var shown = await ReadAsync(phone, file);
+        (shown.State, shown.Refusal).ShouldBe((UploadState.Locked, UploadErrorCodes.Locked));
+        (await (await DeleteAsync(phone, file)).ReadCodesAsync()).ShouldBe([UploadErrorCodes.Locked]);
+        await app.UseAsync(async services =>
+        {
+            await services.GetRequiredService<IUploadStore>().ForgetOwnerAsync(account, Token);
+            return true;
+        });
+        app.Clock.Move(TimeSpan.FromDays(4000));
+        await SweepAsync(app);
+        await SweepAsync(app);
+
+        (await ExistsAsync(app, FilePlace.Incoming, file)).ShouldBeFalse();
+        (await Should.ThrowAsync<AmazonS3Exception>(() => ExistsAsync(app, FilePlace.Locked, file)))
+            .StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var upload = await FindAsync(app, file);
+        (upload.State, upload.OwnerId, upload.LockScore, upload.KeptBytes).ShouldBe((UploadState.Locked, account, 0.9, file.Content.Length));
+        upload.PutAwayAt.ShouldNotBeNull();
+        (await app.UseAsync(services => services.GetRequiredService<FileRemover>().CountWaitingAsync(TimeSpan.Zero, Token)))
+            .ShouldBe(new WaitingFiles(0, 0, 1));
+    }
+
+    [Fact]
+    public async Task A_file_that_its_owner_wants_to_delete_is_still_locked_until_it_is_gone()
+    {
+        await using var app = new EvidenceApp(containers);
+        using var phone = await app.SignInAsync();
+        var leaving = new SampleFile();
+        await leaving.SendAsync(phone);
+        await DeleteAsync(phone, leaving);
+        await LockAsync(app, leaving.Id);
+        (await ReadAsync(phone, leaving)).State.ShouldBe(UploadState.Locked);
+
+        var gone = new SampleFile();
+        await gone.SendAsync(phone);
+        await DeleteAsync(phone, gone);
+        await SweepAsync(app);
+        await LockAsync(app, gone.Id);
+        (await ReadAsync(phone, gone)).State.ShouldBe(UploadState.Deleted);
+    }
+
+    [Fact]
     public async Task The_sweep_runs_by_itself()
     {
         await using var app = new EvidenceApp(containers) { DeleteEvery = TimeSpan.FromMilliseconds(200) };
@@ -229,6 +284,13 @@ public sealed class FileSweepTests(Containers containers)
         await ChangeAsync(app, file, upload => upload.Accept(new CheckedCopy("image/jpeg", 7, "test")));
         return file;
     }
+
+    private static Task<bool> LockAsync(EvidenceApp app, Guid upload) => app.UseAsync(async services =>
+    {
+        await new LockedFileConsumer(services.GetRequiredService<ICheckResults>(), app.Clock)
+            .HandleAsync(new FileLocked(upload, 0.9, "test"), Token);
+        return true;
+    });
 
     private static Task SweepAsync(EvidenceApp app) => app.Services.GetRequiredService<FileSweep>().SweepAsync(Token);
 

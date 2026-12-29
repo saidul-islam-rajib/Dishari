@@ -50,19 +50,25 @@ public sealed class CheckTests(Containers containers)
         var brokenBody = JsonSerializer.Serialize(
             new { uploadId = broken.Id, checkedBy = CheckedBy, reason = UploadErrorCodes.Unreadable });
 
+        var bad = await new SampleFile().SendAsync(phone);
+        var badBody = JsonSerializer.Serialize(new { uploadId = bad.Id, checkedBy = CheckedBy, score = 0.93 });
+
         await AnswerAsync(app, "FileChecked", good.Id, goodBody);
         await AnswerAsync(app, "FileChecked", good.Id, goodBody);
         await AnswerAsync(app, "FileRefused", broken.Id, brokenBody);
+        await AnswerAsync(app, "FileLocked", bad.Id, badBody);
 
         (await Eventually.IsTrueAsync(
             async () => (await FindAsync(app, broken.Id)).State == UploadState.Leaving, Token)).ShouldBeTrue();
+        (await Eventually.IsTrueAsync(
+            async () => (await FindAsync(app, bad.Id)).LockScore == 0.93, Token)).ShouldBeTrue();
         var checkedUpload = await FindAsync(app, good.Id);
         (checkedUpload.State, checkedUpload.CheckedType, checkedUpload.CheckedBytes, checkedUpload.KeptBytes, checkedUpload.CheckedBy)
             .ShouldBe((UploadState.Checked, "image/jpeg", 40, 140, CheckedBy));
         var shown = await (await phone.GetAsync($"/uploads/{broken.Id}", Token)).ReadAsync<UploadView>();
         shown.Refusal.ShouldBe(UploadErrorCodes.Unreadable);
         (await (await phone.GetAsync("/uploads", Token)).ReadAsync<Page<OwnUpload>>())
-            .Items.Select(upload => upload.Refusal).ShouldBe([null, UploadErrorCodes.Unreadable]);
+            .Items.Select(upload => upload.Refusal).ShouldBe([null, UploadErrorCodes.Unreadable, UploadErrorCodes.Locked]);
     }
 
     [Fact]
@@ -97,13 +103,13 @@ public sealed class CheckTests(Containers containers)
         await AcceptAsync(app, done.Id);
 
         app.Clock.Move(TimeSpan.FromMinutes(30));
-        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 1));
+        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 1, 0));
         app.Clock.Move(TimeSpan.FromDays(2));
         await SweepAsync(app);
 
         (await FindAsync(app, waiting.Id)).State.ShouldBe(UploadState.Deleted);
         (await FindAsync(app, done.Id)).State.ShouldBe(UploadState.Checked);
-        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 0));
+        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 0, 0));
     }
 
     private static Task<WaitingFiles> CountAsync(EvidenceApp app) => app.UseAsync(services =>

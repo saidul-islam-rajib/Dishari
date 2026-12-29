@@ -125,6 +125,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("kept_since");
 
+                    b.Property<double?>("LockScore")
+                        .HasColumnType("double precision")
+                        .HasColumnName("lock_score");
+
+                    b.Property<DateTimeOffset?>("LockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_at");
+
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
@@ -132,6 +140,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ProvesHoleId")
                         .HasColumnType("uuid")
                         .HasColumnName("proves_hole_id");
+
+                    b.Property<DateTimeOffset?>("PutAwayAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("put_away_at");
 
                     b.Property<DateTimeOffset?>("ReceivedAt")
                         .HasColumnType("timestamp with time zone")

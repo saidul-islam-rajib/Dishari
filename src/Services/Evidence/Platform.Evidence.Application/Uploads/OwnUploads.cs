@@ -64,7 +64,6 @@ public sealed class DeleteUploadHandler(UploadReader reader) : IRequestHandler<D
             return Result.Failure<Unit>(found.Errors);
         }
 
-        found.Value.AskToDelete();
-        return Unit.Value;
+        return found.Value.AskToDelete();
     }
 }

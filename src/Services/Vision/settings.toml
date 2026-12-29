@@ -70,6 +70,12 @@ picture_tiles = [4096, 1600, 800]
 video_tiles = [1920, 1080]
 video_every = 3
 
+[imaging.decency]
+model = "open-nsfw.onnx"
+limit = 0.8
+threads = 4
+video_every = 1
+
 [imaging.hiding]
 margin = 0.3
 spots = 4

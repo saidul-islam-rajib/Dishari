@@ -26,6 +26,12 @@ IMAGING = ImagingSettings.model_validate(tomllib.loads((ROOT / "settings.toml").
 RED, GREEN, BLUE, GREY = (220, 30, 30), (30, 200, 40), (30, 40, 220), (120, 120, 120)
 
 
+class CalmJudge:
+    def score(self, pixels: Pixels) -> float:
+        del pixels
+        return 0
+
+
 def draw(width: int = 320, height: int = 240) -> Pixels:
     pixels = np.empty((height, width, 3), np.uint8)
     pixels[:] = GREY

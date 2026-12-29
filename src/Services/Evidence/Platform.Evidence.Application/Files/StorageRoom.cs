@@ -24,24 +24,29 @@ public sealed class StorageMeter
     public const string MeterName = "Platform.Evidence";
 
     private StorageView? _latest;
-    private WaitingFiles _waiting = new(0, 0);
+    private WaitingFiles? _waiting;
 
     public StorageMeter(IMeterFactory meters)
     {
         ArgumentNullException.ThrowIfNull(meters);
         var meter = meters.Create(MeterName);
-        meter.CreateObservableGauge("platform.storage_used_percent", () => Show(view => view.Percent));
-        meter.CreateObservableGauge("platform.storage_level", () => Show(view => (int)view.Level));
-        meter.CreateObservableGauge("platform.files_late", () => Volatile.Read(ref _waiting).Late);
-        meter.CreateObservableGauge("platform.files_unchecked", () => Volatile.Read(ref _waiting).Unchecked);
+        meter.CreateObservableGauge("platform.storage_used_percent", () => Show((StorageView view) => view.Percent));
+        meter.CreateObservableGauge("platform.storage_level", () => Show((StorageView view) => (int)view.Level));
+        meter.CreateObservableGauge("platform.files_late", () => Show((WaitingFiles waiting) => waiting.Late));
+        meter.CreateObservableGauge("platform.files_unchecked", () => Show((WaitingFiles waiting) => waiting.Unchecked));
+        meter.CreateObservableGauge("platform.files_locked", () => Show((WaitingFiles waiting) => waiting.Locked));
     }
 
     public void Note(StorageView view) => Volatile.Write(ref _latest, view);
 
     public void Note(WaitingFiles waiting) => Volatile.Write(ref _waiting, waiting);
 
-    private IEnumerable<Measurement<int>> Show(Func<StorageView, int> read) =>
-        Volatile.Read(ref _latest) is { } view ? [new Measurement<int>(read(view))] : [];
+    private IEnumerable<Measurement<int>> Show(Func<StorageView, int> read) => Show(Volatile.Read(ref _latest), read);
+
+    private IEnumerable<Measurement<int>> Show(Func<WaitingFiles, int> read) => Show(Volatile.Read(ref _waiting), read);
+
+    private static IEnumerable<Measurement<int>> Show<T>(T? latest, Func<T, int> read)
+        where T : class => latest is null ? [] : [new Measurement<int>(read(latest))];
 }
 
 public sealed class StorageRoom(IStorageLedger ledger, ISettings settings, StorageMeter meter)

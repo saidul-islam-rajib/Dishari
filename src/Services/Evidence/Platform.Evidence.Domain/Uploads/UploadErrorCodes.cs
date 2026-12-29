@@ -17,5 +17,6 @@ public static class UploadErrorCodes
     public const string GuardianNeeded = "uploads.guardian_needed";
     public const string Unreadable = "uploads.unreadable";
     public const string WrongDimensions = "uploads.wrong_dimensions";
+    public const string Locked = "uploads.locked";
     public const string Paused = "uploads.paused";
 }

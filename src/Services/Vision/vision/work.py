@@ -6,6 +6,7 @@ from pathlib import Path
 
 from vision.domain.files import FileKind
 from vision.imaging import pictures, videos
+from vision.imaging.decency import DecencyJudge, DecencySettings, Guard, IndecentError
 from vision.imaging.faces import FaceFinder
 from vision.imaging.finding import MissingModelError
 from vision.imaging.hiding import Hider
@@ -41,15 +42,24 @@ def create_hider(kind: FileKind, imaging: ImagingSettings) -> Hider:
     return Hider(finders, imaging.hiding)
 
 
-def remake(kind: FileKind, source: Path, target: Path, imaging: ImagingSettings) -> dict[str, str]:
+def create_guard(kind: FileKind, decency: DecencySettings) -> Guard:
+    every = decency.video_every if kind == FileKind.VIDEO else 1
+    return Guard(DecencyJudge(decency), decency.limit, every)
+
+
+def remake(kind: FileKind, source: Path, target: Path, imaging: ImagingSettings) -> dict[str, str | float]:
+    tools = create_guard(kind, imaging.decency), create_hider(kind, imaging)
+
     try:
         match kind:
             case FileKind.PICTURE:
-                return {"contentType": pictures.remake(source, target, imaging.picture, create_hider(kind, imaging))}
+                return {"contentType": pictures.remake(source, target, imaging.picture, *tools)}
             case FileKind.VIDEO:
-                return {"contentType": videos.remake(source, target, imaging.video, create_hider(kind, imaging))}
+                return {"contentType": videos.remake(source, target, imaging.video, *tools)}
     except RefusedError as error:
         return {"refusal": error.refusal.value}
+    except IndecentError as error:
+        return {"score": error.score}
 
 
 def main() -> None:

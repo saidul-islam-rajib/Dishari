@@ -8,7 +8,7 @@ from pathlib import Path
 from threading import Event
 from typing import Any
 
-from vision.domain.files import ReceivedFile, Refusal
+from vision.domain.files import Lock, ReceivedFile, Refusal
 from vision.imaging.settings import ImagingSettings
 from vision.infrastructure.settings import ROOT, SandboxSettings
 from vision.work import SETUP_FAULT
@@ -47,7 +47,7 @@ class Sandbox:
         self._stop = stop
         self._module = module
 
-    def check(self, file: ReceivedFile, source: Path, target: Path) -> str | Refusal:
+    def check(self, file: ReceivedFile, source: Path, target: Path) -> str | Refusal | Lock:
         job = Job(
             file.kind.value,
             str(source),
@@ -61,12 +61,11 @@ class Sandbox:
 
         for _ in range(self._settings.tries):
             if (answer := self._run(job, seconds)) is not None:
-                refusal = answer.get("refusal")
-                return Refusal(refusal) if refusal else answer["contentType"]
+                return _read(answer)
 
         return Refusal.UNREADABLE
 
-    def _run(self, job: Job, seconds: float) -> dict[str, str] | None:
+    def _run(self, job: Job, seconds: float) -> dict[str, Any] | None:
         folder = Path(job.source).parent
         answer = folder / "answer"
         notes = folder / "notes"
@@ -83,7 +82,7 @@ class Sandbox:
             code = self._wait(child, seconds)
 
         if code == 0:
-            result: dict[str, str] = json.loads(answer.read_bytes())
+            result: dict[str, Any] = json.loads(answer.read_bytes())
             return result
 
         reason = notes.read_text(errors="replace")[-SHOWN_CHARACTERS:]
@@ -111,3 +110,10 @@ class Sandbox:
         child.kill()
         child.wait()
         return None
+
+
+def _read(answer: dict[str, Any]) -> str | Refusal | Lock:
+    if "score" in answer:
+        return Lock(float(answer["score"]))
+
+    return Refusal(answer["refusal"]) if "refusal" in answer else str(answer["contentType"])

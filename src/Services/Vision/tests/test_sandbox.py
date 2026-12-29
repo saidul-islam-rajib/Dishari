@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 
 from tests.samples import IMAGING, film, picture
-from vision.domain.files import FileKind, ReceivedFile, Refusal
+from vision.domain.files import FileKind, Lock, ReceivedFile, Refusal
 from vision.imaging.settings import ImagingSettings
 from vision.infrastructure.sandbox import Sandbox, SetupError, StoppedError
 from vision.infrastructure.settings import SandboxSettings
@@ -26,7 +26,7 @@ def create(
     )
 
 
-def run(sandbox: Sandbox, folder: Path, code: str, content: bytes = b"content") -> str | Refusal:
+def run(sandbox: Sandbox, folder: Path, code: str, content: bytes = b"content") -> str | Refusal | Lock:
     start = "from vision import work\nimport json, sys, os, time\njob = json.loads(sys.argv[1])\n"
     limits = "work.limit(job['memory_bytes'], job['file_bytes'])\n"
     Path(folder, "work.py").write_text(start + limits + textwrap.dedent(code), encoding="utf-8")
@@ -37,6 +37,7 @@ def run(sandbox: Sandbox, folder: Path, code: str, content: bytes = b"content") 
 
 def test_the_answer_of_the_work_is_given(tmp_path: Path, stop: Event) -> None:
     assert run(create(stop), tmp_path, "print(json.dumps({'contentType': 'image/png'}))") == "image/png"
+    assert run(create(stop), tmp_path, "print(json.dumps({'score': 0.9}))") == Lock(0.9)
     assert run(create(stop), tmp_path, "print(json.dumps({'refusal': 'uploads.unreadable'}))") == Refusal.UNREADABLE
 
 
@@ -109,8 +110,10 @@ def test_a_larger_file_gets_more_time(tmp_path: Path, stop: Event) -> None:
     assert run(create(stop, seconds=0.2), tmp_path, code, large) == "a/b"
 
 
-def test_a_missing_model_is_a_fault_of_the_setup(tmp_path: Path, stop: Event) -> None:
-    imaging = IMAGING.model_copy(update={"faces": IMAGING.faces.model_copy(update={"model": "other.onnx"})})
+@pytest.mark.parametrize("name", ["faces", "plates", "decency"])
+def test_a_missing_model_is_a_fault_of_the_setup(tmp_path: Path, stop: Event, name: str) -> None:
+    part = getattr(IMAGING, name).model_copy(update={"model": "other.onnx"})
+    imaging = IMAGING.model_copy(update={name: part})
     source = Path(tmp_path, "source")
     source.write_bytes(picture())
     with pytest.raises(SetupError, match=r"other\.onnx"):

@@ -223,3 +223,20 @@ tests:
               severity: soon
             exp_annotations:
               summary: 2 pictures or videos have waited too long for their check. Look at the vision service.
+  - name: A newly locked file is reported and an old one is not
+    interval: 1m
+    input_series:
+      - series: platform_files_locked{job="evidence"}
+        values: 3x90 4x90
+    alert_rule_test:
+      - eval_time: 80m
+        alertname: FileLocked
+      - eval_time: 95m
+        alertname: FileLocked
+        exp_alerts:
+          - exp_labels:
+              severity: urgent
+            exp_annotations:
+              summary: 1 new pictures or videos were locked, because they may be indecent. Follow the steps agreed with the lawyer. Nobody may open or share them.
+      - eval_time: 170m
+        alertname: FileLocked

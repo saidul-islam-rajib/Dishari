@@ -43,3 +43,15 @@ public sealed class RefusedFileConsumer(ICheckResults results) : IEventConsumer<
             cancellationToken);
     }
 }
+
+public sealed class LockedFileConsumer(ICheckResults results, TimeProvider clock) : IEventConsumer<FileLocked>
+{
+    public Task HandleAsync(FileLocked integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return results.KeepAsync(
+            integrationEvent.UploadId,
+            upload => upload.Lock(integrationEvent.Score, integrationEvent.CheckedBy, clock.GetUtcNow()),
+            cancellationToken);
+    }
+}

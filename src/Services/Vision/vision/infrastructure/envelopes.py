@@ -3,10 +3,11 @@ from dataclasses import dataclass
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from vision.domain.files import CheckedCopy, CheckResult, FileKind, ReceivedFile
+from vision.domain.files import CheckedCopy, CheckResult, FileKind, Lock, ReceivedFile, Refusal
 
 FILE_RECEIVED = "Platform.Evidence.Contracts.Events.FileReceived"
 FILE_CHECKED = "Platform.Vision.Contracts.Events.FileChecked"
+FILE_LOCKED = "Platform.Vision.Contracts.Events.FileLocked"
 FILE_REFUSED = "Platform.Vision.Contracts.Events.FileRefused"
 
 type Headers = list[tuple[str, str | bytes | None]]
@@ -38,12 +39,16 @@ def write(result: CheckResult, source: str) -> Envelope:
     outcome = result.outcome
     content: dict[str, object] = {"uploadId": str(result.upload_id), "checkedBy": result.checked_by}
 
-    if isinstance(outcome, CheckedCopy):
-        name = FILE_CHECKED
-        content |= {"contentType": outcome.content_type, "bytes": outcome.size}
-    else:
-        name = FILE_REFUSED
-        content |= {"reason": outcome.value}
+    match outcome:
+        case CheckedCopy():
+            name = FILE_CHECKED
+            content |= {"contentType": outcome.content_type, "bytes": outcome.size}
+        case Lock():
+            name = FILE_LOCKED
+            content |= {"score": outcome.score}
+        case Refusal():
+            name = FILE_REFUSED
+            content |= {"reason": outcome.value}
 
     headers = {
         "id": str(uuid4()),
