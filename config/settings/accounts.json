@@ -111,6 +111,23 @@
     }
   },
   {
+    "key": "accounts.sign_up_with",
+    "kind": "Choice",
+    "default": "Either",
+    "choices": [
+      "Number",
+      "Email",
+      "Either"
+    ],
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "People sign up with",
+        "help": "Number, Email or Either. People who already have an account can always sign in with what is on it."
+      }
+    }
+  },
+  {
     "key": "codes.whatsapp_on",
     "kind": "Switch",
     "default": "true",

@@ -15,6 +15,12 @@ internal static class CodeChannels
         (CodeChannel.Call, AccountSettings.CodeByCall, ContactKind.Number),
     ];
 
+    public static IReadOnlyList<string> Switches { get; } = [.. _all.Select(entry => entry.Setting)];
+
+    public static bool IsOrder(IReadOnlyList<string> names) =>
+        names.Count == _all.Length
+        && _all.All(entry => names.Contains(entry.Channel.ToString(), StringComparer.OrdinalIgnoreCase));
+
     public static IReadOnlyList<CodeChannel> FindOpen(SettingValues values, ContactKind kind)
     {
         var order = values.List(AccountSettings.CodeOrder);

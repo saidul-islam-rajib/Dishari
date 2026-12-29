@@ -12,13 +12,13 @@ public sealed record UndoSettingChange(string Key, int Change, int Version, stri
     public AuditSubject Audit => new("settings.undo", Key, Reason);
 }
 
-public sealed class UndoSettingChangeHandler(ISettingStore settings, ChangeStamps stamps)
+public sealed class UndoSettingChangeHandler(ISettingStore settings, SettingGuard guard, ChangeStamps stamps)
     : IRequestHandler<UndoSettingChange, SettingView>
 {
     public async Task<Result<SettingView>> HandleAsync(UndoSettingChange request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var found = await settings.FindForChangeAsync(request.Key, request.Version, cancellationToken);
+        var found = await guard.FindAsync(request.Key, request.Version, cancellationToken);
 
         if (!found.Succeeded)
         {
@@ -36,6 +36,8 @@ public sealed class UndoSettingChangeHandler(ISettingStore settings, ChangeStamp
         }
 
         var undone = setting.Change(earlier.Value, stamps.Next(request.Reason) with { Undoes = request.Change });
-        return undone.Succeeded ? SettingView.From(setting) : Result.Failure<SettingView>(undone.Errors);
+        return undone.Succeeded
+            ? await guard.AcceptAsync(setting, cancellationToken)
+            : Result.Failure<SettingView>(undone.Errors);
     }
 }

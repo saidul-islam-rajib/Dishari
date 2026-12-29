@@ -8,7 +8,16 @@ namespace Platform.Accounts.Infrastructure.Settings;
 
 internal sealed class SettingStore(AccountsContext context) : ISettingStore, ISettingSource
 {
-    public async Task<IReadOnlyDictionary<string, string>> ReadAsync(CancellationToken cancellationToken) =>
+    public Task LockAsync(IReadOnlyList<string> keys, CancellationToken cancellationToken) =>
+        context.Settings
+            .FromSql($"select *, xmin from settings where key = any({keys.ToArray()}) order by key for update")
+            .AsNoTracking()
+            .LoadAsync(cancellationToken);
+
+    public Task<IReadOnlyDictionary<string, string>> ReadAsync(CancellationToken cancellationToken) =>
+        ReadValuesAsync(cancellationToken);
+
+    public async Task<IReadOnlyDictionary<string, string>> ReadValuesAsync(CancellationToken cancellationToken) =>
         await context.Settings.AsNoTracking()
             .ToDictionaryAsync(setting => setting.Key, setting => setting.Value, cancellationToken);
 

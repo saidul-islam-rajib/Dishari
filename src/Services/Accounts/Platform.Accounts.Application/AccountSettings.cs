@@ -15,6 +15,7 @@ public static class AccountSettings
     public const string CodeByCall = "codes.call_on";
     public const string CodeByWhatsApp = "codes.whatsapp_on";
     public const string CodeByEmail = "codes.email_on";
+    public const string SignUpWith = "accounts.sign_up_with";
     public const string CodeOrder = "codes.order";
     public const string AccessSeconds = "sessions.access_seconds";
     public const string SessionDays = "sessions.days";

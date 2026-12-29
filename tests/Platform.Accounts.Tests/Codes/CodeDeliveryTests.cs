@@ -61,8 +61,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
 
     [Theory]
     [InlineData("Sms, WhatsApp, Email, Call", CodeChannel.Sms, CodeChannel.WhatsApp, CodeChannel.Call)]
-    [InlineData("email,call", CodeChannel.Call, CodeChannel.WhatsApp, CodeChannel.Sms)]
-    [InlineData("Pigeon", CodeChannel.WhatsApp, CodeChannel.Sms, CodeChannel.Call)]
+    [InlineData("email,call,whatsapp,sms", CodeChannel.Call, CodeChannel.WhatsApp, CodeChannel.Sms)]
     public async Task Admins_choose_the_order(string order, params CodeChannel[] expected)
     {
         await app.ChangeSettingAsync(AccountSettings.CodeByCall, "true");
@@ -81,19 +80,6 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         var guest = await Guest.CreateAsync(app);
 
         (await (await guest.AskAsync(Guest.NewNumber(), CodeChannel.Email)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
-    }
-
-    [Fact]
-    public async Task With_every_way_off_the_person_is_told()
-    {
-        await app.ChangeSettingAsync(AccountSettings.CodeBySms, "false");
-        await app.ChangeSettingAsync(AccountSettings.CodeByWhatsApp, "false");
-        var guest = await Guest.CreateAsync(app);
-
-        var response = await guest.AskAsync(Guest.NewNumber());
-
-        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
-        (await response.ReadCodesAsync()).ShouldBe([CodeErrorCodes.NoChannel]);
     }
 
     [Fact]
