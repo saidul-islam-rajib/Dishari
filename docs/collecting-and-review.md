@@ -13,7 +13,7 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Finding holes in video | The model comes in step 4. Until then, bumps and a tap by the reviewer mark the place in a staff video, so the whole path already works. |
 | Faces | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), MIT licence. |
 | Hiding | A found place is replaced by a few flat colours, so nothing can be recovered. In a video the three frames before and after are covered too. When the model is unsure, it hides. Real pictures from Dhaka measure this before launch. |
-| Number plates | A ready plate model is compared on our own pictures before launch, because Bangla plates differ from the ones it learned from. The licence of its weights is checked first. If the check of a picture is unsure, the picture waits for a person with the right to open unblurred files. |
+| Number plates | A small [YOLOv9 model](https://github.com/ankandrew/open-image-models) looks at overlapping parts of the picture, because plates are small. It finds drawn Bangla plates of about 20 pixels. When it is unsure, it hides. Before launch it is measured on real pictures from Dhaka, and the licence of its weights is cleared, because the project names only the licence of its code. |
 | Indecent pictures | A ready model with an open licence gives a score. Over the limit, the file is locked and the account is flagged. |
 | Checked copies | Every picture becomes a new JPEG and every video a new MP4. Only the pixels and the moment of each frame are kept. Sound is left out, because it can hold private talk. |
 | Rider clips | 10 seconds or a few pictures, sent on Wi-Fi unless the rider chooses otherwise (REQ-129). |

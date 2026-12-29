@@ -6,9 +6,11 @@ from pathlib import Path
 
 from vision.domain.files import FileKind
 from vision.imaging import pictures, videos
-from vision.imaging.finding import FaceFinder, MissingModelError
+from vision.imaging.faces import FaceFinder
+from vision.imaging.finding import MissingModelError
 from vision.imaging.hiding import Hider
 from vision.imaging.limits import RefusedError
+from vision.imaging.plates import PlateFinder
 from vision.imaging.settings import ImagingSettings
 
 SETUP_FAULT = 3
@@ -24,15 +26,28 @@ def limit(memory_bytes: int, file_bytes: int) -> None:
         resource.setrlimit(kind, (value, value))
 
 
+def create_hider(kind: FileKind, imaging: ImagingSettings) -> Hider:
+    faces, plates = imaging.faces, imaging.plates
+
+    match kind:
+        case FileKind.PICTURE:
+            finders = FaceFinder(faces, faces.picture_views), PlateFinder(plates, plates.picture_tiles)
+        case FileKind.VIDEO:
+            finders = (
+                FaceFinder(faces, faces.video_views),
+                PlateFinder(plates, plates.video_tiles, plates.video_every),
+            )
+
+    return Hider(finders, imaging.hiding)
+
+
 def remake(kind: FileKind, source: Path, target: Path, imaging: ImagingSettings) -> dict[str, str]:
     try:
         match kind:
             case FileKind.PICTURE:
-                hider = Hider([FaceFinder(imaging.faces, imaging.faces.picture_views)], imaging.hiding)
-                return {"contentType": pictures.remake(source, target, imaging.picture, hider)}
+                return {"contentType": pictures.remake(source, target, imaging.picture, create_hider(kind, imaging))}
             case FileKind.VIDEO:
-                hider = Hider([FaceFinder(imaging.faces, imaging.faces.video_views)], imaging.hiding)
-                return {"contentType": videos.remake(source, target, imaging.video, hider)}
+                return {"contentType": videos.remake(source, target, imaging.video, create_hider(kind, imaging))}
     except RefusedError as error:
         return {"refusal": error.refusal.value}
 

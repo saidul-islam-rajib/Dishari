@@ -9,7 +9,7 @@ import av
 import numpy as np
 from av.audio.frame import AudioFrame
 from av.video.frame import VideoFrame
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from vision.imaging.pixels import Pixels
 from vision.imaging.settings import ImagingSettings
@@ -18,6 +18,8 @@ from vision.infrastructure.settings import ROOT
 if TYPE_CHECKING:
     from av.video.stream import VideoStream
 
+FONT = Path(__file__).parent / "fonts" / "NotoSansBengali.ttf"
+PLATE = 260 / 800
 MARK = "23.7001 invented place"
 TICKS = 90_000
 IMAGING = ImagingSettings.model_validate(tomllib.loads((ROOT / "settings.toml").read_text(encoding="utf-8"))["imaging"])
@@ -39,6 +41,10 @@ def corners(pixels: Pixels) -> list[str]:
     places = [(height // 4, width // 4), (height // 4, width * 3 // 4), (height * 3 // 4, width // 4)]
     found = [pixels[place].astype(int) for place in [*places, (height * 3 // 4, width * 3 // 4)]]
     return [min(named, key=lambda name: int(np.abs(colour - named[name]).sum())) for colour in found]
+
+
+def detail(area: Pixels) -> int:
+    return int(np.abs(np.diff(area.astype(int), axis=1)).max())
 
 
 def picture(form: str = "JPEG", size: tuple[int, int] = (320, 240), turn: int = 1) -> bytes:
@@ -140,3 +146,37 @@ def place(scene: Pixels, thing: Pixels, left: int, top: int) -> Pixels:
     left, top = max(0, left), max(0, top)
     placed[top : top + thing.shape[0], left : left + thing.shape[1]] = thing
     return placed
+
+
+def draw_plate(*, is_green: bool, slant: float, is_dirty: bool) -> Image.Image:
+    back, ink = ((25, 110, 60, 255), "white") if is_green else ((240, 240, 235, 255), "black")
+    plate = Image.new("RGBA", (260, 130), back)
+    pen = ImageDraw.Draw(plate)
+    pen.rounded_rectangle((3, 3, 256, 126), 8, outline=ink, width=4)
+    pen.text((130, 36), "ঢাকা মেট্রো-গ", font=ImageFont.truetype(FONT, 44), fill=ink, anchor="mm")
+    pen.text((130, 90), "১২-৩৪৫৬", font=ImageFont.truetype(FONT, 56), fill=ink, anchor="mm")
+
+    if is_dirty:
+        chance = np.random.default_rng(2)
+
+        for left, top, size in chance.integers((0, 0, 3), (260, 130, 16), (60, 3)).tolist():
+            pen.ellipse((left, top, left + size, top + size), fill=(110, 90, 70, 255))
+
+    return plate.rotate(slant, expand=True, resample=Image.Resampling.BICUBIC)
+
+
+def draw_car(width: int, *, is_green: bool = False, slant: float = 0, is_dirty: bool = False) -> Pixels:
+    image = Image.new("RGB", (800, 560), (95, 30, 30))
+    pen = ImageDraw.Draw(image)
+    pen.rounded_rectangle((60, 20, 740, 230), 40, fill=(40, 50, 60))
+    pen.rounded_rectangle((90, 40, 710, 210), 30, fill=(90, 110, 125))
+    pen.rectangle((0, 250, 800, 470), fill=(120, 38, 38))
+    pen.rectangle((0, 470, 800, 560), fill=(25, 25, 28))
+
+    for left in (20, 680):
+        pen.rounded_rectangle((left, 270, left + 100, 340), 10, fill=(200, 40, 30))
+
+    plate = draw_plate(is_green=is_green, slant=slant, is_dirty=is_dirty)
+    image.paste(plate, (400 - plate.width // 2, 370 - plate.height // 2), plate)
+    smooth = image.filter(ImageFilter.GaussianBlur(1))
+    return np.array(smooth.resize((width, width * 560 // 800), Image.Resampling.LANCZOS))

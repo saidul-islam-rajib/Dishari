@@ -8,10 +8,13 @@ PLACE = Box(10, 10, 20, 20)
 
 
 class SeenAt:
-    def __init__(self, *moments: int) -> None:
+    def __init__(self, *moments: int, every: int = 1) -> None:
         self._moments = moments
+        self.every = every
+        self.looks = 0
 
     def find(self, pixels: Pixels) -> list[Box]:
+        self.looks += 1
         return [PLACE] if int(pixels[-1, -1, 0]) in self._moments else []
 
 
@@ -44,6 +47,14 @@ def hidden(count: int, around: int, *moments: int) -> list[int]:
 )
 def test_the_frames_around_are_covered_too(count: int, around: int, moments: list[int], expected: list[int]) -> None:
     assert hidden(count, around, *moments) == expected
+
+
+def test_a_slow_finder_looks_at_some_frames_and_still_covers_all_of_them() -> None:
+    finder = SeenAt(*range(10), every=3)
+    hider = Hider([finder], HidingSettings(margin=0, spots=1, frames_around=2))
+    done = list(hider.hide_all((at, scene(at)) for at in range(10)))
+    assert finder.looks == 4
+    assert all(np.ptp(pixels[10:20, 10:20]) == 0 for _, pixels in done)
 
 
 def test_only_the_place_with_its_margin_is_covered() -> None:

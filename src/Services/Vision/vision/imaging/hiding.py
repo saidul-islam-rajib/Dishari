@@ -28,9 +28,9 @@ class Hider:
         waiting: deque[tuple[T, Pixels]] = deque()
         boxes: deque[list[Box]] = deque(maxlen=2 * around + 1)
 
-        for name, pixels in frames:
+        for number, (name, pixels) in enumerate(frames):
             waiting.append((name, pixels))
-            boxes.append(self._find(pixels))
+            boxes.append(self._find(pixels, number))
 
             if len(waiting) > around:
                 yield self._finish(waiting.popleft(), boxes)
@@ -44,8 +44,8 @@ class Hider:
         self._cover(frame[1], chain.from_iterable(boxes))
         return frame
 
-    def _find(self, pixels: Pixels) -> list[Box]:
-        return [box for finder in self._finders for box in finder.find(pixels)]
+    def _find(self, pixels: Pixels, number: int = 0) -> list[Box]:
+        return [box for finder in self._finders if number % finder.every == 0 for box in finder.find(pixels)]
 
     def _cover(self, pixels: Pixels, boxes: Iterable[Box]) -> None:
         for box in boxes:

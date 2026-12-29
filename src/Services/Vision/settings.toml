@@ -23,7 +23,7 @@ retry_seconds = [1, 5, 15, 60]
 
 [sandbox]
 seconds = 300
-seconds_per_mb = 3
+seconds_per_mb = 6
 memory_mb = 4096
 file_mb = 20000
 tries = 2
@@ -60,6 +60,15 @@ video_views = [
     { side = 640, quarters = 1 },
     { side = 640, quarters = 3 },
 ]
+
+[imaging.plates]
+model = "yolo-v9-t-640-license-plates-end2end.onnx"
+certainty = 0.1
+overlap = 0.2
+threads = 4
+picture_tiles = [4096, 1600, 800]
+video_tiles = [1920, 1080]
+video_every = 3
 
 [imaging.hiding]
 margin = 0.3

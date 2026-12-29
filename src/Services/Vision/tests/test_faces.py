@@ -4,9 +4,10 @@ import numpy as np
 import pytest
 from PIL import Image
 
-from tests.samples import IMAGING, TICKS, draw_face, draw_street, film, place, read_film
+from tests.samples import IMAGING, TICKS, detail, draw_face, draw_street, film, place, read_film
 from vision.domain.files import FileKind
-from vision.imaging.finding import FaceFinder, MissingModelError
+from vision.imaging.faces import FaceFinder
+from vision.imaging.finding import MissingModelError
 from vision.imaging.hiding import Hider
 from vision.imaging.pixels import Pixels
 from vision.work import remake
@@ -23,10 +24,6 @@ def blur(scene: Pixels) -> Pixels:
 
 def count(scene: Pixels) -> int:
     return len(FaceFinder(FACES, FACES.picture_views[:1]).find(scene))
-
-
-def detail(area: Pixels) -> float:
-    return float(np.abs(np.diff(area.astype(int), axis=1)).max())
 
 
 def test_a_street_without_faces_stays_as_it_is() -> None:
