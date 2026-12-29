@@ -12,6 +12,34 @@
     }
   },
   {
+    "key": "review.hold_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes a report is kept for one reviewer",
+        "help": "When a reviewer leaves or loses the connection, the report goes to the next person after this time."
+      }
+    }
+  },
+  {
+    "key": "review.file_wait_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 0,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes a report waits for its pictures",
+        "help": "A report comes to the reviewers when its pictures are checked, or after this time without them."
+      }
+    }
+  },
+  {
     "key": "uploads.picture_mb",
     "kind": "WholeNumber",
     "default": "20",

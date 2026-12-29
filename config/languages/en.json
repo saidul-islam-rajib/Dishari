@@ -297,6 +297,7 @@
   "danger_types.unchanged": "Nothing was changed.",
   "audit.dangers.add": "Added a danger",
   "audit.dangers.change": "Changed a danger",
+  "reviews.not_held": "This report is no longer kept for you. Someone else may be checking it now.",
   "reports.unknown": "This report doesn't exist.",
   "reports.already_there": "Another report already uses this number.",
   "reports.place_unsure": "The place is not exact enough. Wait for a better signal, or choose the place on the map.",

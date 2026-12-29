@@ -10,6 +10,7 @@ using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Contracts;
@@ -54,6 +55,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddSingleton(new DangerChecks(CatalogFiles.Read<DangerLimits>(CatalogFiles.HoleMap)));
         builder.Services.AddSingleton(ReportLimitFile.Read());
         builder.Services.AddScoped<IReportStore, ReportStore>();
+        builder.Services.AddScoped<IReviewStore, ReviewStore>();
         builder.Services.AddScoped<IUploadStore, UploadStore>();
         builder.Services.AddScoped<ICheckResults, CheckResults>();
         builder.Services.AddScoped<IRemovalList, RemovalList>();

@@ -18,7 +18,13 @@ public sealed class AuditTests
     [Theory]
     [MemberData(nameof(AdminCommands))]
     public void Every_admin_action_leaves_a_record(Type command) =>
-        command.IsAssignableTo(typeof(IAudited)).ShouldBeTrue();
+        (command.IsAssignableTo(typeof(IAudited)) != command.IsAssignableTo(typeof(IReservesWork))).ShouldBeTrue();
+
+    [Fact]
+    public void Only_taking_and_giving_back_work_leaves_no_record() =>
+        AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IReservesWork)))
+            .Select(command => command.Name)
+            .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack"], ignoreOrder: true);
 
     private static bool IsCommand(Type contract) =>
         contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(ICommand<>);

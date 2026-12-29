@@ -16,5 +16,6 @@ app.MapUploads();
 app.MapFiles();
 app.MapStorage();
 app.MapReports();
+app.MapReviews();
 
 await app.RunAsync();

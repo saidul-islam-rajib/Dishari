@@ -73,6 +73,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid[]")
                         .HasColumnName("files");
 
+                    b.Property<DateTimeOffset?>("HeldUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("held_until");
+
+                    b.Property<Guid?>("HolderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("holder_id");
+
                     b.Property<Guid?>("ReporterId")
                         .HasColumnType("uuid")
                         .HasColumnName("reporter_id");
@@ -138,6 +146,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_reports_files");
 
                     NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Files"), "gin");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_reports_sent_at")
+                        .HasFilter("state = 'Waiting'");
 
                     b.HasIndex("ReporterId", "SentAt")
                         .HasDatabaseName("ix_reports_reporter_id_sent_at");

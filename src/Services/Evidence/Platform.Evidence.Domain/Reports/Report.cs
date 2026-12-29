@@ -61,8 +61,29 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public ReportState State { get; private set; }
 
+    public Guid? HolderId { get; private set; }
+
+    public DateTimeOffset? HeldUntil { get; private set; }
+
     public bool IsSameAs(Guid reporterId, Sighting sighting, IReadOnlyCollection<Guid> files) =>
         ReporterId == reporterId && Sighting == sighting && Files.SequenceEqual(files.Order());
+
+    public void Hold(Guid reviewerId, DateTimeOffset until)
+    {
+        HolderId = reviewerId;
+        HeldUntil = until;
+    }
+
+    public Result<Unit> CheckHold(Guid reviewerId, DateTimeOffset now) =>
+        HolderId == reviewerId && HeldUntil > now
+            ? Unit.Value
+            : new Error(ReviewErrorCodes.NotHeld, ErrorKind.Conflict);
+
+    public void LetGo()
+    {
+        HolderId = null;
+        HeldUntil = null;
+    }
 
     public void ForgetReporter()
     {

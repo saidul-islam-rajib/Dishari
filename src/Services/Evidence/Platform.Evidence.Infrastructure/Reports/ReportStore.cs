@@ -81,6 +81,7 @@ internal sealed class ReportMapping : IEntityTypeConfiguration<Report>
         builder.Property(report => report.State).HasConversion<string>();
         builder.PrimitiveCollection(report => report.Files);
         builder.HasIndex(report => report.Files).HasMethod("gin");
+        builder.HasIndex(report => report.SentAt).HasFilter("state = 'Waiting'");
         builder.HasIndex(report => new { report.ReporterId, report.SentAt });
     }
 }
