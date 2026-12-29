@@ -6,9 +6,11 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;
+using Platform.Live.Application.Conditions;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Application.HoleMap;
+using Platform.Live.Domain.Conditions;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Live.Infrastructure.Dangers;
@@ -129,12 +131,15 @@ public sealed class HoleMapFreshnessTests(Containers containers)
     {
         var types = Substitute.For<IDangerTypeStore>();
         types.ReadAsync(Token).ReturnsForAnyArgs(new Dictionary<string, DangerType>());
+        var conditions = Substitute.For<IConditionStore>();
+        conditions.ReadAsync(Token).ReturnsForAnyArgs(new Dictionary<string, Condition>());
         var settings = Substitute.For<ISettings>();
         settings.ReadAsync(Token).ReturnsForAnyArgs(
             new SettingValues(new Dictionary<string, string> { [LiveSettings.SeriousDepthCm] = "5" }));
         return new ServiceCollection()
             .AddSingleton(store)
             .AddSingleton(types)
+            .AddSingleton(conditions)
             .AddSingleton(settings)
             .AddSingleton(clock)
             .AddSingleton<IDangerTypeCatalog>(new DangerTypeFile())

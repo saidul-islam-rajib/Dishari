@@ -56,17 +56,24 @@ public static class ContentVersion
 
 public sealed record MapCellVersion(string Key, string Version);
 
+public sealed record ConditionForPhone(string Key, DateTimeOffset EndsAt);
+
 public sealed record HoleMapIndex(
     double CellDegrees,
     IReadOnlyList<Place> Area,
     string Types,
+    IReadOnlyList<ConditionForPhone> Conditions,
     IReadOnlyList<MapCellVersion> Cells);
 
 public sealed class HoleMapCopy
 {
     private readonly SortedDictionary<string, MapCellCopy> _cells = new(StringComparer.Ordinal);
 
-    public HoleMapCopy(HoleMapLimits limits, IEnumerable<Danger> dangers, IReadOnlyList<DangerTypeView> types)
+    public HoleMapCopy(
+        HoleMapLimits limits,
+        IEnumerable<Danger> dangers,
+        IReadOnlyList<DangerTypeView> types,
+        IReadOnlyList<ConditionForPhone> conditions)
     {
         ArgumentNullException.ThrowIfNull(limits);
 
@@ -79,6 +86,7 @@ public sealed class HoleMapCopy
             limits.CellDegrees,
             limits.Area,
             ContentVersion.Of(types),
+            conditions,
             [.. _cells.Values.Select(cell => new MapCellVersion(cell.Key, cell.Version))]);
     }
 

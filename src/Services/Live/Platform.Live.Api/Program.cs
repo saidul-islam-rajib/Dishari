@@ -1,3 +1,4 @@
+using Platform.Live.Api.Conditions;
 using Platform.Live.Api.Dangers;
 using Platform.Live.Api.DangerTypes;
 using Platform.Live.Api.HoleMap;
@@ -16,5 +17,6 @@ app.UseOpenSessions();
 app.MapDangerTypes();
 app.MapDangers();
 app.MapHoleMap();
+app.MapConditions();
 
 await app.RunAsync();

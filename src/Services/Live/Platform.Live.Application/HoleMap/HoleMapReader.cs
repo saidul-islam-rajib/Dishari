@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Live.Application.Conditions;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Domain.Dangers;
@@ -11,6 +12,7 @@ public sealed record HoleMapOptions(TimeSpan RefreshAfter);
 public sealed class HoleMapBuilder(
     IDangerStore dangers,
     DangerTypeReader types,
+    IConditionStore conditions,
     DangerRules rules,
     ISettings settings,
     TimeProvider clock)
@@ -25,7 +27,13 @@ public sealed class HoleMapBuilder(
         return new HoleMapCopy(
             rules.Limits,
             active.Where(danger => known.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepth, now)),
-            [.. all.Select(DangerTypeView.From)]);
+            [.. all.Select(DangerTypeView.From)],
+            [
+                .. (await conditions.ReadAsync(cancellationToken)).Values
+                    .Where(condition => condition.IsOn(now))
+                    .OrderBy(condition => condition.Key, StringComparer.Ordinal)
+                    .Select(condition => new ConditionForPhone(condition.Key, condition.EndsAt!.Value)),
+            ]);
     }
 }
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Live.Domain;
+using Platform.Live.Domain.Conditions;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Persistence;
@@ -12,6 +13,8 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
     : ServiceContext(options, LiveDomain.Assembly, typeof(LiveContext).Assembly)
 {
     internal DbSet<DangerType> DangerTypes => Set<DangerType>();
+
+    internal DbSet<Condition> Conditions => Set<Condition>();
 
     internal DbSet<Danger> Dangers => Set<Danger>();
 

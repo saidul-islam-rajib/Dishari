@@ -4,13 +4,6 @@ namespace Platform.Live.Domain.DangerTypes;
 
 public sealed record DangerText(string Name, string Warning);
 
-public sealed record TimeLimits(int Default, int Minimum, int Maximum)
-{
-    public bool AreComplete => Minimum > 0 && Minimum <= Default && Default <= Maximum;
-
-    public bool Allow(int value) => value >= Minimum && value <= Maximum;
-}
-
 public sealed record DangerTypeDefinition
 {
     public required string Key { get; init; }
