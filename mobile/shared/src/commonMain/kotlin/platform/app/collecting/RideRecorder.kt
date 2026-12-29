@@ -49,6 +49,8 @@ class RideRecorder(
     private val keepReady: () -> Unit = {},
     private val tell: suspend (FilmNews) -> Unit = {},
     private val clock: Clock = Clock.System,
+    private val findOwner: () -> String? = { null },
+    private val onEnd: () -> Unit = {},
 ) {
     private val wanted = MutableStateFlow(false)
     private val current = MutableStateFlow(FilmState.Off)
@@ -78,6 +80,7 @@ class RideRecorder(
 
     suspend fun run() {
         shelf.repair()
+        onEnd()
 
         try {
             wanted.collectLatest { if (it) record() }
@@ -88,7 +91,7 @@ class RideRecorder(
 
     private suspend fun record() {
         try {
-            val book = shelf.begin(clock.now(), elapsed.now(), BumpRules.from(settings.value))
+            val book = shelf.begin(clock.now(), elapsed.now(), BumpRules.from(settings.value), findOwner())
             coroutineScope {
                 launch { motion.samples().collect(book::take) }
                 launch { filmParts(book) }
@@ -108,6 +111,7 @@ class RideRecorder(
 
         try {
             shelf.end(clock.now())
+            onEnd()
         } catch (_: IOException) {
         }
 

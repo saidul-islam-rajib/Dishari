@@ -2,6 +2,7 @@ package platform.app.reporting
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import platform.app.Parts
@@ -18,9 +19,11 @@ class SendRun(
             scope.launch {
                 val parts = open()
                 val work = launch { parts.work.run() }
-                val state = parts.reports.state.first { it.isResting }
+                val states =
+                    combine(parts.reports.state, parts.rideBox.state) { reports, rides -> listOf(reports, rides) }
+                val ended = states.first { all -> all.all { it.isResting } }
                 work.cancel()
-                onEnd(parts.reports.isDone || state.needsPerson)
+                onEnd((parts.reports.isDone && parts.rideBox.isDone) || ended.any { it.needsPerson })
             }
     }
 

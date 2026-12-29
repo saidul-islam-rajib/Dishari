@@ -1,5 +1,6 @@
 using Platform.Evidence.Api.Misuse;
 using Platform.Evidence.Api.Reports;
+using Platform.Evidence.Api.Rides;
 using Platform.Evidence.Api.Uploads;
 using Platform.Evidence.Infrastructure;
 using Platform.ServiceDefaults;
@@ -18,6 +19,7 @@ app.MapFiles();
 app.MapStorage();
 app.MapReports();
 app.MapReviews();
+app.MapRides();
 app.MapMisuse();
 
 await app.RunAsync();

@@ -1,7 +1,10 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Platform.Application;
+using Platform.Evidence.Application;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Infrastructure.Files;
@@ -24,6 +27,7 @@ public sealed partial class FileSweep(
         }
 
         await ForgetViewsAsync(cancellationToken);
+        await ForgetRidesAsync(cancellationToken);
         meter.Note(await UseAsync(remover => remover.CountWaitingAsync(options.CheckedWithin!.Value, cancellationToken)));
     }
 
@@ -72,6 +76,14 @@ public sealed partial class FileSweep(
     {
         await using var scope = scopes.CreateAsyncScope();
         await scope.ServiceProvider.GetRequiredService<ViewWatch>().ForgetOldAsync(cancellationToken);
+    }
+
+    private async Task ForgetRidesAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var values = await scope.ServiceProvider.GetRequiredService<ISettings>().ReadAsync(cancellationToken);
+        await scope.ServiceProvider.GetRequiredService<IRideStore>().ForgetBeforeAsync(
+            clock.GetUtcNow().AddDays(-values.WholeNumber(EvidenceSettings.RideDays)), cancellationToken);
     }
 
     private async Task<T> UseAsync<T>(Func<FileRemover, Task<T>> work)

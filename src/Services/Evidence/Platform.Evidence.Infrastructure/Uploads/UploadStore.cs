@@ -25,7 +25,7 @@ public sealed class UploadStore(EvidenceContext context) : IUploadStore
     public async Task<IReadOnlyList<DateTimeOffset>> ListStartsAsync(
         Guid ownerId, IReadOnlyCollection<FileKind> kinds, DateTimeOffset since, CancellationToken cancellationToken) =>
         await context.Uploads
-            .Where(upload => upload.OwnerId == ownerId && upload.StartedAt > since && kinds.Contains(upload.Plan.Kind))
+            .Where(upload => upload.OwnerId == ownerId && upload.VideoId == null && upload.StartedAt > since && kinds.Contains(upload.Plan.Kind))
             .OrderBy(upload => upload.StartedAt)
             .Select(upload => upload.StartedAt)
             .ToListAsync(cancellationToken);

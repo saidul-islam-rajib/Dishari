@@ -87,6 +87,8 @@ fun CollectCard(
             )
         }
 
+        if (state != CollectState.Recording) WaitingRides(parts.rideBox)
+
         when (state) {
             CollectState.Recording -> {
                 OutlinedButton({
@@ -111,6 +113,19 @@ fun CollectCard(
             begin()
         }
     }
+}
+
+@Composable
+private fun WaitingRides(box: RideBox) {
+    val texts = LocalTexts.current
+    val waiting by box.waiting.collectAsState()
+    val problems by box.problems.collectAsState()
+    val state by box.state.collectAsState()
+
+    if (waiting.isNotEmpty()) {
+        Text(state.hold?.explain(texts) ?: texts.write("app.rides_waiting", mapOf("count" to waiting.size)))
+    }
+    problems.forEach { Text(it.explain(texts), color = MaterialTheme.colorScheme.error) }
 }
 
 @Composable

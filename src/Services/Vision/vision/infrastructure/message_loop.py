@@ -1,6 +1,7 @@
 import logging
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from functools import partial
 from threading import Event
 
@@ -9,14 +10,23 @@ from confluent_kafka.admin import AdminClient
 from confluent_kafka.cimpl import NewTopic
 
 from vision.application.check_file import CheckFile
-from vision.domain.files import CheckedCopy, Lock, Refusal
+from vision.application.cut_pictures import CutPictures
+from vision.domain.cuts import WantedPictures
+from vision.domain.files import CheckedCopy, Lock, ReceivedFile, Refusal
 from vision.infrastructure import envelopes
 from vision.infrastructure.sandbox import StoppedError
 from vision.infrastructure.settings import MessageSettings
 from vision.infrastructure.telemetry import Meters
 
 logger = logging.getLogger(__name__)
+MISSING = "missing"
 OUTCOMES = {CheckedCopy: "checked", Lock: "locked", Refusal: "refused"}
+
+
+@dataclass(frozen=True, slots=True)
+class Work:
+    check: CheckFile
+    cut: CutPictures
 
 
 class NotSentError(Exception):
@@ -25,10 +35,15 @@ class NotSentError(Exception):
 
 class MessageLoop:
     def __init__(
-        self, settings: MessageSettings, check: CheckFile, meters: Meters, beat: Callable[[], None], stop: Event
+        self,
+        settings: MessageSettings,
+        work: Work,
+        meters: Meters,
+        beat: Callable[[], None],
+        stop: Event,
     ) -> None:
         self._settings = settings
-        self._check = check
+        self._work = work
         self._meters = meters
         self._beat = beat
         self._stop = stop
@@ -55,24 +70,33 @@ class MessageLoop:
 
     def handle(self, message: Message) -> None:
         try:
-            file = envelopes.read(message.headers(), message.value())
+            work = envelopes.read(message.headers(), message.value())
         except envelopes.UnreadableMessageError:
             logger.exception("A message could not be read and is skipped")
             return
 
-        if file is None:
+        if work is None:
             return
 
         with self._meters.measure():
-            result = self._check.run(file)
+            answer, outcome = self._cut_out(work) if isinstance(work, WantedPictures) else self._look_at(work)
 
-            if result is None:
-                self._meters.count("missing")
-                return
+            if answer is not None:
+                self._send(answer)
 
-            self._send(envelopes.write(result, self._settings.service))
+        self._meters.count(outcome)
 
-        self._meters.count(OUTCOMES[type(result.outcome)])
+    def _look_at(self, file: ReceivedFile) -> tuple[envelopes.Envelope | None, str]:
+        result = self._work.check.run(file)
+
+        if result is None:
+            return None, MISSING
+
+        return envelopes.write(result, self._settings.service), OUTCOMES[type(result.outcome)]
+
+    def _cut_out(self, wanted: WantedPictures) -> tuple[envelopes.Envelope | None, str]:
+        result = self._work.cut.run(wanted)
+        return (None, MISSING) if result is None else (envelopes.write_cut(result, self._settings.service), "cut")
 
     def _listen(self, work: ThreadPoolExecutor) -> None:
         while not self._stop.is_set():

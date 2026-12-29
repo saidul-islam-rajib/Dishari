@@ -2,8 +2,10 @@ import signal
 from threading import Event
 
 from vision.application.check_file import CheckFile
+from vision.application.cut_pictures import CutPictures
+from vision.imaging.cutting import FrameCutter
 from vision.infrastructure.health import HealthServer, Pulse
-from vision.infrastructure.message_loop import MessageLoop
+from vision.infrastructure.message_loop import MessageLoop, Work
 from vision.infrastructure.sandbox import Sandbox
 from vision.infrastructure.settings import Settings, read_version
 from vision.infrastructure.storage import S3FileStore
@@ -23,13 +25,13 @@ def main() -> None:
     service = settings.messages.service
     health = HealthServer(settings.health, pulse, {"service": service, "version": version, "source": settings.source})
     meters = Meters(service, version, create_reader(settings.telemetry))
-    check = CheckFile(
-        S3FileStore(settings.storage), Sandbox(settings.sandbox, settings.imaging, stop), f"{service} {version}"
-    )
+    store, checked_by = S3FileStore(settings.storage), f"{service} {version}"
+    check = CheckFile(store, Sandbox(settings.sandbox, settings.imaging, stop), checked_by)
+    cut = CutPictures(store, FrameCutter(settings.imaging.cut), checked_by)
     health.start()
 
     try:
-        MessageLoop(settings.messages, check, meters, pulse.beat, stop).run()
+        MessageLoop(settings.messages, Work(check, cut), meters, pulse.beat, stop).run()
     finally:
         health.close()
         meters.close()

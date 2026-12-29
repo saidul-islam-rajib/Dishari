@@ -22,6 +22,7 @@ import platform.app.collecting.FilmCamera
 import platform.app.collecting.MotionSource
 import platform.app.collecting.NoFilmCamera
 import platform.app.collecting.NoMotion
+import platform.app.collecting.RideBox
 import platform.app.collecting.RideRecorder
 import platform.app.collecting.RideShelf
 import platform.app.connection.AppDetails
@@ -51,6 +52,7 @@ import platform.app.reporting.NoLaterSending
 import platform.app.reporting.ReportBox
 import platform.app.reporting.ReportGuide
 import platform.app.reporting.SendRules
+import platform.app.reporting.SharedLater
 import platform.app.reporting.ShotFolder
 import platform.app.reporting.readReportGuide
 import platform.app.riding.CalmPhone
@@ -151,6 +153,7 @@ class Parts(
     val trail: Trail,
     val warnings: WrongWarnings,
     val recorder: RideRecorder,
+    val rideBox: RideBox,
     val collecting: Collecting,
     val work: SharedWork,
 )
@@ -176,20 +179,24 @@ private suspend fun Device.createParts(): Parts {
     val age = OwnAge(session, server, install)
     val guide = files.readReportGuide()
     val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
+    val later = SharedLater(laterSending)
+    val sendRules =
+        SendRules(app.retrySeconds, guide.limits.oldestDays) {
+            settings.values.value.wholeNumber("uploads.part_mb") * MEGABYTE
+        }
+    val fileSender = FileSender(session, shots, age, app.uploadSeconds)
+    val rideBox = RideBox(shelf, session, fileSender, age, network, later.share(), sendRules)
     val dangerReports =
         ReportBox(
             storage = mapStorage,
             session = session,
-            sender = FileSender(session, shots, age, app.uploadSeconds),
+            sender = fileSender,
             age = age,
             shots = shots,
             network = network,
             preferences = preferences.current,
-            later = laterSending,
-            rules =
-                SendRules(app.retrySeconds, guide.limits.oldestDays) {
-                    settings.values.value.wholeNumber("uploads.part_mb") * MEGABYTE
-                },
+            later = later.share(),
+            rules = sendRules,
         )
     val reports = RideReports(storage, server, answers, app, system)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
@@ -237,6 +244,11 @@ private suspend fun Device.createParts(): Parts {
             elapsed = elapsed,
             keepReady = background::keepReady,
             tell = { signals.tellNews(it) },
+            findOwner = {
+                session.state.value.account
+                    ?.id
+            },
+            onEnd = rideBox::look,
         )
 
     return Parts(
@@ -271,6 +283,7 @@ private suspend fun Device.createParts(): Parts {
                 isLocated = ::isLocated,
             ),
         recorder = recorder,
+        rideBox = rideBox,
         work =
             SharedWork {
                 coroutineScope {
@@ -279,6 +292,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { answerSender.keepSent() }
                     launch { reports.keepSent() }
                     launch { dangerReports.keepSent() }
+                    launch { rideBox.keepSent() }
                     launch { warnings.keepSent() }
                     launch { rights.keepFresh() }
                 }

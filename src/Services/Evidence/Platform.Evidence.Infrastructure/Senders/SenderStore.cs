@@ -4,6 +4,7 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Application.Warnings;
@@ -52,7 +53,7 @@ public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChange
 }
 
 public sealed class LeavingConsumer(
-    ISenderStore senders, IUploadStore uploads, IReportStore reports, IMisuseStore steps, IWarningStore warnings)
+    ISenderStore senders, IUploadStore uploads, IReportStore reports, IMisuseStore steps, IWarningStore warnings, IRideStore rides)
     : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
@@ -64,6 +65,7 @@ public sealed class LeavingConsumer(
         await reports.ForgetReporterAsync(integrationEvent.AccountId, cancellationToken);
         await steps.ForgetAsync(integrationEvent.AccountId, cancellationToken);
         await warnings.ForgetAsync(integrationEvent.AccountId, cancellationToken);
+        await rides.ForgetAsync(integrationEvent.AccountId, cancellationToken);
     }
 }
 

@@ -136,7 +136,7 @@ class RideRecorderTest : ScreenTest() {
             runCurrent()
 
             val ride = shelf.finished().single()
-            assertEquals(listOf(FilmPart("video-1.mp4", 0, 10_000)), ride.parts)
+            assertEquals(listOf(FilmPart("video-1.mp4", 0, 10_000)), ride.parts.map { it.copy(id = "") })
             assertEquals(Replay.noon to Replay.noon + 10.seconds, ride.startedAt to ride.endedAt)
             assertEquals(
                 "0,23.8,90.4,4.5,10.0,90.0,0\n2000,23.8,90.4,4.5,10.0,90.0,0\n3000,23.8,90.4,4.5,10.0,90.0,1\n",
@@ -160,7 +160,11 @@ class RideRecorderTest : ScreenTest() {
             runCurrent()
             assertEquals(
                 listOf(FilmPart("video-1.mp4", 0, 180_000), FilmPart("video-2.mp4", 180_000, 181_000)),
-                shelf.finished().single().parts,
+                shelf
+                    .finished()
+                    .single()
+                    .parts
+                    .map { it.copy(id = "") },
             )
             assertEquals(FilmPlan(3.minutes, 1080, 60, 12_000_000, 500), camera.plans.first())
         }
@@ -305,7 +309,7 @@ class RideRecorderTest : ScreenTest() {
 
             shelf.repair()
             val ride = shelf.finished().single()
-            assertEquals(listOf(FilmPart("video-1.mp4", 0, 60_000)), ride.parts)
+            assertEquals(listOf(FilmPart("video-1.mp4", 0, 60_000)), ride.parts.map { it.copy(id = "") })
             assertEquals(Replay.noon + 70.seconds, ride.endedAt)
             assertFalse(SystemFileSystem.exists(Path(book.folder, "video-2.mp4")))
             shelf.repair()

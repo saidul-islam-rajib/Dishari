@@ -3,6 +3,7 @@ using Platform.Access;
 using Platform.Evidence.Domain;
 using Platform.Evidence.Domain.Misuse;
 using Platform.Evidence.Domain.Reports;
+using Platform.Evidence.Domain.Rides;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Domain.Viewing;
@@ -30,6 +31,8 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     internal DbSet<WrongWarning> WrongWarnings => Set<WrongWarning>();
 
     internal DbSet<Upload> Uploads => Set<Upload>();
+
+    internal DbSet<Ride> Rides => Set<Ride>();
 
     internal DbSet<Sender> Senders => Set<Sender>();
 

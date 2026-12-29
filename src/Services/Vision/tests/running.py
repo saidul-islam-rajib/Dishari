@@ -10,8 +10,10 @@ from confluent_kafka import Consumer, Message, Producer
 
 from tests.containers import Storage
 from vision.application.check_file import Checker, CheckFile
+from vision.application.cut_pictures import CutPictures
+from vision.imaging.cutting import FrameCutter
 from vision.infrastructure.envelopes import FILE_RECEIVED
-from vision.infrastructure.message_loop import MessageLoop
+from vision.infrastructure.message_loop import MessageLoop, Work
 from vision.infrastructure.settings import Settings
 from vision.infrastructure.storage import S3FileStore
 from vision.infrastructure.telemetry import Meters
@@ -33,7 +35,8 @@ def eventually(check: Callable[[], bool], seconds: float = 30) -> bool:
 @contextmanager
 def running(settings: Settings, checker: Checker, stop: Event) -> Iterator[Thread]:
     check = CheckFile(S3FileStore(settings.storage), checker, CHECKED_BY)
-    loop = MessageLoop(settings.messages, check, Meters("vision", "test", None), lambda: None, stop)
+    cut = CutPictures(S3FileStore(settings.storage), FrameCutter(settings.imaging.cut), CHECKED_BY)
+    loop = MessageLoop(settings.messages, Work(check, cut), Meters("vision", "test", None), lambda: None, stop)
     thread = Thread(target=loop.run)
     thread.start()
 

@@ -364,6 +364,68 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("review_decisions");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Rides.Ride", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Bumps")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("bumps");
+
+                    b.Property<Guid>("CollectorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("collector_id");
+
+                    b.Property<DateTimeOffset>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("Parts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("parts");
+
+                    b.Property<string>("Points")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("points");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.PrimitiveCollection<Guid[]>("VideoIds")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("video_ids");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rides");
+
+                    b.HasIndex("VideoIds")
+                        .HasDatabaseName("ix_rides_video_ids");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("VideoIds"), "gin");
+
+                    b.HasIndex("CollectorId", "SentAt")
+                        .HasDatabaseName("ix_rides_collector_id_sent_at");
+
+                    b.ToTable("rides");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Senders.Sender", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -503,6 +565,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("storage_name");
+
+                    b.Property<Guid?>("VideoId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("video_id");
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Plan", "Platform.Evidence.Domain.Uploads.Upload.Plan#UploadPlan", b1 =>
                         {

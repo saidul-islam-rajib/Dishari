@@ -44,6 +44,10 @@ quality = 21
 key_frame_every = 30
 threads = 4
 
+[imaging.cut]
+quality = 90
+nearest_ms = 200
+
 [imaging.faces]
 model = "face_detection_yunet_2023mar.onnx"
 certainty = 0.3

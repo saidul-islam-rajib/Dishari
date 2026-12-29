@@ -52,6 +52,12 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | When the video stops | A hot or full phone and a call that takes the camera stop only the video. Place, bumps and warnings go on, and the video starts again by itself. |
 | Finding bumps | The phone finds them itself during the ride, from the push up or down, however it is fixed. Only the bump with its place and 1.5 seconds of its shape is kept. Braking, a standing engine and a falling phone don't count (REQ-058). |
 | Hole or speed breaker | A hole starts with a drop and a breaker with a push up. This is only a hint for the reviewer. |
+| Sending a ride | The route and bumps go first, then the videos, all only on free Wi-Fi. Each file leaves the phone once it has arrived. A ride that couldn't be sent in 14 days is deleted. |
+| Time of a ride | Video, route and bumps share one running time of the phone, so a wrong clock can't move a picture. The server corrects the clock by comparing its own time when the ride arrives. |
+| Pictures from a ride | Two for each bump, taken 4 and 8 metres before it, from the copy with hidden faces and number plates. Both numbers are settings. |
+| Bump without a picture or a sure place | It stays in the ride, but no reviewer sees it. A gap of more than 4 seconds in the route gives no place. |
+| Bumps as reports | A drop becomes a pothole report, a push up a speed breaker report. A reviewer decides on each. |
+| Keeping rides | The route and bumps leave the server after 90 days, and at once when the person's account is deleted. |
 | Bumps of other riders | Only staff rides record bumps for now. Riders join with the pothole model in step 4, because it needs their own yes to send places. |
 | Low battery | At 20 percent, as a setting, only the video stops, and the app says so. A phone that is charging goes on filming (REQ-079). |
 | Sharp pictures at speed | An iPhone gets a longest time for each picture, 1/500 of a second. Android chooses the time itself, so the app asks for a picture one step darker, which halves that time. |

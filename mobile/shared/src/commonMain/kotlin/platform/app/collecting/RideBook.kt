@@ -11,6 +11,7 @@ import kotlinx.io.writeString
 import kotlinx.serialization.Serializable
 import platform.app.files.tolerantJson
 import platform.app.riding.Fix
+import kotlin.math.roundToInt
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -22,6 +23,8 @@ data class FilmPart(
     val file: String,
     val startedMs: Long,
     val endedMs: Long? = null,
+    val id: String = "",
+    val isSent: Boolean = false,
 )
 
 @Serializable
@@ -30,6 +33,13 @@ data class RideNotes(
     val startedAt: Instant,
     val endedAt: Instant? = null,
     val parts: List<FilmPart> = emptyList(),
+    val owner: String? = null,
+    val partBytes: Int? = null,
+)
+
+class RideRecord(
+    val points: List<SentPoint>,
+    val bumps: List<BumpNote>,
 )
 
 @Serializable
@@ -89,7 +99,7 @@ class RideBook(
     fun startPart(
         path: Path,
         at: Duration,
-    ) = keep(notes.copy(parts = notes.parts + FilmPart(path.name, timeOf(at))))
+    ) = keep(notes.copy(parts = notes.parts + FilmPart(path.name, timeOf(at), id = Uuid.random().toString())))
 
     fun endPart(
         path: Path,
@@ -151,11 +161,12 @@ class RideShelf(
         startedAt: Instant,
         origin: Duration,
         bumpRules: BumpRules,
+        owner: String? = null,
     ): RideBook {
         val id = Uuid.random().toString()
         val own = Path(folder, id)
         files.createDirectories(own)
-        return RideBook(own, RideNotes(id, startedAt), origin, bumpRules, files).also { open = it }
+        return RideBook(own, RideNotes(id, startedAt, owner = owner), origin, bumpRules, files).also { open = it }
     }
 
     fun end(at: Instant) {
@@ -182,8 +193,28 @@ class RideShelf(
             writeNotes(files, own, notes.copy(parts = whole, endedAt = notes.startedAt + seconds))
         }
 
+    fun find(id: String) = Path(folder, id)
+
+    fun change(
+        id: String,
+        change: (RideNotes) -> RideNotes,
+    ) {
+        try {
+            readNotes(find(id))?.let { writeNotes(files, find(id), change(it)) }
+        } catch (_: IOException) {
+        }
+    }
+
+    fun read(ride: RideNotes): RideRecord {
+        val own = find(ride.id)
+        return RideRecord(
+            readLines(Path(own, RideBook.PLACES), ::readPoint),
+            readLines(Path(own, RideBook.BUMPS)) { tolerantJson.decodeFromString<BumpNote>(it) },
+        )
+    }
+
     fun remove(id: String) {
-        val own = Path(folder, id)
+        val own = find(id)
         if (!files.exists(own)) return
         files.list(own).forEach { files.delete(it, mustExist = false) }
         files.delete(own, mustExist = false)
@@ -215,11 +246,38 @@ class RideShelf(
             null
         }?.milliseconds ?: Duration.ZERO
 
+    private fun <T : Any> readLines(
+        path: Path,
+        read: (String) -> T?,
+    ): List<T> =
+        read(path).lines().mapNotNull {
+            try {
+                read(it)
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        }
+
+    private fun readPoint(line: String): SentPoint? {
+        val values = line.split(SEPARATOR)
+        if (values.size != POINT_VALUES) return null
+        return SentPoint(
+            atMs = values[0].toLong(),
+            latitude = values[1].toDouble(),
+            longitude = values[2].toDouble(),
+            accuracyMetres = values[3].toDouble(),
+            speed = values[4].toDoubleOrNull(),
+            direction = values[5].toDoubleOrNull()?.roundToInt(),
+            pretended = values[6] == "1",
+        )
+    }
+
     private fun read(path: Path) = files.source(path).buffered().use { it.readString() }
 }
 
 private const val NOTES = "ride.json"
 private const val SEPARATOR = ","
+private const val POINT_VALUES = 7
 private const val PRECISION = 1000
 
 private fun Double.short(): Double = kotlin.math.round(this * PRECISION) / PRECISION

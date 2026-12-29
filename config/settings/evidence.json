@@ -848,5 +848,47 @@
         "help": "On a rough road a bump must stand out from the constant shaking."
       }
     }
+  },
+  {
+    "key": "rides.pictures_a_bump",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 4,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Pictures cut from the video for each bump",
+        "help": "A reviewer sees these pictures. They are taken just before the bump, while it is still in view."
+      }
+    }
+  },
+  {
+    "key": "rides.picture_metres",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between these pictures",
+        "help": "The nearest picture is this far before the bump, the next one twice as far."
+      }
+    }
+  },
+  {
+    "key": "rides.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to keep the route of a staff ride",
+        "help": "The bumps and the route leave together. Holes that came from the ride stay on the map."
+      }
+    }
   }
 ]
