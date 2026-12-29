@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Live.Application.DangerTypes;
@@ -29,7 +28,7 @@ public sealed class DangerTypeFile : IDangerTypeCatalog
     private const string WordsResource = "refused-warning-words.json";
 
     public DangerTypeFile()
-        : this(Read<DangerTypeDefinition[]>(TypesResource), ReadWords())
+        : this(HoleMapFiles.Read<DangerTypeDefinition[]>(TypesResource), ReadWords())
     {
     }
 
@@ -50,11 +49,5 @@ public sealed class DangerTypeFile : IDangerTypeCatalog
 
     public IReadOnlyList<DangerTypeDefinition> All { get; }
 
-    public static WarningWords ReadWords() => new(Read<Dictionary<string, IReadOnlyList<string>>>(WordsResource));
-
-    private static T Read<T>(string resource)
-    {
-        using var stream = typeof(DangerTypeFile).Assembly.GetManifestResourceStream(resource)!;
-        return JsonSerializer.Deserialize<T>(stream, JsonSerializerOptions.Web)!;
-    }
+    public static WarningWords ReadWords() => new(HoleMapFiles.Read<Dictionary<string, IReadOnlyList<string>>>(WordsResource));
 }
