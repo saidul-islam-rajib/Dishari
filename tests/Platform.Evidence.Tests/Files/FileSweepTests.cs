@@ -7,13 +7,11 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Files;
-using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Checks;
 using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Persistence;
-using Platform.Evidence.Infrastructure.Senders;
 using Platform.Evidence.Tests.Running;
 using Platform.Evidence.Tests.Uploads;
 using Platform.Testing;
@@ -159,12 +157,7 @@ public sealed class FileSweepTests(Containers containers)
 
         for (var times = 0; times < 2; times++)
         {
-            await app.UseAsync(async services =>
-            {
-                await new LeavingConsumer(services.GetRequiredService<ISenderStore>(), services.GetRequiredService<IUploadStore>())
-                    .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
-                return true;
-            });
+            await app.LeaveAsync(account);
             await SweepAsync(app);
         }
 

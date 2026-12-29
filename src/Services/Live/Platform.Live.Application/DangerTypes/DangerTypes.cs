@@ -1,12 +1,9 @@
+using Platform.Dangers;
+using Platform.Dangers.Catalog;
 using Platform.Domain;
 using Platform.Live.Domain.DangerTypes;
 
 namespace Platform.Live.Application.DangerTypes;
-
-public interface IDangerTypeCatalog
-{
-    IReadOnlyList<DangerTypeDefinition> All { get; }
-}
 
 public interface IDangerTypeStore
 {

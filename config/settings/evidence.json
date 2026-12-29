@@ -96,6 +96,20 @@
     }
   },
   {
+    "key": "reports.a_day",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Reports a person can send in 24 hours",
+        "help": "More reports are refused until the time is over. Warnings on the ride go on."
+      }
+    }
+  },
+  {
     "key": "files.open_hours",
     "kind": "WholeNumber",
     "default": "72",

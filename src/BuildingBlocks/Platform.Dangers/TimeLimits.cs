@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Platform.Live.Domain;
+namespace Platform.Dangers;
 
 public sealed record TimeLimits(int Default, int Minimum, int Maximum)
 {

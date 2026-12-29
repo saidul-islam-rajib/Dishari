@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Platform.Live.Domain.Dangers;
+namespace Platform.Dangers;
 
 public enum RoadKind
 {

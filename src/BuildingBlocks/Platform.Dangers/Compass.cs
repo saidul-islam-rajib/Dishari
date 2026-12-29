@@ -1,4 +1,4 @@
-namespace Platform.Live.Domain.Dangers;
+namespace Platform.Dangers;
 
 public static class Compass
 {

@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
 using Platform.Application;
+using Platform.Dangers.Catalog;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Conditions;

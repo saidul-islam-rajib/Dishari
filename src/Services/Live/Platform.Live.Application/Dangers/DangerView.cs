@@ -1,4 +1,5 @@
 using Platform.Application;
+using Platform.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;

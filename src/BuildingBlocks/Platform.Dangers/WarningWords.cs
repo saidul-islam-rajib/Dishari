@@ -1,6 +1,6 @@
 using Platform.Domain;
 
-namespace Platform.Live.Domain.DangerTypes;
+namespace Platform.Dangers;
 
 public sealed record WordingRules(int MostWords, IReadOnlyList<string> Refused);
 

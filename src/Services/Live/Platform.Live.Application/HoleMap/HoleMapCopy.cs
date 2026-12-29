@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using Platform.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.Roads;

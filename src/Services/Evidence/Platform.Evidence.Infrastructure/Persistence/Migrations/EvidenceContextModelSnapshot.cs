@@ -62,6 +62,89 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<Guid[]>("Files")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("files");
+
+                    b.Property<Guid?>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Sighting", "Platform.Evidence.Domain.Reports.Report.Sighting#Sighting", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double?>("AccuracyMetres")
+                                .HasColumnType("double precision")
+                                .HasColumnName("accuracy_metres");
+
+                            b1.Property<int?>("Direction")
+                                .HasColumnType("integer")
+                                .HasColumnName("direction");
+
+                            b1.Property<string>("Height")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("height");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("longitude");
+
+                            b1.Property<string>("Note")
+                                .HasColumnType("text")
+                                .HasColumnName("note");
+
+                            b1.Property<DateTimeOffset>("SeenAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("seen_at");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("type");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_reports");
+
+                    b.HasIndex("Files")
+                        .HasDatabaseName("ix_reports_files");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Files"), "gin");
+
+                    b.HasIndex("ReporterId", "SentAt")
+                        .HasDatabaseName("ix_reports_reporter_id_sent_at");
+
+                    b.ToTable("reports");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Senders.Sender", b =>
                 {
                     b.Property<Guid>("AccountId")

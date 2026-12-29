@@ -1,8 +1,7 @@
 using FluentValidation;
 using Platform.Application;
-using Platform.Live.Domain.Dangers;
 
-namespace Platform.Live.Application.Dangers;
+namespace Platform.Dangers.Catalog;
 
 public sealed record PlaceInput(double? Latitude, double? Longitude);
 
@@ -31,7 +30,7 @@ public sealed record DangerInput
     public DangerDetails ToDetails() => new()
     {
         Type = Type!,
-        Place = Domain.Dangers.Place.Create(Place!.Latitude!.Value, Place.Longitude!.Value),
+        Place = Dangers.Place.Create(Place!.Latitude!.Value, Place.Longitude!.Value),
         Direction = Direction,
         Road = Road,
         Height = Height,

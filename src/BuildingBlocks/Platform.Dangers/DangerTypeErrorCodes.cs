@@ -1,4 +1,4 @@
-namespace Platform.Live.Domain.DangerTypes;
+namespace Platform.Dangers;
 
 public static class DangerTypeErrorCodes
 {

@@ -1,3 +1,4 @@
+using Platform.Dangers;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.Roads;
 using Platform.Live.Infrastructure.Dangers;
