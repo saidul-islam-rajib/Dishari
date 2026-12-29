@@ -270,6 +270,85 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("danger_changes");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.Roads.RoadLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Height")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("height");
+
+                    b.Property<DateTimeOffset>("LearnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("learned_at");
+
+                    b.Property<string>("Points")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("points");
+
+                    b.Property<int>("Rides")
+                        .HasColumnType("integer")
+                        .HasColumnName("rides");
+
+                    b.Property<string>("Road")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("road");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_road_lines");
+
+                    b.ToTable("road_lines");
+                });
+
+            modelBuilder.Entity("Platform.Live.Domain.Roads.RoadRide", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<Guid>("AddedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("added_by");
+
+                    b.Property<int>("BetterLines")
+                        .HasColumnType("integer")
+                        .HasColumnName("better_lines");
+
+                    b.Property<int>("NewLines")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_lines");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_road_rides");
+
+                    b.ToTable("road_rides");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")

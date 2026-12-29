@@ -2,6 +2,7 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Domain.Dangers;
+using Platform.Live.Domain.Roads;
 
 namespace Platform.Live.Application.HoleMap;
 
@@ -37,12 +38,27 @@ public sealed record DangerForPhone(
     }
 }
 
-public sealed record MapCellCopy(string Key, string Version, IReadOnlyList<DangerForPhone> Dangers)
+public sealed record RoadForPhone(Guid Id, RoadKind Road, RoadHeight Height, IReadOnlyList<Place> Points)
 {
-    public static MapCellCopy Create(string key, IEnumerable<DangerForPhone> dangers)
+    public static RoadForPhone From(RoadLine line)
     {
-        DangerForPhone[] ordered = [.. dangers.OrderBy(danger => danger.Id)];
-        return new MapCellCopy(key, ContentVersion.Of(ordered), ordered);
+        ArgumentNullException.ThrowIfNull(line);
+        return new RoadForPhone(line.Id.Value, line.Road, line.Height, line.Points);
+    }
+}
+
+public sealed record MapCellCopy(
+    string Key,
+    string Version,
+    IReadOnlyList<DangerForPhone> Dangers,
+    IReadOnlyList<RoadForPhone> Roads)
+{
+    public static MapCellCopy Create(string key, IEnumerable<DangerForPhone> dangers, IEnumerable<RoadForPhone> roads)
+    {
+        DangerForPhone[] orderedDangers = [.. dangers.OrderBy(danger => danger.Id)];
+        RoadForPhone[] orderedRoads = [.. roads.OrderBy(road => road.Id)];
+        return new MapCellCopy(
+            key, ContentVersion.Of(new { orderedDangers, orderedRoads }), orderedDangers, orderedRoads);
     }
 }
 
@@ -72,15 +88,21 @@ public sealed class HoleMapCopy
     public HoleMapCopy(
         HoleMapLimits limits,
         IEnumerable<DangerForPhone> dangers,
+        IEnumerable<RoadLine> roads,
         IReadOnlyList<DangerTypeView> types,
         IReadOnlyList<ConditionForPhone> conditions)
     {
         ArgumentNullException.ThrowIfNull(limits);
 
-        foreach (var cell in dangers.GroupBy(
-            danger => MapCell.KeyOf(new Place(danger.Latitude, danger.Longitude), limits.CellDegrees)))
+        var dangersByCell = dangers.ToLookup(
+            danger => MapCell.KeyOf(new Place(danger.Latitude, danger.Longitude), limits.CellDegrees));
+        var roadsByCell = roads
+            .SelectMany(line => line.CellsOf(limits.CellDegrees).Select(key => (Key: key, Road: RoadForPhone.From(line))))
+            .ToLookup(found => found.Key, found => found.Road);
+
+        foreach (var key in dangersByCell.Select(cell => cell.Key).Union(roadsByCell.Select(cell => cell.Key)))
         {
-            _cells[cell.Key] = MapCellCopy.Create(cell.Key, cell);
+            _cells[key] = MapCellCopy.Create(key, dangersByCell[key], roadsByCell[key]);
         }
 
         Index = new HoleMapIndex(

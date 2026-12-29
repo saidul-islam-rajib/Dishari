@@ -17,6 +17,7 @@ data class Cell(
     val key: String,
     val version: String,
     val dangers: List<Danger>,
+    val roads: List<RoadShape> = emptyList(),
 )
 
 @Serializable
@@ -85,7 +86,18 @@ class MapCopy(
             .distinctBy { it.id }
             .filter { types[it.type]?.on == true }
 
+    private val lines: List<RoadLine> =
+        cells.values
+            .flatMap { it.roads }
+            .distinctBy { it.id }
+            .map(::RoadLine)
+
     val updatedAt: Instant? get() = saved.updatedAt
+
+    fun linesNear(
+        place: Place,
+        metres: Double,
+    ): List<RoadLine> = lines.filter { it.isNear(place, metres) }
 
     fun activeDangers(now: Instant): List<Danger> = dangers.filter { it.endsAt == null || it.endsAt > now }
 

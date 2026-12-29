@@ -10,6 +10,8 @@ public sealed record Place(double Latitude, double Longitude)
 
     private const double EarthRadiusMetres = 6_371_008.8;
 
+    internal const double MetresPerDegree = EarthRadiusMetres * Math.PI / 180;
+
     [JsonIgnore]
     public bool IsReal => Math.Abs(Latitude) <= MaximumLatitude && Math.Abs(Longitude) <= MaximumLongitude;
 

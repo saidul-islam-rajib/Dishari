@@ -4,6 +4,7 @@ using Platform.Live.Domain;
 using Platform.Live.Domain.Conditions;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
+using Platform.Live.Domain.Roads;
 using Platform.Persistence;
 using Platform.Settings;
 
@@ -19,6 +20,10 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
     internal DbSet<Danger> Dangers => Set<Danger>();
 
     internal DbSet<DangerChange> DangerChanges => Set<DangerChange>();
+
+    internal DbSet<RoadLine> RoadLines => Set<RoadLine>();
+
+    internal DbSet<RoadRide> RoadRides => Set<RoadRide>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

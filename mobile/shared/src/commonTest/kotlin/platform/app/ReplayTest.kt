@@ -7,7 +7,9 @@ import platform.app.holemap.Danger
 import platform.app.holemap.HoleMap
 import platform.app.holemap.MapCopy
 import platform.app.holemap.Place
+import platform.app.holemap.Road
 import platform.app.holemap.RoadHeight
+import platform.app.holemap.RoadShape
 import platform.app.riding.RideRules
 import platform.app.riding.WarningKind
 import platform.app.settings.SettingValues
@@ -106,6 +108,32 @@ class ReplayTest : ScreenTest() {
                 .run(mapWith(holes), places)
         assertEquals(emptyList(), result.wrong)
         assertEquals(emptyList(), result.missed - "b")
+    }
+
+    @Test
+    fun learned_road_lines_separate_two_roads_beside_each_other() {
+        val main = straight(3000.0)
+        val lane = InventedRoad(start.moved(90.0, 14.0), listOf(0.0 to 3000.0))
+        val places = (1..5).associate { "main $it" to it * 500.0 }
+        val inLane = (1..5).associate { "lane $it" to it * 500.0 + 250 }
+        val holes =
+            places.map { (id, metres) -> main.hole(id, metres).copy(needsRoadMatch = true) } +
+                inLane.map { (id, metres) -> lane.hole(id, metres).copy(road = Road.ServiceLane) }
+        val shapes =
+            listOf(
+                RoadShape("main", Road.Main, RoadHeight.Ground, listOf(main.placeAt(0.0), main.placeAt(1500.0))),
+                RoadShape("main on", Road.Main, RoadHeight.Ground, listOf(main.placeAt(1500.0), main.placeAt(3000.0))),
+                RoadShape("lane", Road.ServiceLane, RoadHeight.Ground, listOf(lane.placeAt(0.0), lane.placeAt(3000.0))),
+            )
+        val map = mapWith(holes, roads = shapes)
+
+        listOf(main to places, lane to inLane).forEach { (road, expected) ->
+            val result = Replay(road, rules, 7, sky = { Sky(3.0) }).run(map, expected)
+            assertEquals(emptyList(), result.wrong.map { it.warning.dangers })
+            assertEquals(emptyList(), result.missed)
+        }
+        val unknown = Replay(main, rules, 7, sky = { Sky(3.0) }).run(mapWith(holes), places)
+        assertEquals(emptyList(), unknown.heard)
     }
 
     @Test

@@ -1,5 +1,6 @@
 using Platform.Domain;
 using Platform.Live.Domain.DangerTypes;
+using Platform.Live.Domain.Roads;
 
 namespace Platform.Live.Domain.Dangers;
 
@@ -24,6 +25,8 @@ public sealed record HoleMapLimits
     public required double CellDegrees { get; init; }
 
     public required int MaximumCells { get; init; }
+
+    public required RoadLimits Roads { get; init; }
 }
 
 public sealed class DangerRules(HoleMapLimits limits)
@@ -31,6 +34,8 @@ public sealed class DangerRules(HoleMapLimits limits)
     private readonly Area _area = new(limits.Area);
 
     public HoleMapLimits Limits => limits;
+
+    public Area Area => _area;
 
     public Result<Unit> Check(DangerDetails details, DangerTypeDefinition type)
     {

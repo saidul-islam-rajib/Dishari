@@ -9,7 +9,7 @@ Step 2 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Service | One new service, Live, holds the hole map. Trip tracking and chat join it in later steps, as planned in [Architecture](architecture.md). |
 | Name in code | A danger is anything that can warn: a hole, water, a speed breaker, a rail crossing. |
 | Which side of the road | Each danger keeps the direction of travel it affects, or both directions. The app compares it with the way the rider moves (REQ-005). |
-| Road lines | The app learns them from our own staff rides. Roads are never traced from Google's map, because its [terms](https://cloud.google.com/archive/maps-platform/terms-20250130) forbid that. Until a road line exists, direction and distance decide. |
+| Road lines | The app learns them from our own staff rides. Roads are never traced from Google's map, because its [terms](https://cloud.google.com/archive/maps-platform/terms-20250130) forbid that. Until a road line exists, direction and distance decide. A ride is sent to the Live service, which leaves out bad positions, joins rides on the same road into one better line, and gives the lines to the phones with the hole map. The button that records a ride comes with the staff tools of step 3. |
 | Flyovers | A danger marked as near another road level warns only when the ride matches a saved road line. Otherwise the app stays silent (REQ-070, 071). |
 | Night | Calculated on the phone from the time and place of the sun, so it works offline. |
 | Rain, fog, dust and power cuts | The team switches them on for Dhaka in the dashboard, with an end time. No weather company is used yet. |

@@ -2,6 +2,7 @@ using Platform.Live.Api.Conditions;
 using Platform.Live.Api.Dangers;
 using Platform.Live.Api.DangerTypes;
 using Platform.Live.Api.HoleMap;
+using Platform.Live.Api.Roads;
 using Platform.Live.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.SignIn;
@@ -18,5 +19,6 @@ app.MapDangerTypes();
 app.MapDangers();
 app.MapHoleMap();
 app.MapConditions();
+app.MapRoads();
 
 await app.RunAsync();

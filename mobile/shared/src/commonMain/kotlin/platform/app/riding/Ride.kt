@@ -1,7 +1,6 @@
 package platform.app.riding
 
 import platform.app.holemap.MapCopy
-import platform.app.holemap.RoadLine
 import platform.app.settings.SettingValues
 import kotlin.time.Duration
 import kotlin.time.Instant
@@ -45,12 +44,11 @@ class Ride(
         now: Instant,
         map: MapCopy,
         muted: Set<String> = emptySet(),
-        lines: List<RoadLine> = emptyList(),
     ): RideMoment {
         val position = filter.positionAt(at)
         if (position?.isSteady != true) return RideMoment(position)
 
-        roads.lines = lines
+        roads.lines = map.linesNear(position.place, rules.road.aheadMetres)
         roads.take(position)
         val ahead = roads.findAhead(position, map.activeDangers(now))
         val wanted = distance.metresFor(position, map.activeConditions(now), now)

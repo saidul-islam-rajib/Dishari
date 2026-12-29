@@ -8,7 +8,7 @@ import platform.app.holemap.MapIndex
 import platform.app.holemap.Place
 import platform.app.holemap.Road
 import platform.app.holemap.RoadHeight
-import platform.app.holemap.RoadLine
+import platform.app.holemap.RoadShape
 import platform.app.holemap.SavedMap
 import platform.app.holemap.angleBetween
 import platform.app.holemap.toDirection
@@ -110,8 +110,6 @@ class Replay(
         map: MapCopy,
         expected: Map<String, Double>,
         startsAt: Instant = noon,
-        lines: List<RoadLine> = emptyList(),
-        muted: Set<String> = emptySet(),
     ): ReplayResult {
         val random = Random(seed)
         val ride = Ride(rules)
@@ -143,7 +141,7 @@ class Replay(
                 }
             }
 
-            ride.check(at, startsAt + at, map, muted, lines).warning?.let { heard += HeardWarning(it, metres) }
+            ride.check(at, startsAt + at, map).warning?.let { heard += HeardWarning(it, metres) }
             metres += speed * STEP.inWholeMilliseconds / 1000.0
             at += STEP
         }
@@ -162,6 +160,7 @@ class Replay(
 fun mapWith(
     dangers: List<Danger>,
     condition: String? = null,
+    roads: List<RoadShape> = emptyList(),
 ) = MapCopy(
     SavedMap(
         index =
@@ -174,7 +173,7 @@ fun mapWith(
             ),
         types = sampleTypes.values.toList(),
     ),
-    mapOf("all" to Cell("all", "1", dangers)),
+    mapOf("all" to Cell("all", "1", dangers, roads)),
 )
 
 class InventedCity(

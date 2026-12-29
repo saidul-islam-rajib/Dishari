@@ -36,7 +36,16 @@ class RoadLine(
     private val plane = shape.points.firstOrNull()?.let(::Plane)
     private val pieces: List<Piece> = plane?.let(::cut).orEmpty()
 
+    val start: Place? = shape.points.firstOrNull()
+    val end: Place? = shape.points.lastOrNull()
     val length: Double = pieces.lastOrNull()?.let { it.startsAt + it.length } ?: 0.0
+
+    private val reach = start?.let { from -> shape.points.maxOf { from.metresTo(it) } } ?: 0.0
+
+    fun isNear(
+        place: Place,
+        metres: Double,
+    ): Boolean = start?.let { it.metresTo(place) <= reach + metres } ?: false
 
     fun spots(
         place: Place,

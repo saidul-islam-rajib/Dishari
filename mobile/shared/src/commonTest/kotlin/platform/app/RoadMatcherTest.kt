@@ -12,6 +12,7 @@ import platform.app.riding.RoadMatcher
 import platform.app.riding.RoadRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -107,6 +108,36 @@ class RoadMatcherTest : ScreenTest() {
         val hole = hole(corner.east(50.0), 90)
         assertEquals(100.0, matcher(road).ride(start, 0.0, 50, hole)!!, 0.5)
         assertNull(matcher().ride(start, 0.0, 50, hole))
+    }
+
+    @Test
+    fun a_road_goes_on_from_one_line_to_the_next_both_ways() {
+        val points = listOf(0.0, 200.0, 400.0, 600.0).map { start.north(it) }
+        val lines = points.zipWithNext { from, to -> line(from, to, height = RoadHeight.Raised) }.toTypedArray()
+        val hole = hole(start.north(450.0), null, height = RoadHeight.Raised)
+
+        assertEquals(390.0, matcher(*lines).ride(start.north(10.0), 0.0, 50, hole)!!, 0.5)
+        val back = hole(start.north(150.0), null, height = RoadHeight.Raised)
+        assertEquals(390.0, matcher(*lines).ride(start.north(590.0), 180.0, 50, back)!!, 0.5)
+        assertNull(matcher(lines[0], lines[2]).ride(start.north(10.0), 0.0, 50, hole))
+        assertNull(matcher(*lines).ride(start.north(10.0), 0.0, 50, hole.copy(latitude = start.north(9000.0).latitude)))
+    }
+
+    @Test
+    fun lines_in_a_circle_do_not_go_round_forever() {
+        val corners = listOf(start, start.north(100.0), start.north(100.0).east(20.0), start.east(20.0), start)
+        val lines = corners.zipWithNext { from, to -> line(from, to) }.toTypedArray()
+        assertNull(
+            matcher(*lines).ride(start.north(10.0), 0.0, 50, hole(start.north(400.0).east(300.0), needsMatch = true)),
+        )
+    }
+
+    @Test
+    fun only_near_lines_are_looked_at() {
+        val long = line(start, start.north(5000.0))
+        assertTrue(long.isNear(start.north(4900.0).east(50.0), 100.0))
+        assertFalse(long.isNear(start.east(5200.0), 100.0))
+        assertFalse(line().isNear(start, 100.0))
     }
 
     @Test

@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Live.Application.Conditions;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
+using Platform.Live.Application.Roads;
 using Platform.Live.Domain.Dangers;
 
 namespace Platform.Live.Application.HoleMap;
@@ -11,6 +12,7 @@ public sealed record HoleMapOptions(TimeSpan RefreshAfter);
 
 public sealed class HoleMapBuilder(
     IDangerStore dangers,
+    IRoadStore roads,
     DangerTypeReader types,
     IConditionStore conditions,
     DangerRules rules,
@@ -34,6 +36,7 @@ public sealed class HoleMapBuilder(
             warning.Select(danger => DangerForPhone.From(
                 danger,
                 covered.TryGetValue(danger.Id, out var stronger) && known[stronger].On ? stronger : danger.Type)),
+            await roads.ListAsync(cancellationToken),
             [.. all.Select(DangerTypeView.From)],
             [
                 .. (await conditions.ReadAsync(cancellationToken)).Values

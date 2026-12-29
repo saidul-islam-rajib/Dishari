@@ -10,9 +10,11 @@ using Platform.Live.Application.Conditions;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Application.HoleMap;
+using Platform.Live.Application.Roads;
 using Platform.Live.Domain.Conditions;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
+using Platform.Live.Domain.Roads;
 using Platform.Live.Infrastructure.Dangers;
 using Platform.Live.Infrastructure.DangerTypes;
 using Platform.Live.Tests.Dangers;
@@ -131,6 +133,8 @@ public sealed class HoleMapFreshnessTests(Containers containers)
     {
         var types = Substitute.For<IDangerTypeStore>();
         types.ReadAsync(Token).ReturnsForAnyArgs(new Dictionary<string, DangerType>());
+        var roads = Substitute.For<IRoadStore>();
+        roads.ListAsync(Token).ReturnsForAnyArgs(Array.Empty<RoadLine>());
         var conditions = Substitute.For<IConditionStore>();
         conditions.ReadAsync(Token).ReturnsForAnyArgs(new Dictionary<string, Condition>());
         var settings = Substitute.For<ISettings>();
@@ -138,6 +142,7 @@ public sealed class HoleMapFreshnessTests(Containers containers)
             new SettingValues(new Dictionary<string, string> { [LiveSettings.SeriousDepthCm] = "5" }));
         return new ServiceCollection()
             .AddSingleton(store)
+            .AddSingleton(roads)
             .AddSingleton(types)
             .AddSingleton(conditions)
             .AddSingleton(settings)

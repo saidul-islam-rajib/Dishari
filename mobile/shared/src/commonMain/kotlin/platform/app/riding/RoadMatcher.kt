@@ -118,6 +118,22 @@ class RoadMatcher(
         danger: Danger,
     ): Double? {
         if (!road.line.isSameKind(danger)) return null
+        val passed = mutableSetOf<String>()
+        var part: RoadMatch? = road
+        var metresBefore = 0.0
+
+        while (part != null && metresBefore <= rules.aheadMetres && passed.add(part.line.shape.id)) {
+            metresOn(part, danger)?.let { return metresBefore + it }
+            metresBefore += part.metresLeft
+            part = findNext(part)
+        }
+        return null
+    }
+
+    private fun metresOn(
+        road: RoadMatch,
+        danger: Danger,
+    ): Double? {
         val sign = if (road.isAgainst) -1 else 1
         return road.line
             .spots(danger.place, rules.lineMetres)
@@ -127,6 +143,26 @@ class RoadMatcher(
             }.map { (it.metresAlong - road.metresAlong) * sign }
             .filter { it >= 0 }
             .minOrNull()
+    }
+
+    private val RoadMatch.metresLeft get() = if (isAgainst) metresAlong else line.length - metresAlong
+
+    private fun findNext(road: RoadMatch): RoadMatch? {
+        val end = (if (road.isAgainst) road.line.start else road.line.end) ?: return null
+        val direction = road.line.nearest(end)?.direction ?: return null
+
+        return lines
+            .filter {
+                it.shape.id != road.line.shape.id && it.shape.road == road.line.shape.road &&
+                    it.shape.height == road.line.shape.height
+            }.mapNotNull { line ->
+                line
+                    .nearest(end, direction, rules.turnDegrees)
+                    ?.takeIf { it.metresAside <= rules.lineMetres }
+                    ?.let { line to it }
+            }.filter { (line, spot) -> if (road.isAgainst) spot.metresAlong > 0 else spot.metresAlong < line.length }
+            .minByOrNull { it.second.metresAside }
+            ?.let { (line, spot) -> RoadMatch(line, spot.metresAlong, road.isAgainst) }
     }
 
     private fun metresStraight(

@@ -41,5 +41,18 @@
   "maximumTogether": 20,
   "coveredWithinMetres": 25,
   "cellDegrees": 0.02,
-  "maximumCells": 50
+  "maximumCells": 50,
+  "roads": {
+    "widestMetres": 12,
+    "longestGapSeconds": 10,
+    "fastestKmh": 120,
+    "shortestMetres": 50,
+    "sameMetres": 8,
+    "sameDegrees": 35,
+    "stepMetres": 10,
+    "tidyMetres": 1.5,
+    "mostRidesCounted": 20,
+    "maximumParts": 50,
+    "maximumFixes": 8000
+  }
 }
