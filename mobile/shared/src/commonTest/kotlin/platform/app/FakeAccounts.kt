@@ -16,6 +16,8 @@ class FakeAccounts {
     var knownName: String? = null
     var resendAt = "2020-01-01T00:00:00Z"
     var channels = """["Sms", "Call", "Pigeon"]"""
+    var settings = """{ "support.number": "16000" }"""
+    var sentBy = "WhatsApp"
     private var tokens = 0
     private var requests = 0
 
@@ -43,7 +45,7 @@ class FakeAccounts {
             "account" -> json("""{ "id": "a1", "name": "Salma", "number": "+8801700000000" }""")
             "account/age" -> json("""{ "stated": true, "needsGuardian": false }""")
             "account/children" -> json("[]")
-            "settings" -> json("""{ "support.number": "16000" }""")
+            "settings" -> json(settings)
             else -> json("{}")
         }
     }
@@ -70,6 +72,6 @@ class FakeAccounts {
     private fun describeTokens() = """{ "access_token": "t${++tokens}", "refresh_token": "r$tokens" }"""
 
     private fun describeRequest() =
-        """{ "requestId": "q${++requests}", "digits": 6, "channel": "Sms", "channels": $channels,
+        """{ "requestId": "q${++requests}", "digits": 6, "channel": "$sentBy", "channels": $channels,
             "expiresAt": "2020-01-01T00:05:00Z", "resendAt": "$resendAt" }"""
 }

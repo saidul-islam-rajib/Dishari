@@ -2,10 +2,13 @@ package platform.app.account
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -32,6 +35,7 @@ import platform.app.Parts
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
+import platform.app.texts.Texts
 import kotlin.time.Duration.Companion.seconds
 
 private const val SUPPORT_NUMBER = "support.number"
@@ -55,7 +59,7 @@ fun AccountPage(
         }
         when {
             session.isSignedIn -> OwnAccount(parts, language, work)
-            signUp.requestId == null -> NumberForm(parts.signUp, session.wasEnded, language, work, isConnected)
+            signUp.requestId == null -> AddressForm(parts, session.wasEnded, language, work, isConnected)
             else -> CodeForm(parts, language, work, isConnected)
         }
     }
@@ -75,7 +79,7 @@ private fun OwnAccount(
     LaunchedEffect(Unit) { if (state.account == null) work.run { session.readAccount() } }
     state.account?.let {
         Text(it.name, style = MaterialTheme.typography.titleLarge)
-        it.number?.let { number -> Text(number) }
+        listOfNotNull(it.number, it.email).forEach { contact -> Text(contact) }
     }
     StepCards(parts.steps)
     AgeCard(parts.age, language, settings.wholeNumber("accounts.adult_years"))
@@ -93,25 +97,68 @@ private fun OwnAccount(
 }
 
 @Composable
-private fun NumberForm(
-    signUp: SignUp,
+private fun AddressForm(
+    parts: Parts,
     wasEnded: Boolean,
     language: String,
     work: Work,
     isConnected: Boolean,
 ) {
     val texts = LocalTexts.current
+    val signUp = parts.signUp
+    val settings by parts.settings.values.collectAsState()
     val state by signUp.state.collectAsState()
-    val send = { work.start { signUp.askCode(language) } }
+    val ways = remember(settings) { SignUpWays(settings) }
+    val contact = state.chosen?.takeIf { it in ways.contacts } ?: ways.contacts.firstOrNull() ?: Contact.Number
+    val open = ways.list(contact).filter { texts.knows(nameWay(it)) }
+    val send = { work.start { signUp.askCode(language, contact, state.way?.takeIf { it in open }) } }
 
     if (wasEnded) {
         Text(texts.write("app.signed_out"), color = MaterialTheme.colorScheme.error)
     }
     Text(texts.write("app.sign_up_help"))
-    Entry("app.number", state.number, KeyboardType.Phone, ContentType.PhoneNumber, send) { signUp.type(number = it) }
+    when (contact) {
+        Contact.Number -> {
+            Entry("app.number", state.number, KeyboardType.Phone, ContentType.PhoneNumber, send) {
+                signUp.type(number = it)
+            }
+        }
+
+        Contact.Email -> {
+            Entry("app.email", state.email, KeyboardType.Email, ContentType.EmailAddress, send) {
+                signUp.type(email = it)
+            }
+        }
+    }
+    if (open.size > 1) {
+        WayChoice(open, state.way?.takeIf { it in open } ?: open.first(), signUp::choose)
+    }
     Problem(work)
-    Button(send, Modifier.fillMaxWidth(), enabled = isConnected && !work.isBusy && state.number.isNotBlank()) {
+    Button(send, Modifier.fillMaxWidth(), enabled = isConnected && !work.isBusy && state.read(contact).isNotBlank()) {
         Text(texts.write("app.send_code"))
+    }
+    (ways.contacts - contact).forEach {
+        TextButton({ signUp.choose(it) }, enabled = !work.isBusy) {
+            Text(texts.write("app.use_${it.name.lowercase()}"))
+        }
+    }
+}
+
+private fun nameWay(way: String) = "app.way_${way.lowercase()}"
+
+@Composable
+private fun WayChoice(
+    ways: List<String>,
+    chosen: String,
+    onChoose: (String) -> Unit,
+) {
+    val texts = LocalTexts.current
+
+    Text(texts.write("app.get_code_by"))
+    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        ways.forEach { way ->
+            FilterChip(way == chosen, { onChoose(way) }, { Text(texts.write(nameWay(way))) })
+        }
     }
 }
 
@@ -132,11 +179,17 @@ private fun CodeForm(
     }
     val isFilled = state.code.isNotBlank() && (state.question == NameQuestion.None || state.name.isNotBlank())
 
-    Text(texts.write("app.code_sent", mapOf("digits" to state.digits, "number" to state.number)))
+    Text(explainSending(texts, state))
     Entry("app.code", state.code, KeyboardType.Number, ContentType.SmsOtpCode, confirm) { signUp.type(code = it) }
 
     if (state.question != NameQuestion.None) {
-        Text(texts.write(explain(state.question)), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        Text(
+            texts.write(explain(state.question), mapOf("address" to state.address)),
+            Modifier.semantics {
+                liveRegion =
+                    LiveRegionMode.Polite
+            },
+        )
         Entry("app.person_name", state.name, KeyboardType.Text, ContentType.PersonFullName, confirm) {
             signUp.type(name = it)
         }
@@ -153,7 +206,20 @@ private fun CodeForm(
     }
 
     OtherWays(parts, state, work, language, isConnected)
-    TextButton(signUp::changeNumber, enabled = !work.isBusy) { Text(texts.write("app.change_number")) }
+    TextButton(signUp::changeAddress, enabled = !work.isBusy) {
+        Text(texts.write("app.change_${state.sentTo.name.lowercase()}"))
+    }
+}
+
+private fun explainSending(
+    texts: Texts,
+    state: SignUpState,
+): String {
+    val bySpecificWay = "app.code_sent_${state.sentBy.lowercase()}"
+    return texts.write(
+        if (texts.knows(bySpecificWay)) bySpecificWay else "app.code_sent",
+        mapOf("digits" to state.digits, "address" to state.address),
+    )
 }
 
 private fun explain(question: NameQuestion): String =
