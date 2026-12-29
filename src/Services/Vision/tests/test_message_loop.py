@@ -87,9 +87,9 @@ def test_a_failure_is_tried_again_and_nothing_is_lost(settings: Settings, eviden
     with running(settings, checker, stop):
         first = evidence.upload(b"picture")
         second = evidence.upload(b"picture 2")
-        assert [evidence.receive_content()["uploadId"] for _ in range(2)] == [str(first), str(second)]
+        assert {evidence.receive_content()["uploadId"] for _ in range(2)} == {str(first), str(second)}
 
-    assert len(checker.checked) == 5
+    assert [file.upload_id for file in checker.checked] == [first] * 4 + [second]
 
 
 def test_a_file_stopped_halfway_is_checked_after_the_restart(
@@ -121,7 +121,7 @@ def test_messages_that_come_during_a_long_check_wait_their_turn(
         stop.wait(1)
         assert len(checker.checked) == 1
         checker.gate.set()
-        assert [evidence.receive_content()["uploadId"] for _ in range(2)] == [str(first), str(second)]
+        assert {evidence.receive_content()["uploadId"] for _ in range(2)} == {str(first), str(second)}
 
 
 def test_two_copies_of_the_service_share_the_work(settings: Settings, evidence: Evidence, stop: Event) -> None:

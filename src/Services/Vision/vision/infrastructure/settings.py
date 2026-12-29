@@ -4,6 +4,8 @@ from pathlib import Path
 from pydantic import BaseModel, Field, NonNegativeInt, PositiveFloat, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict, TomlConfigSettingsSource
 
+from vision.imaging.limits import ImagingSettings
+
 ROOT = Path(__file__).parents[2]
 
 
@@ -38,6 +40,7 @@ class MessageSettings(BaseModel):
 
 class SandboxSettings(BaseModel):
     seconds: PositiveFloat
+    seconds_per_mb: PositiveFloat
     memory_mb: PositiveInt
     file_mb: PositiveInt
     tries: PositiveInt
@@ -56,6 +59,7 @@ class Settings(BaseSettings):
     storage: StorageSettings
     messages: MessageSettings
     sandbox: SandboxSettings
+    imaging: ImagingSettings
     telemetry: TelemetrySettings
 
     @classmethod

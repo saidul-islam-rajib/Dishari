@@ -52,6 +52,7 @@ The map is chosen by the `maps.provider` setting. Google is first and gets its k
 | Need | Choice | Why | How it is replaced |
 | --- | --- | --- | --- |
 | Language and packages | Python 3.13 with uv | Every picture tool and model has a Python version, and uv locks all of them. | It meets the other services only through Kafka and the file storage. |
+| Opening and writing files | [Pillow](https://python-pillow.github.io) with pillow-heif for pictures and [PyAV](https://pyav.basswood-io.com) for videos | They read every form a phone makes. Permissive licences; the PyAV package brings FFmpeg with x264, which is under the GPL. That is fine on our own server, and needs a look before the image is given to others. | Two files in `vision/imaging`. The video encoder is a setting. |
 | Rules, format and types | Ruff and mypy | Fast, strict and open. MIT licences. | They only read the code. |
 
 ## Tests

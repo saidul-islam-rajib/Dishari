@@ -20,6 +20,9 @@ public sealed class CheckTests(Containers containers)
 {
     private const string CheckedBy = "vision 1";
 
+    private static readonly TimeSpan _arrives = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan _quiet = TimeSpan.FromSeconds(3);
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -30,12 +33,8 @@ public sealed class CheckTests(Containers containers)
         var file = new SampleFile();
         await file.SendAsync(phone);
         await file.FinishAsync(phone);
-        var last = await new SampleFile().SendAsync(phone);
 
-        var bodies = ReadUntil(app, last.Id.ToString());
-
-        bodies.Where(message => message.Body.Contains(file.Id.ToString(), StringComparison.Ordinal))
-            .ShouldBe([("Platform.Evidence.Contracts.Events.FileReceived",
+        ReadAbout(app, file.Id.ToString()).ShouldBe([("Platform.Evidence.Contracts.Events.FileReceived",
                 $$"""{"uploadId":"{{file.Id}}","kind":"Picture","contentType":"image/jpeg"}""")]);
     }
 
@@ -150,7 +149,7 @@ public sealed class CheckTests(Containers containers)
             "vision.events", new Message<string, string> { Key = upload.ToString(), Value = body, Headers = headers }, Token);
     }
 
-    private static List<(string Name, string Body)> ReadUntil(EvidenceApp app, string text)
+    private static List<(string Name, string Body)> ReadAbout(EvidenceApp app, string text)
     {
         using var consumer = new ConsumerBuilder<string, string>(new ConsumerConfig
         {
@@ -161,10 +160,12 @@ public sealed class CheckTests(Containers containers)
         consumer.Subscribe("evidence.events");
         var found = new List<(string Name, string Body)>();
 
-        while (!found.Any(message => message.Body.Contains(text, StringComparison.Ordinal)))
+        while (consumer.Consume(found.Count == 0 ? _arrives : _quiet) is { Message: var message })
         {
-            var message = consumer.Consume(TimeSpan.FromSeconds(30)).ShouldNotBeNull().Message;
-            found.Add((Encoding.UTF8.GetString(message.Headers.GetLastBytes("message-type")), message.Value));
+            if (message.Value.Contains(text, StringComparison.Ordinal))
+            {
+                found.Add((Encoding.UTF8.GetString(message.Headers.GetLastBytes("message-type")), message.Value));
+            }
         }
 
         return found;

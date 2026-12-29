@@ -5,15 +5,18 @@ import signal
 import subprocess
 import sys
 import urllib.request
-from pathlib import Path
+from io import BytesIO
 from urllib.error import HTTPError, URLError
 
+import numpy as np
 import pytest
 from opentelemetry.sdk.metrics.export import InMemoryMetricReader
+from PIL import Image
 from pydantic import ValidationError
 
 from tests.containers import find_free_port
 from tests.running import Evidence, eventually
+from tests.samples import MARK, corners, picture
 from vision.infrastructure.health import HealthServer, Pulse
 from vision.infrastructure.settings import ROOT, HealthSettings, Settings, TelemetrySettings, read_version
 from vision.infrastructure.telemetry import JsonLines, Meters, create_reader
@@ -37,11 +40,15 @@ def test_the_whole_service_checks_a_file_and_stops_when_asked(settings: Settings
     with subprocess.Popen([sys.executable, "-m", "vision"], cwd=ROOT, env=environment) as service:
         assert eventually(lambda: read(port, "/health/ready")[0] == 200)
         assert read(port, "/version")[1]["source"] == "tree"
-        upload = evidence.upload(Path(__file__).read_bytes())
+        upload = evidence.upload(picture())
         content = evidence.receive_content()
         service.send_signal(signal.SIGTERM)
         assert service.wait(30) == 0
 
+    copy = evidence.read_checked(upload)
+    assert MARK.encode() not in copy
+    assert corners(np.asarray(Image.open(BytesIO(copy)))) == ["red", "green", "blue", "grey"]
+    assert content["contentType"] == "image/jpeg"
     assert (content["uploadId"], content["checkedBy"]) == (str(upload), f"{service_name()} {read_version()}")
 
 

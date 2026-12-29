@@ -23,7 +23,9 @@ def main() -> None:
     service = settings.messages.service
     health = HealthServer(settings.health, pulse, {"service": service, "version": version, "source": settings.source})
     meters = Meters(service, version, create_reader(settings.telemetry))
-    check = CheckFile(S3FileStore(settings.storage), Sandbox(settings.sandbox, stop), f"{service} {version}")
+    check = CheckFile(
+        S3FileStore(settings.storage), Sandbox(settings.sandbox, settings.imaging, stop), f"{service} {version}"
+    )
     health.start()
 
     try:

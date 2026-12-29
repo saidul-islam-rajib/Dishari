@@ -5,10 +5,14 @@ description = "Checks and blurs pictures and videos"
 authors = [{ name = "Team Sober" }]
 requires-python = "==3.13.*"
 dependencies = [
+    "av>=16",
     "boto3>=1.40",
     "confluent-kafka>=2.11",
+    "numpy>=2.3",
     "opentelemetry-exporter-otlp-proto-grpc>=1.37",
     "opentelemetry-sdk>=1.37",
+    "pillow>=12",
+    "pillow-heif>=1.1",
     "pydantic-settings>=2.11",
 ]
 

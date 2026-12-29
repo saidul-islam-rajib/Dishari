@@ -10,6 +10,7 @@ class FileKind(StrEnum):
 
 class Refusal(StrEnum):
     UNREADABLE = "uploads.unreadable"
+    WRONG_DIMENSIONS = "uploads.wrong_dimensions"
 
 
 @dataclass(frozen=True, slots=True)

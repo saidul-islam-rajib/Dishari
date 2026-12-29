@@ -35,6 +35,7 @@ class MessageLoop:
         address: dict[str, str | int | float | bool] = {
             "bootstrap.servers": settings.address,
             "reconnect.backoff.ms": settings.reconnect_ms,
+            "reconnect.backoff.max.ms": settings.reconnect_ms,
         }
         self._admin = AdminClient(address)
         self._producer = Producer(address | {"enable.idempotence": True})
