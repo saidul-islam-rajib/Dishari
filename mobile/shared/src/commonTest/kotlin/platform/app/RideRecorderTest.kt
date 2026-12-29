@@ -15,6 +15,8 @@ import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemTemporaryDirectory
 import kotlinx.io.readString
 import kotlinx.io.writeString
+import platform.app.collecting.BumpNote
+import platform.app.collecting.BumpRules
 import platform.app.collecting.FilmEnd
 import platform.app.collecting.FilmNews
 import platform.app.collecting.FilmPart
@@ -26,6 +28,7 @@ import platform.app.collecting.NoMotion
 import platform.app.collecting.RideBook
 import platform.app.collecting.RideRecorder
 import platform.app.collecting.RideShelf
+import platform.app.files.tolerantJson
 import platform.app.holemap.Place
 import platform.app.riding.CalmPhone
 import platform.app.riding.Fix
@@ -51,6 +54,7 @@ class RideRecorderTest : ScreenTest() {
     private val camera = FakeFilmCamera()
     private val motions = MutableSharedFlow<Motion>()
     private val settings = MutableStateFlow(builtInSettings())
+    private val bumpRules = BumpRules.from(settings.value)
     private var isHot = false
     private var battery: Int? = 80
     private val told = mutableListOf<FilmNews>()
@@ -120,10 +124,13 @@ class RideRecorderTest : ScreenTest() {
             assertTrue(shelf.finished().isEmpty())
 
             rides.take(fix(-1))
+            rides.take(fix(0))
             rides.take(fix(2))
             rides.take(fix(3, isPretended = true))
-            motions.emit(Motion(999.seconds, 0.0, 0.0, 9.8))
-            motions.emit(Motion(1002.5.seconds, 0.12345, -1.0, 9.80665))
+            DrawnRoad(from = 998.seconds)
+                .shake(2.5.seconds..2.6.seconds, 9.0)
+                .samples(until = 6.seconds)
+                .forEach { motions.emit(it) }
             advanceTimeBy(10.seconds)
             recorder.stop()
             runCurrent()
@@ -132,10 +139,11 @@ class RideRecorderTest : ScreenTest() {
             assertEquals(listOf(FilmPart("video-1.mp4", 0, 10_000)), ride.parts)
             assertEquals(Replay.noon to Replay.noon + 10.seconds, ride.startedAt to ride.endedAt)
             assertEquals(
-                "2000,23.8,90.4,4.5,10.0,90.0,0\n3000,23.8,90.4,4.5,10.0,90.0,1\n",
+                "0,23.8,90.4,4.5,10.0,90.0,0\n2000,23.8,90.4,4.5,10.0,90.0,0\n3000,23.8,90.4,4.5,10.0,90.0,1\n",
                 read(RideBook.PLACES),
             )
-            assertEquals("2500,0.123,-1.0,9.807\n", read(RideBook.MOTIONS))
+            val bump = tolerantJson.decodeFromString<BumpNote>(read(RideBook.BUMPS))
+            assertTrue(bump.atMs in 480..560)
             assertEquals(FilmState.Off, recorder.film.value)
             assertEquals(1, camera.closed)
             assertTrue(rides.now.value != null)
@@ -284,7 +292,7 @@ class RideRecorderTest : ScreenTest() {
     @Test
     fun after_a_sudden_stop_whole_pieces_are_kept_and_the_broken_one_goes() =
         runTest {
-            val book = RideShelf(folder).begin(Replay.noon, 1000.seconds)
+            val book = RideShelf(folder).begin(Replay.noon, 1000.seconds, bumpRules)
             listOf(1, 2).forEach {
                 val path = book.nameNextPart("mp4")
                 SystemFileSystem.sink(path).buffered().use { file -> file.writeString("video") }
@@ -322,7 +330,7 @@ class RideRecorderTest : ScreenTest() {
     @Test
     fun rides_are_listed_by_their_start() {
         listOf(2, 1).forEach {
-            shelf.begin(Replay.noon + it.hours, 0.seconds)
+            shelf.begin(Replay.noon + it.hours, 0.seconds, bumpRules)
             shelf.end(Replay.noon + it.hours)
         }
         shelf.end(Replay.noon)

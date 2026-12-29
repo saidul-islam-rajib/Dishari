@@ -88,7 +88,7 @@ class RideRecorder(
 
     private suspend fun record() {
         try {
-            val book = shelf.begin(clock.now(), elapsed.now())
+            val book = shelf.begin(clock.now(), elapsed.now(), BumpRules.from(settings.value))
             coroutineScope {
                 launch { motion.samples().collect(book::take) }
                 launch { filmParts(book) }

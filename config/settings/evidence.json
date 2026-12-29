@@ -806,5 +806,47 @@
         "help": "At this level only the video stops, so that the warnings last longer. A phone that is charging goes on."
       }
     }
+  },
+  {
+    "key": "bumps.least_kmh",
+    "kind": "Number",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Least speed at which a bump counts, in km/h",
+        "help": "Below it the engine and the hands move the phone more than the road does."
+      }
+    }
+  },
+  {
+    "key": "bumps.least_strength",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Least strength of a bump, in metres per second, every second",
+        "help": "The push up or down, without gravity. A smaller number finds smaller holes and more false ones."
+      }
+    }
+  },
+  {
+    "key": "bumps.times_roughness",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 1.5,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How much stronger a bump is than the road around it",
+        "help": "On a rough road a bump must stand out from the constant shaking."
+      }
+    }
   }
 ]

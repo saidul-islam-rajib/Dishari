@@ -32,14 +32,28 @@ data class RideNotes(
     val parts: List<FilmPart> = emptyList(),
 )
 
+@Serializable
+data class BumpNote(
+    val atMs: Long,
+    val latitude: Double,
+    val longitude: Double,
+    val accuracyMetres: Double,
+    val speed: Double,
+    val strength: Double,
+    val startsDown: Boolean,
+    val shape: List<Double>,
+)
+
 class RideBook(
     val folder: Path,
     started: RideNotes,
     private val origin: Duration,
+    bumpRules: BumpRules,
     private val files: FileSystem = SystemFileSystem,
 ) {
     private val places = files.sink(Path(folder, PLACES)).buffered()
-    private val motions = files.sink(Path(folder, MOTIONS)).buffered()
+    private val bumps = files.sink(Path(folder, BUMPS)).buffered()
+    private val finder = BumpFinder(bumpRules)
     private var writtenAt = origin
 
     var notes = started
@@ -62,13 +76,12 @@ class RideBook(
                 if (fix.isPretended) 1 else 0,
             )
         places.writeLine(values)
+        note(finder.take(fix))
         flushIfDue(fix.at)
     }
 
     fun take(motion: Motion) {
-        if (motion.at < origin) return
-        motions.writeLine(listOf(timeOf(motion.at), motion.x.short(), motion.y.short(), motion.z.short()))
-        flushIfDue(motion.at)
+        if (motion.at >= origin) note(finder.take(motion))
     }
 
     fun nameNextPart(ending: String): Path = Path(folder, "video-${notes.parts.size + 1}.$ending")
@@ -85,7 +98,7 @@ class RideBook(
 
     fun end(at: Instant) {
         places.close()
-        motions.close()
+        bumps.close()
         keep(notes.copy(endedAt = at))
     }
 
@@ -93,8 +106,24 @@ class RideBook(
         if (at - writtenAt < WRITE_EVERY) return
         writtenAt = at
         places.flush()
-        motions.flush()
+        bumps.flush()
     }
+
+    private fun note(found: List<Bump>) =
+        found.forEach {
+            val line =
+                BumpNote(
+                    atMs = timeOf(it.at),
+                    latitude = it.point.place.latitude,
+                    longitude = it.point.place.longitude,
+                    accuracyMetres = it.point.accuracyMetres,
+                    speed = it.point.speed.short(),
+                    strength = it.strength.short(),
+                    startsDown = it.startsDown,
+                    shape = it.shape.map(Double::short),
+                )
+            bumps.writeString(tolerantJson.encodeToString(line) + "\n")
+        }
 
     private fun timeOf(at: Duration) = (at - origin).inWholeMilliseconds
 
@@ -105,7 +134,7 @@ class RideBook(
 
     companion object {
         const val PLACES = "places.csv"
-        const val MOTIONS = "motions.csv"
+        const val BUMPS = "bumps.jsonl"
         private val WRITE_EVERY = 1.seconds
     }
 }
@@ -121,11 +150,12 @@ class RideShelf(
     fun begin(
         startedAt: Instant,
         origin: Duration,
+        bumpRules: BumpRules,
     ): RideBook {
         val id = Uuid.random().toString()
         val own = Path(folder, id)
         files.createDirectories(own)
-        return RideBook(own, RideNotes(id, startedAt), origin, files).also { open = it }
+        return RideBook(own, RideNotes(id, startedAt), origin, bumpRules, files).also { open = it }
     }
 
     fun end(at: Instant) {
