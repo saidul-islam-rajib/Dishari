@@ -24,12 +24,6 @@ internal sealed class GatewayOptions : IValidatableObject
     public string SettingsPath { get; set; } = string.Empty;
 
     [Required]
-    public string KeysService { get; set; } = string.Empty;
-
-    [Required]
-    public string KeysPath { get; set; } = string.Empty;
-
-    [Required]
     public TimeSpan? RefreshSettingsAfter { get; set; }
 
     [Required]
@@ -48,12 +42,4 @@ internal sealed class GatewayOptions : IValidatableObject
             yield return new ValidationResult("A proxy is written as address/length.", [nameof(TrustedProxies)]);
         }
     }
-}
-
-internal sealed class ServiceAddresses(IConfiguration configuration)
-{
-    public Uri Find(string service) =>
-        Uri.TryCreate(configuration[$"services:{service}:http:0"], UriKind.Absolute, out var address)
-            ? address
-            : throw new InvalidOperationException($"The address services:{service}:http:0 is missing.");
 }

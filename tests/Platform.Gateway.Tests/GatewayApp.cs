@@ -43,6 +43,7 @@ internal sealed class GatewayApp : WebApplicationFactory<Program>
         _settings = new Dictionary<string, string>
         {
             ["services:accounts:http:0"] = service.Address,
+            ["services:live:http:0"] = service.Address,
             ["services:dashboard:http:0"] = service.Address,
             ["ConnectionStrings:redis"] = redis,
             ["Gateway:TrustedProxies:0"] = "127.0.0.0/8",

@@ -1,4 +1,5 @@
 using Platform.Gateway.Limits;
+using Platform.ServiceDefaults.SignIn;
 using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Forwarder;
 using Yarp.ReverseProxy.Transforms;
@@ -9,7 +10,7 @@ internal static class ProxyRoutes
 {
     public const string Prefix = "/api";
 
-    public static void AddProxyRoutes(this IServiceCollection services, GatewayOptions options, ServiceAddresses addresses)
+    public static void AddProxyRoutes(this IServiceCollection services, GatewayOptions options, IConfiguration configuration)
     {
         var routes = options.Services.Select(service => new RouteConfig
         {
@@ -26,18 +27,18 @@ internal static class ProxyRoutes
         var clusters = options.Services.Select(service => new ClusterConfig
         {
             ClusterId = service,
-            Destinations = CreateDestinations(service, addresses),
+            Destinations = CreateDestinations(service, configuration),
             HttpRequest = new ForwarderRequestConfig { ActivityTimeout = options.AnswerWithin },
         }).Append(new ClusterConfig
         {
             ClusterId = options.PagesService,
-            Destinations = CreateDestinations(options.PagesService, addresses),
+            Destinations = CreateDestinations(options.PagesService, configuration),
         });
 
         services.AddReverseProxy().LoadFromMemory([.. routes], [.. clusters])
             .AddTransforms(transforms => transforms.AddResponseTransform(PeopleStep.CountAnswerAsync));
     }
 
-    private static Dictionary<string, DestinationConfig> CreateDestinations(string service, ServiceAddresses addresses) =>
-        new() { [service] = new() { Address = addresses.Find(service).ToString() } };
+    private static Dictionary<string, DestinationConfig> CreateDestinations(string service, IConfiguration configuration) =>
+        new() { [service] = new() { Address = configuration.FindService(service).ToString() } };
 }

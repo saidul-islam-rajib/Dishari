@@ -25,6 +25,10 @@
     "RetryDelays": ["00:00:00.250", "00:00:01", "00:00:05"],
     "KeepHandledFor": "1.00:00:00"
   },
+  "TokenKeys": {
+    "Service": "accounts",
+    "Path": ".well-known/jwks"
+  },
   "Settings": {
     "RefreshAfter": "00:00:05"
   }

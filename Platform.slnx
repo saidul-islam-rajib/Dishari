@@ -21,6 +21,13 @@
     <Project Path="src/Services/Accounts/Platform.Accounts.Domain/Platform.Accounts.Domain.csproj" />
     <Project Path="src/Services/Accounts/Platform.Accounts.Infrastructure/Platform.Accounts.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Live/">
+    <Project Path="src/Services/Live/Platform.Live.Api/Platform.Live.Api.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Application/Platform.Live.Application.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Contracts/Platform.Live.Contracts.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Domain/Platform.Live.Domain.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Infrastructure/Platform.Live.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Platform.Accounts.Tests/Platform.Accounts.Tests.csproj" />
     <Project Path="tests/Platform.AppHost.Tests/Platform.AppHost.Tests.csproj" />
@@ -29,6 +36,7 @@
     <Project Path="tests/Platform.Deploy.Checks/Platform.Deploy.Checks.csproj" />
     <Project Path="tests/Platform.Domain.Tests/Platform.Domain.Tests.csproj" />
     <Project Path="tests/Platform.Gateway.Tests/Platform.Gateway.Tests.csproj" />
+    <Project Path="tests/Platform.Live.Tests/Platform.Live.Tests.csproj" />
     <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
     <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />

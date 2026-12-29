@@ -1,0 +1,16 @@
+[
+  {
+    "key": "dangers.serious_depth_cm",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Depth of a serious hole, in centimetres",
+        "help": "A hole this deep or deeper warns riders. A hole with a sharp edge always does."
+      }
+    }
+  }
+]

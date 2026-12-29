@@ -27,6 +27,9 @@ scrape_configs:
       - targets: [http://accounts:8080/health/ready]
         labels:
           part: accounts
+      - targets: [http://live:8080/health/ready]
+        labels:
+          part: live
       - targets: [http://dashboard:8080/]
         labels:
           part: dashboard

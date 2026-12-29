@@ -4,7 +4,6 @@ using Microsoft.IdentityModel.JsonWebTokens;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Gateway.Routing;
-using Platform.Gateway.SignIn;
 using Platform.ServiceDefaults.Http;
 using Yarp.ReverseProxy.Transforms;
 
@@ -67,7 +66,7 @@ internal sealed partial class PeopleLimit
 
     private static string? FindReader(HttpContext context) =>
         context.User.FindFirst(JwtRegisteredClaimNames.Sub)?.Value
-        ?? context.User.FindFirst(TokenReading.SessionClaim)?.Value;
+        ?? context.User.FindFirst(RequestUser.SessionClaim)?.Value;
 
     [LoggerMessage(LogLevel.Warning, "Account {Reader} was stopped after {Count} records of people, over the limit of {Limit}")]
     private partial void LogStop(string reader, long count, int limit);

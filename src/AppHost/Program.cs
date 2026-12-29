@@ -11,9 +11,10 @@ if (!PortCheck.IsFree(local.GatewayPort))
     return 1;
 }
 
-var database = builder.AddPostgres("postgres")
-    .WithImage(local.DatabaseImage, local.DatabaseTag)
-    .AddDatabase("accounts-database");
+var postgres = builder.AddPostgres("postgres")
+    .WithImage(local.DatabaseImage, local.DatabaseTag);
+var database = postgres.AddDatabase("accounts-database");
+var liveDatabase = postgres.AddDatabase("live-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 
@@ -29,6 +30,16 @@ var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platfo
     .WaitFor(kafka)
     .RequireLatestCode();
 
+var live = builder.AddDotnetProject("live", "../Services/Live/Platform.Live.Api/Platform.Live.Api.csproj")
+    .WithHttpEndpoint()
+    .WithReference(liveDatabase, "database")
+    .WithReference(kafka, "kafka")
+    .WithReference(accounts)
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WaitFor(liveDatabase)
+    .WaitFor(kafka)
+    .RequireLatestCode();
+
 var dashboard = builder.AddViteApp("dashboard", "../../web/admin")
     .WithPnpm()
     .WithHttpHealthCheck("/");
@@ -36,9 +47,11 @@ var dashboard = builder.AddViteApp("dashboard", "../../web/admin")
 builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithHttpEndpoint(port: local.GatewayPort)
     .WithReference(accounts)
+    .WithReference(live)
     .WithReference(dashboard)
     .WithReference(redis)
     .WaitFor(accounts)
+    .WaitFor(live)
     .WaitFor(dashboard)
     .WaitFor(redis)
     .RequireLatestCode();

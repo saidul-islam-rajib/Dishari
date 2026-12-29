@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Headers;
 using Platform.Application;
+using Platform.ServiceDefaults.SignIn;
 using Platform.Settings.Contracts;
 
 namespace Platform.Gateway;
@@ -19,7 +20,7 @@ internal static class GatewaySettingKeys
 internal sealed partial class GatewaySettings(
     HttpClient client,
     GatewayOptions options,
-    ServiceAddresses addresses,
+    IConfiguration configuration,
     TimeProvider clock,
     ILogger<GatewaySettings> logger) : BackgroundService, ISettings
 {
@@ -48,7 +49,7 @@ internal sealed partial class GatewaySettings(
         try
         {
             using var request = new HttpRequestMessage(
-                HttpMethod.Get, new Uri(addresses.Find(options.SettingsService), options.SettingsPath));
+                HttpMethod.Get, new Uri(configuration.FindService(options.SettingsService), options.SettingsPath));
 
             if (_tag is not null)
             {

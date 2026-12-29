@@ -5,7 +5,7 @@ using Microsoft.Net.Http.Headers;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Gateway.Routing;
-using Platform.Gateway.SignIn;
+using Platform.ServiceDefaults.Http;
 
 namespace Platform.Gateway.Limits;
 
@@ -18,7 +18,7 @@ internal sealed class LimitStep(RequestDelegate next, IRequestCounter counter, I
         var values = await settings.ReadAsync(context.RequestAborted);
         var length = values.Seconds(GatewaySettingKeys.WindowSeconds);
         var now = clock.GetUtcNow().UtcTicks;
-        var session = context.User.FindFirst(TokenReading.SessionClaim)?.Value;
+        var session = context.User.FindFirst(RequestUser.SessionClaim)?.Value;
         var (sender, limit) = session is null
             ? ($"address:{ReadAddress(context.Connection.RemoteIpAddress)}", GatewaySettingKeys.GuestRequests)
             : ($"phone:{session}", GatewaySettingKeys.PhoneRequests);

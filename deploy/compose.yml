@@ -17,6 +17,7 @@ services:
   database:
     <<: *service
     image: ${IMAGE_database}
+    command: ["postgres", "-c", "max_connections=${DATABASE_LIMIT:-200}"]
     environment:
       POSTGRES_USER: platform
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
@@ -85,6 +86,20 @@ services:
       kafka:
         condition: service_healthy
 
+  live:
+    <<: *service
+    image: platform-live-api:${VERSION:-0.1.0}
+    environment:
+      <<: *telemetry
+      ConnectionStrings__database: Host=database;Database=live;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__kafka: kafka:9092
+      services__accounts__http__0: http://accounts:8080
+    depends_on:
+      database:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
   dashboard:
     <<: *service
     image: dashboard:${DASHBOARD_VERSION:-latest}
@@ -96,6 +111,7 @@ services:
       <<: *telemetry
       ConnectionStrings__redis: redis:6379,password=${REDIS_PASSWORD}
       services__accounts__http__0: http://accounts:8080
+      services__live__http__0: http://live:8080
       services__dashboard__http__0: http://dashboard:8080
     ports:
       - ${GATEWAY_ADDRESS:-127.0.0.1:8080}:8080
@@ -103,6 +119,8 @@ services:
       redis:
         condition: service_healthy
       accounts:
+        condition: service_started
+      live:
         condition: service_started
 
   backup:
@@ -115,7 +133,7 @@ services:
       PGUSER: platform
       PGPASSWORD: ${DATABASE_PASSWORD}
       BACKUP_KEY: ${BACKUP_KEY}
-      BACKUP_DATABASES: accounts
+      BACKUP_DATABASES: accounts live
       BACKUP_TIME: ${BACKUP_TIME:-19:30}
       BACKUP_DAYS: ${BACKUP_DAYS:-30}
     volumes:
