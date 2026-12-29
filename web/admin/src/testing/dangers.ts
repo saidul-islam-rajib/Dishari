@@ -1,5 +1,6 @@
+import conditions from "@config/conditions.json";
 import catalogue from "@config/danger-types.json";
-import type { Danger, DangerDetails, DangerPoint, DangerType } from "@/features/map/dangers.ts";
+import type { Condition, Danger, DangerDetails, DangerPoint, DangerType } from "@/features/map/dangers.ts";
 import { FakeServer } from "./server.tsx";
 
 const placed = ["pothole", "road_block"];
@@ -19,6 +20,16 @@ export const dangerType = (key: string, more: Partial<DangerType> = {}): DangerT
   recheckAfterHours: null,
   recheckAfterLimits: null,
   version: 1,
+  ...more,
+});
+
+export const condition = (key: string, more: Partial<Condition> = {}): Condition => ({
+  key,
+  on: false,
+  endsAt: null,
+  minutes: { default: 60, minimum: 10, maximum: 720 },
+  texts: conditions.find((known) => known.key === key)?.texts ?? {},
+  version: 0,
   ...more,
 });
 

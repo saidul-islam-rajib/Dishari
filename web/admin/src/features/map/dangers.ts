@@ -83,6 +83,18 @@ export interface DangerType {
   version: number;
 }
 
+export interface Condition {
+  key: string;
+  on: boolean;
+  endsAt: string | null;
+  minutes: Limits;
+  texts: Record<string, { name: string }>;
+  version: number;
+}
+
+export const conditionsKey = ["conditions"];
+export const conditionsPath = "/admin/conditions";
+export const dangerTypesPath = "/admin/danger-types";
 export const dangersKey = ["dangers"];
 export const dangerTypesKey = ["dangers", "types"];
 export const dangersPath = "/admin/dangers";
@@ -93,7 +105,14 @@ const quarter = 45;
 const circle = 360;
 
 export const useDangerTypes = () =>
-  useQuery({ queryKey: dangerTypesKey, queryFn: () => readLive<DangerType[]>("/admin/danger-types") });
+  useQuery({ queryKey: dangerTypesKey, queryFn: () => readLive<DangerType[]>(dangerTypesPath) });
+
+export const useConditions = () =>
+  useQuery({
+    queryKey: conditionsKey,
+    queryFn: () => readLive<Condition[]>(conditionsPath),
+    refetchInterval: refreshEvery,
+  });
 
 export const useDangerPoints = (query: string) =>
   useQuery({

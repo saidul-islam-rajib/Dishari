@@ -188,10 +188,10 @@ export function Table<T>({ label, rows, columns, keyOf, empty }: TableProps<T>) 
   );
 }
 
+export const showMoment = (at: string, language: string) =>
+  new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(at));
+
 export function Moment({ at }: { at: string }) {
   const { language } = useTexts();
-  const shown = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(
-    new Date(at),
-  );
-  return <time dateTime={at}>{shown}</time>;
+  return <time dateTime={at}>{showMoment(at, language)}</time>;
 }
