@@ -116,6 +116,14 @@ flowchart LR
     class T,Pass,Friend,S,N planned
 ```
 
+| Also decided | How it fits |
+| --- | --- |
+| Helmet photo before going online (REQ-497) | Identity asks from time to time, only when the rider stands still. Vision looks for the helmet, and a person decides if the rider disagrees. The photo is deleted after the decision |
+| The rider films the trip (REQ-500) | The passenger is told first. The video stays encrypted on the rider's phone and leaves by itself after some days. It goes to a locked place of Support only with a report, and never to the pothole videos |
+| Women riders choose women customers (REQ-504) | A switch in Rides, used when offers are made. Whoever hasn't shared this detail simply isn't offered, and nobody is asked for it |
+| Trip on the lock screen (REQ-508) | Talk sends the minutes left, the plate and the trip code to the phone's own live notice. Admins and the person can switch it off |
+| Booking in WhatsApp (REQ-509) | Talk turns the messages into the same commands that the app sends. Rides sees no difference, so price, checks and safety are the same. The number must belong to an account |
+
 A rider's messages are read aloud or wait until the bike stops (REQ-368).
 
 The price, payment and payout are in [Money flows](money.md).
