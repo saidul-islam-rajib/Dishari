@@ -1,6 +1,6 @@
 # Requirements
 
-Dishari has 493 requirements. This folder holds 482 of them, copied from the master list on 29 December 2026. The other 11 stay in the owner's private list. 2 of these are suggestions that the owner hasn't confirmed yet, and say so beside **Agreed**.
+Dishari has 494 requirements. This folder holds 483 of them, copied from the master list on 29 December 2026. The other 11 stay in the owner's private list. 2 of these are suggestions that the owner hasn't confirmed yet, and say so beside **Agreed**.
 
 The master list is the only place where requirements are added or changed. If this copy and the master list differ, the master list is right.
 
@@ -17,7 +17,7 @@ The master list is the only place where requirements are added or changed. If th
 | 7 | [Offline and updates](07-offline-and-updates.md) | 8 | 0 | 3 | 5 | 0 |
 | 8 | [Admin and team](08-admin-and-team.md) | 8 | 0 | 4 | 4 | 0 |
 | 9 | [Riders and languages](09-riders-and-languages.md) | 11 | 3 | 6 | 2 | 0 |
-| 10 | [Live vehicles](10-live-vehicles.md) | 5 | 5 | 0 | 0 | 0 |
+| 10 | [Live vehicles](10-live-vehicles.md) | 6 | 6 | 0 | 0 | 0 |
 | 11 | [Privacy, security and law](11-privacy-security-and-law.md) | 18 | 9 | 6 | 3 | 0 |
 | 12 | [Cost, storage and dates](12-cost-storage-and-dates.md) | 8 | 5 | 2 | 1 | 0 |
 | 13 | [Crash response](13-crash-response.md) | 2 | 2 | 0 | 0 | 0 |
@@ -39,7 +39,7 @@ The master list is the only place where requirements are added or changed. If th
 | 29 | [Chat, calls and ratings](29-chat-calls-and-ratings.md) | 10 | 10 | 0 | 0 | 0 |
 | 30 | [Technology](30-technology.md) | 6 | 2 | 3 | 1 | 0 |
 | 31 | [Discounts and company money](31-discounts-and-company-money.md) | 9 | 9 | 0 | 0 | 0 |
-| | **All areas** | **482** | **233** | **106** | **61** | **82** |
+| | **All areas** | **483** | **234** | **106** | **61** | **82** |
 
 ## How to read a requirement
 

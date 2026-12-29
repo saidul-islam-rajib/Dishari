@@ -192,21 +192,35 @@ flowchart TB
 - Calls hide both numbers. Only time and length are kept.
 - Both sides rate after the trip. A low rating alone blocks nobody (REQ-217).
 
-## Live vehicles
+## Other Dishari users nearby
 
-Step 8. It needs people who use the app in those vehicles (REQ-114 to 117, 421).
+Step 8. People on an active ride see other people on an active ride around them, whether the ride is booked or not (REQ-494). The same places give the danger warnings (REQ-114 to 117, 421).
 
 ```mermaid
 sequenceDiagram
-    participant V as Phone in a bus or on a bike
+    participant V as Phone on an active ride
     participant T as Tracking
     participant R as Rider phone
-    V->>T: Place, speed and direction with a changing random number
-    T->>T: Check the vehicle kind, count many phones in one bus once
-    R->>T: Follow the small areas around me
-    T-->>R: Vehicles that come nearer
-    R->>R: Real danger? Then "Bike from behind"
-    T->>T: Delete places after minutes
+    V->>T: Place, direction, speed and vehicle kind<br/>under a random number that changes often
+    T->>T: Count many phones in one bus once
+    R->>T: I am riding too, follow the small areas around me
+    T-->>R: Vehicle kind, direction and rough place, without any person
+    R->>R: Show vehicle, direction and rough distance on the map
+    opt Comes nearer fast, or stops suddenly ahead
+        R->>R: Say "Bike from behind"
+    end
+    T->>T: Forget each place after some seconds
 ```
 
-The app never says that the road is clear.
+| Topic | Rule |
+| --- | --- |
+| Who is seen | Only a ride that is active. The sign goes within seconds after the ride ends |
+| Who can see | Only somebody on an active ride, and only around their own place |
+| Never sent | Name, photo, account, trip, exact speed or where the ride goes |
+| Start and end of a ride | Hidden for the first and last few hundred metres, so nobody learns a home |
+| Following somebody | The random number changes often, and also after a pause, so a sign can't be followed for a whole ride |
+| Kept | Nothing about who was near whom. Trip paths are a separate record of booked trips |
+| Consent | Said clearly at first use, with a switch to stop being seen. Hole warnings don't depend on it |
+| While riding | Signs are silent. Only real danger speaks, and hole warnings come first |
+
+All numbers are settings. Phones without the app are not seen, so the app never says that the road is clear.
