@@ -43,6 +43,10 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Who a report came from | The review page never names the rider. A person who may also manage riders can open the rider from there, by a number without a name. |
 | Files on the page of a rider | They open only when asked, so that a long history never counts as unusual viewing. |
 | Viewing stopped for a team member | Another person with the right to manage riders can end the stop early, with a reason. The count then starts again. |
+| Wrong warnings | After the ride the app lists its warnings, each with one button. The list stays on the phone and goes when the next ride starts. |
+| Where a wrong warning goes | The danger joins the list of dangers to check again, with the number of riders who said so. It goes on warning until a person decides. A person who confirms, repairs or removes it settles all earlier ones. |
+| Who called a warning wrong | Only the Evidence service knows. The hole map gets a random number, so one rider counts once for each danger. |
+| Wrong warnings in a day | At most 20 for each rider, as a setting. Offline ones go when the app runs again with a network. |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |

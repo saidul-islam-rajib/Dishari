@@ -180,6 +180,20 @@
     }
   },
   {
+    "key": "warnings.wrong_a_day",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Warnings a person can call wrong in 24 hours",
+        "help": "More are refused until the time is over."
+      }
+    }
+  },
+  {
     "key": "reports.join_metres",
     "kind": "WholeNumber",
     "default": "10",

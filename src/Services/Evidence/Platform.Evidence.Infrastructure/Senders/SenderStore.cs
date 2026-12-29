@@ -6,6 +6,7 @@ using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Application.Warnings;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Infrastructure.Persistence;
 
@@ -51,7 +52,8 @@ public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChange
 }
 
 public sealed class LeavingConsumer(
-    ISenderStore senders, IUploadStore uploads, IReportStore reports, IMisuseStore steps) : IEventConsumer<AccountDeleted>
+    ISenderStore senders, IUploadStore uploads, IReportStore reports, IMisuseStore steps, IWarningStore warnings)
+    : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
@@ -61,6 +63,7 @@ public sealed class LeavingConsumer(
         await uploads.ForgetOwnerAsync(integrationEvent.AccountId, cancellationToken);
         await reports.ForgetReporterAsync(integrationEvent.AccountId, cancellationToken);
         await steps.ForgetAsync(integrationEvent.AccountId, cancellationToken);
+        await warnings.ForgetAsync(integrationEvent.AccountId, cancellationToken);
     }
 }
 

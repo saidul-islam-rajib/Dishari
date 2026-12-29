@@ -43,6 +43,15 @@ class ReportGuide(
     val limits: ReportLimits,
     private val builtIn: List<ReportType>,
 ) {
+    fun nameOf(
+        type: String,
+        map: MapCopy,
+        language: String,
+    ): String =
+        map.types[type]?.wordsIn(language)?.name
+            ?: builtIn.firstOrNull { it.key == type }?.nameIn(language)
+            ?: type
+
     fun typesOn(map: MapCopy): List<ReportType> =
         map.types.values
             .filter { it.on && it.placed }

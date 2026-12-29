@@ -18,20 +18,18 @@ import platform.app.connection.Problem
 import platform.app.connection.ServerRefusal
 import platform.app.connection.json
 import platform.app.settings.Preferences
+import platform.app.shared.Waits
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 const val EVIDENCE = "evidence"
 
 internal val FINAL = setOf(400, 404, 409, 422)
-
-private val LONGEST_WAIT = 15.minutes
 
 @Serializable
 data class WaitingDangerReports(
@@ -236,10 +234,4 @@ class ReportBox(
             }
         kept.value = next
     }
-}
-
-private class Waits(
-    private var wait: Duration,
-) {
-    fun next(): Duration = wait.also { wait = (it * 2).coerceAtMost(LONGEST_WAIT) }
 }

@@ -60,6 +60,7 @@ export const danger = (
   ended: false,
   filled: false,
   recheckAt: null,
+  wrongWarnings: 0,
   mergedInto: null,
   addedAt: "2027-01-01T00:00:00Z",
   changedAt: "2027-01-01T00:00:00Z",

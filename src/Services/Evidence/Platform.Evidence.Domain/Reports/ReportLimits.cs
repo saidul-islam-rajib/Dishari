@@ -11,6 +11,12 @@ public sealed record ReportLimits(int MostFiles, int LeastAccuracyMetres, int Ol
         return errors.Length > 0 ? Result.Failure<Unit>(errors) : Unit.Value;
     }
 
+    public Result<Unit> CheckTime(DateTimeOffset at, DateTimeOffset now, string field) =>
+        at > now.AddMinutes(ClockMinutes) || at < now.AddDays(-OldestDays)
+            ? new Error(
+                ReportErrorCodes.WrongTime, ErrorKind.Invalid, field, new Dictionary<string, object> { ["days"] = OldestDays })
+            : Unit.Value;
+
     private IEnumerable<Error> FindFaults(Sighting sighting, int files, DateTimeOffset now)
     {
         if (sighting.AccuracyMetres is { } accuracy && !(accuracy >= 0 && accuracy <= LeastAccuracyMetres))
@@ -23,10 +29,9 @@ public sealed record ReportLimits(int MostFiles, int LeastAccuracyMetres, int Ol
             yield return new Error(ReportErrorCodes.PlaceUnsure, ErrorKind.Invalid, "phoneMetres");
         }
 
-        if (sighting.SeenAt > now.AddMinutes(ClockMinutes) || sighting.SeenAt < now.AddDays(-OldestDays))
+        foreach (var error in CheckTime(sighting.SeenAt, now, "seenAt").Errors)
         {
-            yield return new Error(
-                ReportErrorCodes.WrongTime, ErrorKind.Invalid, "seenAt", new Dictionary<string, object> { ["days"] = OldestDays });
+            yield return error;
         }
 
         if (files > MostFiles)

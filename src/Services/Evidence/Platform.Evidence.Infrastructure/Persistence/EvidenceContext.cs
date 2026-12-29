@@ -6,6 +6,7 @@ using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Domain.Viewing;
+using Platform.Evidence.Domain.Warnings;
 using Platform.Persistence;
 using Platform.Settings;
 
@@ -25,6 +26,8 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     internal DbSet<ViewedFile> ViewedFiles => Set<ViewedFile>();
 
     internal DbSet<MisuseStep> MisuseSteps => Set<MisuseStep>();
+
+    internal DbSet<WrongWarning> WrongWarnings => Set<WrongWarning>();
 
     internal DbSet<Upload> Uploads => Set<Upload>();
 

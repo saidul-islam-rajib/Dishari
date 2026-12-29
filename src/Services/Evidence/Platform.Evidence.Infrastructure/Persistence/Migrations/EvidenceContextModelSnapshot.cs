@@ -622,6 +622,47 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("viewed_files");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Warnings.WrongWarning", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("HoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hole_id");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<DateTimeOffset>("WarnedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("warned_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_wrong_warnings");
+
+                    b.HasIndex("RiderId", "HoleId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_wrong_warnings_rider_id_hole_id");
+
+                    b.HasIndex("RiderId", "SentAt")
+                        .HasDatabaseName("ix_wrong_warnings_rider_id_sent_at");
+
+                    b.ToTable("wrong_warnings");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")

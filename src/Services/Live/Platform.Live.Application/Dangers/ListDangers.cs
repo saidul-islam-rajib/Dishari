@@ -59,14 +59,15 @@ public sealed record ReadDanger(Guid Id) : IQuery<DangerView>
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ViewDangers);
 }
 
-public sealed class ReadDangerHandler(IDangerStore dangers, DangerViewers viewers) : IRequestHandler<ReadDanger, DangerView>
+public sealed class ReadDangerHandler(IDangerStore dangers, DangerViewers viewers, DangerDoubts doubts)
+    : IRequestHandler<ReadDanger, DangerView>
 {
     public async Task<Result<DangerView>> HandleAsync(ReadDanger request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
         return await dangers.FindAsync(new DangerId(request.Id), cancellationToken) is { } danger
-            ? (await viewers.CreateAsync(cancellationToken)).Show(danger)
+            ? (await doubts.AddAsync([(await viewers.CreateAsync(cancellationToken)).Show(danger)], cancellationToken))[0]
             : new Error(DangerErrorCodes.Unknown, ErrorKind.NotFound, "id");
     }
 }

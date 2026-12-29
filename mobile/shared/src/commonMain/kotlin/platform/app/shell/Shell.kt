@@ -38,6 +38,7 @@ import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
 import platform.app.riding.RideCard
+import platform.app.riding.WrongWarningList
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
 import platform.app.support.Notices
@@ -102,6 +103,7 @@ fun Shell(
                                 Column {
                                     Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) {
                                         RideCard(device, parts, settings, language)
+                                        WrongWarningList(parts, language)
                                         ReportState(device, parts) { tab = Tab.Account }
                                     }
                                     MapPage(device, parts, settings, language)

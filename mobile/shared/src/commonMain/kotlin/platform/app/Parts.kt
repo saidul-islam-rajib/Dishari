@@ -56,6 +56,7 @@ import platform.app.riding.RideKeeper
 import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
 import platform.app.riding.Trail
+import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
@@ -136,6 +137,7 @@ class Parts(
     val guide: ReportGuide,
     val reports: ReportBox,
     val trail: Trail,
+    val warnings: WrongWarnings,
     val work: SharedWork,
 )
 
@@ -176,6 +178,7 @@ private suspend fun Device.createParts(): Parts {
                 },
         )
     val reports = RideReports(storage, server, answers, app, system)
+    val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val rides =
         RideKeeper(
             settings = settings.values,
@@ -186,6 +189,8 @@ private suspend fun Device.createParts(): Parts {
             readBattery = phone::readBattery,
             onEnd = reports::add,
             onFix = trail::take,
+            onStart = warnings::begin,
+            onWarning = warnings::note,
         )
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
@@ -222,6 +227,7 @@ private suspend fun Device.createParts(): Parts {
         guide = guide,
         reports = dangerReports,
         trail = trail,
+        warnings = warnings,
         work =
             SharedWork {
                 coroutineScope {
@@ -230,6 +236,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { answerSender.keepSent() }
                     launch { reports.keepSent() }
                     launch { dangerReports.keepSent() }
+                    launch { warnings.keepSent() }
                 }
             },
     )

@@ -21,6 +21,8 @@ public sealed class ListRechecksHandler(
     IDangerStore dangers,
     DangerTypeReader types,
     DangerViewers viewers,
+    IDoubtStore doubted,
+    DangerDoubts doubts,
     ISettings settings,
     TimeProvider clock) : IRequestHandler<ListRechecks, Page<DangerView>>
 {
@@ -42,7 +44,10 @@ public sealed class ListRechecksHandler(
             }
         }
 
+        found.AddRange(await doubted.ListDoubtedAsync(now, size + 1, cancellationToken));
         var viewer = await viewers.CreateAsync(cancellationToken);
-        return found.DistinctBy(danger => danger.Id).Select(viewer.Show).OrderBy(danger => danger.RecheckAt).ToPage(size);
+        var shown = await doubts.AddAsync(
+            [.. found.DistinctBy(danger => danger.Id).Select(viewer.Show)], cancellationToken);
+        return shown.OrderBy(danger => danger.RecheckAt).ToPage(size);
     }
 }
