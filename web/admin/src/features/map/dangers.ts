@@ -135,6 +135,7 @@ export const useDanger = (id: string) =>
     queryKey: [...dangersKey, "one", id],
     queryFn: () => readLive<Danger>(`${dangersPath}/${id}`),
     staleTime: 0,
+    gcTime: 0,
   });
 
 const earthRadius = 6_371_000;
