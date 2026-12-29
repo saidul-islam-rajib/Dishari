@@ -112,8 +112,9 @@ public sealed class HoleMapTests(Containers containers)
 
         MapCellCopy.Create("1_1", [second, first], []).Version.ShouldBe(version);
         MapCellCopy.Create("1_1", [first, second with { Direction = 5 }], []).Version.ShouldNotBe(version);
+        MapCellCopy.Create("1_1", [first, second with { Lane = null }], []).Version.ShouldNotBe(version);
     }
 
     private static DangerForPhone Create(Guid id) =>
-        new(id, "pothole", 23.78, 90.4, 90, RoadKind.Main, RoadHeight.Ground, false, 8, false, null);
+        new(id, "pothole", 23.78, 90.4, 90, RoadLane.Left, RoadKind.Main, RoadHeight.Ground, false, 8, false, null);
 }

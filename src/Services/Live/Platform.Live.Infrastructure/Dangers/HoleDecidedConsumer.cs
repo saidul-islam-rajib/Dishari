@@ -39,6 +39,7 @@ public sealed class HoleDecidedConsumer(IServiceScopeFactory scopes) : IEventCon
                 Type = details.Type,
                 Place = Place.Create(details.Latitude, details.Longitude),
                 Direction = details.Direction,
+                Lane = details.Lane is { } lane ? Enum.Parse<RoadLane>(lane) : null,
                 Road = Enum.Parse<RoadKind>(details.Road),
                 Height = Enum.Parse<RoadHeight>(details.Height),
                 NearOtherRoad = details.NearOtherRoad,

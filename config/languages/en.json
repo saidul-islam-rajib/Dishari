@@ -564,6 +564,7 @@
   "dangers.cant_be_filled": "This type can't be filled.",
   "dangers.wrong_place": "This isn't a real place on the map.",
   "dangers.outside_area": "This place is outside the area of the hole map.",
+  "dangers.lane_without_direction": "Choose a direction first. A danger for both directions has no lane.",
   "dangers.wrong_direction": "Choose a direction from 0 to 359 degrees, or both directions.",
   "dangers.not_placed": "This type can't be put on the map.",
   "dangers.no_size": "This type has no size.",

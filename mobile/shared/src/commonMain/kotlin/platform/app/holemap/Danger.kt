@@ -8,6 +8,9 @@ import kotlin.time.Instant
 enum class Road { Main, ServiceLane, Alley }
 
 @Serializable
+enum class RoadLane { Left, Middle, Right }
+
+@Serializable
 enum class RoadHeight { Ground, Raised, Below }
 
 @Serializable
@@ -17,6 +20,7 @@ data class Danger(
     val latitude: Double,
     val longitude: Double,
     val direction: Int? = null,
+    val lane: RoadLane? = null,
     val road: Road = Road.Main,
     val height: RoadHeight = RoadHeight.Ground,
     val needsRoadMatch: Boolean = false,

@@ -72,6 +72,23 @@ public sealed class DangerRuleTests
     }
 
     [Theory]
+    [InlineData(90, RoadLane.Left, true)]
+    [InlineData(90, null, true)]
+    [InlineData(null, null, true)]
+    [InlineData(null, RoadLane.Right, false)]
+    public void A_lane_needs_a_direction(int? direction, RoadLane? lane, bool accepted) =>
+        Check(Create() with { Direction = direction, Lane = lane })
+            .ShouldBe(accepted ? [] : [DangerErrorCodes.LaneWithoutDirection]);
+
+    [Theory]
+    [InlineData(RoadLane.Left, RoadLane.Left, RoadLane.Left)]
+    [InlineData(RoadLane.Left, RoadLane.Right, null)]
+    [InlineData(RoadLane.Left, null, null)]
+    [InlineData(null, RoadLane.Middle, null)]
+    public void Joined_dangers_keep_a_lane_only_when_they_agree(RoadLane? kept, RoadLane? other, RoadLane? expected) =>
+        (Create() with { Lane = kept }).With(Create() with { Lane = other }).Lane.ShouldBe(expected);
+
+    [Theory]
     [InlineData(350, 10, 20)]
     [InlineData(10, 350, 20)]
     [InlineData(0, 180, 180)]

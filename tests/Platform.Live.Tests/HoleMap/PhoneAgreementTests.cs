@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using Platform.Dangers;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Conditions;
 using Platform.Live.Application.HoleMap;
@@ -23,7 +24,7 @@ public sealed class PhoneAgreementTests(Containers containers)
         using var team = app.SignIn(
             Permissions.ViewDangers, Permissions.ChangeDangers, Permissions.ChangeRoads, Permissions.ChangeConditions);
         using var phone = app.CreateClient();
-        await team.AddAsync(DangerSamples.Hole());
+        await team.AddAsync(DangerSamples.Hole() with { Lane = RoadLane.Left });
         await team.AddAsync(DangerSamples.Other("road_block"));
         await team.LearnAsync(RoadSamples.Ride(RoadSamples.North()));
         await (await team.PutAsJsonAsync("/admin/conditions", new SwitchCondition("rain", true, null, 0, "Test"), Token))

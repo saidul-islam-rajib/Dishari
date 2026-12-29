@@ -16,6 +16,13 @@ public enum RoadHeight
     Below,
 }
 
+public enum RoadLane
+{
+    Left,
+    Middle,
+    Right,
+}
+
 public enum DangerSource
 {
     Team,
@@ -60,6 +67,8 @@ public sealed record DangerDetails
 
     public int? Direction { get; init; }
 
+    public RoadLane? Lane { get; init; }
+
     public RoadKind Road { get; init; }
 
     public RoadHeight Height { get; init; }
@@ -92,6 +101,7 @@ public sealed record DangerDetails
         ArgumentNullException.ThrowIfNull(other);
         return this with
         {
+            Lane = Lane == other.Lane ? Lane : null,
             Size = Size is null || other.Size is null ? Size : Size.With(other.Size),
             NearOtherRoad = NearOtherRoad || other.NearOtherRoad,
             ChosenLevel = ChosenLevel == DangerLevel.Serious || other.ChosenLevel == DangerLevel.Serious

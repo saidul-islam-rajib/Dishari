@@ -27,6 +27,7 @@ public sealed class JudgedHoleTests(Containers containers)
         var hole = await team.ReadDangerAsync(approved.HoleId);
         (hole.Warns, hole.State, hole.Confirmation, hole.AddedBy, hole.Version).ShouldBe(
             (true, DangerState.Active, DangerConfirmation.ApprovedFromEvidence, approved.DecidedBy, 1));
+        hole.Details.Lane.ShouldBe(RoadLane.Right);
         hole.Details.Size.ShouldBe(new DangerSize(12, 60, null, false));
         hole.ConfirmedAt.ShouldBe(approved.SeenAt, TimeSpan.FromMilliseconds(1));
         (await team.ReadHistoryAsync(approved.HoleId)).ShouldHaveSingleItem().Reason.ShouldBe("Deep");
@@ -171,6 +172,7 @@ public sealed class JudgedHoleTests(Containers containers)
             Latitude = 23.78,
             Longitude = 90.4,
             Direction = 90,
+            Lane = nameof(RoadLane.Right),
             Road = nameof(RoadKind.Main),
             Height = nameof(RoadHeight.Ground),
             Size = new HoleSize(12, 60, null, false),
