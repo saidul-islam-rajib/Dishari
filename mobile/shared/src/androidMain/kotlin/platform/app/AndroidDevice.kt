@@ -8,6 +8,8 @@ import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
 import platform.app.location.AndroidLocationSource
 import platform.app.maps.GoogleMapAdapter
+import platform.app.reporting.AndroidCamera
+import platform.app.reporting.ShotFolder
 import platform.app.riding.AndroidPhoneState
 import platform.app.riding.AndroidRideBackground
 import platform.app.signals.AndroidVibration
@@ -41,6 +43,8 @@ fun createAndroidDevice(
         voice = AndroidVoice(context),
         vibration = AndroidVibration(context),
         phone = AndroidPhoneState(context),
+        camera = AndroidCamera(context),
+        shots = ShotFolder(Path(File(context.filesDir, "reports").path)),
         askForNotices = background::askForNotices,
         phoneLanguage = { Locale.getDefault().language },
         maps = mapOf("google" to GoogleMapAdapter(context)),

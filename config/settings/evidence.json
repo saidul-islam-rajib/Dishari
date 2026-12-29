@@ -360,5 +360,61 @@
         "help": "New pictures and videos wait. Warnings and reports without a picture go on."
       }
     }
+  },
+  {
+    "key": "report.still_kmh",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed below which a phone counts as standing, in km/h",
+        "help": "The report button works only when the phone stands still."
+      }
+    }
+  },
+  {
+    "key": "report.still_seconds",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds a phone must stand before a report",
+        "help": "A longer time stops reports at a slow crawl."
+      }
+    }
+  },
+  {
+    "key": "report.wait_seconds",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to look for the place",
+        "help": "After this time the person can choose the place on the map."
+      }
+    }
+  },
+  {
+    "key": "report.clip_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest video of a rider, in seconds",
+        "help": "Riders send only a short clip around the danger."
+      }
+    }
   }
 ]

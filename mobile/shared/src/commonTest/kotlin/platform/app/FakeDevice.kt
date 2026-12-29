@@ -15,6 +15,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.files.Path
 import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
@@ -27,6 +28,9 @@ import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
+import platform.app.reporting.Camera
+import platform.app.reporting.NoCamera
+import platform.app.reporting.ShotFolder
 import platform.app.riding.CalmPhone
 import platform.app.riding.Elapsed
 import platform.app.riding.LocationSource
@@ -94,6 +98,8 @@ fun fakeDevice(
     askForNotices: () -> Unit = {},
     locations: LocationSource = NoLocations,
     elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
+    camera: Camera = NoCamera,
+    shots: ShotFolder = ShotFolder(Path("reports")),
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -119,6 +125,8 @@ fun fakeDevice(
         elapsed = elapsed,
         maps = maps,
         missingParts = missing,
+        camera = camera,
+        shots = shots,
         files = files,
     )
 }

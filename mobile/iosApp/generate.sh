@@ -14,7 +14,8 @@ print(json.load(open(sys.argv[1]))[sys.argv[2]].replace("{name}", sys.argv[3]))'
 }
 LOCATION_REASON=$(read_text app.location_reason)
 BACKGROUND_REASON=$(read_text app.background_reason)
+CAMERA_REASON=$(read_text app.camera_reason)
 BUILD_NUMBER=${BUILD_NUMBER:-1}
 GOOGLE_MAPS_IOS_KEY=${GOOGLE_MAPS_IOS_KEY:-}
-export APP_NAME APP_ID APP_VERSION LOCATION_REASON BACKGROUND_REASON GOOGLE_MAPS_IOS_KEY BUILD_NUMBER
+export APP_NAME APP_ID APP_VERSION LOCATION_REASON BACKGROUND_REASON CAMERA_REASON GOOGLE_MAPS_IOS_KEY BUILD_NUMBER
 xcodegen generate

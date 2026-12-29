@@ -61,7 +61,9 @@ val gatherResources =
     into(layout.buildDirectory.dir("gathered-resources"))
     from(layout.settingsDirectory.dir("app-resources"))
     into("files") {
-      from(config) { include("branding.json", "theme.json", "languages/*.json", "agreements/**") }
+      from(config) {
+        include("branding.json", "theme.json", "reports.json", "danger-types.json", "languages/*.json", "agreements/**")
+      }
       from(listLanguages)
       from(builtInSettings)
       from(appFile)

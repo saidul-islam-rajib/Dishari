@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -17,9 +16,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
@@ -50,11 +47,8 @@ fun MapPage(
     language: String,
 ) {
     val texts = LocalTexts.current
-    val name = settings.text("maps.provider")
-    var tries by rememberSaveable { mutableStateOf(0) }
-    val chosen = device.maps[name]
-    val problem = remember(name, tries) { if (chosen == null) "app.map_unknown" else chosen.findProblem() }
-    val adapter = if (chosen == null || problem != null) TestMap else chosen
+    val choice = chooseMap(device, settings)
+    val adapter = choice.adapter
     var moved by rememberSaveable { mutableStateOf<String?>(null) }
     val given by device.answers.given.collectAsState()
     val access by device.location.state.collectAsState()
@@ -69,13 +63,7 @@ fun MapPage(
         }
 
     Column(Modifier.fillMaxSize()) {
-        if (problem != null) {
-            Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-                Text(texts.write(problem), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                OutlinedButton({ tries++ }) { Text(texts.write("app.try_again")) }
-            }
-        }
-
+        MapProblem(choice)
         MapState(parts.holeMap, map)
 
         key(adapter) {
@@ -135,6 +123,3 @@ internal fun describeAge(age: Duration): Pair<String, Long> =
         age < 2.days -> "app.updated_day" to 1
         else -> "app.updated_days" to age.inWholeDays
     }
-
-private fun SettingValues.readStart() =
-    MapPlace(number("maps.start_latitude"), number("maps.start_longitude"), number("maps.start_zoom"))

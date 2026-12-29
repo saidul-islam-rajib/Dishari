@@ -18,6 +18,9 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Checked copies | Every picture becomes a new JPEG and every video a new MP4. Only the pixels and the moment of each frame are kept. Sound is left out, because it can hold private talk. |
 | Rider clips | 10 seconds or a few pictures, sent on Wi-Fi unless the rider chooses otherwise (REQ-129). |
 | Rider reports | They join within 10 m on the same road and direction, until the owner answers [open decision 2](planning.md#open-decisions). |
+| Fresh pictures | A report takes only pictures and videos made at that moment, never old ones from the phone. |
+| Reports without an account | They wait on the phone and go when the rider signs in. |
+| Place chosen by hand | It has no accuracy, so the server and the reviewer know that GPS did not confirm it. |
 | Manual review | On from the start (REQ-428). |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |

@@ -28,6 +28,9 @@ import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.maps.MapPage
+import platform.app.reporting.ReportButton
+import platform.app.reporting.ReportPage
+import platform.app.reporting.ReportState
 import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
@@ -54,6 +57,7 @@ fun Shell(
     language: String,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
+    var isReporting by rememberSaveable { mutableStateOf(false) }
     val pages = rememberSaveableStateHolder()
     val texts = LocalTexts.current
 
@@ -70,6 +74,11 @@ fun Shell(
                 }
             }
         },
+        floatingActionButton = {
+            if (tab == Tab.Map && !isReporting) {
+                ReportButton { isReporting = true }
+            }
+        },
     ) { space ->
         val settings by parts.settings.values.collectAsState()
 
@@ -80,9 +89,14 @@ fun Shell(
             pages.SaveableStateProvider(tab.name) {
                 when (tab) {
                     Tab.Map -> {
-                        Column {
-                            RideCard(device, parts, settings, language)
-                            MapPage(device, parts, settings, language)
+                        if (isReporting) {
+                            ReportPage(device, parts, settings, language) { isReporting = false }
+                        } else {
+                            Column {
+                                RideCard(device, parts, settings, language)
+                                ReportState(parts)
+                                MapPage(device, parts, settings, language)
+                            }
                         }
                     }
 

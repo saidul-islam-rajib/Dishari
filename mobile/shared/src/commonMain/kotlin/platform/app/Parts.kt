@@ -5,6 +5,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.io.files.Path
 import platform.app.account.AnswerSender
 import platform.app.account.Session
 import platform.app.account.SignUp
@@ -30,6 +31,12 @@ import platform.app.looks.readTheme
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.reporting.Camera
+import platform.app.reporting.NoCamera
+import platform.app.reporting.ReportBox
+import platform.app.reporting.ReportGuide
+import platform.app.reporting.ShotFolder
+import platform.app.reporting.readReportGuide
 import platform.app.riding.CalmPhone
 import platform.app.riding.Elapsed
 import platform.app.riding.LocationSource
@@ -76,6 +83,8 @@ class Device(
     val phoneLanguage: () -> String = { DEFAULT_LANGUAGE },
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),
+    val camera: Camera = NoCamera,
+    val shots: ShotFolder = ShotFolder(Path("reports")),
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
 ) {
@@ -109,6 +118,8 @@ class Parts(
     val update: Update,
     val signals: Signals,
     val watch: RideWatch,
+    val guide: ReportGuide,
+    val reports: ReportBox,
     val work: SharedWork,
 )
 
@@ -130,6 +141,7 @@ private suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
+    val dangerReports = ReportBox(mapStorage, session, app::retrySeconds)
     val reports = RideReports(storage, server, answers, app, system)
     val rides =
         RideKeeper(
@@ -171,6 +183,8 @@ private suspend fun Device.createParts(): Parts {
         update = update,
         signals = signals,
         watch = RideWatch(rides, locations, settings.values, signals),
+        guide = files.readReportGuide(),
+        reports = dangerReports,
         work =
             SharedWork {
                 coroutineScope {
@@ -178,6 +192,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { holeMap.keepFresh { rides.lastPlace } }
                     launch { answerSender.keepSent() }
                     launch { reports.keepSent() }
+                    launch { dangerReports.keepSent() }
                 }
             },
     )

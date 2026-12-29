@@ -29,6 +29,8 @@ import platform.app.location.IosLocationSource
 import platform.app.location.readUpTime
 import platform.app.maps.IosMapAdapter
 import platform.app.maps.IosMapMaker
+import platform.app.reporting.IosCamera
+import platform.app.reporting.ShotFolder
 import platform.app.riding.IosPhoneState
 import platform.app.riding.IosRideBackground
 import platform.app.riding.RideRun
@@ -90,6 +92,8 @@ fun createIosDevice(
             voice = IosVoice(),
             vibration = IosVibration(scope),
             phone = IosPhoneState({ notices.isAllowed }, location::openPhoneSettings),
+            camera = IosCamera(),
+            shots = ShotFolder(Path(findSupportFolder(), "reports")),
             askForNotices = notices::ask,
             phoneLanguage = { NSLocale.currentLocale.languageCode },
             maps = mapOf("google" to IosMapAdapter(maps)),

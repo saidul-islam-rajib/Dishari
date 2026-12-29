@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import platform.app.App
 import platform.app.Device
 import platform.app.location.AndroidLocationAccess
+import platform.app.reporting.AndroidCamera
 
 class MainActivity : ComponentActivity() {
     private val device: Device get() = (application as PhoneApplication).device
@@ -22,6 +23,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         (device.location as AndroidLocationAccess).attach(this)
+        (device.camera as AndroidCamera).attach(this)
         (application as PhoneApplication).background.attach(this)
         setContent { App(device) }
     }
