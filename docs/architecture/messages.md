@@ -48,7 +48,7 @@ flowchart LR
 | `AccountDeleted` | accounts.events | Accounts | Evidence, later every service | Built |
 | `ConsentChanged` | accounts.events | Accounts | Nobody yet | Built |
 | `MembershipChanged` | accounts.events | Accounts | Nobody yet, planned for Identity | Built |
-| `BlockedNumberUsed` | accounts.events | Accounts | Evidence | Building |
+| `BlockedContactUsed` | accounts.events | Accounts | Evidence | Building |
 | `FileReceived` | evidence.events | Evidence | Vision | Built |
 | `HoleDecided` | evidence.events | Evidence | Live | Built |
 | `RiderBlockChanged` | evidence.events | Evidence | Accounts | Building |

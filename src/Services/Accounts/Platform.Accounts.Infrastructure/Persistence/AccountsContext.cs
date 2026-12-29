@@ -29,7 +29,7 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
 
     public DbSet<Account> Accounts => Set<Account>();
 
-    public DbSet<BlockedNumber> BlockedNumbers => Set<BlockedNumber>();
+    public DbSet<BlockedContact> BlockedContacts => Set<BlockedContact>();
 
     public DbSet<CodeRequest> CodeRequests => Set<CodeRequest>();
 

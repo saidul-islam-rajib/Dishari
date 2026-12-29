@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Ages;
+using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Application.PersonalParts;
 using Platform.Accounts.Application.Recoveries;
@@ -44,6 +45,30 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         {
             part.Value.GetArrayLength().ShouldBeGreaterThan(0, part.Name);
         }
+    }
+
+    [Fact]
+    public async Task Somebody_with_an_email_sees_and_deletes_everything_with_a_code_by_email()
+    {
+        var person = await app.SignUpByEmailAsync();
+        var parts = (await (await person.Client.GetAsync(Path, Token)).ReadAsync<JsonElement>()).GetProperty("parts");
+        parts.GetProperty("account").GetProperty("email").GetString().ShouldBe(person.Number);
+        parts.GetProperty("account").GetProperty("number").ValueKind.ShouldBe(JsonValueKind.Null);
+        parts.GetProperty("codes").GetArrayLength().ShouldBe(1);
+
+        var other = (await (await person.Guest.AskByEmailAsync(Guest.NewEmail())).ReadAsync<CodeRequestView>()).RequestId;
+        (await (await SendAsync(person, other, await person.Guest.ReadCodeAsync(other))).ReadCodesAsync())
+            .ShouldBe([CodeErrorCodes.UnknownRequest]);
+
+        var own = (await (await person.Guest.AskByEmailAsync(person.Number)).ReadAsync<CodeRequestView>()).RequestId;
+        (await SendAsync(person, own, await person.Guest.ReadCodeAsync(own))).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+
+        (await app.ReadAsync(context => context.CodeRequests
+            .Where(request => request.Id == new CodeRequestId(own))
+            .Select(request => request.ContactContent.Length)
+            .SingleAsync(Token))).ShouldBe(0);
+        (await app.ReadAsync(context => context.Accounts.CountAsync(
+            account => account.Id == new AccountId(person.Account), Token))).ShouldBe(0);
     }
 
     [Fact]
@@ -87,10 +112,10 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         var karim = await own.SignUpAsync();
         await own.BlockAsync(karim.Account);
         (await DeleteAsync(karim)).EnsureSuccessStatusCode();
-        (await FindMentionsAsync(own, karim.Account.ToString())).ShouldBe(["blocked_numbers"]);
+        (await FindMentionsAsync(own, karim.Account.ToString())).ShouldBe(["blocked_contacts"]);
 
         await own.BlockAsync(karim.Account, blocked: false);
-        (await FindMentionsAsync(own, karim.Account.ToString())).ShouldNotContain("blocked_numbers");
+        (await FindMentionsAsync(own, karim.Account.ToString())).ShouldNotContain("blocked_contacts");
     }
 
     [Fact]

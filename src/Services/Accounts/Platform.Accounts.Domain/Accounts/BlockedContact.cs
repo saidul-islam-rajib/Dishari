@@ -1,8 +1,8 @@
 namespace Platform.Accounts.Domain.Accounts;
 
-public sealed class BlockedNumber(byte[] numberIndex, AccountId accountId)
+public sealed class BlockedContact(byte[] contactIndex, AccountId accountId)
 {
-    public byte[] NumberIndex { get; private set; } = numberIndex;
+    public byte[] ContactIndex { get; private set; } = contactIndex;
 
     public AccountId AccountId { get; private set; } = accountId;
 

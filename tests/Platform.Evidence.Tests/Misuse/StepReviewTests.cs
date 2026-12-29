@@ -103,6 +103,6 @@ public sealed class StepReviewTests(Containers containers)
     }
 
     private static Task CarryAsync(EvidenceApp app, Guid from, Guid to) =>
-        new BlockedNumberConsumer(app.Services.GetRequiredService<IServiceScopeFactory>())
-            .HandleAsync(new BlockedNumberUsed(to, from), Token);
+        new BlockedContactConsumer(app.Services.GetRequiredService<IServiceScopeFactory>())
+            .HandleAsync(new BlockedContactUsed(to, from), Token);
 }

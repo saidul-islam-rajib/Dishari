@@ -336,23 +336,23 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("accounts");
                 });
 
-            modelBuilder.Entity("Platform.Accounts.Domain.Accounts.BlockedNumber", b =>
+            modelBuilder.Entity("Platform.Accounts.Domain.Accounts.BlockedContact", b =>
                 {
-                    b.Property<byte[]>("NumberIndex")
+                    b.Property<byte[]>("ContactIndex")
                         .HasColumnType("bytea")
-                        .HasColumnName("number_index");
+                        .HasColumnName("contact_index");
 
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
 
-                    b.HasKey("NumberIndex")
-                        .HasName("pk_blocked_numbers");
+                    b.HasKey("ContactIndex")
+                        .HasName("pk_blocked_contacts");
 
                     b.HasIndex("AccountId")
-                        .HasDatabaseName("ix_blocked_numbers_account_id");
+                        .HasDatabaseName("ix_blocked_contacts_account_id");
 
-                    b.ToTable("blocked_numbers");
+                    b.ToTable("blocked_contacts");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Ages.AccountAge", b =>

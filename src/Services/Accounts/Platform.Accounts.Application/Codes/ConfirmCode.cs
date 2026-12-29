@@ -80,7 +80,7 @@ public sealed class ConfirmCodeHandler(
         {
             if (code.Kind == ContactKind.Number)
             {
-                await guardians.ReleaseAsync(previous, cancellationToken);
+                await guardians.LoseAsync(previous, cancellationToken);
             }
 
             previous.Lose(code.Kind);

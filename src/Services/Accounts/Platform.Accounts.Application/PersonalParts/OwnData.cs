@@ -68,7 +68,7 @@ public sealed class DeleteOwnDataHandler(
     public async Task<Result<Unit>> HandleAsync(DeleteOwnData request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var code = await codes.CheckAsync(request.Phone, request.RequestId, request.Code, cancellationToken);
+        var code = await codes.CheckAnyContactAsync(request.Phone, request.RequestId, request.Code, cancellationToken);
 
         if (!code.Succeeded)
         {
@@ -78,7 +78,7 @@ public sealed class DeleteOwnDataHandler(
         var accountId = new AccountId(user.AccountId!.Value);
 
         if (await accounts.FindLockedAsync(accountId, cancellationToken) is not { } account
-            || !code.Value.ContactIndex.AsSpan().SequenceEqual(account.NumberIndex))
+            || !account.IsReachedBy(code.Value.Kind, code.Value.ContactIndex))
         {
             return new Error(CodeErrorCodes.UnknownRequest, ErrorKind.NotFound, "requestId");
         }

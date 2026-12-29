@@ -73,7 +73,7 @@ public static class AccountsInfrastructure
         builder.Services.AddSingleton<RightsIntake>();
         builder.Services.AddScoped<RightsAnnouncer>();
         builder.Services.AddScoped<IBeforeCommit, RightsAnnouncer>();
-        builder.Services.AddScoped<IBeforeCommit, BlockedNumberWatch>();
+        builder.Services.AddScoped<IBeforeCommit, BlockedContactWatch>();
         builder.Services.AddScoped<IAnswerStore, AnswerStore>();
         builder.Services.AddSingleton<IAgreements, AgreementFiles>();
         builder.Services.AddScoped<IMembershipStore, MembershipStore>();

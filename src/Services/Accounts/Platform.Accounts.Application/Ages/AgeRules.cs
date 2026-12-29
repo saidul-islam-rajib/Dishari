@@ -53,7 +53,12 @@ public sealed class GuardianNumbers(IAgeStore ages, IIdentifierSource identifier
         {
             child.LoseGuardian(identifiers.Next(), clock.GetUtcNow());
         }
+    }
 
+    public async Task LoseAsync(Account account, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(account);
+        await ReleaseAsync(account, cancellationToken);
         (await ages.FindAsync(account.Id, cancellationToken))
             ?.FollowNumber(hasNumber: false, identifiers.Next(), clock.GetUtcNow());
     }
