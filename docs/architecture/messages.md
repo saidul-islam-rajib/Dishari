@@ -47,7 +47,7 @@ flowchart LR
 | `AgeChanged` | accounts.events | Accounts | Evidence | Built |
 | `AccountDeleted` | accounts.events | Accounts | Evidence, later every service | Built |
 | `ConsentChanged` | accounts.events | Accounts | Nobody yet | Built |
-| `MembershipChanged` | accounts.events | Accounts | Nobody yet, planned for Drivers | Built |
+| `MembershipChanged` | accounts.events | Accounts | Nobody yet, planned for Identity | Built |
 | `BlockedNumberUsed` | accounts.events | Accounts | Evidence | Building |
 | `FileReceived` | evidence.events | Evidence | Vision | Built |
 | `HoleDecided` | evidence.events | Evidence | Live | Built |
@@ -66,15 +66,24 @@ flowchart LR
 | `EmergencyAlertRaised` | Support | Talk | 5 |
 | `TicketAnswered` | Support | Talk | 5 |
 | `RefundDecided` | Support | Payments | 5, 7 |
-| `DriverStateChanged` | Drivers | Rides, Tracking, Talk | 6 |
-| `ServiceLicenceChanged` | Drivers | Rides, Payments | 6 |
-| `TripAccepted` | Rides | Tracking, Talk | 6 |
+| `RiderProfileChanged` | Identity | Rides, Tracking, Talk | 6 |
+| `PersonChecked` | Identity | Rides | 6 |
+| `ServiceLicenceChanged` | Identity | Rides, Payments | 6 |
+| `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
 | `TripStarted` | Rides | Tracking, Talk | 6 |
-| `TripFinished` | Rides | Payments, Tracking, Talk | 6 |
-| `TripCancelled` | Rides | Payments, Tracking, Talk | 6 |
-| `TripLooksUnusual` | Tracking | Support | 6 |
-| `PaymentSettled` | Payments | Rides, Talk | 7 |
+| `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
+| `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts | 6 |
+| `TripLooksUnusual` | Tracking | Support, Rides | 6 |
+| `TripCleared`, `TripRefused` | Rides | Payments | 7 |
+| `RiderRewardGiven` | Rides | Payments, Talk | 7 |
+| `CampaignChanged` | Rides | Talk | 7 |
+| `ChargeSettled`, `ChargeRefused` | Payments | Rides, Talk | 7 |
+| `RefundFinished` | Payments | Rides, Talk, Support | 7 |
+| `CompanyAccountChanged` | Payments | Rides | 7 |
+| `CompanyMoneyLow` | Payments | Rides, Talk | 7 |
 | `FeeDebtChanged` | Payments | Rides | 7 |
-| `PayoutFinished` | Payments | Talk | 7 |
+| `PayoutFinished` | Payments | Rides, Talk | 7 |
+
+Every message about money carries the number of its trip, pass or payout, so the reader can refuse a second one. Amounts are frozen by Rides in the first message, and never calculated again by the reader.
 
 Places of phones never go through Kafka. They change every few seconds and are old at once, so Tracking keeps them in Redis.

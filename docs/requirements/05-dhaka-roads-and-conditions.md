@@ -4,7 +4,7 @@
 
 ## REQ-065: Works day, night, morning, evening, in rain and in fog
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Each condition is tested and scored separately.
 
@@ -14,7 +14,7 @@ Each condition is tested and scored separately.
 
 ## REQ-066: Dhaka roads only
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The first area for the app.
 
@@ -34,7 +34,7 @@ One fixed city route of mixed roads, partly under a metro line.
 
 ## REQ-068: Test the five worst places first
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Five places on the test route, called Place A to Place E here.
 
@@ -54,7 +54,7 @@ Before trusting warnings at the five places.
 
 ## REQ-070: Stay silent if the road level is unclear
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 When a flyover, expressway or metro is above and the app can't tell which one the rider is on.
 
@@ -64,7 +64,7 @@ When a flyover, expressway or metro is above and the app can't tell which one th
 
 ## REQ-071: Flyover and expressway support
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 The first test route doesn't use them.
 
@@ -74,17 +74,17 @@ The first test route doesn't use them.
 
 ## REQ-072: Cancel old warnings after a turn
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 U-turns and side roads.
 
-**Example:** A hole is 150 m ahead, but Karim turns into a side road. The app forgets that hole at once and looks at his new road.
+**Example:** A hole is 350 m ahead, but Karim turns into a side road. The app forgets that hole at once and looks at his new road.
 
 **How to check:** After a turn, no warning comes for the old road.
 
 ## REQ-073: Riding on the wrong side
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Still warn about holes there, but never suggest that route.
 
@@ -94,7 +94,7 @@ Still warn about holes there, but never suggest that route.
 
 ## REQ-074: Service lanes and narrow alleys are separate roads
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Includes goli.
 
@@ -104,7 +104,7 @@ Includes goli.
 
 ## REQ-075: No warning while GPS is poor
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 For example between tall buildings.
 
@@ -114,7 +114,7 @@ For example between tall buildings.
 
 ## REQ-076: No repeated warnings in a traffic jam
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Start again when moving.
 
@@ -124,7 +124,7 @@ Start again when moving.
 
 ## REQ-077: Strong vibration as well as sound
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 Because of horn noise. The rider's own choice still applies, and voice is the default (REQ-009).
 
@@ -134,17 +134,17 @@ Because of horn noise. The rider's own choice still applies, and voice is the de
 
 ## REQ-078: Warn earlier in fog, dust and unlit streets
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Includes power cuts at night.
 
-**Example:** A power cut makes the street dark. Karim sees less, so the app warns him at 200 m instead of 100 m.
+**Example:** A power cut makes the street dark. Karim sees less, so the app warns him at 400 m instead of 200 m.
 
 **How to check:** The longer distance is used in each case.
 
 ## REQ-079: Low battery keeps warnings on
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Stop video first.
 

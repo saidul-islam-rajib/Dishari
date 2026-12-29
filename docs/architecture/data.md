@@ -233,7 +233,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 | Incoming, first copies | Vision and Evidence only, no person | After 7 days |
 | Checked, blurred copies | Reviewers and the sender, through Evidence | After 30 days, or with the hole they prove |
 | Locked | Nobody. A legal process decides | By that process |
-| Rider papers, **planned** | Drivers only, with its own key | When the law allows |
+| Papers of riders and passengers, **planned** | Identity only, with its own key | When the law allows |
 
 ## Support and Talk
 
@@ -299,9 +299,9 @@ erDiagram
     }
 ```
 
-## Drivers
+## Identity
 
-**Planned**, step 6.
+**Planned**, step 6. The unique `id_index` stops one National ID from being used by two passengers.
 
 ```mermaid
 erDiagram
@@ -326,6 +326,12 @@ erDiagram
         string kind "bike, car, CNG"
         string plate
         int seats
+    }
+    person_checks {
+        uuid account_id PK
+        bytes id_index UK "protected form of the National ID"
+        string state
+        time checked_at
     }
     company_licences {
         uuid id PK
@@ -387,11 +393,97 @@ erDiagram
         uuid account_id PK
         uuid other_id PK
     }
+    saved_places {
+        uuid id PK
+        uuid account_id
+        string kind "home, office, parking, own"
+        bytes place "encrypted"
+    }
+    profiles {
+        uuid account_id PK
+        string side "rider or customer"
+        float rating
+        int trips
+        int metres
+    }
+    receipts {
+        uuid trip_id PK
+        json price_parts
+        int metres
+        int seconds
+        json warnings "correct, wrong, missed, silent, unchecked"
+        string payment_state
+    }
+```
+
+Ride packages and campaigns are own parts of Rides, step 7:
+
+```mermaid
+erDiagram
+    packages ||--o{ passes : "bought as"
+    passes ||--o{ pass_uses : "used by"
+    trips |o--o| pass_uses : takes
+    campaigns ||--o{ campaign_uses : gives
+    trips |o--o| campaign_uses : gets
+    trips |o--o{ point_entries : gives
+    free_days |o--o| point_entries : takes
+    packages {
+        uuid id PK
+        string measure "days, hours, km"
+        int amount
+        long price_paisa
+        bool on
+    }
+    passes {
+        uuid id PK "made by the phone"
+        uuid rider_id
+        json frozen "measure, amount, price"
+        string state "waiting, active, ended, refused"
+        time ends_at
+        int metres_left
+    }
+    pass_uses {
+        uuid trip_id PK "one use for each trip"
+        uuid pass_id FK
+        int metres
+    }
+    campaigns {
+        uuid id PK
+        string city
+        json hours_and_vehicles
+        json value_and_limits
+        date starts_on
+        date ends_on
+        long budget_paisa
+        long reserved_paisa
+        long used_paisa
+        int version
+    }
+    campaign_uses {
+        uuid trip_id PK "one use for each trip"
+        uuid campaign_id FK
+        uuid passenger_id
+        long paisa
+        string state "reserved, used, given back"
+    }
+    point_entries {
+        uuid subject_id PK "trip, free day or reward"
+        string kind PK "earned, taken back, spent"
+        uuid account_id
+        string side "customer or rider"
+        int points "plus or minus"
+    }
+    free_days {
+        uuid id PK "made by the phone"
+        uuid account_id
+        time ends_at
+    }
 ```
 
 | Tracking keeps | Where | Deleted |
 | --- | --- | --- |
-| Newest place of each online rider and vehicle | Redis, by small areas | After some minutes |
+| Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
+| Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
 
@@ -407,16 +499,22 @@ erDiagram
     refunds ||--o{ bookings : books
     payouts ||--o{ bookings : books
     charges ||--o{ refunds : "paid back by"
+    payouts ||--|{ payout_lines : pays
+    entries ||--o{ payout_lines : "paid in"
+    payout_ways ||--o{ payouts : "sent to"
+    company_accounts ||--o{ company_account_changes : "history"
+    company_accounts ||--o{ bank_lines : lists
     money_accounts {
         uuid id PK
         string owner_kind "rider, passenger, company"
         uuid owner_id
-        string purpose "earned, owed, fees"
+        string purpose "see the table below"
     }
     bookings {
         uuid id PK
-        string subject_kind "ride"
-        uuid subject_id
+        string subject_kind UK "trip, pass, payout, refund"
+        uuid subject_id UK
+        string kind UK
         time booked_at
     }
     entries {
@@ -428,8 +526,10 @@ erDiagram
     charges {
         uuid id PK
         string way "cash, bKash, card"
-        string company_number
-        string state "waiting, paid, refused"
+        string subject_kind "trip, pass, fee owed"
+        uuid subject_id
+        string company_number UK
+        string state "open, waiting, paid, refused, expired"
     }
     refunds {
         uuid id PK
@@ -438,9 +538,39 @@ erDiagram
         string state
     }
     payouts {
+        uuid id PK "sent to the company as its number"
+        uuid rider_id
+        string company_number UK
+        string state "ready, approval, sending, sent, refused"
+        uuid approved_by
+    }
+    payout_lines {
+        uuid payout_id PK
+        uuid booking_id PK
+        int line PK
+        bool living "unique for each line while true"
+    }
+    payout_ways {
         uuid id PK
         uuid rider_id
-        string state
+        string way "bKash, Nagad, bank"
+        bytes number "encrypted"
+    }
+    company_accounts {
+        uuid id PK
+        bytes number "encrypted"
+        string state "asked, testing, in use, old"
+    }
+    company_account_changes {
+        uuid id PK
+        uuid asked_by
+        uuid approved_by "somebody else"
+    }
+    bank_lines {
+        uuid id PK
+        string bank_reference UK
+        long paisa
+        uuid booking_id FK "empty until matched"
     }
     daily_checks {
         date day PK
@@ -449,3 +579,23 @@ erDiagram
 ```
 
 Money is a whole number of paisa, never a number with a decimal point.
+
+| Money account | Holds |
+| --- | --- |
+| Company account | What the bank account should show |
+| On the way | Money between the payment company and the bank |
+| Owed to a rider | Company's part of free and discounted trips, digital fares and tips |
+| Owed by a rider | Our cut from cash trips |
+| Package sales, cuts | What we earned |
+| Campaign cost | What discounts, free rides and rewards cost, for each campaign |
+| Company charges | What the payment company takes |
+
+| Event | Credit | Debit |
+| --- | --- | --- |
+| Package of Tk 500 paid | Package sales | On the way |
+| Free trip of Tk 200 | Owed to the rider | Campaign cost |
+| Cash trip with a cut of Tk 20 | Cuts | Owed by the rider |
+| Payout of Tk 180 after that cut | On the way 180, owed by the rider 20 | Owed to the rider 200 |
+| Payment company settles | On the way | Company account |
+
+Each row is one booking whose two sides are equal.

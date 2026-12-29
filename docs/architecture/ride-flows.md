@@ -4,21 +4,37 @@ Everything on this page is **planned** for steps 6 to 8. Rides stay switched off
 
 ## Becoming a rider
 
+Every account is a customer. The person adds a rider profile to it, and switches between the two in the app (REQ-249).
+
+| Step | What the person gives |
+| --- | --- |
+| 1 | City, and a friend's code if there is one |
+| 2 | Bike, CNG or car, with brand, model and plate |
+| 3 | Clear photo of the face |
+| 4 | National ID and driving licence |
+| 5 | Registration and tax token, and fitness and insurance papers where needed |
+| 6 | The BRTA certificate of the vehicle (REQ-209) |
+| 7 | The safety lesson (REQ-278) |
+
+The steps and papers of each vehicle kind are data that admins change (REQ-277).
+
 ```mermaid
 stateDiagram-v2
-    [*] --> Started: terms accepted
+    [*] --> Started: rider terms accepted
     Started --> Checking: papers, photo and vehicle sent
     Checking --> NeedsFix: something is missing or unclear
     NeedsFix --> Checking: sent again
     Checking --> Lesson: a person approves the papers
     Lesson --> Ready: safety lesson passed
+    Ready --> Online: has a package, is free or pays a cut
+    Online --> Ready: goes offline or the package ended
     Ready --> Paused: a paper expired or a step against misuse
     Paused --> Ready: solved
     Checking --> Refused: with a reason
     Refused --> Checking: asks for a second look
 ```
 
-Only Drivers stores the papers, in its own locked storage with its own key. Rides learns only "may ride", the vehicle kind and the end date (REQ-210, 277, 278, 346).
+Only Identity stores the papers, in its own locked storage with its own key. Rides learns only "may ride", the vehicle kind and the end date (REQ-210, 346). A trip that has started is always finished, also when the package ends (REQ-484).
 
 ## Booking and matching
 
@@ -34,7 +50,7 @@ sequenceDiagram
     R->>R: Is the service on here and now?
     R->>M: Distance, time and known serious holes on the way
     R-->>P: One price with every part, valid some minutes
-    P->>R: Book with a number made by the phone
+    P->>R: Book with a number made by the phone, maybe for a chosen rider
     R->>T: Riders nearby who are free and standing still
     loop Until accepted or the search time ends
         R->>D: Offer with pickup area, destination area and pay
@@ -49,6 +65,8 @@ sequenceDiagram
     end
 ```
 
+- **A chosen rider:** the offer goes to that rider alone first. If they are busy, far away, silent or say no, the passenger is told and may take another (REQ-476).
+- **Who gets offers:** only riders who are online, checked, and have a package, are free or pay a cut (REQ-484).
 - **Order of offers:** arrival time first, then how long the rider has waited. People who chose "never again" are left out, and a wish for a woman rider is respected (REQ-259, 272, 371).
 - **Two riders at once:** the trip row is locked by its version, so the second accept gets "already taken".
 - **Moving riders:** an offer waits until the bike stands still (REQ-260).
@@ -100,55 +118,49 @@ flowchart LR
 
 A rider's messages are read aloud or wait until the bike stops (REQ-368).
 
-## Price, payment and the money book
+The price, payment and payout are in [Money flows](money.md).
+
+## What each side sees of the other
+
+| | Customer sees of the rider | Rider sees of the customer |
+| --- | --- | --- |
+| Person | Photo, first name, time with us | First name, and the photo if allowed |
+| Record | Rating with details, praise, trips, total kilometres | Rating, praise, trips |
+| For the trip | Vehicle, plate, live place | How they like to be picked up |
+| Chat | Their own chat, also from old trips | Their own chat with this customer |
+| Phone number | Never | **Hidden.** Only if the customer switched it on, and only during the trip |
+| Never | Home address, papers | Exact addresses after the trip (REQ-275) |
+
+The switch for the number belongs to Accounts and is off at first (REQ-476 to 478). Accounts reads which trip is running, and shows the number to that rider alone. The number never travels through Kafka and is never copied to another service.
+
+## Ride history and monthly numbers
 
 ```mermaid
-flowchart TB
-    Base["Base, distance and time<br/>official fare for CNG"] --> Busy["Busy time, up to the admin's limit"]
-    Busy --> Extra["Tolls and parking, own lines"]
-    Extra --> Disc["Discount"]
-    Disc --> Total["What the passenger pays"]
-    Total --> Fee["Our fee: a cut, a fixed fee, nothing,<br/>a discount or free for chosen riders"]
-    Fee --> Earn["What the rider earns, with the tip"]
+flowchart LR
+    Trip["Finished trip"] --> Rec["Receipt in Rides<br/>start, end, km, time, price parts"]
+    Phone["Rider phone"] -->|four warning numbers| Rec
+    Pay["Payments"] -->|paid, refunded, paid out| Rec
+    Rec --> Cust["Customer<br/>spent, trips, km, time, savings"]
+    Rec --> Ride["Rider<br/>price, fee, tip, bonus, earned,<br/>waiting or paid"]
+    Rec --> Month["Month = sum of its receipts"]
+    Month --> Cust & Ride
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
     classDef building fill:#fff3c4,stroke:#9a6700,color:#3b2300
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
-    class Base,Busy,Extra,Disc,Total,Fee,Earn planned
+    class Trip,Rec,Phone,Pay,Cust,Ride,Month planned
 ```
 
-The price and the fee rule are frozen in the trip when it is booked. A later change of a setting never touches it (REQ-450).
+A month is always added up from the receipts, so it can't differ from them. A refund lowers it (REQ-274, 284, 480, 481).
 
-```mermaid
-sequenceDiagram
-    participant R as Rides
-    participant K as Kafka
-    participant P as Payments
-    participant C as Payment company
-    actor B as Passenger and rider
-    R->>K: TripFinished with the frozen price
-    K->>P: Read once
-    alt Cash
-        B->>P: Both confirm the cash
-        P->>P: Rider owes our fee
-    else bKash or card
-        P->>C: Charge with our own number
-        alt Answer
-            C-->>P: Paid or refused
-        else No answer
-            P-->>B: Waiting, never failed
-            P->>C: Ask again until it is clear
-        end
-    end
-    P->>P: Book both sides in the money book
-    P->>K: PaymentSettled
-    K->>R: Close the trip and make the receipt
-```
+## Places
 
-- Each booking has two sides that add up to zero, and entries are never changed.
-- Every night the book is compared with the payment company, trips and payouts. Differences go to the team (REQ-329).
-- Large refunds need two people, and nobody approves their own (REQ-339).
-- Payouts go out on set days or on request, less the fee owed from cash trips (REQ-285, 286).
-- Card numbers never reach our servers. The payment company keeps them.
+| Place | Where it is kept |
+| --- | --- |
+| Home, Office, Parking and own places (REQ-252) | Rides, encrypted, and on the phone for use offline. Only the owner sees them |
+| Recent places (REQ-461) | Rides. One tap removes a place for good |
+| Missing places and corrections (REQ-207, 455) | Support as a ticket. After approval everybody can find them |
+
+Parking is one tap after a ride, and replaces the old parking place.
 
 ## Complaint and refund
 
@@ -180,21 +192,35 @@ flowchart TB
 - Calls hide both numbers. Only time and length are kept.
 - Both sides rate after the trip. A low rating alone blocks nobody (REQ-217).
 
-## Live vehicles
+## Other Dishari users nearby
 
-Step 8. It needs people who use the app in those vehicles (REQ-114 to 117, 421).
+Step 8. People on an active ride see other people on an active ride around them, whether the ride is booked or not (REQ-494). The same places give the danger warnings (REQ-114 to 117, 421).
 
 ```mermaid
 sequenceDiagram
-    participant V as Phone in a bus or on a bike
+    participant V as Phone on an active ride
     participant T as Tracking
     participant R as Rider phone
-    V->>T: Place, speed and direction with a changing random number
-    T->>T: Check the vehicle kind, count many phones in one bus once
-    R->>T: Follow the small areas around me
-    T-->>R: Vehicles that come nearer
-    R->>R: Real danger? Then "Bike from behind"
-    T->>T: Delete places after minutes
+    V->>T: Place, direction, speed and vehicle kind<br/>under a random number that changes often
+    T->>T: Count many phones in one bus once
+    R->>T: I am riding too, follow the small areas around me
+    T-->>R: Vehicle kind, direction and rough place, without any person
+    R->>R: Show vehicle, direction and rough distance on the map
+    opt Comes nearer fast, or stops suddenly ahead
+        R->>R: Say "Bike from behind"
+    end
+    T->>T: Forget each place after some seconds
 ```
 
-The app never says that the road is clear.
+| Topic | Rule |
+| --- | --- |
+| Who is seen | Only a ride that is active. The sign goes within seconds after the ride ends |
+| Who can see | Only somebody on an active ride, and only around their own place |
+| Never sent | Name, photo, account, trip, exact speed or where the ride goes |
+| Start and end of a ride | Hidden for the first and last few hundred metres, so nobody learns a home |
+| Following somebody | The random number changes often, and also after a pause, so a sign can't be followed for a whole ride |
+| Kept | Nothing about who was near whom. Trip paths are a separate record of booked trips |
+| Consent | Said clearly at first use, with a switch to stop being seen. Hole warnings don't depend on it |
+| While riding | Signs are silent. Only real danger speaks, and hole warnings come first |
+
+All numbers are settings. Phones without the app are not seen, so the app never says that the road is clear.

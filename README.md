@@ -6,7 +6,7 @@ Dishari (দিশারী, "the one who shows the way") is a safety-first ride
 
 ## Why it exists
 
-A small hole on a smooth road can make a motorbike rider lose control beside a bus, a truck or a CNG. The rider often sees it too late. Dishari warns riders **100 to 200 m before** a known danger, so they can slow down gently instead of braking hard or swerving.
+A small hole on a smooth road can make a motorbike rider lose control beside a bus, a truck or a CNG. The rider often sees it too late. Dishari warns riders **200 to 400 m before** a known danger, so they can slow down gently instead of braking hard or swerving.
 
 Read more in [Motive and problems](docs/vision.md).
 

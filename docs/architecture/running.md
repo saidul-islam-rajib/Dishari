@@ -40,7 +40,7 @@ flowchart TB
 | Tracking | Copies share Redis, and each holds some live connections | Open connections |
 | Vision | One worker for each processor, more when files wait | Length of the queue |
 | Kafka | Three brokers, each message kept on two or more | Safety, not speed |
-| PostgreSQL | One main and one follower for each group of services. Payments and Drivers move first | Size and rights |
+| PostgreSQL | One main and one follower for each group of services. Payments and Identity move first | Size and rights |
 | File storage | Several volumes, and a copy in a second place | Video size |
 
 The expected number of users and trips is still open (REQ-342). The load test in step 9 uses that number.
@@ -79,7 +79,8 @@ flowchart LR
 | Uploaded files | Opened in a closed process without keys or network rights of a person | Built |
 | Own data | A person can read, download and delete it (REQ-142, 143) | Built |
 | Identity papers | Own service, own storage and own key (REQ-346) | Planned |
-| Payment data | Card numbers stay with the payment company | Planned |
+| Payment data | Card numbers stay with the payment company, which gives us a safe code (REQ-491) | Planned |
+| Company account | Two admins for each change, encrypted number, every movement recorded (REQ-490) | Planned |
 | Services among themselves | Each one proves who it is, before several computers are used | Planned |
 
 ## Watching and backups
