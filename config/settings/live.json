@@ -344,6 +344,48 @@
     }
   },
   {
+    "key": "passes.near_metres",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 10,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How near a danger counts as passed, in metres",
+        "help": "For every passed danger the phone notes if it warned, or why it was silent. The notes stay on the phone."
+      }
+    }
+  },
+  {
+    "key": "passes.rides_kept",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Rides with notes kept on the phone",
+        "help": "Older notes are removed first."
+      }
+    }
+  },
+  {
+    "key": "passes.most_in_a_ride",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 50,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most notes in one ride",
+        "help": "After that the oldest notes of the ride are removed."
+      }
+    }
+  },
+  {
     "key": "warning.slower_kmh",
     "kind": "Number",
     "default": "40",

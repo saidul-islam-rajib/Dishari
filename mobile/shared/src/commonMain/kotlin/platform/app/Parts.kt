@@ -61,6 +61,7 @@ import platform.app.riding.Elapsed
 import platform.app.riding.LocationSource
 import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
+import platform.app.riding.PassNotes
 import platform.app.riding.PhoneState
 import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
@@ -153,6 +154,7 @@ class Parts(
     val reports: ReportBox,
     val trail: Trail,
     val warnings: WrongWarnings,
+    val passes: PassNotes,
     val recorder: RideRecorder,
     val rideBox: RideBox,
     val collecting: Collecting,
@@ -201,6 +203,7 @@ private suspend fun Device.createParts(): Parts {
             rules = sendRules,
         )
     val reports = RideReports(storage, server, answers, app, system)
+    val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val rides =
         RideKeeper(
@@ -215,8 +218,12 @@ private suspend fun Device.createParts(): Parts {
                 trail.take(it)
                 shelf.take(it)
             },
-            onStart = warnings::begin,
+            onStart = {
+                warnings.begin()
+                passes.begin()
+            },
             onWarning = warnings::note,
+            onPass = passes::note,
         )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
@@ -274,6 +281,7 @@ private suspend fun Device.createParts(): Parts {
         reports = dangerReports,
         trail = trail,
         warnings = warnings,
+        passes = passes,
         collecting =
             Collecting(
                 recorder = recorder,
