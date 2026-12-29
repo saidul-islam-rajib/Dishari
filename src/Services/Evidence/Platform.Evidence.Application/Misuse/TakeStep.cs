@@ -18,6 +18,11 @@ public sealed record StepView(
     DateTimeOffset? LiftedAt,
     Guid? LiftedBy,
     string? LiftReason,
+    string? Question,
+    DateTimeOffset? AskedAt,
+    string? Reply,
+    Guid? RepliedBy,
+    DateTimeOffset? RepliedAt,
     bool InForce)
 {
     public static StepView Of(MisuseStep step, DateTimeOffset now)
@@ -35,6 +40,11 @@ public sealed record StepView(
             step.LiftedAt,
             step.LiftedBy,
             step.LiftReason,
+            step.Question,
+            step.AskedAt,
+            step.Reply,
+            step.RepliedBy,
+            step.RepliedAt,
             step.IsInForce(now));
     }
 }
@@ -113,7 +123,7 @@ public sealed class TakeStepHandler(
             request.Kind == StepKind.Suspension ? request.Scope : StepScope.Everything,
             FindLength(request, values),
             request.Reason!.Trim());
-        var step = new MisuseStep(new StepId(identifiers.Next()), request.AccountId, plan, by, now);
+        var step = new MisuseStep(new StepId(identifiers.Next()), request.AccountId, plan, by, identifiers.Next(), now);
         steps.Add(step);
         return StepView.Of(step, now);
     }
@@ -143,7 +153,8 @@ public sealed class LiftStepValidator : AbstractValidator<LiftStep>
     }
 }
 
-public sealed class LiftStepHandler(IMisuseStore steps, ICurrentUser user, TimeProvider clock)
+public sealed class LiftStepHandler(
+    IMisuseStore steps, ICurrentUser user, IIdentifierSource identifiers, TimeProvider clock)
     : IRequestHandler<LiftStep, StepView>
 {
     public async Task<Result<StepView>> HandleAsync(LiftStep request, CancellationToken cancellationToken)
@@ -161,7 +172,7 @@ public sealed class LiftStepHandler(IMisuseStore steps, ICurrentUser user, TimeP
         }
 
         var now = clock.GetUtcNow();
-        var lifted = step.Lift(user.AccountId!.Value, request.Reason!.Trim(), now);
+        var lifted = step.Lift(user.AccountId!.Value, request.Reason!.Trim(), identifiers.Next(), now);
         return lifted.Succeeded ? StepView.Of(step, now) : Result.Failure<StepView>(lifted.Errors);
     }
 }

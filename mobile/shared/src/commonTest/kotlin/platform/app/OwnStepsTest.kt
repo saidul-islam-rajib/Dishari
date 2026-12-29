@@ -2,11 +2,15 @@ package platform.app
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.encodedPath
 import kotlinx.coroutines.runBlocking
 import platform.app.account.OwnStep
@@ -21,16 +25,42 @@ import kotlin.time.Instant
 @OptIn(ExperimentalTestApi::class)
 class OwnStepsTest : ScreenTest() {
     private var steps = "[]"
+    private val asked = mutableListOf<String>()
     private val now = Instant.parse("2026-12-01T06:00:00Z")
+
+    private fun step(more: String = """"askedAt": null""") =
+        """{ "id": "s1", "kind": "Block", "scope": "Everything", "reason": "False holes", $more }"""
 
     private val answer: Answer = { request ->
         when (request.url.encodedPath.removePrefix("/api/")) {
-            "accounts/connect/token" -> json("""{ "access_token": "a", "refresh_token": "r" }""")
-            "accounts/account" -> json("""{ "id": "a1", "name": "Salma" }""")
-            "accounts/account/age" -> json("""{ "stated": true }""")
-            "accounts/account/children" -> json("[]")
-            "evidence/misuse" -> json(steps)
-            else -> json("{}")
+            "accounts/connect/token" -> {
+                json("""{ "access_token": "a", "refresh_token": "r" }""")
+            }
+
+            "accounts/account" -> {
+                json("""{ "id": "a1", "name": "Salma" }""")
+            }
+
+            "accounts/account/age" -> {
+                json("""{ "stated": true }""")
+            }
+
+            "accounts/account/children" -> {
+                json("[]")
+            }
+
+            "evidence/misuse" -> {
+                json(steps)
+            }
+
+            "evidence/misuse/ask" -> {
+                asked += request.body.toByteArray().decodeToString()
+                json(step(""""askedAt": "2026-12-01T06:00:00Z""""))
+            }
+
+            else -> {
+                json("{}")
+            }
         }
     }
 
@@ -53,6 +83,32 @@ class OwnStepsTest : ScreenTest() {
             onNodeWithText("Reason: Blurry pictures").assertExists()
             onNodeWithText("It ends by itself in 1 hours or less.").assertExists()
             onNodeWithText("Reason: New").assertExists()
+        }
+
+    @Test
+    fun the_rider_asks_once_for_a_review() =
+        runComposeUiTest {
+            steps = "[${step()}]"
+            open()
+            onNodeWithText("Ask for a review").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithText("Send to the team").assertIsNotEnabled()
+            onNodeWithText("Tell us what happened").performScrollTo().performTextInput(" It was not me ")
+            onNodeWithText("Send to the team").performScrollTo().performClick()
+            waitForIdle()
+            assertEquals(listOf("""{"id":"s1","text":"It was not me"}"""), asked)
+            onNodeWithText("You asked for a review.", substring = true).assertExists()
+            onNodeWithText("Ask for a review").assertDoesNotExist()
+        }
+
+    @Test
+    fun an_answer_of_the_team_is_shown() =
+        runComposeUiTest {
+            steps = "[${step(""""reply": "A mistake", "lifted": true""")}]"
+            open()
+            onNodeWithText("The team lifted this. You can send again.").assertExists()
+            onNodeWithText("Answer from the team: A mistake").assertExists()
+            onNodeWithText("Ask for a review").assertDoesNotExist()
         }
 
     @Test

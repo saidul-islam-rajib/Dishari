@@ -72,6 +72,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
 
+                    b.Property<DateTimeOffset?>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
                     b.Property<DateTimeOffset?>("EndsAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ends_at");
@@ -102,11 +106,29 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("lifted_by");
 
+                    b.Property<string>("Question")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("question");
+
                     b.Property<string>("Reason")
                         .IsRequired()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset?>("RepliedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("replied_at");
+
+                    b.Property<Guid?>("RepliedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("replied_by");
+
+                    b.Property<string>("Reply")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reply");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
@@ -121,6 +143,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_misuse_steps");
+
+                    b.HasIndex("AskedAt")
+                        .HasDatabaseName("ix_misuse_steps_asked_at")
+                        .HasFilter("replied_at IS NULL AND lifted_at IS NULL");
 
                     b.HasIndex("AccountId", "GivenAt")
                         .HasDatabaseName("ix_misuse_steps_account_id_given_at");

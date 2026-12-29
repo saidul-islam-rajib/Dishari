@@ -29,6 +29,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
 
     public DbSet<Account> Accounts => Set<Account>();
 
+    public DbSet<BlockedNumber> BlockedNumbers => Set<BlockedNumber>();
+
     public DbSet<CodeRequest> CodeRequests => Set<CodeRequest>();
 
     public DbSet<Session> Sessions => Set<Session>();

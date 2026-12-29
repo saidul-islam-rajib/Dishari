@@ -324,6 +324,25 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("accounts");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.Accounts.BlockedNumber", b =>
+                {
+                    b.Property<byte[]>("NumberIndex")
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.HasKey("NumberIndex")
+                        .HasName("pk_blocked_numbers");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_blocked_numbers_account_id");
+
+                    b.ToTable("blocked_numbers");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Ages.AccountAge", b =>
                 {
                     b.Property<Guid>("Id")

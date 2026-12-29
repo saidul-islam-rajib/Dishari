@@ -10,6 +10,8 @@ public interface IMisuseStore
 
     Task<IReadOnlyList<MisuseStep>> ListAsync(Guid accountId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<MisuseStep>> ListAskedAsync(CancellationToken cancellationToken);
+
     Task ForgetAsync(Guid accountId, CancellationToken cancellationToken);
 
     void Add(MisuseStep step);

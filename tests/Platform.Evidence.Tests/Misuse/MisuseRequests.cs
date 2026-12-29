@@ -26,6 +26,16 @@ internal static class MisuseRequests
     public static async Task<StepList> ReadStepsAsync(this HttpClient staff, Guid rider) =>
         await (await staff.GetAsync($"/admin/riders/{rider}/steps", Token)).ReadAsync<StepList>();
 
+    public static Task<HttpResponseMessage> AskAsync(this HttpClient phone, Guid step, string? text = "It was not me") =>
+        phone.PostAsJsonAsync("/misuse/ask", new AskStepReview(step, text), Token);
+
+    public static Task<HttpResponseMessage> AnswerAsync(
+        this HttpClient staff, Guid step, bool lift, string? reason = "Looked again") =>
+        staff.PostAsJsonAsync("/admin/riders/step-reviews/decide", new DecideStepReview(step, lift, reason), Token);
+
+    public static async Task<StepReview[]> ReadReviewsAsync(this HttpClient staff) =>
+        await (await staff.GetAsync("/admin/riders/step-reviews", Token)).ReadAsync<StepReview[]>();
+
     public static async Task<OwnStep[]> ReadOwnStepsAsync(this HttpClient phone) =>
         await (await phone.GetAsync("/misuse", Token)).ReadAsync<OwnStep[]>();
 }

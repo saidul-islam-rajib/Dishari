@@ -29,12 +29,14 @@ public sealed class ListStepsHandler(IMisuseStore steps, ISettings settings, Tim
 }
 
 public sealed record OwnStep(
-    Guid Id, StepKind Kind, StepScope Scope, string Reason, DateTimeOffset GivenAt, DateTimeOffset? EndsAt)
+    Guid Id, StepKind Kind, StepScope Scope, string Reason, DateTimeOffset GivenAt, DateTimeOffset? EndsAt,
+    DateTimeOffset? AskedAt, string? Reply, bool Lifted)
 {
     public static OwnStep Of(MisuseStep step)
     {
         ArgumentNullException.ThrowIfNull(step);
-        return new OwnStep(step.Id.Value, step.Kind, step.Scope, step.Reason, step.GivenAt, step.EndsAt);
+        return new OwnStep(step.Id.Value, step.Kind, step.Scope, step.Reason, step.GivenAt, step.EndsAt,
+            step.AskedAt, step.Reply ?? step.LiftReason, step.LiftedAt is not null);
     }
 }
 
@@ -50,11 +52,13 @@ public sealed class ListOwnStepsHandler(IMisuseStore steps, ISettings settings, 
     {
         var values = await settings.ReadAsync(cancellationToken);
         var now = clock.GetUtcNow();
-        var warnedAfter = now.AddDays(-values.WholeNumber(EvidenceSettings.WarningDays));
+        var shownAfter = now.AddDays(-values.WholeNumber(EvidenceSettings.WarningDays));
         var own = await steps.ListAsync(user.AccountId!.Value, cancellationToken);
         return Result.Success<IReadOnlyList<OwnStep>>(
             [.. own
-                .Where(step => step.IsInForce(now) && (step.Kind != StepKind.Warning || step.GivenAt > warnedAfter))
+                .Where(step => step.LiftedAt is { } lifted
+                    ? lifted > shownAfter
+                    : step.IsInForce(now) && (step.Kind != StepKind.Warning || step.GivenAt > shownAfter))
                 .Select(OwnStep.Of)]);
     }
 }

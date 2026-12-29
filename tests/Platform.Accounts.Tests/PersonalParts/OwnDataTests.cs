@@ -31,6 +31,7 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
     public async Task The_download_is_one_file_with_every_part()
     {
         var nila = await CreateFullAsync(app);
+        await app.BlockAsync(nila.Account);
 
         using var response = await nila.Client.GetAsync(Path, Token);
 
@@ -77,6 +78,19 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
             Token))).ShouldBe(0);
         (await own.ReadAsync(context => context.Recoveries.CountAsync(Token))).ShouldBe(0);
         (await own.ReadAsync(context => context.Roles.SingleAsync(role => !role.IsOwner, Token))).People.ShouldBe(0);
+    }
+
+    [Fact]
+    public async Task Only_the_protected_number_of_a_blocked_person_stays()
+    {
+        await using var own = new AccountsApp(containers);
+        var karim = await own.SignUpAsync();
+        await own.BlockAsync(karim.Account);
+        (await DeleteAsync(karim)).EnsureSuccessStatusCode();
+        (await FindMentionsAsync(own, karim.Account.ToString())).ShouldBe(["blocked_numbers"]);
+
+        await own.BlockAsync(karim.Account, blocked: false);
+        (await FindMentionsAsync(own, karim.Account.ToString())).ShouldNotContain("blocked_numbers");
     }
 
     [Fact]

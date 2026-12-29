@@ -37,6 +37,8 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | What a step stops | Reports, pictures and videos, or only pictures and videos. The hole map and the warnings always go on (REQ-179). |
 | What a rider sees | The kind of step, its reason and its end, but not who gave it. |
 | Waiting reports | Reports made during a suspension wait on the phone and go afterwards. A block drops them. |
+| Review of a step | A rider can ask once for each step, in the app. A team member other than the one who gave it decides, and the rider sees the answer. |
+| A block follows the number | A blocked person who installs the app again, deletes the account or opens a new one with the same number stays blocked. Only a protected form of the number is kept, and only while the block lasts. A new owner of the number can ask for a review. Keeping it after a deletion is part of the legal check before launch (REQ-186). |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |
