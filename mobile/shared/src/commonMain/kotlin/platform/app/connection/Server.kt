@@ -58,6 +58,7 @@ private const val API = "api"
 private val THIS_DEVICE = setOf("localhost")
 private const val SYSTEM_HEADER = "App-System"
 private const val VERSION_HEADER = "App-Version"
+private const val LOWEST_HEADER = "App-Lowest-Version"
 
 inline fun <reified T> HttpRequestBuilder.json(body: T) {
     method = HttpMethod.Post
@@ -125,7 +126,7 @@ class Server(
             throw refusal
         }
 
-        update.remember(null)
+        update.remember(response.headers[LOWEST_HEADER])
 
         return response
     }

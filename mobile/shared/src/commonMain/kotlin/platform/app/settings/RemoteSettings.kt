@@ -25,6 +25,8 @@ class SettingValues(
     private val builtIn: Map<String, String>,
     private val received: Map<String, String> = emptyMap(),
 ) {
+    val all: Map<String, String> get() = builtIn + received
+
     fun text(key: String): String = received[key] ?: builtIn.getValue(key)
 
     fun number(key: String): Double = received[key]?.toDoubleOrNull() ?: builtIn.getValue(key).toDouble()

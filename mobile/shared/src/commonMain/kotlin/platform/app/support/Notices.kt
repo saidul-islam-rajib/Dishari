@@ -35,11 +35,12 @@ fun Notices(
     val links = LocalUriHandler.current
     val isConnected by parts.server.isConnected.collectAsState()
     val update by parts.update.needed.collectAsState()
+    val ride by parts.rides.now.collectAsState()
     val hasNews by device.parts.isNews.collectAsState()
     val store = settings.text("apps.store_${device.system.header}")
 
     Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
-        update?.let { lowest ->
+        update?.takeIf { ride == null }?.let { lowest ->
             Notice(texts.write("app.update_needed", mapOf("version" to parts.app.version, "lowest" to lowest))) {
                 if (store.isNotBlank()) {
                     OutlinedButton({ links.tryOpen(store) }) { Text(texts.write("app.update")) }

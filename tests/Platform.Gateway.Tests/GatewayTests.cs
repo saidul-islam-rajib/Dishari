@@ -207,6 +207,27 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         }
     }
 
+    [Theory]
+    [InlineData("/api/accounts/hello", HttpStatusCode.OK, "1.2.0")]
+    [InlineData("/api/accounts/hello/more", HttpStatusCode.NotFound, "1.2.0")]
+    [InlineData("/api/accounts/hellos", HttpStatusCode.UpgradeRequired, null)]
+    [InlineData("/api/accounts/address", HttpStatusCode.UpgradeRequired, null)]
+    public async Task An_old_app_still_reads_what_keeps_a_rider_safe(string path, HttpStatusCode expected, string? lowest)
+    {
+        _service.Settings["apps.lowest_android"] = "1.2.0";
+        using var gateway = new GatewayApp(
+            _service, redis.Connection, new() { ["Gateway:PathsForOldApps:0"] = "/api/accounts/hello" });
+        await WaitForSettingAsync(gateway, "apps.lowest_android", "1.2.0");
+        using var client = gateway.CreateFrom();
+        client.DefaultRequestHeaders.Add("App-System", "android");
+        client.DefaultRequestHeaders.Add("App-Version", "1.1.9");
+
+        using var response = await client.GetAsync(path, Token);
+
+        response.StatusCode.ShouldBe(expected);
+        (response.Headers.TryGetValues("App-Lowest-Version", out var values) ? values.Single() : null).ShouldBe(lowest);
+    }
+
     [Fact]
     public async Task A_service_that_is_off_gives_a_clear_answer_and_keeps_the_settings()
     {

@@ -15,6 +15,8 @@ internal sealed class GatewayOptions : IValidatableObject
 
     public IList<string> HiddenPaths { get; } = [];
 
+    public IList<string> PathsForOldApps { get; } = [];
+
     public IList<string> TrustedProxies { get; } = [];
 
     [Required]

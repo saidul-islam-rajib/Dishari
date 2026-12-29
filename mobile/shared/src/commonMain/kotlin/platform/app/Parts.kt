@@ -26,6 +26,8 @@ import platform.app.looks.readTheme
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.riding.Elapsed
+import platform.app.riding.RideKeeper
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
@@ -34,6 +36,7 @@ import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
 import platform.app.support.Update
 import platform.app.texts.nameLanguages
+import kotlin.time.TimeSource
 
 class Device(
     val system: PhoneSystem,
@@ -46,6 +49,7 @@ class Device(
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),
     val files: AppFiles = BuiltInFiles,
+    val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
 ) {
     val preferences: PreferenceStore = SavedPreferences(storage)
     val answers = Answers(storage)
@@ -61,6 +65,7 @@ class Parts(
     val install: Install,
     val settings: RemoteSettings,
     val holeMap: HoleMap,
+    val rides: RideKeeper,
     val agreements: Agreements,
     val session: Session,
     val signUp: SignUp,
@@ -84,6 +89,8 @@ suspend fun Device.createParts(): Parts {
             app.retrySeconds,
         )
 
+    val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
+
     return Parts(
         app = app,
         theme = files.readTheme(),
@@ -91,7 +98,8 @@ suspend fun Device.createParts(): Parts {
         server = server,
         install = install,
         settings = settings,
-        holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds),
+        holeMap = holeMap,
+        rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed),
         agreements = files.readAgreements(),
         session = session,
         signUp = SignUp(safeStorage, server, install, session, answers),

@@ -4,10 +4,11 @@ using Platform.Domain;
 
 namespace Platform.Gateway.Routing;
 
-internal sealed class AppVersionStep(RequestDelegate next, ISettings settings)
+internal sealed class AppVersionStep(RequestDelegate next, ISettings settings, GatewayOptions options)
 {
     public const string SystemHeader = "App-System";
     public const string VersionHeader = "App-Version";
+    public const string LowestHeader = "App-Lowest-Version";
 
     private static readonly Dictionary<string, string> _lowest =
         new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
@@ -37,6 +38,13 @@ internal sealed class AppVersionStep(RequestDelegate next, ISettings settings)
 
         if (TryRead(values.Text(key), out var lowest) && version < lowest)
         {
+            if (options.PathsForOldApps.Any(path => context.Request.Path.StartsWithSegments(path)))
+            {
+                context.Response.Headers[LowestHeader] = lowest.ToString();
+                await next(context);
+                return;
+            }
+
             await context.RefuseAsync(
                 new Error(
                     RequestErrorCodes.UpdateApp,

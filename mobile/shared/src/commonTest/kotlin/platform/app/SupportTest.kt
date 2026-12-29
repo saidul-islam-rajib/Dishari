@@ -11,10 +11,15 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.v2.runComposeUiTest
+import io.ktor.client.engine.mock.respond
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import platform.app.connection.ServerRefusal
+import platform.app.holemap.MapCopy
+import platform.app.riding.RideKeeper
 import platform.app.storage.MemoryStorage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
@@ -25,6 +30,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration
 
 private const val TOO_OLD = """{ "errors": [{ "code": "request.update_app", "details": { "lowest": "9.0.0" } }] }"""
 private const val STORE = "https://store.example/app"
@@ -91,6 +97,32 @@ class SupportTest : ScreenTest() {
             onNodeWithText("No internet. The app uses what it has saved.").assertExists()
             repeat(2) { onNodeWithText("Update").performScrollTo().performClick() }
             assertEquals(listOf(STORE, STORE), opened)
+        }
+
+    @Test
+    fun an_old_app_still_gets_the_hole_map_and_knows_that_it_is_old() =
+        runTest {
+            val update = Update(MemoryStorage(), "1.2.3")
+            val server =
+                fakeServer(update = update) { respond("{}", headers = headersOf("App-Lowest-Version", "9.0.0")) }
+            server.send("live", "hole-map")
+            assertEquals("9.0.0", update.needed.value)
+        }
+
+    @Test
+    fun the_update_waits_until_the_ride_ends() =
+        runComposeUiTest {
+            val storage = MemoryStorage()
+            storage.write("update", "9.0.0")
+            RideKeeper(
+                MutableStateFlow(builtInSettings()),
+                MutableStateFlow(MapCopy()),
+                storage,
+                { Duration.ZERO },
+            ).start()
+            setContent { App(fakeDevice(storage) { throw IOException("no internet") }) }
+            openSettings()
+            onNodeWithText("Update to 9.0.0 or newer.", substring = true).assertDoesNotExist()
         }
 
     @Test

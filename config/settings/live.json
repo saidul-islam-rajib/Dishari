@@ -528,5 +528,61 @@
         "help": "A rider who turns round and comes back is warned again. A rider who waits in a traffic jam is not."
       }
     }
+  },
+  {
+    "key": "ride.start_kmh",
+    "kind": "Number",
+    "default": "10",
+    "minimum": 6,
+    "maximum": 25,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed at which a ride starts by itself, in km/h",
+        "help": "It must be faster than walking."
+      }
+    }
+  },
+  {
+    "key": "ride.start_seconds",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds at that speed before a ride starts by itself",
+        "help": "A longer time avoids false starts and delays the first warnings."
+      }
+    }
+  },
+  {
+    "key": "ride.stop_minutes",
+    "kind": "Number",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes standing still before a ride ends by itself",
+        "help": "Long red lights and traffic jams should not end a ride. New settings are used after the ride ends."
+      }
+    }
+  },
+  {
+    "key": "ride.note_seconds",
+    "kind": "Number",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two notes about a running ride",
+        "help": "If the phone closes the app during a ride, the app uses the last note to carry on."
+      }
+    }
   }
 ]
