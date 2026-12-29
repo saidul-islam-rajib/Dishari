@@ -17,7 +17,7 @@ This page describes the whole system. The tools are in [Technology](technology.m
 
 ## Services
 
-Start with four services. Split them further only when there is a clear need. The first split is Reports, which holds uploads and reviews from [step 3](collecting-and-review.md), so that many videos never slow the hole map. The Python part is called Vision in the code.
+Start with four services. Split them further only when there is a clear need. The first split is Evidence, which holds uploads and reviews from [step 3](collecting-and-review.md), so that many videos never slow the hole map. The Python part is called Vision in the code.
 
 ```mermaid
 flowchart TB
@@ -43,7 +43,7 @@ flowchart TB
 | Service | Main job |
 | --- | --- |
 | Accounts and admin | Sign up, roles, settings, support, blocks and records |
-| Reports | Uploads, rider reports, staff rides and the review queue |
+| Evidence | Uploads, rider reports, staff rides and the review queue |
 | Rides, fares and payments | Booking, matching, prices, rider fees, receipts, refunds and payouts |
 | Live location, chat and warnings | Trip tracking, chat and calls, hole map updates, road blocks and nearby vehicles |
 | Pothole detection | Finds holes in pictures and video, and sends results for review |

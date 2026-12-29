@@ -1,0 +1,14 @@
+[
+  {
+    "key": "review.on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Check every hole by hand",
+        "help": "While this is on, every hole that the team did not add itself waits for a reviewer. When it is off, sure holes go live by themselves and unsure ones still wait."
+      }
+    }
+  }
+]

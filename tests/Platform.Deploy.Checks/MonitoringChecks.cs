@@ -4,7 +4,7 @@ namespace Platform.Deploy.Checks;
 
 public sealed class MonitoringChecks(DeployedPlatform platform)
 {
-    private static readonly string[] _parts = ["accounts", "database", "kafka", "live", "redis"];
+    private static readonly string[] _parts = ["accounts", "database", "evidence", "kafka", "live", "redis"];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(5);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

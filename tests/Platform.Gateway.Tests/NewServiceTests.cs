@@ -14,7 +14,7 @@ public sealed class NewServiceTests(RedisFixture redis)
         var parcels = await NewService.StartAsync(token);
         using var gateway = new GatewayApp(accounts, redis.Connection, new()
         {
-            ["Gateway:Services:2"] = NewService.Name,
+            ["Gateway:Services:3"] = NewService.Name,
             [$"services:{NewService.Name}:http:0"] = parcels.Address,
         });
         using var client = gateway.CreateFrom();

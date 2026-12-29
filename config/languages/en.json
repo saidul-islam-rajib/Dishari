@@ -257,6 +257,7 @@
   "audit.memberships.refuse": "Refused a user type",
   "audit.recoveries.approve": "Moved an account to a new number",
   "audit.recoveries.decline": "Refused to move an account",
+  "permission.reports.review": "Check reports and their pictures",
   "permission.dangers.view": "See holes and other dangers",
   "permission.dangers.change": "Add and change holes and other dangers",
   "permission.conditions.change": "Switch rain, fog, dust and power cuts on and off",

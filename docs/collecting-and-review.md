@@ -6,7 +6,7 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 
 | Topic | Default |
 | --- | --- |
-| Services | One new service, Reports, holds uploads, rider reports and the review queue. It is apart from Live, so a flood of videos can never slow the hole map (REQ-174). |
+| Services | One new service, Evidence, holds uploads, rider reports and the review queue. It is apart from Live, so a flood of videos can never slow the hole map (REQ-174). |
 | Python | One new service, Vision, checks, blurs and cuts pictures and videos. The pothole model joins it in step 4. It meets the others only through Kafka and the file storage. |
 | File storage | Any storage that speaks S3, behind our own interface. [SeaweedFS](https://github.com/seaweedfs/seaweedfs) runs it ourselves, because it has the Apache 2.0 licence and the open version of MinIO is [no longer maintained](https://github.com/minio/minio). |
 | Where files wait | Three separate places: new files that no person can open, checked and blurred files, and locked files. A file moves only after a check. |
@@ -30,12 +30,12 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 4. Only the blurred copy reaches the review queue. The first copy is deleted after a set time.
 5. A reviewer approves, rejects or can't tell. An approved hole goes to Live through Kafka, and then to every phone.
 
-## Tasks 1 to 10: Reports service and safe files
+## Tasks 1 to 10: Evidence service and safe files
 
 | No. | Task | Requirements | Tests, including corner cases | Done when |
 | --- | --- | --- | --- | --- |
 | 1 | This plan | REQ-118, 175 | Links and requirement numbers are valid | Every open choice has a default |
-| 2 | Reports service with its own database, settings, health, image, backup and monitoring | REQ-146, 424 | Database missing, Kafka off, stopped while others run | It starts everywhere with no change to Live |
+| 2 | Evidence service with its own database, settings, health, image, backup and monitoring | REQ-146, 424 | Database missing, Kafka off, stopped while others run | It starts everywhere with no change to Live |
 | 3 | File storage behind our own interface, with three separate places | REQ-128, 144, 180 | Storage off, wrong key, same file twice, file missing | No address opens a file without a right that ends |
 | 4 | Uploads in parts that go on after a lost connection | REQ-048, 096 | Part missing, part twice, wrong fingerprint, larger than announced | A cut upload ends with the right file |
 | 5 | Limits on number, size, length and repeated files | REQ-173, 181 | Exactly the limit, next day, same file from two people, many at once | A script sending one file many times is refused |
