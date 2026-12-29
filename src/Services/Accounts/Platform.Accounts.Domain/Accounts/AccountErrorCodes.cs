@@ -9,5 +9,7 @@ public static class AccountErrorCodes
     public const string NameNeeded = "accounts.name_needed";
     public const string WrongName = "accounts.wrong_name";
     public const string NumberInUse = "accounts.number_in_use";
+    public const string NumberOnly = "accounts.number_only";
+    public const string EmailOnly = "accounts.email_only";
     public const string ConfirmOwner = "accounts.confirm_owner";
 }

@@ -17,6 +17,8 @@ public interface IAccountStore
 
     Task<Account?> FindByNumberAsync(byte[] index, CancellationToken cancellationToken);
 
+    Task<Account?> FindByContactAsync(ContactKind kind, byte[] index, CancellationToken cancellationToken);
+
     Task<IReadOnlyDictionary<AccountId, string>> ReadNamesAsync(
         IReadOnlyList<AccountId> ids,
         CancellationToken cancellationToken);

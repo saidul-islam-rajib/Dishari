@@ -82,6 +82,12 @@ public sealed class Guest(AccountsApp app, HttpClient client, PhoneProof phone)
         return services.GetRequiredService<IPersonalData>().Reveal(content);
     });
 
+    public async Task<HttpResponseMessage> SignUpByEmailAsync(string email, string? name = "Salma", bool notMine = false)
+    {
+        var request = (await (await AskByEmailAsync(email)).ReadAsync<CodeRequestView>()).RequestId;
+        return await ConfirmAsync(request, await ReadCodeAsync(request), name, notMine);
+    }
+
     public async Task<HttpResponseMessage> SignUpAsync(string number, string? name = "Salma", bool notMine = false)
     {
         var request = await RequestAsync(number);

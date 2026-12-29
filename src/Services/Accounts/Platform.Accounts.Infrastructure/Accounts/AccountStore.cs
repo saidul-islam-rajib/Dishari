@@ -19,6 +19,11 @@ internal sealed class AccountStore(AccountsContext context) : IAccountStore
     public Task<Account?> FindByNumberAsync(byte[] index, CancellationToken cancellationToken) =>
         context.Accounts.SingleOrDefaultAsync(account => account.NumberIndex == index, cancellationToken);
 
+    public Task<Account?> FindByContactAsync(ContactKind kind, byte[] index, CancellationToken cancellationToken) =>
+        kind == ContactKind.Email
+            ? context.Accounts.SingleOrDefaultAsync(account => account.EmailIndex == index, cancellationToken)
+            : FindByNumberAsync(index, cancellationToken);
+
     public async Task<IReadOnlyDictionary<AccountId, string>> ReadNamesAsync(
         IReadOnlyList<AccountId> ids,
         CancellationToken cancellationToken) =>
@@ -36,6 +41,7 @@ internal sealed class AccountMapping : IEntityTypeConfiguration<Account>
     public void Configure(EntityTypeBuilder<Account> builder)
     {
         builder.HasIndex(account => account.NumberIndex).IsUnique();
+        builder.HasIndex(account => account.EmailIndex).IsUnique();
         builder.Property(account => account.Name).HasMaxLength(PersonName.MaximumLength);
     }
 }

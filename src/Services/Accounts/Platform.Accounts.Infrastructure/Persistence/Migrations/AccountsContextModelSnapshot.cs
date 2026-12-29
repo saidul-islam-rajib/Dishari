@@ -294,6 +294,14 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<byte[]>("EmailContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("email_content");
+
+                    b.Property<byte[]>("EmailIndex")
+                        .HasColumnType("bytea")
+                        .HasColumnName("email_index");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -316,6 +324,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_accounts");
+
+                    b.HasIndex("EmailIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_accounts_email_index");
 
                     b.HasIndex("NumberIndex")
                         .IsUnique()

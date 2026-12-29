@@ -15,6 +15,13 @@ public sealed class CodeCheck(CodeRequestFinder requests, IPersonalData personal
         CancellationToken cancellationToken) =>
         CheckAsync(phone, requestId, entered, CodePurpose.OwnNumber, ContactKind.Number, cancellationToken);
 
+    public Task<Result<CodeRequest>> CheckAnyContactAsync(
+        PhoneProof? phone,
+        Guid requestId,
+        string? entered,
+        CancellationToken cancellationToken) =>
+        CheckAsync(phone, requestId, entered, CodePurpose.OwnNumber, kind: null, cancellationToken);
+
     public async Task<Result<CodeRequest>> CheckAsync(
         PhoneProof? phone,
         Guid requestId,
