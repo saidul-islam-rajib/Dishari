@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="AWSSDK.S3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Evidence.Application/Platform.Evidence.Application.csproj" />
+    <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
+    <ProjectReference Include="../../Vision/Platform.Vision.Contracts/Platform.Vision.Contracts.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Access/Platform.Access.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/settings/evidence.json" LogicalName="settings.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/upload-kinds.json" LogicalName="upload-kinds.json" />
+  </ItemGroup>
+</Project>

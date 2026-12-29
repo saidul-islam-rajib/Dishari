@@ -1,0 +1,48 @@
+[health]
+port = 8080
+beat_seconds = 90
+
+[storage]
+region = "local"
+name = "vision"
+answer_seconds = 60
+retries = 2
+incoming = "incoming"
+checked = "checked"
+
+[messages]
+service = "vision"
+listen_to = "evidence.events"
+send_to = "vision.events"
+partitions = 6
+copies = 1
+poll_seconds = 0.2
+send_seconds = 30
+reconnect_ms = 1000
+retry_seconds = [1, 5, 15, 60]
+
+[sandbox]
+seconds = 300
+seconds_per_mb = 3
+memory_mb = 4096
+file_mb = 20000
+tries = 2
+
+[imaging.picture]
+shortest_side = 64
+most_pixels = 120000000
+longest_side = 4096
+quality = 90
+
+[imaging.video]
+shortest_side = 64
+most_pixels = 34000000
+longest_side = 1920
+codec = "libx264"
+preset = "veryfast"
+quality = 21
+key_frame_every = 30
+threads = 4
+
+[telemetry]
+every_seconds = 10

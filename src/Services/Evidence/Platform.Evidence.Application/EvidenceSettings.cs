@@ -1,0 +1,19 @@
+namespace Platform.Evidence.Application;
+
+public static class EvidenceSettings
+{
+    public const string ReviewOn = "review.on";
+    public const string PictureMegabytes = "uploads.picture_mb";
+    public const string VideoMegabytes = "uploads.video_mb";
+    public const string PicturesADay = "uploads.pictures_a_day";
+    public const string VideosADay = "uploads.videos_a_day";
+    public const string StaffMegabytes = "uploads.staff_mb";
+    public const string StaffADay = "uploads.staff_a_day";
+    public const string OpenHours = "files.open_hours";
+    public const string FirstCopyDays = "files.first_copy_days";
+    public const string PictureDays = "files.picture_days";
+    public const string VideoDays = "files.video_days";
+    public const string CapacityGigabytes = "storage.capacity_gb";
+    public const string WarnPercent = "storage.warn_percent";
+    public const string PausePercent = "storage.pause_percent";
+}

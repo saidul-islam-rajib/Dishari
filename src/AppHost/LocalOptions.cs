@@ -11,6 +11,8 @@ public sealed class LocalOptions
 
     public string GatewayAddress => new UriBuilder(Uri.UriSchemeHttp, "localhost", GatewayPort).Uri.ToString();
 
+    public string ExtraCertificates { get; set; } = string.Empty;
+
     public string OwnerSetupCode { get; set; } = string.Empty;
 
     [Required]
@@ -18,4 +20,10 @@ public sealed class LocalOptions
 
     [Required]
     public string DatabaseTag { get; set; } = string.Empty;
+
+    [Required]
+    public string StorageImage { get; set; } = string.Empty;
+
+    [Required]
+    public string StorageTag { get; set; } = string.Empty;
 }

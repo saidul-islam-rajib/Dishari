@@ -17,6 +17,8 @@ internal static class LocalSecrets
             .WithEnvironment("Staff__OwnerSetupCode", ownerSetupCode.Length > 0 ? ownerSetupCode : CreateKey())
             .WithEnvironment("Tokens__EncryptionKeys__0", CreateKey());
 
+    public static string CreatePassword() => RandomNumberGenerator.GetHexString(KeyBytes);
+
     private static string CreateKey() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(KeyBytes));
 
     private static string CreateSigningKey()

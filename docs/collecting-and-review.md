@@ -1,0 +1,105 @@
+# Step 3: collecting and review
+
+Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with a hole that is filmed on a ride, checked by the team and then warns riders, and with no unchecked picture visible to anyone.
+
+## Defaults
+
+| Topic | Default |
+| --- | --- |
+| Services | One new service, Evidence, holds uploads, rider reports and the review queue. It is apart from Live, so a flood of videos can never slow the hole map (REQ-174). |
+| Python | One new service, Vision, checks, blurs and cuts pictures and videos. The pothole model joins it in step 4. It meets the others only through Kafka and the file storage. |
+| File storage | Any storage that speaks S3, behind our own interface. [SeaweedFS](https://github.com/seaweedfs/seaweedfs) runs it ourselves, because it has the Apache 2.0 licence and the open version of MinIO is [no longer maintained](https://github.com/minio/minio). |
+| Where files wait | Three separate places: new files that no person can open, checked and blurred files, and locked files. A file moves only after a check. |
+| Finding holes in video | The model comes in step 4. Until then, bumps and a tap by the reviewer mark the place in a staff video, so the whole path already works. |
+| Faces | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), MIT licence. |
+| Number plates | A ready plate model is compared on our own pictures before launch, because Bangla plates differ from the ones it learned from. The licence of its weights is checked first. If the check of a picture is unsure, the picture waits for a person with the right to open unblurred files. |
+| Indecent pictures | A ready model with an open licence gives a score. Over the limit, the file is locked and the account is flagged. |
+| Checked copies | Every picture becomes a new JPEG and every video a new MP4. Only the pixels and the moment of each frame are kept. Sound is left out, because it can hold private talk. |
+| Rider clips | 10 seconds or a few pictures, sent on Wi-Fi unless the rider chooses otherwise (REQ-129). |
+| Rider reports | They join within 10 m on the same road and direction, until the owner answers [open decision 2](planning.md#open-decisions). |
+| Manual review | On from the start (REQ-428). |
+| Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
+| Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
+| Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |
+| Real places and pictures | None are kept in the repository. Tests use drawn pictures and invented places. |
+
+## The path of a file
+
+1. The phone asks for a place to send a file, and gives its size, kind and fingerprint. Limits and blocks are checked here, before a byte is sent.
+2. The phone sends the file in parts through the gateway, and goes on after a lost connection. The storage itself can't be reached from outside.
+3. Vision removes hidden data such as the place inside the file, checks the content, and blurs faces and plates.
+4. Only the blurred copy reaches the review queue. The first copy is deleted after a set time.
+5. A reviewer approves, rejects or can't tell. An approved hole goes to Live through Kafka, and then to every phone.
+
+## Tasks 1 to 10: Evidence service and safe files
+
+| No. | Task | Requirements | Tests, including corner cases | Done when |
+| --- | --- | --- | --- | --- |
+| 1 | This plan | REQ-118, 175 | Links and requirement numbers are valid | Every open choice has a default |
+| 2 | Evidence service with its own database, settings, health, image, backup and monitoring | REQ-146, 424 | Database missing, Kafka off, stopped while others run | It starts everywhere with no change to Live |
+| 3 | File storage behind our own interface, with three separate places | REQ-128, 144, 180 | Storage off, wrong key, same file twice, file missing | No address opens a file without a right that ends |
+| 4 | Uploads in parts that go on after a lost connection | REQ-048, 096 | Part missing, part twice, wrong fingerprint, larger than announced | A cut upload ends with the right file |
+| 5 | Limits on number, size, length and repeated files | REQ-173, 181 | Exactly the limit, next day, same file from two people, many at once | A script sending one file many times is refused |
+| 6 | Uploads pause before the storage is full | REQ-128, 182 | Just under and over each level, space freed again | Uploads pause while reports without a picture still work |
+| 7 | Uploads need a confirmed number, and a guardian under 18 | REQ-185, 187 | No number, number changed, birthday today, guardian takes it back | Warnings work without a number and uploads ask for one |
+| 8 | Deleting files after a set time | REQ-120, 142, 143 | Setting made shorter, hole still live, account deleted, storage off | A file is gone after its time, in every place |
+| 9 | Vision service in Python, with tests, image and monitoring | REQ-133, 426 | Same message twice, broken file, stopped halfway | A file goes in and a checked copy comes out |
+| 10 | Hidden data removed, and pictures and videos made anew | REQ-172, 180 | Place inside the file, wrong file type, tiny and huge picture, broken video | Nothing but the picture is left in the copy |
+
+## Tasks 11 to 20: privacy checks and review
+
+| No. | Task | Requirements | Tests, including corner cases | Done when |
+| --- | --- | --- | --- | --- |
+| 11 | Faces blurred | REQ-119 | No face, many, small, at the edge, sideways, in one video frame only | No readable face in the test set |
+| 12 | Number plates blurred | REQ-119 | Bangla plate, slanted, dirty, plate lost for one frame | No readable plate in the test set |
+| 13 | Indecent pictures locked away | REQ-172, 184 | Score at the limit, one bad frame in a video, model missing | A locked file can't be opened by any role |
+| 14 | Hide one picture or video | REQ-171 | Hidden while open, hidden twice, shown again | It disappears for everyone, and the report stays |
+| 15 | Report of a danger, with or without a file | REQ-048, 049, 050 | Outside Dhaka, sent twice, no file, file that fails the check | A report waits for review and warns nobody |
+| 16 | Shared review queue | REQ-085, 105 | Two reviewers at once, reviewer leaves, connection lost | Two people never get the same report |
+| 17 | Approve, reject or can't tell, with undo | REQ-047, 056, 106, 428 | Undo after a repair, approved twice, Live off meanwhile | An approved hole warns and shows who approved it |
+| 18 | Second look at a small sample | REQ-106 | Same person refused, sample of 0 and 100 percent | A different person checks the sample |
+| 19 | Review page in the dashboard | REQ-100, 105 | Keyboard only, empty queue, item taken away meanwhile | A report is approved in the browser |
+| 20 | Alerts for unusual viewing of pictures | REQ-183, 347 | Normal busy day, many at night, right taken away while open | Unusual viewing stops and sends an alert |
+
+## Tasks 21 to 30: rider reports and misuse
+
+| No. | Task | Requirements | Tests, including corner cases | Done when |
+| --- | --- | --- | --- | --- |
+| 21 | Report button in both apps, only when stopped | REQ-048, 050, 122 | Moving, no GPS, no camera right, offline | A new user reports a hole in under 15 seconds |
+| 22 | Reports and files wait on the phone and go later | REQ-097, 129 | App closed, phone full, mobile data only, sent twice | An offline report arrives once |
+| 23 | Reports of the same hole are joined | REQ-055 | Both sides of the limit, other direction, flyover above, two holes close together | Three reports of one hole become one |
+| 24 | Three different riders, one rider three times, and trusted riders | REQ-039, 040, 041, 053, 428 | Circling, review on and off, number of riders changed | Each rule gives the right result |
+| 25 | Signs of fraud and a hidden trust score | REQ-051, 052, 340 | Fake GPS, impossible speed, phones that travel together, honest rider in a tunnel | Each sign sends the report to review |
+| 26 | Warning, limit, suspension and block | REQ-169, 170, 176, 177, 179 | Ends by itself, very serious misuse, reason missing, blocked while uploading | Each step comes in order, and warnings go on |
+| 27 | Ask for a review of a block | REQ-178, 186 | Same staff member refused, second request, reinstalled app | A different person decides |
+| 28 | Old reports of a blocked person are checked again | REQ-188 | No reports, hole also confirmed by others, block lifted | Every hole that used the reports is listed |
+| 29 | Reports of others and misuse pages in the dashboard | REQ-100, 169, 170, 171 | Two staff at once, no right, long history | Staff do each step in the browser |
+| 30 | Wrong warning button after the ride | REQ-150 | No warning in the ride, hole already repaired, offline | The report reaches the queue with its hole |
+
+## Tasks 31 to 40: staff rides and visits
+
+| No. | Task | Requirements | Tests, including corner cases | Done when |
+| --- | --- | --- | --- | --- |
+| 31 | Rules for filming, shown before the first recording | REQ-124, 429 | Not accepted, rules changed later | No recording starts before a yes |
+| 32 | Recording on Android with video, GPS, time and bumps | REQ-058, 059, 062, 427 | Call comes in, phone hot, phone full, screen locked | One tap before the ride is enough |
+| 33 | Recording on iPhone | REQ-059, 062, 427 | Same cases as Android, app sent to the background | Both apps give the same kind of files |
+| 34 | Low battery stops video and never warnings | REQ-079 | Exactly the level, charging, two phones | Video stops and warnings go on |
+| 35 | Bumps found while riding | REQ-058, 060 | Speed breaker, hard braking, phone falls, standing engine | A drawn bump is found at the right place |
+| 36 | Staff rides sent, cut and matched with GPS by time | REQ-057, 060, 427 | Clock differs, GPS gap, ride cut in two files | Each picture has the right place |
+| 37 | Video from another phone or camera | REQ-063 | No time in the file, wrong time zone, GPS from another ride | Pictures land at the right places |
+| 38 | Proof of a visit with a live photo | REQ-045, 046, 054 | Gallery photo, 100 m away, fake GPS, offline | Only a real visit is marked as visited |
+| 39 | Record road lines, and show them on the dashboard map | REQ-071, 074 | Bad GPS, line removed, flyover above a road | A ride teaches a road line that staff can see |
+| 40 | Finish check | REQ-118, 180, 427, 428 | Whole path from a filmed hole to a warning, flood of uploads | A filmed hole warns after review, and no unchecked picture is visible |
+
+## Exit check
+
+- [ ] A hole in a test video reaches the hole map after review and warns in a replayed ride.
+- [ ] No role and no address opens a file before its check.
+- [ ] No readable face or plate is left in the test set, with real Dhaka pictures from the team.
+- [ ] A flood of uploads doesn't slow the hole map.
+- [ ] Back and front camera are compared on slow, safe rides by day (REQ-064).
+- [ ] The tester checks each requirement and the owner approves it before it is marked Developed.
+
+The comparison of cameras and the test with real pictures need the owner's phone and a safe ride. The legal steps for illegal content need a lawyer.
+
+Each task is done as in [step 1](foundation.md#how-each-task-is-done).

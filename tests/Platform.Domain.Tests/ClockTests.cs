@@ -23,6 +23,15 @@ public sealed class ClockTests
     }
 
     [Fact]
+    public void Every_date_has_a_start_in_its_zone()
+    {
+        var zone = TimeZoneInfo.FindSystemTimeZoneById("Asia/Dhaka");
+
+        new DateOnly(2028, 2, 29).GetStart(zone).ShouldBe(new DateTimeOffset(2028, 2, 29, 0, 0, 0, TimeSpan.FromHours(6)));
+        Should.Throw<ArgumentNullException>(() => new DateOnly(2028, 2, 29).GetStart(null!));
+    }
+
+    [Fact]
     public void Missing_arguments_are_refused()
     {
         Should.Throw<ArgumentNullException>(() => ClockExtensions.GetDate(null!, TimeZoneInfo.Utc));

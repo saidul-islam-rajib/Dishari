@@ -12,12 +12,14 @@ internal static class Services
 {
     public const string Accounts = "accounts";
     public const string Live = "live";
+    public const string Evidence = "evidence";
 }
 
 internal sealed record StaffPerson(Guid Account, string Number, HttpClient Client);
 
 internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 {
+    private const int SmallestPart = 5 * 1024 * 1024;
     private const string Password = "slow rickshaw 47";
     public const string GuestLimit = "gateway.guest_requests";
     private static readonly Dictionary<string, string> _manyRequests = new()
@@ -97,6 +99,36 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         return await JoinAsync(
             await SendAsync(owner.Client, HttpMethod.Post, "admin/staff", new { name, number, reason = "Joins" }), number);
     }
+
+    public static string InEvidence(string path) => $"/api/{Services.Evidence}/{path}";
+
+    public static async Task<Guid> UploadAsync(HttpClient person, byte[] picture)
+    {
+        await SendAsync(person, HttpMethod.Post, "account/age", new { birthDate = "1990-01-01" });
+        var id = Guid.CreateVersion7();
+        var part = Convert.ToHexStringLower(SHA256.HashData(picture));
+        var start = new
+        {
+            id,
+            contentType = "image/jpeg",
+            bytes = picture.Length,
+            partBytes = SmallestPart,
+            fingerprint = Convert.ToHexStringLower(SHA256.HashData(Convert.FromHexString(part))),
+        };
+        (await Eventually.IsTrueAsync(
+            async () => (await person.PostAsJsonAsync(InEvidence("uploads"), start, Token)).IsSuccessStatusCode, Token)).ShouldBeTrue();
+        using var request = new HttpRequestMessage(HttpMethod.Put, InEvidence($"uploads/{id}/parts/1"))
+        {
+            Content = new ByteArrayContent(picture),
+        };
+        request.Headers.Add("Part-Fingerprint", part);
+        (await person.SendAsync(request, Token)).EnsureSuccessStatusCode();
+        await SendAsync(person, HttpMethod.Post, InEvidence("uploads/finish"), new { id });
+        return id;
+    }
+
+    public static async Task<string?> ReadStateAsync(HttpClient person, Guid upload) =>
+        (await SendAsync(person, HttpMethod.Get, InEvidence($"uploads/{upload}"))).GetProperty("state").GetString();
 
     public static string InLive(string path) => $"/api/{Services.Live}/{path}";
 

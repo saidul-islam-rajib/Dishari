@@ -283,6 +283,22 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         response.StatusCode.ShouldBe(HttpStatusCode.RequestEntityTooLarge);
     }
 
+    [Theory]
+    [InlineData("uploads", true, 8388608, HttpStatusCode.OK)]
+    [InlineData("uploads", true, 8388609, HttpStatusCode.RequestEntityTooLarge)]
+    [InlineData("uploads", false, 1048577, HttpStatusCode.RequestEntityTooLarge)]
+    [InlineData("echo", true, 1048577, HttpStatusCode.RequestEntityTooLarge)]
+    public async Task Only_signed_in_people_send_larger_bodies_and_only_as_uploads(
+        string path, bool signedIn, int bytes, HttpStatusCode expected)
+    {
+        using var gateway = Start();
+        using var client = gateway.CreateFrom(token: signedIn ? _service.CreateToken(_session) : null);
+        client.DefaultRequestHeaders.ExpectContinue = true;
+        using var content = new ByteArrayContent(new byte[bytes]);
+
+        (await client.PostAsync($"/api/evidence/{path}", content, Token)).StatusCode.ShouldBe(expected);
+    }
+
     [Fact]
     public async Task The_real_address_is_passed_on_and_cannot_be_invented()
     {

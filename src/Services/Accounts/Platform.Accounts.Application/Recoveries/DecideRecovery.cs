@@ -1,6 +1,7 @@
 using FluentValidation;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Accounts;
+using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Recoveries;
@@ -75,6 +76,7 @@ public sealed record DecideRecovery(Guid RecoveryId, bool Approve, string? Reaso
 public sealed class DecideRecoveryHandler(
     IRecoveryStore recoveries,
     IAccountStore accounts,
+    GuardianNumbers guardians,
     ISessionStore sessions,
     SessionKeeper keeper,
     TimeProvider clock) : IRequestHandler<DecideRecovery, Unit>
@@ -102,6 +104,7 @@ public sealed class DecideRecoveryHandler(
 
         var accountId = recovery.AccountId!.Value;
         var account = await accounts.FindAsync(accountId, cancellationToken);
+        await guardians.MoveAsync(account!, recovery.NewNumber, cancellationToken);
         account!.MoveTo(recovery.NewNumber);
         keeper.End(await sessions.ListOpenAsync(accountId, cancellationToken), SessionEnd.AccountMoved);
         return Unit.Value;

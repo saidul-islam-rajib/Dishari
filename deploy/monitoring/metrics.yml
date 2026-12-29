@@ -30,6 +30,12 @@ scrape_configs:
       - targets: [http://live:8080/health/ready]
         labels:
           part: live
+      - targets: [http://evidence:8080/health/ready]
+        labels:
+          part: evidence
+      - targets: [http://vision:8080/health/ready]
+        labels:
+          part: vision
       - targets: [http://dashboard:8080/]
         labels:
           part: dashboard
@@ -52,4 +58,7 @@ scrape_configs:
       - targets: [redis:6379]
         labels:
           part: redis
+      - targets: [storage:8333]
+        labels:
+          part: storage
     relabel_configs: *probe

@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Domain.Accounts;
+using Platform.Accounts.Domain.Ages;
 using Platform.Accounts.Domain.Agreements;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Memberships;
@@ -41,6 +42,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<AgreementAnswer> AgreementAnswers => Set<AgreementAnswer>();
 
     public DbSet<Membership> Memberships => Set<Membership>();
+
+    public DbSet<AccountAge> AccountAges => Set<AccountAge>();
 
     public DbSet<StaffMember> Staff => Set<StaffMember>();
 

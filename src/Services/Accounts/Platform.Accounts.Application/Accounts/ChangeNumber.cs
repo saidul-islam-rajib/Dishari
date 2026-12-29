@@ -1,3 +1,4 @@
+using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Sessions;
@@ -16,6 +17,7 @@ public sealed record ChangeNumber(PhoneProof? Phone, Guid RequestId, string? Cod
 public sealed class ChangeNumberHandler(
     CodeCheck codes,
     IAccountStore accounts,
+    GuardianNumbers guardians,
     ISessionStore sessions,
     SessionKeeper keeper,
     ICurrentUser user,
@@ -38,6 +40,7 @@ public sealed class ChangeNumberHandler(
 
         var accountId = new AccountId(user.AccountId!.Value);
         var account = await accounts.FindAsync(accountId, cancellationToken);
+        await guardians.MoveAsync(account!, code.Value.Number, cancellationToken);
         account!.MoveTo(code.Value.Number);
         code.Value.Use(clock.GetUtcNow());
         var open = await sessions.ListOpenAsync(accountId, cancellationToken);

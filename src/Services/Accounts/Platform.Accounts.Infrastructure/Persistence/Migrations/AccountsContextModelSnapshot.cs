@@ -324,6 +324,54 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("accounts");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.Ages.AccountAge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AdultAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("adult_at");
+
+                    b.Property<DateTimeOffset?>("GuardianAgreedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("guardian_agreed_at");
+
+                    b.Property<byte[]>("GuardianContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("guardian_content");
+
+                    b.Property<byte[]>("GuardianIndex")
+                        .HasColumnType("bytea")
+                        .HasColumnName("guardian_index");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("StatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stated_at");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_account_ages");
+
+                    b.HasIndex("AdultAt")
+                        .HasDatabaseName("ix_account_ages_adult_at");
+
+                    b.HasIndex("GuardianIndex")
+                        .HasDatabaseName("ix_account_ages_guardian_index");
+
+                    b.ToTable("account_ages");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Agreements.AgreementAnswer", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -404,6 +452,11 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("PhoneId")
                         .HasColumnType("uuid")
                         .HasColumnName("phone_id");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
 
                     b.Property<DateTimeOffset>("RequestedAt")
                         .HasColumnType("timestamp with time zone")
@@ -1064,6 +1117,16 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.Navigation("Application");
 
                     b.Navigation("Authorization");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.Ages.AccountAge", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithOne()
+                        .HasForeignKey("Platform.Accounts.Domain.Ages.AccountAge", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_account_ages_accounts_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Agreements.AgreementAnswer", b =>

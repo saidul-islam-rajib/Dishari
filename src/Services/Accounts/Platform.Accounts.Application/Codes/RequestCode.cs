@@ -25,7 +25,8 @@ public sealed record CodeRequestView(
         request.SentAt + values.Seconds(AccountSettings.CodeResendSeconds));
 }
 
-public sealed record RequestCode(PhoneProof? Phone, string? Number, CodeChannel? Channel, string? Language) : ICommand<CodeRequestView>
+public sealed record RequestCode(PhoneProof? Phone, string? Number, CodeChannel? Channel, string? Language, CodePurpose Purpose = CodePurpose.OwnNumber)
+    : ICommand<CodeRequestView>
 {
     public static AccessRule Access => AccessRule.Anyone;
 }
@@ -34,9 +35,13 @@ public sealed class RequestCodeValidator : AbstractValidator<RequestCode>
 {
     private const string LanguagePattern = @"\A[a-z]{2,3}\z";
 
-    public RequestCodeValidator() => RuleFor(request => request.Language)
-        .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
-        .Matches(LanguagePattern).WithErrorCode(RequestErrorCodes.WrongFormat);
+    public RequestCodeValidator()
+    {
+        RuleFor(request => request.Language)
+            .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
+            .Matches(LanguagePattern).WithErrorCode(RequestErrorCodes.WrongFormat);
+        RuleFor(request => request.Purpose).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
+    }
 }
 
 public interface ICodeStore
@@ -99,6 +104,7 @@ public sealed class RequestCodeHandler(
             protectedNumber,
             personalData.Protect(CodeNumbers.Create(values.WholeNumber(AccountSettings.CodeDigits))),
             new CodeLimits(values.Seconds(AccountSettings.CodeSeconds), values.WholeNumber(AccountSettings.CodeTries)),
+            request.Purpose,
             channel.Value,
             request.Language!,
             now);

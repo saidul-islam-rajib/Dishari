@@ -17,11 +17,15 @@ The gateway and the charts answer only on this computer. Put a web server with h
 
 | What | Alert |
 | --- | --- |
-| A service, the database, Kafka or Redis stops for a minute | Urgent |
+| A service, the database, Kafka, Redis or the file storage stops for a minute | Urgent |
 | A check gives no answer for three minutes | Urgent |
 | A backup fails, or the last one is over a day old | Urgent |
 | Someone reads too many records of people and is stopped | Urgent, within a minute |
 | More than 5 of 100 requests fail for two minutes | Urgent |
+| The room for pictures and videos is used up, so uploads are paused | Urgent |
+| The room for pictures and videos is over 80 percent full | Soon |
+| Pictures or videos are still there an hour after they should be deleted | Urgent |
+| Pictures or videos wait over half an hour for their check | Soon |
 | One in twenty answers takes over two seconds for ten minutes | Soon |
 
 Alerts go to `ALERT_ADDRESS` as a web request, once when they start and once when they end. A blip under a minute sends nothing. The rules are in [alerts.yml](../deploy/monitoring/alerts.yml), and the receivers in [alerting.yml](../deploy/monitoring/alerting.yml). The charts are at `127.0.0.1:3000`, with the user `admin` and `CHARTS_PASSWORD` from the secrets file.
@@ -31,6 +35,16 @@ These alerts run beside the server. If the whole computer stops, they stop too, 
 ## Database connections
 
 The database accepts 200 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
+
+## Files
+
+Pictures and videos are in the file storage, which no address outside the server can reach. It has three places: new files, checked files and locked files. The contents are encrypted, but the keys are in the list of files on the same disk, so encrypt the whole disk as well. The service may put a file into the locked place, but no part of the system can open it there.
+
+The vision service checks each new file and writes the checked copy. It opens files in a separate process without any key, with limits on time and memory, so a harmful file can't reach more. When it is off, new files wait and nothing is lost.
+
+Files leave by themselves. The settings under `files.` say how long an unfinished upload, a first copy, a picture and a video stay. A picture that proves a hole on the map stays as long as the hole. If files stay after their time, an urgent alert comes after an hour.
+
+Set `STORAGE_FOLDER` in the secrets file to a folder on the large disk. The daily backup covers the databases, not the files, so copy that folder to another place too.
 
 ## Backup
 

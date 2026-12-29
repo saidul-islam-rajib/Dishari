@@ -7,10 +7,18 @@ namespace Platform.Accounts.Application.Codes;
 
 public sealed class CodeCheck(CodeRequestFinder requests, IPersonalData personalData, TimeProvider clock)
 {
+    public Task<Result<CodeRequest>> CheckAsync(
+        PhoneProof? phone,
+        Guid requestId,
+        string? entered,
+        CancellationToken cancellationToken) =>
+        CheckAsync(phone, requestId, entered, CodePurpose.OwnNumber, cancellationToken);
+
     public async Task<Result<CodeRequest>> CheckAsync(
         PhoneProof? phone,
         Guid requestId,
         string? entered,
+        CodePurpose purpose,
         CancellationToken cancellationToken)
     {
         var found = await requests.FindAsync(phone, requestId, cancellationToken);
@@ -18,6 +26,11 @@ public sealed class CodeCheck(CodeRequestFinder requests, IPersonalData personal
         if (!found.Succeeded)
         {
             return found;
+        }
+
+        if (found.Value.Purpose != purpose)
+        {
+            return new Error(CodeErrorCodes.UnknownRequest, ErrorKind.NotFound, "requestId");
         }
 
         var now = clock.GetUtcNow();

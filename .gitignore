@@ -248,3 +248,9 @@ playwright-report/
 .DS_Store
 xcuserdata/
 *.xcodeproj/
+*.whl
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.coverage

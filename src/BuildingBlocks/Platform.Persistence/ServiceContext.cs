@@ -45,7 +45,7 @@ public abstract class ServiceContext(DbContextOptions options, Assembly domain, 
             entity.SetTableName(ToSnakeCase(table));
         }
 
-        foreach (var property in entity.GetProperties())
+        foreach (var property in ListProperties(entity))
         {
             property.SetColumnName(ToSnakeCase(property.GetColumnName()));
         }
@@ -65,6 +65,9 @@ public abstract class ServiceContext(DbContextOptions options, Assembly domain, 
             index.SetDatabaseName(ToSnakeCase(index.GetDatabaseName()!));
         }
     }
+
+    private static IEnumerable<IMutableProperty> ListProperties(IMutableTypeBase type) =>
+        type.GetProperties().Concat(type.GetComplexProperties().SelectMany(part => ListProperties(part.ComplexType)));
 
     private static string ToSnakeCase(string name) => string.Join(
         '_',

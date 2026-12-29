@@ -9,6 +9,12 @@ public readonly record struct CodeRequestId(Guid Value) : IEntityId<CodeRequestI
     public static CodeRequestId From(Guid value) => new(value);
 }
 
+public enum CodePurpose
+{
+    OwnNumber,
+    Guardian,
+}
+
 public sealed record CodeLimits(TimeSpan Lifetime, int Tries);
 
 public sealed class CodeRequest : AggregateRoot<CodeRequestId>
@@ -19,6 +25,7 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         ProtectedNumber number,
         byte[] code,
         CodeLimits limits,
+        CodePurpose purpose,
         string language,
         DateTimeOffset now)
         : base(id)
@@ -28,6 +35,7 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         NumberIndex = number.Index;
         CodeContent = code;
         TriesLeft = limits.Tries;
+        Purpose = purpose;
         Language = language;
         RequestedAt = now;
         ExpiresAt = now + limits.Lifetime;
@@ -46,6 +54,8 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
     public byte[] CodeContent { get; private set; } = [];
 
     public int TriesLeft { get; private set; }
+
+    public CodePurpose Purpose { get; private set; }
 
     public string Language { get; private set; } = string.Empty;
 
@@ -69,13 +79,14 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         ProtectedNumber number,
         byte[] code,
         CodeLimits limits,
+        CodePurpose purpose,
         CodeChannel channel,
         string language,
         DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(number);
         ArgumentNullException.ThrowIfNull(limits);
-        var request = new CodeRequest(id, phoneId, number, code, limits, language, now);
+        var request = new CodeRequest(id, phoneId, number, code, limits, purpose, language, now);
         request.Send(channel, id.Value, now);
         return request;
     }

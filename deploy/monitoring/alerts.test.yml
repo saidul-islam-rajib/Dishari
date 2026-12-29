@@ -167,3 +167,59 @@ tests:
               severity: urgent
             exp_annotations:
               summary: Warnings failed on 50% of the rides of the last hour.
+  - name: Storage that fills is reported once for each step
+    interval: 1m
+    input_series:
+      - series: platform_storage_level{job="evidence"}
+        values: 0x9 1x19 2x30
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: StorageFilling
+      - eval_time: 20m
+        alertname: StorageFilling
+        exp_alerts:
+          - exp_labels:
+              severity: soon
+            exp_annotations:
+              summary: The room for pictures and videos is filling up. Add a disk or keep videos for a shorter time.
+      - eval_time: 20m
+        alertname: StorageFull
+      - eval_time: 40m
+        alertname: StorageFilling
+      - eval_time: 40m
+        alertname: StorageFull
+        exp_alerts:
+          - exp_labels:
+              severity: urgent
+            exp_annotations:
+              summary: The room for pictures and videos is used up. New uploads are paused.
+  - name: Files that stay after their time are reported and a short delay is not
+    interval: 1m
+    input_series:
+      - series: platform_files_late{job="evidence"}
+        values: 0x59 4x9 0x10 4x120
+    alert_rule_test:
+      - eval_time: 69m
+        alertname: FilesStay
+      - eval_time: 170m
+        alertname: FilesStay
+        exp_alerts:
+          - exp_labels:
+              severity: urgent
+            exp_annotations:
+              summary: 4 pictures or videos should be deleted by now and are still there. Check the file storage.
+  - name: Files that nobody checks are reported and a short wait is not
+    interval: 1m
+    input_series:
+      - series: platform_files_unchecked{job="evidence"}
+        values: 0x19 2x5 0x20 2x40
+    alert_rule_test:
+      - eval_time: 30m
+        alertname: FilesUnchecked
+      - eval_time: 80m
+        alertname: FilesUnchecked
+        exp_alerts:
+          - exp_labels:
+              severity: soon
+            exp_annotations:
+              summary: 2 pictures or videos have waited too long for their check. Look at the vision service.

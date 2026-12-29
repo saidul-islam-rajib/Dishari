@@ -27,6 +27,20 @@
     }
   },
   {
+    "key": "accounts.adult_years",
+    "kind": "WholeNumber",
+    "default": "18",
+    "minimum": 16,
+    "maximum": 21,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Age of an adult",
+        "help": "Younger people can send pictures and videos only after a guardian agreed. A change counts for people who enter their birth date later."
+      }
+    }
+  },
+  {
     "key": "codes.digits",
     "kind": "WholeNumber",
     "default": "6",

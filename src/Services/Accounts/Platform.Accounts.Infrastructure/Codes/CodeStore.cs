@@ -37,6 +37,7 @@ internal sealed class CodeRequestMapping : IEntityTypeConfiguration<CodeRequest>
     public void Configure(EntityTypeBuilder<CodeRequest> builder)
     {
         builder.Property(request => request.Channel).HasConversion<string>();
+        builder.Property(request => request.Purpose).HasConversion<string>();
         builder.Ignore(request => request.Number);
         builder.HasIndex(request => new { request.NumberIndex, request.RequestedAt });
         builder.HasIndex(request => new { request.PhoneId, request.RequestedAt });

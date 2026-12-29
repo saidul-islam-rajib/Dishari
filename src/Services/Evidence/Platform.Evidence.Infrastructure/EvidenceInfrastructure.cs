@@ -1,0 +1,58 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Platform.Access;
+using Platform.Access.Contracts.Events;
+using Platform.Accounts.Contracts;
+using Platform.Application;
+using Platform.Evidence.Application;
+using Platform.Evidence.Application.Access;
+using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Contracts;
+using Platform.Evidence.Infrastructure.Checks;
+using Platform.Evidence.Infrastructure.Files;
+using Platform.Evidence.Infrastructure.Persistence;
+using Platform.Evidence.Infrastructure.Senders;
+using Platform.Evidence.Infrastructure.Uploads;
+using Platform.Messaging;
+using Platform.Persistence;
+using Platform.ServiceDefaults.Configuration;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
+using Platform.Vision.Contracts;
+using Wolverine.EntityFrameworkCore;
+
+namespace Platform.Evidence.Infrastructure;
+
+public static class EvidenceInfrastructure
+{
+    public static IHostApplicationBuilder AddEvidence(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var database = builder.Configuration.ReadConnection(MessagingRegistration.DatabaseConnection);
+
+        builder.Services.AddEvidenceApplication();
+        builder.Services.AddDbContextWithWolverineIntegration<EvidenceContext>(options => options.UseServiceDatabase(database));
+        builder.Services.AddDatabaseUpkeep<EvidenceContext>();
+        builder.AddMessaging<EvidenceContext>(
+            [
+                typeof(EvidenceContracts).Assembly,
+                typeof(AccountsContracts).Assembly,
+                typeof(VisionContracts).Assembly,
+                typeof(SettingsDeclared).Assembly,
+                typeof(RightsDeclared).Assembly,
+            ],
+            [typeof(EvidenceInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.AddFileStorage();
+        builder.Services.AddSingleton<IUploadKinds>(new UploadKindFile());
+        builder.Services.AddScoped<IUploadStore, UploadStore>();
+        builder.Services.AddScoped<ICheckResults, CheckResults>();
+        builder.Services.AddScoped<IRemovalList, RemovalList>();
+        builder.Services.AddScoped<ISenderStore, SenderStore>();
+        builder.Services.AddScoped<IStorageLedger, StorageLedger>();
+        builder.AddSettings<EvidenceContext>(typeof(EvidenceInfrastructure).Assembly);
+        builder.AddAccess<EvidenceContext>(PermissionNames.ReadFrom(typeof(Permissions)));
+        return builder;
+    }
+}

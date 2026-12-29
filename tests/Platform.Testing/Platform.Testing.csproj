@@ -3,6 +3,7 @@
     <PackageReference Include="Testcontainers.Kafka" />
     <PackageReference Include="Testcontainers.PostgreSql" />
     <PackageReference Include="Testcontainers.Redis" />
+    <PackageReference Include="xunit.v3.extensibility.core" />
   </ItemGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
@@ -10,5 +11,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(RepositoryRoot)config/images.json" LogicalName="images.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)deploy/storage/start.sh" LogicalName="storage.sh" />
   </ItemGroup>
 </Project>

@@ -12,6 +12,7 @@ One written choice for every tool (REQ-133). Each tool sits behind a boundary, s
 | Data | PostgreSQL with PostGIS, one database for each service | Reliable records and fast search by location. | Repositories are interfaces in the Application layer. |
 | Data access | EF Core | Migrations, optimistic locking and good PostgreSQL support. | Only Infrastructure projects refer to it. |
 | Shared fast data | Redis | Request limits and short-lived state across several copies of a service. | Used behind our own interfaces. |
+| Pictures and videos | SeaweedFS through the S3 protocol | Runs on our own computers. Apache 2.0 licence. | Behind our own file interface. Any S3 storage works with other settings. |
 | Sign in and tokens | ASP.NET Core Identity and OpenIddict | Proven tools for login and encryption. Apache 2.0 and MIT licences. | Other services only check standard OpenID Connect tokens. |
 | Checks on input | FluentValidation | Clear rules that are tested alone. Apache 2.0 licence. | The command pipeline calls our own validation step. |
 | Gateway | YARP | Runs inside ASP.NET Core and reads its routes from configuration. MIT licence. | Clients know only the gateway address. |
@@ -46,12 +47,21 @@ The map is chosen by the `maps.provider` setting. Google is first and gets its k
 | Language | Python | Decided in REQ-426. | It meets the other services only through Kafka. |
 | Model | Chosen by score on our hidden roads (REQ-445) | No model is chosen before it is measured. | A model file with a version, and one tap to return to the old one (REQ-090). |
 
+## Vision service
+
+| Need | Choice | Why | How it is replaced |
+| --- | --- | --- | --- |
+| Language and packages | Python 3.13 with uv | Every picture tool and model has a Python version, and uv locks all of them. | It meets the other services only through Kafka and the file storage. |
+| Opening and writing files | [Pillow](https://python-pillow.github.io) with pillow-heif for pictures and [PyAV](https://pyav.basswood-io.com) for videos | They read every form a phone makes. Permissive licences; the PyAV package brings FFmpeg with x264, which is under the GPL. That is fine on our own server, and needs a look before the image is given to others. | Two files in `vision/imaging`. The video encoder is a setting. |
+| Rules, format and types | Ruff and mypy | Fast, strict and open. MIT licences. | They only read the code. |
+
 ## Tests
 
 | Need | Choice |
 | --- | --- |
 | Server | xUnit, Shouldly, NSubstitute and Testcontainers with real PostgreSQL, Kafka and Redis |
 | Dashboard | Vitest and Playwright, with axe for accessibility |
+| Vision service | pytest and Testcontainers with the real Kafka and file storage |
 | Phone apps | Kotlin test, and Compose UI tests |
 | Load | k6 |
 
