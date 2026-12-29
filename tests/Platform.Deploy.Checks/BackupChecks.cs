@@ -25,6 +25,7 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
         var owner = await platform.OpenOwnerAsync();
         var hole = await PlatformClient.AddHoleAsync(owner.Client, 23.75, 90.4);
         var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Salma");
+        await PlatformClient.StateAgeAsync(person);
         var upload = await PlatformClient.UploadAsync(person, RandomNumberGenerator.GetBytes(100));
         var expected = new Dictionary<string, string>
         {

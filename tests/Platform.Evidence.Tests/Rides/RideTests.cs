@@ -59,7 +59,9 @@ public sealed class RideTests(Containers containers)
         hole.SeenAt.ShouldBe(ride.PhoneTime!.Value - TimeSpan.FromSeconds(50), TimeSpan.FromSeconds(5));
         hole.Files.Select(file => file.Id).ShouldBe(wanted.Pictures.Take(2).Select(picture => picture.Id), ignoreOrder: true);
         hole.State.ShouldBe(ReportState.Waiting);
-        (await staff.TakeAsync()).ShouldNotBeNull();
+        (await staff.TakeAsync()).Item.ShouldBeNull();
+        using var reviewer = await app.SignInAsync(Permissions.ReviewReports);
+        (await reviewer.TakeAsync()).Item.ShouldNotBeNull();
     }
 
     [Fact]

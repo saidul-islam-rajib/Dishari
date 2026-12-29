@@ -102,24 +102,33 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 
     public static string InEvidence(string path) => $"/api/{Services.Evidence}/{path}";
 
-    public static async Task<Guid> UploadAsync(HttpClient person, byte[] picture)
+    public static Task StateAgeAsync(HttpClient person) =>
+        SendAsync(person, HttpMethod.Post, "account/age", new { birthDate = "1990-01-01" });
+
+    public static async Task<Guid> UploadAsync(HttpClient person, byte[] content, string contentType = "image/jpeg")
     {
-        await SendAsync(person, HttpMethod.Post, "account/age", new { birthDate = "1990-01-01" });
         var id = Guid.CreateVersion7();
-        var part = Convert.ToHexStringLower(SHA256.HashData(picture));
+        var part = Convert.ToHexStringLower(SHA256.HashData(content));
         var start = new
         {
             id,
-            contentType = "image/jpeg",
-            bytes = picture.Length,
+            contentType,
+            bytes = content.Length,
             partBytes = SmallestPart,
             fingerprint = Convert.ToHexStringLower(SHA256.HashData(Convert.FromHexString(part))),
         };
+        string? answer = null;
         (await Eventually.IsTrueAsync(
-            async () => (await person.PostAsJsonAsync(InEvidence("uploads"), start, Token)).IsSuccessStatusCode, Token)).ShouldBeTrue();
+            async () =>
+            {
+                using var response = await person.PostAsJsonAsync(InEvidence("uploads"), start, Token);
+                answer = await response.Content.ReadAsStringAsync(Token);
+                return response.IsSuccessStatusCode;
+            },
+            Token)).ShouldBeTrue(answer);
         using var request = new HttpRequestMessage(HttpMethod.Put, InEvidence($"uploads/{id}/parts/1"))
         {
-            Content = new ByteArrayContent(picture),
+            Content = new ByteArrayContent(content),
         };
         request.Headers.Add("Part-Fingerprint", part);
         (await person.SendAsync(request, Token)).EnsureSuccessStatusCode();

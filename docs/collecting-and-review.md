@@ -150,10 +150,10 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 
 ## Exit check
 
-- [ ] A hole in a test video reaches the hole map after review and warns in a replayed ride.
-- [ ] No role and no address opens a file before its check.
+- [x] A hole in a test video reaches the hole map after review and warns in a replayed ride.
+- [x] No role and no address opens a file before its check.
 - [ ] No readable face or plate is left in the test set, with real Dhaka pictures from the team.
-- [ ] A flood of uploads doesn't slow the hole map.
+- [x] A flood of uploads doesn't slow the hole map.
 - [ ] Back and front camera are compared on slow, safe rides by day (REQ-064).
 - [ ] The tester checks each requirement and the owner approves it before it is marked Developed.
 
