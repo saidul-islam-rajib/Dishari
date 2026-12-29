@@ -6,7 +6,7 @@ import { useIsAllowed } from "@/shared/permissions.ts";
 import { callEvidence, readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
-import { Actions, Help } from "@/shared/ui/layout.tsx";
+import { Actions } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
@@ -19,8 +19,7 @@ export function DoubtedPage() {
   const types = useKnownTypes();
 
   return (
-    <Page title={write("dashboard.doubted")}>
-      <Help>{write("dashboard.doubted_help")}</Help>
+    <Page title={write("dashboard.doubted")} help={write("dashboard.doubted_help")}>
       <Loaded query={types}>{(known) => <Doubted types={known} />}</Loaded>
     </Page>
   );

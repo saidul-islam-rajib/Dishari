@@ -9,7 +9,7 @@ import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Page, Problems, Table } from "@/shared/ui/basics.tsx";
 import { Check, Chooser } from "@/shared/ui/form.tsx";
-import { Filters, Help, TextButton, Toolbar } from "@/shared/ui/layout.tsx";
+import { Badge, Filters, Help, TextButton, Toolbar } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { DangerDialog, type DangerWork } from "./DangerDialog.tsx";
 import { DangerEditor } from "./DangerEditor.tsx";
@@ -39,7 +39,7 @@ export function HoleMapPage() {
   const types = useDangerTypes();
 
   return (
-    <Page title={write("dashboard.map")}>
+    <Page title={write("dashboard.map")} help={write("dashboard.map_help")}>
       <Loaded query={types}>{(known) => <HoleMap types={known} />}</Loaded>
     </Page>
   );
@@ -83,6 +83,7 @@ function HoleMap({ types }: { types: DangerType[] }) {
         latitude: point.latitude,
         longitude: point.longitude,
         title: nameDanger(point.type, point.latitude, point.longitude),
+        type: point.type,
         look: merged?.includes(point.id) ? "pin" : point.warns ? "loud" : "quiet",
       })),
     [points.data, nameDanger, merged],
@@ -158,7 +159,11 @@ function HoleMap({ types }: { types: DangerType[] }) {
     },
     {
       title: "dashboard.warning",
-      show: ({ warns }) => write(warns ? "dashboard.warns" : "dashboard.warns_not"),
+      show: ({ warns }) => (
+        <Badge tone={warns ? "warn" : "quiet"}>
+          {write(warns ? "dashboard.warns" : "dashboard.warns_not")}
+        </Badge>
+      ),
     },
     { title: "dashboard.direction", show: ({ details }) => nameDirection(details.direction) },
     {
@@ -191,23 +196,29 @@ function HoleMap({ types }: { types: DangerType[] }) {
           />
         </Filters>
       )}
-      <Help role="status">
-        {points.data && write("dashboard.dangers_on_map", { count: points.data.length })}
-      </Help>
       <Problems error={points.error ?? (showsRoads ? roads.error : null)} />
-      {!isEditing && (
-        <Check
-          name="roads"
-          label={write("dashboard.roads_on_map")}
-          isChecked={showsRoads}
-          onChange={(isChecked) => choose("roads", isChecked ? "true" : "")}
-        />
-      )}
-      {canChange && !isEditing && (
-        <Toolbar>
-          <Button onClick={add}>{write("dashboard.add_danger")}</Button>
-        </Toolbar>
-      )}
+      <Toolbar
+        end={
+          canChange &&
+          !isEditing && (
+            <Button icon="plus" onClick={add}>
+              {write("dashboard.add_danger")}
+            </Button>
+          )
+        }
+      >
+        <Help role="status">
+          {points.data && write("dashboard.dangers_on_map", { count: points.data.length })}
+        </Help>
+        {!isEditing && (
+          <Check
+            name="roads"
+            label={write("dashboard.roads_on_map")}
+            isChecked={showsRoads}
+            onChange={(isChecked) => choose("roads", isChecked ? "true" : "")}
+          />
+        )}
+      </Toolbar>
       <MapView
         points={shown}
         lines={lines}

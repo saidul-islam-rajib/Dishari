@@ -4,7 +4,8 @@ import { type MenuPage, menuGroups } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button } from "@/shared/ui/basics.tsx";
-import { Icon, type IconName } from "@/shared/ui/Icon.tsx";
+import { Icon } from "@/shared/ui/Icon.tsx";
+import type { IconName } from "@/shared/ui/icons.ts";
 import { Brand, Side } from "@/shared/ui/layout.tsx";
 
 const menuId = "menu";
@@ -43,14 +44,14 @@ export function Menu({ pages }: { pages: MenuPage[] }) {
           <Item to="/" icon="layout-dashboard" title={write("dashboard.home")} onOpen={close} />
         </ul>
         {useOpenPages(pages).map(({ group, pages: found }) => (
-          <section key={group} aria-label={write(`dashboard.menu.${group}`)}>
+          <div key={group}>
             <h2>{write(`dashboard.menu.${group}`)}</h2>
-            <ul>
+            <ul aria-label={write(`dashboard.menu.${group}`)}>
               {found.map(({ path, icon, title }) => (
                 <Item key={path} to={path} icon={icon} title={write(title)} onOpen={close} />
               ))}
             </ul>
-          </section>
+          </div>
         ))}
       </nav>
     </Side>

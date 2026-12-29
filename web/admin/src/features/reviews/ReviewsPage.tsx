@@ -9,7 +9,7 @@ import { callEvidence } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded, Moment, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
-import { Actions, Facts, Help, PlainList, type ShownFact } from "@/shared/ui/layout.tsx";
+import { Actions, Facts, Help, PlainList, type ShownFact, Split } from "@/shared/ui/layout.tsx";
 import { Panel } from "@/shared/ui/Panel.tsx";
 import { ReportFiles } from "./ReportFiles.tsx";
 import {
@@ -34,8 +34,7 @@ export function ReviewsPage() {
   const types = useKnownTypes();
 
   return (
-    <Page title={write("dashboard.reviews")}>
-      <Help>{write("dashboard.reviews_help")}</Help>
+    <Page title={write("dashboard.reviews")} help={write("dashboard.reviews_help")}>
       <Loaded query={types}>{(known) => <Reviews types={known} />}</Loaded>
     </Page>
   );
@@ -305,54 +304,61 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
 
   return (
     <Panel title={nameDanger(type, place.latitude, place.longitude)}>
-      <Facts facts={facts} />
-      <Reporters report={report.id} />
-      <ReportFiles files={report.files} />
-      <JoinedReports reports={joined} />
-      <MapView points={points} start={place} onPlace={pins.moveActive} />
-      {refusing ? (
-        <Form
-          key={refusing}
-          action={refusing === "Reject" ? "dashboard.reject_report" : "dashboard.cant_tell"}
-          send={({ reason }) => decide(refusing, reason)}
-          onCancel={() => setRefusing(undefined)}
-        >
-          <ReasonField />
-        </Form>
-      ) : (
-        <>
-          <Actions>
-            <Button look="plain" onClick={() => setRefusing("Reject")}>
-              {write("dashboard.reject_report")}
-            </Button>
-            <Button look="plain" onClick={() => setRefusing("CantTell")}>
-              {write("dashboard.cant_tell")}
-            </Button>
-            <Button look="plain" onClick={onGiveBack}>
-              {write("dashboard.give_back")}
-            </Button>
-          </Actions>
-          <h3>{write("dashboard.approve_title")}</h3>
+      <Split
+        side={
+          <>
+            <Facts facts={facts} />
+            <Reporters report={report.id} />
+            <MapView points={points} start={place} onPlace={pins.moveActive} />
+          </>
+        }
+      >
+        <ReportFiles files={report.files} />
+        <JoinedReports reports={joined} />
+        {refusing ? (
           <Form
-            action="dashboard.approve_report"
-            send={(given) =>
-              decide("Approve", given.reason, {
-                ...readDanger(given, types, chosen, pins.pins[0]),
-                source: "Rider",
-              })
-            }
+            key={refusing}
+            action={refusing === "Reject" ? "dashboard.reject_report" : "dashboard.cant_tell"}
+            send={({ reason }) => decide(refusing, reason)}
+            onCancel={() => setRefusing(undefined)}
           >
-            <DangerFields
-              types={types}
-              chosen={chosen}
-              onChoose={setChosen}
-              details={{ height: report.height }}
-              pins={pins}
-            />
-            <Field name="reason" label={write("dashboard.reason_optional")} isLong />
+            <ReasonField />
           </Form>
-        </>
-      )}
+        ) : (
+          <>
+            <Actions>
+              <Button look="plain" onClick={() => setRefusing("Reject")}>
+                {write("dashboard.reject_report")}
+              </Button>
+              <Button look="plain" onClick={() => setRefusing("CantTell")}>
+                {write("dashboard.cant_tell")}
+              </Button>
+              <Button look="plain" onClick={onGiveBack}>
+                {write("dashboard.give_back")}
+              </Button>
+            </Actions>
+            <h3>{write("dashboard.approve_title")}</h3>
+            <Form
+              action="dashboard.approve_report"
+              send={(given) =>
+                decide("Approve", given.reason, {
+                  ...readDanger(given, types, chosen, pins.pins[0]),
+                  source: "Rider",
+                })
+              }
+            >
+              <DangerFields
+                types={types}
+                chosen={chosen}
+                onChoose={setChosen}
+                details={{ height: report.height }}
+                pins={pins}
+              />
+              <Field name="reason" label={write("dashboard.reason_optional")} isLong />
+            </Form>
+          </>
+        )}
+      </Split>
     </Panel>
   );
 }

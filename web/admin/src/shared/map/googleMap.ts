@@ -2,6 +2,7 @@ import design from "@config/design.json";
 import maps from "@config/maps.json";
 import type { MapAdapter, MapLine, MapSetUp, ShownMap } from "./adapter.ts";
 import { MapProblem } from "./adapter.ts";
+import { drawSign } from "./signs.ts";
 
 declare global {
   interface Window {
@@ -116,6 +117,10 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
     choosePlace(latLng);
   });
   map.data.setStyle((feature) => ({
+    ...(typeof feature.getProperty("type") === "string" &&
+      feature.getProperty("look") !== "pin" && {
+        icon: drawSign(String(feature.getProperty("type")), feature.getProperty("look") === "quiet"),
+      }),
     ...(typeof feature.getProperty("direction") === "number" && {
       icon: drawArrow(Number(feature.getProperty("direction"))),
     }),
@@ -151,7 +156,12 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
         features: points.map((point) => ({
           type: "Feature",
           id: point.id,
-          properties: { title: point.title, look: point.look, direction: point.direction },
+          properties: {
+            title: point.title,
+            look: point.look,
+            direction: point.direction,
+            type: point.type,
+          },
           geometry: { type: "Point", coordinates: [point.longitude, point.latitude] },
         })),
       });

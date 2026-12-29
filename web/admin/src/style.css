@@ -21,6 +21,7 @@ body {
 h1,
 h2,
 h3,
+p,
 .button {
   overflow-wrap: anywhere;
 }
@@ -223,8 +224,14 @@ ol {
 }
 
 .card.row-card {
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr) minmax(0, 4fr);
   align-items: center;
+}
+
+.state {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-small);
 }
 
 .row-card-name {
@@ -261,14 +268,10 @@ ol {
 }
 
 .tile {
+  position: relative;
   display: flex;
   gap: var(--space-normal);
-  height: 100%;
   padding: var(--space-wide);
-  color: inherit;
-  font-weight: inherit;
-  text-decoration: none;
-  border-radius: var(--corner-medium);
 }
 
 .tile:hover {
@@ -279,15 +282,25 @@ ol {
   color: var(--main);
 }
 
-.tile > span {
+.tile > div {
   display: grid;
   gap: var(--space-tiny);
   align-content: start;
 }
 
-.tile strong {
+.tile a {
+  color: inherit;
   font-size: var(--size-large);
   line-height: var(--line-large);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.tile a::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  border-radius: var(--corner-medium);
 }
 
 .split {
@@ -459,6 +472,21 @@ fieldset {
   cursor: progress;
 }
 
+input::file-selector-button {
+  margin-inline-end: var(--space-medium);
+  padding: var(--space-tiny) var(--space-medium);
+  font: inherit;
+  font-weight: 600;
+  color: var(--main);
+  background: var(--mainSoft);
+  border: 0;
+  border-radius: var(--corner-small);
+}
+
+.toolbar > .apart {
+  margin-inline-start: auto;
+}
+
 .actions,
 .toolbar {
   display: flex;
@@ -485,6 +513,17 @@ fieldset {
   cursor: pointer;
 }
 
+.row-card > .actions {
+  justify-content: flex-end;
+}
+
+.group > .button,
+.form > .button,
+#content > .button,
+#content > .link {
+  justify-self: start;
+}
+
 .notice {
   display: grid;
   justify-items: start;
@@ -493,6 +532,11 @@ fieldset {
   color: var(--ink);
   background: var(--mainSoft);
   border-radius: var(--corner-medium);
+}
+
+.notice.warn {
+  color: var(--onWarnSoft);
+  background: var(--warnSoft);
 }
 
 .notice.bad {
@@ -593,6 +637,10 @@ figure {
   border-radius: var(--corner-medium);
 }
 
+.split .map {
+  height: 20rem;
+}
+
 .google-map,
 .test-map {
   display: block;
@@ -624,19 +672,19 @@ figure {
   stroke-dasharray: 1;
 }
 
-.test-map circle {
+.test-map .points [data-id] {
   fill: var(--warn);
   stroke: var(--onWarn);
   stroke-width: 0.4;
   cursor: pointer;
 }
 
-.test-map circle.quiet {
+.test-map .points .quiet {
   fill: var(--card);
   stroke: var(--soft);
 }
 
-.test-map circle.pin {
+.test-map .points .pin {
   fill: var(--info);
   stroke: var(--onInfo);
 }
@@ -700,6 +748,7 @@ video {
 
 .side-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-small);
@@ -811,7 +860,12 @@ video {
   }
 
   .top {
+    gap: var(--space-small);
     padding-inline: var(--space-normal);
+  }
+
+  .person > .avatar {
+    display: none;
   }
 
   #content {
@@ -821,6 +875,10 @@ video {
   .split,
   .card.row-card {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row-card > .actions {
+    justify-content: flex-start;
   }
 
   thead {
@@ -847,4 +905,13 @@ video {
     font-size: var(--size-note);
     color: var(--soft);
   }
+}
+
+.tile a:focus-visible {
+  outline: none;
+}
+
+.tile a:focus-visible::after {
+  outline: 3px solid var(--info);
+  outline-offset: 2px;
 }

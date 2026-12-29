@@ -51,8 +51,8 @@ describe("the menu", () => {
     const menu = await screen.findByRole("navigation", { name: "Menu" });
     const button = screen.getByRole("button", { name: "Menu" });
 
-    expect(await within(menu).findByRole("region", { name: "Team" })).toBeVisible();
-    expect(within(menu).queryByRole("region", { name: "Road" })).toBeNull();
+    expect(await within(menu).findByRole("list", { name: "Team" })).toBeVisible();
+    expect(within(menu).queryByRole("list", { name: "Road" })).toBeNull();
 
     await user.click(button);
     expect(button).toHaveAttribute("aria-expanded", "true");

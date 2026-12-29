@@ -22,8 +22,7 @@ export function RechecksPage() {
   const types = useDangerTypes();
 
   return (
-    <Page title={write("dashboard.rechecks")}>
-      <Help>{write("dashboard.rechecks_help")}</Help>
+    <Page title={write("dashboard.rechecks")} help={write("dashboard.rechecks_help")}>
       <Loaded query={types}>{(known) => <Rechecks types={known} />}</Loaded>
     </Page>
   );

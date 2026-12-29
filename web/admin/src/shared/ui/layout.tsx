@@ -1,7 +1,8 @@
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { type TextKey, useTexts } from "../texts.ts";
-import { Icon, type IconName } from "./Icon.tsx";
+import { Icon } from "./Icon.tsx";
+import type { IconName } from "./icons.ts";
 
 interface Inside {
   children: ReactNode;
@@ -9,7 +10,14 @@ interface Inside {
 
 export const Actions = ({ children }: Inside) => <div className="actions">{children}</div>;
 
-export const Toolbar = ({ children }: Inside) => <div className="toolbar">{children}</div>;
+export function Toolbar({ children, end }: Inside & { end?: ReactNode }) {
+  return (
+    <div className="toolbar">
+      {children}
+      {end && <div className="actions apart">{end}</div>}
+    </div>
+  );
+}
 
 export const Filters = ({ children }: Inside) => <search className="filters">{children}</search>;
 
@@ -80,7 +88,7 @@ export function RowCard({ title, sign, about, state, actions }: RowCardProps) {
           {about}
         </div>
       </div>
-      <div>{state}</div>
+      <div className="state">{state}</div>
       {actions && <Actions>{actions}</Actions>}
     </article>
   );
@@ -160,7 +168,9 @@ export function Alone({ children }: Inside) {
 
   return (
     <div className="alone">
-      <Brand name={write("dashboard.title")} />
+      <header>
+        <Brand name={write("dashboard.title")} />
+      </header>
       <main className="alone-card">{children}</main>
     </div>
   );
@@ -205,13 +215,13 @@ export function OnOff({ isOn }: { isOn: boolean }) {
 
 export function Side({ head, button, children }: Inside & { head: ReactNode; button: ReactNode }) {
   return (
-    <div className="side">
+    <aside className="side">
       <div className="side-head">
         {head}
         {button}
       </div>
       {children}
-    </div>
+    </aside>
   );
 }
 
@@ -245,19 +255,13 @@ interface TileProps {
 }
 
 export function Tile({ to, icon, title, help }: TileProps) {
-  const id = useId();
-
   return (
-    <li>
-      <Link className="tile" to={to} aria-labelledby={`${id}-title`} aria-describedby={`${id}-help`}>
-        <Icon name={icon} size="large" />
-        <span>
-          <strong id={`${id}-title`}>{title}</strong>
-          <span id={`${id}-help`} className="help">
-            {help}
-          </span>
-        </span>
-      </Link>
+    <li className="tile">
+      <Icon name={icon} size="large" />
+      <div>
+        <Link to={to}>{title}</Link>
+        <Help>{help}</Help>
+      </div>
     </li>
   );
 }

@@ -1,10 +1,15 @@
 import { useState } from "react";
-import { useTexts } from "@/shared/texts.ts";
+import { findText, useTexts, type Write } from "@/shared/texts.ts";
 import { Loaded, Page } from "@/shared/ui/basics.tsx";
 import { Search } from "@/shared/ui/form.tsx";
 import { Group, Help } from "@/shared/ui/layout.tsx";
 import { SettingCard, SettingDialog, type SettingWork } from "./SettingCard.tsx";
 import { type Setting, useSettings, useSettingTexts } from "./settings.ts";
+
+function nameService(service: string, write: Write) {
+  const known = findText(`dashboard.service.${service}`);
+  return known ? write(known) : service;
+}
 
 export function SettingsPage() {
   const { write, language } = useTexts();
@@ -31,7 +36,7 @@ export function SettingsPage() {
                 {write("dashboard.settings_found", { found: found.length, all: all.length })}
               </Help>
               {[...new Set(found.map((setting) => setting.service))].map((service) => (
-                <Group key={service} title={service}>
+                <Group key={service} title={nameService(service, write)}>
                   {found
                     .filter((setting) => setting.service === service)
                     .map((setting) => (

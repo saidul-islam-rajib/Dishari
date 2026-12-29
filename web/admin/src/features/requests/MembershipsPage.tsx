@@ -38,7 +38,7 @@ export function MembershipsPage() {
   ];
 
   return (
-    <Page title={write("dashboard.memberships")}>
+    <Page title={write("dashboard.memberships")} help={write("dashboard.memberships_help")}>
       <Paged query={waiting}>
         {(rows) => (
           <Table

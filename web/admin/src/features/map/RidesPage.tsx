@@ -65,7 +65,7 @@ export function RidesPage() {
   ];
 
   return (
-    <Page title={write("dashboard.rides")}>
+    <Page title={write("dashboard.rides")} help={write("dashboard.rides_help")}>
       <Loaded query={weeks}>
         {(known) => (
           <Table

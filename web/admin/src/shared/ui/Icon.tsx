@@ -1,13 +1,6 @@
-import icons from "@config/icons.json";
+import { dangerIcon, type IconName, linesOf } from "./icons.ts";
 
-const known: Record<string, string[]> = { ...icons.own, ...icons.lucide };
-const dangers: Record<string, string> = icons.dangers;
-
-export type IconName = keyof typeof icons.own | keyof typeof icons.lucide;
-
-export const dangerIcon = (type: string) => (dangers[type] ?? icons.unknownDanger) as IconName;
-
-const Lines = ({ name }: { name: IconName }) => known[name]?.map((line) => <path key={line} d={line} />);
+const Lines = ({ name }: { name: IconName }) => linesOf(name).map((line) => <path key={line} d={line} />);
 
 export function Icon({ name, size = "normal" }: { name: IconName; size?: "small" | "normal" | "large" }) {
   return (

@@ -1,7 +1,8 @@
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
 import { explain, findProblems } from "../api.ts";
 import { type TextKey, useTexts } from "../texts.ts";
-import { Icon, type IconName } from "./Icon.tsx";
+import { Icon } from "./Icon.tsx";
+import type { IconName } from "./icons.ts";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   look?: "main" | "plain" | "danger" | "menu";
@@ -25,9 +26,9 @@ export function Button({
   );
 }
 
-export function Notice({ tone, children }: { tone: "good" | "bad"; children: ReactNode }) {
+export function Notice({ tone, children }: { tone: "good" | "warn" | "bad"; children: ReactNode }) {
   return (
-    <div className={`notice ${tone}`} role={tone === "bad" ? "alert" : "status"} tabIndex={-1}>
+    <div className={`notice ${tone}`} role={tone === "good" ? "status" : "alert"} tabIndex={-1}>
       {children}
     </div>
   );
@@ -35,10 +36,12 @@ export function Notice({ tone, children }: { tone: "good" | "bad"; children: Rea
 
 export function Page({
   title,
+  help,
   actions,
   children,
 }: {
   title: string;
+  help?: string;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -60,6 +63,7 @@ export function Page({
         </h1>
         {actions && <div className="actions">{actions}</div>}
       </header>
+      {help && <p className="help">{help}</p>}
       {children}
     </>
   );

@@ -21,8 +21,8 @@ describe("the hole map", () => {
     expect(rows).toHaveLength(3);
     expect(rows[1]).toHaveTextContent(/Warns riders.*East, 90°.*Not visited/);
     expect(rows[2]).toHaveTextContent(/Doesn't warn.*Both directions.*Visited/);
-    await waitFor(() => expect(document.querySelectorAll(".test-map circle.loud")).toHaveLength(1));
-    expect(document.querySelectorAll(".test-map circle.quiet")).toHaveLength(1);
+    await waitFor(() => expect(document.querySelectorAll(".test-map .points .loud")).toHaveLength(1));
+    expect(document.querySelectorAll(".test-map .points .quiet")).toHaveLength(1);
     expect(screen.getByRole("status")).toHaveTextContent("2 on the map");
   });
 
@@ -46,7 +46,7 @@ describe("the hole map", () => {
       });
     const user = await open("/map");
 
-    await waitFor(() => expect(document.querySelectorAll(".test-map circle")).toHaveLength(5000));
+    await waitFor(() => expect(document.querySelectorAll(".points [data-id]")).toHaveLength(5000));
     expect(within(await table()).getAllByRole("row")).toHaveLength(51);
     await user.click(screen.getByRole("button", { name: "Show more" }));
     await waitFor(async () => expect(within(await table()).getAllByRole("row")).toHaveLength(101));
@@ -73,9 +73,9 @@ describe("the hole map", () => {
   it("opens a danger from the map", async () => {
     startWithDangers([danger("a", { details: { note: "Near the bridge", nearOtherRoad: true } })]);
     await open("/map");
-    await waitFor(() => expect(document.querySelector(".test-map circle")).not.toBeNull());
+    await waitFor(() => expect(document.querySelector(".points [data-id]")).not.toBeNull());
 
-    fireEvent.click(document.querySelector(".test-map circle") as Element);
+    fireEvent.click(document.querySelector(".points [data-id]") as Element);
 
     const dialog = await screen.findByRole("dialog", { name: /at 23.80000, 90.40000$/ });
     expect(await within(dialog).findByText("Near the bridge")).toBeVisible();

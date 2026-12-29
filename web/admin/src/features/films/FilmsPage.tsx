@@ -46,7 +46,7 @@ export function FilmsPage() {
   const [sent, setSent] = useState<number>();
 
   return (
-    <Page title={write("dashboard.films")}>
+    <Page title={write("dashboard.films")} help={write("dashboard.films_help")}>
       {sent === undefined ? (
         <NewFilm key={turn} onSent={setSent} />
       ) : (

@@ -40,9 +40,9 @@ describe("settings", () => {
     start(every);
     await open("/settings");
 
-    const group = await screen.findByRole("region", { name: "accounts" });
+    const group = await screen.findByRole("region", { name: "Accounts and codes" });
     expect(within(group).getAllByRole("article")).toHaveLength(4);
-    expect(screen.getByRole("region", { name: "gateway" })).toHaveTextContent("BD");
+    expect(screen.getByRole("region", { name: "Request limits" })).toHaveTextContent("BD");
     expect(within(screen.getByRole("article", { name: "Name of a.switch" })).getByText("On")).toBeVisible();
     expect(screen.getByText("(usually 4)")).toBeVisible();
     expect(screen.getByRole("article", { name: "a.choice" })).toBeVisible();

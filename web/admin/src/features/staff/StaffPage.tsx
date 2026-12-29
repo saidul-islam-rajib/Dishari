@@ -5,7 +5,7 @@ import { call } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Dialog, Loaded, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
 import { Checks, Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
-import { Actions } from "@/shared/ui/layout.tsx";
+import { Actions, Badge } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { useChange } from "@/shared/useChange.ts";
 
@@ -33,6 +33,8 @@ const states: Record<StaffMember["state"], TextKey> = {
   Blocked: "dashboard.state_blocked",
 };
 
+const stateTones = { Invited: "info", Active: "good", Blocked: "bad" } as const;
+
 export function StaffPage() {
   const { write } = useTexts();
   const canChange = useIsAllowed("staff.change");
@@ -58,7 +60,10 @@ export function StaffPage() {
   const columns: Column<StaffMember>[] = [
     { title: "dashboard.name", show: (person) => person.name },
     { title: "dashboard.number", show: (person) => person.number },
-    { title: "dashboard.state", show: (person) => write(states[person.state]) },
+    {
+      title: "dashboard.state",
+      show: (person) => <Badge tone={stateTones[person.state]}>{write(states[person.state])}</Badge>,
+    },
     {
       title: "dashboard.last_sign_in",
       show: (person) =>
@@ -111,7 +116,11 @@ export function StaffPage() {
     <Page
       title={write("dashboard.staff")}
       actions={
-        canChange && <Button onClick={() => setWork({ kind: "invite" })}>{write("dashboard.invite")}</Button>
+        canChange && (
+          <Button icon="user-round-plus" onClick={() => setWork({ kind: "invite" })}>
+            {write("dashboard.invite")}
+          </Button>
+        )
       }
     >
       <Paged query={staff}>

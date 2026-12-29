@@ -16,7 +16,7 @@ import { SignUpPage } from "@/features/sign-up/SignUpPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
-import type { IconName } from "@/shared/ui/Icon.tsx";
+import type { IconName } from "@/shared/ui/icons.ts";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
 export const menuGroups = ["road", "people", "team", "system"] as const;

@@ -11,7 +11,7 @@ export function WarningsPage() {
   const types = useDangerTypes();
 
   return (
-    <Page title={write("dashboard.warnings")}>
+    <Page title={write("dashboard.warnings")} help={write("dashboard.warnings_help")}>
       <Group title={write("dashboard.conditions")}>
         <Loaded query={conditions}>{(known) => <ConditionCards conditions={known} />}</Loaded>
       </Group>

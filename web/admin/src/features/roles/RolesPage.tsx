@@ -63,7 +63,9 @@ export function RolesPage() {
       title={write("dashboard.roles")}
       actions={
         canChange && (
-          <Button onClick={() => setWork({ kind: "create" })}>{write("dashboard.new_role")}</Button>
+          <Button icon="plus" onClick={() => setWork({ kind: "create" })}>
+            {write("dashboard.new_role")}
+          </Button>
         )
       }
     >

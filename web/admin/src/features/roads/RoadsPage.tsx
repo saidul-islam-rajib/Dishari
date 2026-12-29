@@ -39,8 +39,7 @@ export function RoadsPage() {
   }
 
   return (
-    <Page title={write("dashboard.roads")}>
-      <Help>{write("dashboard.roads_help")}</Help>
+    <Page title={write("dashboard.roads")} help={write("dashboard.roads_help")}>
       {taught && (
         <Notice tone="good">
           {write("dashboard.road_taught", { added: taught.newLines, better: taught.betterLines })}

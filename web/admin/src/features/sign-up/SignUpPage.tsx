@@ -18,7 +18,7 @@ export function SignUpPage() {
   const [work, setWork] = useState<SettingWork>();
 
   return (
-    <Page title={write("dashboard.sign_up")}>
+    <Page title={write("dashboard.sign_up")} help={write("dashboard.sign_up_help")}>
       <Loaded query={settings}>
         {(all) => (
           <>

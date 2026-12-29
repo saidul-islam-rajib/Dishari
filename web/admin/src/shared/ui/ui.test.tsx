@@ -5,7 +5,8 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api.ts";
 import { Button, type Column, Dialog, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
-import { dangerIcon, Icon, Sign } from "@/shared/ui/Icon.tsx";
+import { Icon, Sign } from "@/shared/ui/Icon.tsx";
+import { dangerIcon } from "@/shared/ui/icons.ts";
 import { Help, OnOff, RowCard, TextButton } from "@/shared/ui/layout.tsx";
 
 const columns: Column<string>[] = [{ title: "dashboard.name", show: (row) => row }];
