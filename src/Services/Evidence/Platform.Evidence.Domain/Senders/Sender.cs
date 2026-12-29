@@ -15,6 +15,19 @@ public sealed class Sender(Guid accountId)
 
     public DateTimeOffset? LeftAt { get; private set; }
 
+    public bool Trusted { get; private set; }
+
+    public Result<Unit> Trust(bool trusted)
+    {
+        if (LeftAt is not null)
+        {
+            return new Error(SenderErrorCodes.Unknown, ErrorKind.NotFound, "accountId");
+        }
+
+        Trusted = trusted;
+        return Unit.Value;
+    }
+
     public void Learn(DateTimeOffset? adultAt, bool hasGuardian, int version)
     {
         if (LeftAt is not null || version <= Version)
@@ -32,6 +45,7 @@ public sealed class Sender(Guid accountId)
         LeftAt ??= now;
         AdultAt = null;
         HasGuardian = false;
+        Trusted = false;
         Version = 0;
     }
 
@@ -41,4 +55,9 @@ public sealed class Sender(Guid accountId)
         { HasGuardian: false } when AdultAt > now => new Error(UploadErrorCodes.GuardianNeeded, ErrorKind.Forbidden),
         _ => Unit.Value,
     };
+}
+
+public static class SenderErrorCodes
+{
+    public const string Unknown = "senders.unknown";
 }

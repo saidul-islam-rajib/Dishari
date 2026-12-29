@@ -20,7 +20,7 @@ public sealed record DangerView(
     DateTimeOffset? RecheckAt,
     Guid? MergedInto,
     DateTimeOffset AddedAt,
-    Guid AddedBy,
+    Guid? AddedBy,
     DateTimeOffset ChangedAt,
     int Version);
 

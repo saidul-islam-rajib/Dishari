@@ -7,6 +7,10 @@ public interface ISenderStore
 {
     Task<Sender?> FindAsync(Guid accountId, CancellationToken cancellationToken);
 
+    Task<bool> TrustsAnyAsync(IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken);
+
+    Task<Sender> OpenAsync(Guid accountId, CancellationToken cancellationToken);
+
     Task ChangeAsync(Guid accountId, Action<Sender> change, CancellationToken cancellationToken);
 }
 

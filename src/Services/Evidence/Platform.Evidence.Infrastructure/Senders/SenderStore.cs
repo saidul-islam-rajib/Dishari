@@ -18,15 +18,22 @@ public sealed class SenderStore(EvidenceContext context) : ISenderStore
     public async Task ChangeAsync(Guid accountId, Action<Sender> change, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(change);
+        change(await OpenAsync(accountId, cancellationToken));
+        await context.SaveChangesAsync(cancellationToken);
+    }
 
+    public Task<bool> TrustsAnyAsync(IReadOnlyCollection<Guid> accountIds, CancellationToken cancellationToken) =>
+        context.Senders.AnyAsync(sender => sender.Trusted && accountIds.Contains(sender.AccountId), cancellationToken);
+
+    public async Task<Sender> OpenAsync(Guid accountId, CancellationToken cancellationToken)
+    {
         if (await context.Senders.FindAsync([accountId], cancellationToken) is not { } sender)
         {
             sender = new Sender(accountId);
             context.Senders.Add(sender);
         }
 
-        change(sender);
-        await context.SaveChangesAsync(cancellationToken);
+        return sender;
     }
 }
 

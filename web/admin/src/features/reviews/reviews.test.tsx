@@ -28,7 +28,14 @@ const report = (id: string, more: Partial<Report> = {}): Report => ({
 });
 
 const turn = (item?: Report, joined: Report[] = []) => ({
-  item: item ? { report: item, joined, heldUntil: "2027-01-01T01:00:00Z" } : null,
+  item: item
+    ? {
+        report: item,
+        joined,
+        support: { riders: joined.length + 1, trips: 5 },
+        heldUntil: "2027-01-01T01:00:00Z",
+      }
+    : null,
   waiting: item ? 1 : 0,
 });
 
@@ -115,6 +122,7 @@ describe("the check of reports", () => {
 
     const joined = within(await screen.findByRole("region", { name: "2 more reports of the same danger" }));
     expect(joined.getByText("I nearly fell")).toBeVisible();
+    expect(screen.getByText("Riders: 3. Separate trips: 5.")).toBeVisible();
     expect(joined.getByRole("list", { name: "Pictures and videos" })).toBeVisible();
     expect(joined.getByText("This report has no picture or video.")).toBeVisible();
   });

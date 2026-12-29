@@ -55,7 +55,7 @@ public sealed record DangerFacts
     public bool Filled { get; init; }
 }
 
-public sealed record DangerStamp(Guid Operation, DateTimeOffset At, Guid By, string? Reason);
+public sealed record DangerStamp(Guid Operation, DateTimeOffset At, Guid? By, string? Reason);
 
 public sealed record DangerChanged(
     DangerId DangerId,
@@ -97,7 +97,7 @@ public sealed class Danger : AggregateRoot<DangerId>
 
     public DateTimeOffset AddedAt { get; private set; }
 
-    public Guid AddedBy { get; private set; }
+    public Guid? AddedBy { get; private set; }
 
     public DateTimeOffset ChangedAt { get; private set; }
 
@@ -120,7 +120,7 @@ public sealed class Danger : AggregateRoot<DangerId>
         ArgumentNullException.ThrowIfNull(type);
         ArgumentNullException.ThrowIfNull(stamp);
         var danger = new Danger(id, stamp);
-        danger.Apply(ApprovedFacts(details, type, seenAt), DangerChangeKind.Added, stamp);
+        danger.Apply(ApprovedFacts(details, type, seenAt, stamp), DangerChangeKind.Added, stamp);
         return danger;
     }
 
@@ -131,7 +131,7 @@ public sealed class Danger : AggregateRoot<DangerId>
 
         if (State == DangerState.Removed)
         {
-            Apply(ApprovedFacts(details, type, seenAt), DangerChangeKind.Added, stamp);
+            Apply(ApprovedFacts(details, type, seenAt, stamp), DangerChangeKind.Added, stamp);
         }
     }
 
@@ -262,10 +262,10 @@ public sealed class Danger : AggregateRoot<DangerId>
             && Facts.Details.LevelFor(seriousDepthCm) == DangerLevel.Serious;
     }
 
-    private static DangerFacts ApprovedFacts(DangerDetails details, DangerType type, DateTimeOffset seenAt) => new()
+    private static DangerFacts ApprovedFacts(DangerDetails details, DangerType type, DateTimeOffset seenAt, DangerStamp stamp) => new()
     {
         Details = details,
-        Confirmation = DangerConfirmation.ApprovedFromEvidence,
+        Confirmation = stamp.By is null ? DangerConfirmation.RiderConfirmed : DangerConfirmation.ApprovedFromEvidence,
         ConfirmedAt = seenAt,
         EndsAt = type.EndOf(seenAt),
     };

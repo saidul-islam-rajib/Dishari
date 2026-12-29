@@ -24,6 +24,11 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | App closed | Android and iPhone wake the app when there is a network, so waiting reports still go. The phone chooses the moment. |
 | Place chosen by hand | It has no accuracy, so the server and the reviewer know that GPS did not confirm it. |
 | Manual review | On from the start (REQ-428). |
+| Holes without a manual check | With the manual check off, a hole goes live when 3 different riders reported it, or one trusted rider. One rider who reports it three times still waits for the team. The number is a setting (REQ-039, 040, 041). |
+| Trusted riders | A team member with the right to manage riders makes a rider trusted, with a reason. |
+| Same trip | Reports of one rider about one hole within 30 minutes count as one trip, as a setting (REQ-053). |
+| Details of such a hole | Its place is the middle of all reports, where exact ones count more. It gets the level Serious until a person measures it. |
+| Once decided by a person | A hole that a person decided, or undid, never goes live by itself again. |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |

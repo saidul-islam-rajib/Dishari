@@ -33,6 +33,23 @@ public sealed class JudgedHoleTests(Containers containers)
     }
 
     [Fact]
+    public async Task A_hole_that_riders_confirmed_shows_that_nobody_checked_it()
+    {
+        await using var app = new LiveApp(containers);
+        using var team = app.SignInTeam();
+        var confirmed = Create(app) with { DecidedBy = null };
+
+        await KeepAsync(app, confirmed);
+        var hole = await team.ReadDangerAsync(confirmed.HoleId);
+        (hole.Warns, hole.Confirmation, hole.AddedBy).ShouldBe((true, DangerConfirmation.RiderConfirmed, null));
+        (await team.ReadHistoryAsync(confirmed.HoleId)).ShouldHaveSingleItem().ChangedBy.ShouldBeNull();
+
+        await KeepAsync(app, confirmed with { Number = 2, Approved = false });
+        await KeepAsync(app, confirmed with { Number = 3, DecidedBy = Guid.NewGuid() });
+        (await team.ReadDangerAsync(confirmed.HoleId)).Confirmation.ShouldBe(DangerConfirmation.ApprovedFromEvidence);
+    }
+
+    [Fact]
     public async Task An_undone_approval_stops_the_warning_and_a_new_one_brings_it_back()
     {
         await using var app = new LiveApp(containers);

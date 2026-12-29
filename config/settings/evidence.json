@@ -194,6 +194,34 @@
     }
   },
   {
+    "key": "reports.riders_needed",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Different riders needed for a hole",
+        "help": "When holes aren't checked by hand, a hole goes live after this many different riders reported it. A trusted rider alone is enough."
+      }
+    }
+  },
+  {
+    "key": "reports.trip_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes that count as the same trip",
+        "help": "Reports of one rider about the same hole within this time count once."
+      }
+    }
+  },
+  {
     "key": "files.open_hours",
     "kind": "WholeNumber",
     "default": "72",

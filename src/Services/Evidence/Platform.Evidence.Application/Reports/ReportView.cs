@@ -39,12 +39,10 @@ public sealed record ReportView(
             [.. report.Files.Select(id => Show(id, FindOwn(report, id, files)))]);
     }
 
-    public static async Task<IReadOnlyList<ReportView>> ListJoinedAsync(
-        Report lead, IReportStore reports, CancellationToken cancellationToken)
+    public static async Task<IReadOnlyList<ReportView>> ShowAsync(
+        IReadOnlyCollection<Report> joined, IReportStore reports, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(lead);
         ArgumentNullException.ThrowIfNull(reports);
-        var joined = await reports.ListJoinedAsync(lead.Id, cancellationToken);
         var files = await reports.ListFilesAsync([.. joined.SelectMany(report => report.Files)], cancellationToken);
         return [.. joined.Select(report => Of(report, files))];
     }

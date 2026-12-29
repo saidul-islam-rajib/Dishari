@@ -27,7 +27,8 @@ public sealed class ReadReportHandler(IReportStore reports, IReviewStore reviews
 
         var files = await reports.ListFilesAsync(report.Files, cancellationToken);
         var decisions = await reviews.ListDecisionsAsync(id, cancellationToken);
-        var joined = await ReportView.ListJoinedAsync(report, reports, cancellationToken);
+        var joined = await ReportView.ShowAsync(
+            await reports.ListJoinedAsync(id, cancellationToken), reports, cancellationToken);
         return new ReviewedReport(ReportView.Of(report, files), joined, [.. decisions.Select(DecisionView.Of)]);
     }
 }

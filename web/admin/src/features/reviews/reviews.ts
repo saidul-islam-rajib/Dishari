@@ -24,7 +24,12 @@ export interface Report {
 }
 
 export interface ReviewTurn {
-  item: { report: Report; joined: Report[]; heldUntil: string } | null;
+  item: {
+    report: Report;
+    joined: Report[];
+    support: { riders: number; trips: number };
+    heldUntil: string;
+  } | null;
   waiting: number;
 }
 

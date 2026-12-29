@@ -163,6 +163,21 @@ public sealed class Report : AggregateRoot<ReportId>
         return new ReviewDecision(Id, Decisions, judgement, reviewerId, isSecondLook, now);
     }
 
+    public ReviewDecision? Confirm(Judgement judgement, Guid eventId, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(judgement);
+
+        if (State != ReportState.Waiting || Decisions > 0)
+        {
+            return null;
+        }
+
+        LetGo();
+        Decisions++;
+        MoveTo(ReportState.Approved, judgement.Hole, new HoleStep(eventId, now, null, judgement.Reason));
+        return new ReviewDecision(Id, Decisions, judgement, null, isSecondLook: false, now);
+    }
+
     public Result<Unit> Undo(ReviewDecision decision, Guid by, string? reason, Guid eventId, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(decision);
@@ -217,5 +232,5 @@ public sealed class Report : AggregateRoot<ReportId>
         Spot = Hole?.Place ?? new Place(Sighting.Latitude, Sighting.Longitude);
     }
 
-    private sealed record HoleStep(Guid EventId, DateTimeOffset At, Guid By, string? Reason);
+    private sealed record HoleStep(Guid EventId, DateTimeOffset At, Guid? By, string? Reason);
 }

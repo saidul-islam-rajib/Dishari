@@ -23,7 +23,7 @@ public interface IReviewStore
     void Add(ReviewDecision decision);
 }
 
-public sealed record ReviewItem(ReportView Report, IReadOnlyList<ReportView> Joined, DateTimeOffset HeldUntil);
+public sealed record ReviewItem(ReportView Report, IReadOnlyList<ReportView> Joined, Support Support, DateTimeOffset HeldUntil);
 
 public sealed record ReviewTurn(ReviewItem? Item, int Waiting);
 
@@ -46,9 +46,11 @@ public sealed class ReviewDesk(
         var until = clock.GetUtcNow().AddMinutes(minutes);
         report.Hold(ReviewerId, until);
         var view = ReportView.Of(report, await reports.ListFilesAsync(report.Files, cancellationToken));
-        var joined = await ReportView.ListJoinedAsync(report, reports, cancellationToken);
+        var trip = TimeSpan.FromMinutes((await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.TripMinutes));
+        var others = await reports.ListJoinedAsync(report.Id, cancellationToken);
+        var joined = await ReportView.ShowAsync(others, reports, cancellationToken);
         return new ReviewItem(
-            view with { State = ReportState.Waiting }, [.. joined.Select(other => other with { State = ReportState.Waiting })], until);
+            view with { State = ReportState.Waiting }, [.. joined.Select(other => other with { State = ReportState.Waiting })], Support.Of([report, .. others], trip), until);
     }
 
     public async Task<Result<Report>> FindHeldAsync(Guid id, CancellationToken cancellationToken)

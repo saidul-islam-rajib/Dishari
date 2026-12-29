@@ -68,6 +68,7 @@ public sealed class SendReportHandler(
     IReportStore reports,
     ReportRules rules,
     SameHole holes,
+    RiderConfirmation confirmation,
     ICurrentUser user,
     TimeProvider clock) : IRequestHandler<SendReport, ReportView>
 {
@@ -112,8 +113,9 @@ public sealed class SendReportHandler(
         }
 
         var report = new Report(id, reporter, sighting, files, clock.GetUtcNow());
-        await holes.JoinAsync(report, cancellationToken);
+        var lead = await holes.JoinAsync(report, cancellationToken);
         reports.Add(report);
+        await confirmation.TryAsync(lead, report, cancellationToken);
         return ReportView.Of(report, uploads);
     }
 }

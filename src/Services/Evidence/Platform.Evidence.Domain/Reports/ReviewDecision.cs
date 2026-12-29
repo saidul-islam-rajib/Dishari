@@ -13,12 +13,12 @@ public enum ReviewKind
 public sealed record Judgement(ReviewKind Kind, DangerDetails? Hole, string? Reason);
 
 public sealed record HoleJudged(
-    Guid EventId, DateTimeOffset OccurredAt, ReportId ReportId, int Number, bool Approved, DangerDetails Hole, DateTimeOffset SeenAt, Guid By, string? Reason)
+    Guid EventId, DateTimeOffset OccurredAt, ReportId ReportId, int Number, bool Approved, DangerDetails Hole, DateTimeOffset SeenAt, Guid? By, string? Reason)
     : DomainEvent(EventId, OccurredAt);
 
 public sealed class ReviewDecision
 {
-    internal ReviewDecision(ReportId reportId, int number, Judgement judgement, Guid reviewerId, bool isSecondLook, DateTimeOffset now)
+    internal ReviewDecision(ReportId reportId, int number, Judgement judgement, Guid? reviewerId, bool isSecondLook, DateTimeOffset now)
     {
         IsSecondLook = isSecondLook;
         ReportId = reportId;
@@ -44,7 +44,7 @@ public sealed class ReviewDecision
 
     public string? Reason { get; private set; }
 
-    public Guid ReviewerId { get; private set; }
+    public Guid? ReviewerId { get; private set; }
 
     public bool IsSecondLook { get; private set; }
 

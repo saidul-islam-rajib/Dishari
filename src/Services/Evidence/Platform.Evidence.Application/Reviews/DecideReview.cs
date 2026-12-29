@@ -16,7 +16,7 @@ public sealed record DecisionView(
     ReviewKind Kind,
     DangerDetails? Hole,
     string? Reason,
-    Guid ReviewerId,
+    Guid? ReviewerId,
     bool SecondLook,
     DateTimeOffset DecidedAt,
     DateTimeOffset? UndoneAt,

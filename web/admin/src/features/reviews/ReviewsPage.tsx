@@ -120,7 +120,6 @@ function Reviews({ types }: { types: KnownType[] }) {
   const { turn, error, isTaking, take, giveBack, lose } = useReview();
   const [done, setDone] = useState<Done>();
   const report = turn?.item?.report;
-  const joined = turn?.item?.joined ?? [];
   const state = turn ? "dashboard.reviews_none" : error ? "dashboard.review_stopped" : undefined;
 
   async function finish(next: Done) {
@@ -138,13 +137,14 @@ function Reviews({ types }: { types: KnownType[] }) {
     <>
       {done && <LastDecision key={done.report.id} done={done} types={types} onUndone={reopen} />}
       <Problems error={error} />
-      {report ? (
+      {turn?.item && report ? (
         <>
           <p className="help">{write("dashboard.reviews_waiting", { count: turn.waiting })}</p>
           <Review
             key={report.id}
             report={report}
-            joined={joined}
+            joined={turn.item.joined}
+            support={turn.item.support}
             types={types}
             onDone={finish}
             onGiveBack={giveBack}
@@ -222,13 +222,14 @@ function JoinedReports({ reports }: { reports: Report[] }) {
 interface ReviewProps {
   report: Report;
   joined: Report[];
+  support: { riders: number; trips: number };
   types: KnownType[];
   onDone: (done: Done) => Promise<void>;
   onGiveBack: () => void;
   onLost: (id: string, problem: unknown) => void;
 }
 
-function Review({ report, joined, types, onDone, onGiveBack, onLost }: ReviewProps) {
+function Review({ report, joined, support, types, onDone, onGiveBack, onLost }: ReviewProps) {
   const { write } = useTexts();
   const { nameType, nameDanger, nameDirection } = useDangerTexts(types);
   const pins = usePins([
@@ -292,6 +293,10 @@ function Review({ report, joined, types, onDone, onGiveBack, onLost }: ReviewPro
               ? write("dashboard.chosen_on_map")
               : write("dashboard.metres", { metres: Math.round(accuracyMetres) })}
           </dd>
+        </div>
+        <div>
+          <dt>{write("dashboard.reported_by")}</dt>
+          <dd>{write("dashboard.riders_and_trips", support)}</dd>
         </div>
         {note && (
           <div>
