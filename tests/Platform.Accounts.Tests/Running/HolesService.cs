@@ -5,6 +5,7 @@ using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
 using Platform.Application;
+using Platform.Domain;
 using Platform.Messaging;
 using Platform.Persistence;
 using Platform.Settings;
@@ -82,6 +83,27 @@ public sealed class HolesService : IAsyncDisposable
         await using var scope = _host.Services.CreateAsyncScope();
         return await scope.ServiceProvider.GetRequiredService<IPermissionChecker>()
             .IsAllowedAsync(account, permission, cancellationToken);
+    }
+
+    public async Task RecordAsync(AuditRecord record, bool separately, CancellationToken cancellationToken)
+    {
+        await using var scope = _host.Services.CreateAsyncScope();
+        var trail = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
+
+        if (separately)
+        {
+            await trail.AddSeparatelyAsync(record, cancellationToken);
+            return;
+        }
+
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().ExecuteAsync(
+            async token =>
+            {
+                await trail.AddAsync(record, token);
+                return Result.Success(Unit.Value);
+            },
+            keepChangesOnFailure: false,
+            cancellationToken);
     }
 
     public async Task<bool> IsOpenAsync(Guid session, CancellationToken cancellationToken)
