@@ -23,10 +23,24 @@
       "minimum": 1,
       "maximum": 720
     },
+    "overHole": "water_over_hole",
     "texts": {
       "en": {
         "name": "Road covered with water",
         "warning": "Road covered with water ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "water_over_hole",
+    "serious": true,
+    "placed": false,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Hole under water",
+        "warning": "Water ahead with a pothole under it, slow down now"
       }
     }
   },

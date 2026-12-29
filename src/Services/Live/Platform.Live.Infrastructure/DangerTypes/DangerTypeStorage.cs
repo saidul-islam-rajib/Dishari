@@ -40,6 +40,9 @@ public sealed class DangerTypeFile : IDangerTypeCatalog
                 ? errors.Select(error => $"{type.Key} {error.Code} {string.Join(' ', error.Details.Values)}")
                 : [])
             .Concat(types.CountBy(type => type.Key).Where(count => count.Value > 1).Select(count => $"{count.Key} is there twice"))
+            .Concat(types
+                .Where(type => type.OverHole is { } key && !types.Any(other => other.Key == key && !other.Placed))
+                .Select(type => $"{type.Key} {DangerTypeErrorCodes.WrongOverHole}"))
             .ToArray();
 
         All = wrong.Length == 0

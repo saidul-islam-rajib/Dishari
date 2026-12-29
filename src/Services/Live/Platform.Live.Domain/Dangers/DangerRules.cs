@@ -19,6 +19,8 @@ public sealed record HoleMapLimits
 
     public required int MaximumTogether { get; init; }
 
+    public required int CoveredWithinMetres { get; init; }
+
     public required double CellDegrees { get; init; }
 
     public required int MaximumCells { get; init; }

@@ -18,13 +18,13 @@ public sealed record DangerForPhone(
     bool SharpEdge,
     DateTimeOffset? EndsAt)
 {
-    public static DangerForPhone From(Danger danger)
+    public static DangerForPhone From(Danger danger, string type)
     {
         ArgumentNullException.ThrowIfNull(danger);
         var details = danger.Facts.Details;
         return new DangerForPhone(
             danger.Id.Value,
-            danger.Type,
+            type,
             danger.Latitude,
             danger.Longitude,
             details.Direction,
@@ -71,15 +71,16 @@ public sealed class HoleMapCopy
 
     public HoleMapCopy(
         HoleMapLimits limits,
-        IEnumerable<Danger> dangers,
+        IEnumerable<DangerForPhone> dangers,
         IReadOnlyList<DangerTypeView> types,
         IReadOnlyList<ConditionForPhone> conditions)
     {
         ArgumentNullException.ThrowIfNull(limits);
 
-        foreach (var cell in dangers.GroupBy(danger => MapCell.KeyOf(danger.Facts.Details.Place, limits.CellDegrees)))
+        foreach (var cell in dangers.GroupBy(
+            danger => MapCell.KeyOf(new Place(danger.Latitude, danger.Longitude), limits.CellDegrees)))
         {
-            _cells[cell.Key] = MapCellCopy.Create(cell.Key, cell.Select(DangerForPhone.From));
+            _cells[cell.Key] = MapCellCopy.Create(cell.Key, cell);
         }
 
         Index = new HoleMapIndex(

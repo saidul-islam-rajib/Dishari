@@ -4,6 +4,7 @@ public static class DangerTypeErrorCodes
 {
     public const string Unknown = "danger_types.unknown";
     public const string WrongKey = "danger_types.wrong_key";
+    public const string WrongOverHole = "danger_types.wrong_over_hole";
     public const string NoText = "danger_types.no_text";
     public const string RefusedWord = "danger_types.refused_word";
     public const string WrongLimits = "danger_types.wrong_limits";

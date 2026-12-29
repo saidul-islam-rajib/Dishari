@@ -39,6 +39,7 @@
   "maximumNoteLength": 500,
   "mergeWithinMetres": 50,
   "maximumTogether": 20,
+  "coveredWithinMetres": 25,
   "cellDegrees": 0.02,
   "maximumCells": 50
 }

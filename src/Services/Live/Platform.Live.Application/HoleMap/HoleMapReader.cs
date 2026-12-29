@@ -24,9 +24,16 @@ public sealed class HoleMapBuilder(
         var known = all.ToDictionary(type => type.Definition.Key, type => type.State);
         var seriousDepth = (await settings.ReadAsync(cancellationToken)).WholeNumber(LiveSettings.SeriousDepthCm);
         var active = await dangers.ListActiveAsync(now, cancellationToken);
+        Danger[] warning =
+            [.. active.Where(danger => known.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepth, now))];
+        var covered = new CoveredHoles(
+            all.ToDictionary(type => type.Definition.Key, type => type.Definition),
+            rules.Limits.CoveredWithinMetres).Find(warning);
         return new HoleMapCopy(
             rules.Limits,
-            active.Where(danger => known.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepth, now)),
+            warning.Select(danger => DangerForPhone.From(
+                danger,
+                covered.TryGetValue(danger.Id, out var stronger) && known[stronger].On ? stronger : danger.Type)),
             [.. all.Select(DangerTypeView.From)],
             [
                 .. (await conditions.ReadAsync(cancellationToken)).Values

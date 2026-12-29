@@ -16,6 +16,8 @@ public sealed record DangerTypeDefinition
 
     public bool ClosedByVisit { get; init; }
 
+    public string? OverHole { get; init; }
+
     public TimeLimits? EndsAfterMinutes { get; init; }
 
     public TimeLimits? RecheckAfterHours { get; init; }
