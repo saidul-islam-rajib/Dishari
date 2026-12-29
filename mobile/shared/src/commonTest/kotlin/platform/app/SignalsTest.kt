@@ -15,6 +15,7 @@ import platform.app.riding.Warning
 import platform.app.riding.WarningKind
 import platform.app.settings.Preferences
 import platform.app.signals.Beep
+import platform.app.signals.Delivery
 import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
 import platform.app.signals.SignalWay
@@ -253,6 +254,30 @@ class SignalsTest : ScreenTest() {
             backgroundScope.launch { signals.keepReady() }
             advanceUntilIdle()
             assertFalse("off" in voice.heard)
+        }
+
+    @Test
+    fun it_knows_whether_the_rider_got_the_warning() =
+        runTest {
+            val calm = FakeVibration(false)
+            assertEquals(Delivery.Given, fakeSignals(voice, calm).play(warning()))
+            assertEquals(Delivery.Given, fakeSignals(voice, calm).play(warning(WarningKind.Repeat)))
+            assertEquals(Delivery.Lost, fakeSignals(voice, calm).play(warning(WarningKind.Late)))
+            assertEquals(Delivery.Lost, fakeSignals(voice, calm).play(warning(type = "silent")))
+            assertEquals(Delivery.Lost, fakeSignals(voice, calm).play(warning(type = "unknown")))
+            voice.startsInTime = false
+            assertEquals(Delivery.Replaced, fakeSignals(voice, calm).play(warning()))
+            voice.canBeep = false
+            assertEquals(Delivery.Replaced, fakeSignals(voice, vibration).play(warning()))
+            assertEquals(Delivery.Lost, fakeSignals(voice, calm).play(warning()))
+            assertEquals(Delivery.Lost, fakeSignals(voice, calm).play(warning(WarningKind.Repeat)))
+            val both = setOf(SignalWay.Voice, SignalWay.Text)
+            assertEquals(Delivery.Given, fakeSignals(voice, calm, both).play(warning()))
+            assertEquals(
+                Delivery.Given,
+                fakeSignals(voice, calm, setOf(SignalWay.Text)).play(warning(WarningKind.Repeat)),
+            )
+            assertEquals(Delivery.Given, fakeSignals(voice, vibration, SignalWay.entries.toSet()).play(warning()))
         }
 
     @Test

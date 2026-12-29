@@ -41,6 +41,8 @@ private class FakePhone(
 
     override fun nameListener() = listener
 
+    override fun readBattery(): Int? = null
+
     override fun openSettings(trouble: Trouble) {
         opened += trouble
     }
@@ -214,6 +216,7 @@ class RideCheckTest : ScreenTest() {
     fun a_calm_phone_has_nothing_to_say() {
         assertEquals(emptySet(), CalmPhone.findTroubles())
         assertNull(CalmPhone.nameListener())
+        assertNull(CalmPhone.readBattery())
         CalmPhone.openSettings(Trouble.SoundOff)
     }
 }

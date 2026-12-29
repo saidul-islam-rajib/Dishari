@@ -34,9 +34,11 @@ import platform.app.location.Access
 import platform.app.location.LocationChoice
 import platform.app.looks.Look
 import platform.app.looks.TextSize
+import platform.app.riding.RIDE_COUNTS
 import platform.app.riding.SelfStartChoice
 import platform.app.signals.DangerChoice
 import platform.app.signals.SignalChoice
+import platform.app.signals.SwitchRow
 import platform.app.support.PhonePart
 import platform.app.support.explain
 import platform.app.texts.LocalTexts
@@ -61,6 +63,11 @@ fun SettingsPage(
         }
         if (given.isAccepted(LOCATION) && access == Access.Exact) {
             SelfStartChoice(device.background, device.system)
+        }
+        parts.agreements.firstUse.firstOrNull { it.key == RIDE_COUNTS }?.let { agreement ->
+            SwitchRow(texts.write("app.ride_counts"), given.isAccepted(RIDE_COUNTS), true) {
+                device.answer(agreement, it, language)
+            }
         }
         SignalChoice(device)
         DangerChoice(device, map, language)

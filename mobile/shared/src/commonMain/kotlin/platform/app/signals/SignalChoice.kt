@@ -120,7 +120,7 @@ private fun Title(key: String) =
     )
 
 @Composable
-private fun SwitchRow(
+fun SwitchRow(
     name: String,
     isOn: Boolean,
     canChange: Boolean,

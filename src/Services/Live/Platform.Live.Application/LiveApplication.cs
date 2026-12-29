@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Application.HoleMap;
+using Platform.Live.Application.Rides;
 
 namespace Platform.Live.Application;
 
@@ -16,5 +17,6 @@ public static class LiveApplication
             .AddScoped<DangerLife>()
             .AddScoped<DangerViewers>()
             .AddScoped<HoleMapBuilder>()
+            .AddSingleton<RideMeter>()
             .AddSingleton<HoleMapReader>();
 }

@@ -39,8 +39,8 @@ class RideWatch(
             val work =
                 launch {
                     launch { asked.collect { source.fixes(readEvery()).collect(rides::take) } }
-                    launch { rides.warnings.collect(signals::play) }
-                    launch { rides.news.collect(signals::tellNews) }
+                    launch { rides.warnings.collect { rides.count(signals.play(it)) } }
+                    launch { rides.news.collect { signals.tellNews(it) } }
                     launch { signals.keepReady() }
                     launch { rides.run() }
                 }

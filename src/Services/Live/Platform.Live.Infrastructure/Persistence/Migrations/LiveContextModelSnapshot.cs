@@ -270,6 +270,87 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("danger_changes");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.Rides.RideReport", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("AppVersion")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("app_version");
+
+                    b.Property<int?>("BatteryUsed")
+                        .HasColumnType("integer")
+                        .HasColumnName("battery_used");
+
+                    b.Property<int>("Beeps")
+                        .HasColumnType("integer")
+                        .HasColumnName("beeps");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<bool>("Failed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("failed");
+
+                    b.Property<int>("Failures")
+                        .HasColumnType("integer")
+                        .HasColumnName("failures");
+
+                    b.Property<int>("Late")
+                        .HasColumnType("integer")
+                        .HasColumnName("late");
+
+                    b.Property<int>("Minutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("minutes");
+
+                    b.Property<int>("NoMapSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("no_map_seconds");
+
+                    b.Property<int>("PausedSeconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("paused_seconds");
+
+                    b.Property<int>("Repeats")
+                        .HasColumnType("integer")
+                        .HasColumnName("repeats");
+
+                    b.Property<int>("Restarts")
+                        .HasColumnType("integer")
+                        .HasColumnName("restarts");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("System")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)")
+                        .HasColumnName("system");
+
+                    b.Property<int>("Warnings")
+                        .HasColumnType("integer")
+                        .HasColumnName("warnings");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ride_reports");
+
+                    b.HasIndex("Day")
+                        .HasDatabaseName("ix_ride_reports_day");
+
+                    b.ToTable("ride_reports");
+                });
+
             modelBuilder.Entity("Platform.Live.Domain.Roads.RoadLine", b =>
                 {
                     b.Property<Guid>("Id")

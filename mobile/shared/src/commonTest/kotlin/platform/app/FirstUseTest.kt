@@ -24,6 +24,7 @@ import platform.app.agreements.readAgreements
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.location.Access
+import platform.app.riding.RIDE_COUNTS
 import platform.app.storage.MemoryStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -57,7 +58,7 @@ class FirstUseTest : ScreenTest() {
             setContent { App(device) }
 
             onNodeWithText("What the warnings can't do").assertIsDisplayed()
-            onNodeWithText("Step 1 of 3").assertIsDisplayed()
+            onNodeWithText("Step 1 of 4").assertIsDisplayed()
             press("I understand")
             onNodeWithText("How we use your data").assertIsDisplayed()
             press("I understand")
@@ -66,6 +67,8 @@ class FirstUseTest : ScreenTest() {
             press("Yes, I agree")
 
             assertEquals(1, location.asked)
+            onNodeWithText("Help the warnings get better").assertIsDisplayed()
+            press("Not now")
             onNode(hasText("Map") and hasClickAction()).assertIsDisplayed()
         }
 
@@ -77,6 +80,7 @@ class FirstUseTest : ScreenTest() {
             setContent { App(device) }
             press("I understand")
             press("I understand")
+            press("Not now")
             press("Not now")
 
             onNode(hasText("Map") and hasClickAction()).assertIsDisplayed()
@@ -93,7 +97,7 @@ class FirstUseTest : ScreenTest() {
             val storage = MemoryStorage()
             Answers(storage).give(Agreement("limits", AgreementKind.Notice, 1), true, "en")
             setContent { App(fakeDevice(storage, isNew = true)) }
-            onNodeWithText("Step 2 of 3").assertIsDisplayed()
+            onNodeWithText("Step 2 of 4").assertIsDisplayed()
         }
 
     @Test
@@ -161,7 +165,7 @@ class FirstUseTest : ScreenTest() {
     fun every_first_use_text_can_be_read() =
         runTest {
             val agreements = BuiltInFiles.readAgreements()
-            assertEquals(listOf("limits", "privacy", LOCATION), agreements.firstUse.map { it.key })
+            assertEquals(listOf("limits", "privacy", LOCATION, RIDE_COUNTS), agreements.firstUse.map { it.key })
             agreements.all.forEach { assertTrue(agreements.read(it.key, "bn").parts.isNotEmpty()) }
             assertFailsWith<Exception> { agreements.read("nothing", "bn") }
             assertFailsWith<Exception> { agreements.read("nothing", "en") }

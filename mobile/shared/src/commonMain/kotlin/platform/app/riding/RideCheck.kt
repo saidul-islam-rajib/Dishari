@@ -31,6 +31,8 @@ interface PhoneState {
 
     fun nameListener(): String?
 
+    fun readBattery(): Int?
+
     fun openSettings(trouble: Trouble)
 }
 
@@ -38,6 +40,8 @@ object CalmPhone : PhoneState {
     override fun findTroubles() = emptySet<Trouble>()
 
     override fun nameListener(): String? = null
+
+    override fun readBattery(): Int? = null
 
     override fun openSettings(trouble: Trouble) = Unit
 }

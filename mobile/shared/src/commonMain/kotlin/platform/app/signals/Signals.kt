@@ -20,6 +20,8 @@ import kotlin.time.Duration.Companion.seconds
 
 enum class SignalWay { Voice, Text, Vibration }
 
+enum class Delivery { Given, Replaced, Lost }
+
 enum class VibrationLevel { Serious, Minor, Short }
 
 interface Voice {
@@ -109,13 +111,13 @@ class Signals(
         }
     }
 
-    suspend fun play(warning: Warning) {
-        val type = map.value.types[warning.type] ?: return
-        val words = type.wordsIn(findLanguage()) ?: return
+    suspend fun play(warning: Warning): Delivery {
+        val type = map.value.types[warning.type] ?: return Delivery.Lost
+        val words = type.wordsIn(findLanguage()) ?: return Delivery.Lost
         val text = words.several?.takeIf { warning.isSeveral } ?: words.warning
         val level = if (type.canBeMuted) VibrationLevel.Minor else VibrationLevel.Serious
 
-        when (warning.kind) {
+        return when (warning.kind) {
             WarningKind.Full -> tell(text, level)
             WarningKind.Repeat -> tellShortly()
             WarningKind.Late -> vibrate(VibrationLevel.Short)
@@ -127,24 +129,37 @@ class Signals(
     suspend fun tell(
         text: String,
         level: VibrationLevel,
-    ) {
+    ): Delivery {
         val ways = workingWays(preferences.value.signals, vibration)
-        if (SignalWay.Text in ways) written.emit(text)
-        if (SignalWay.Vibration in ways) vibrate(level)
-        if (SignalWay.Voice in ways && !sayOrBeep(text) && SignalWay.Vibration !in ways) vibrate(level)
+        val seen = SignalWay.Text in ways && written.tryEmit(text)
+        val felt = SignalWay.Vibration in ways && vibrate(level) == Delivery.Given
+        val heard = if (SignalWay.Voice in ways) sayOrReplace(text, level.takeUnless { felt }) else Delivery.Lost
+        return if (heard == Delivery.Lost && (seen || felt)) Delivery.Given else heard
     }
 
-    private fun tellShortly() {
+    private fun tellShortly(): Delivery {
         val ways = workingWays(preferences.value.signals, vibration)
         val isHeard = SignalWay.Voice in ways && voice.beep()
-        if (SignalWay.Vibration in ways || (SignalWay.Voice in ways && !isHeard)) vibrate(VibrationLevel.Short)
+        val needsVibration = SignalWay.Vibration in ways || (SignalWay.Voice in ways && !isHeard)
+        val isFelt = needsVibration && vibrate(VibrationLevel.Short) == Delivery.Given
+        return if (isFelt || isHeard || SignalWay.Text in ways) Delivery.Given else Delivery.Lost
     }
 
-    private suspend fun sayOrBeep(text: String): Boolean =
-        (voice.canSpeak && voice.say(text, readTime("signal.longest_delay_ms"))) || voice.beep()
+    private suspend fun sayOrReplace(
+        text: String,
+        level: VibrationLevel?,
+    ): Delivery =
+        when {
+            voice.canSpeak && voice.say(text, readTime("signal.longest_delay_ms")) -> Delivery.Given
+            voice.beep() -> Delivery.Replaced
+            level != null && vibrate(level) == Delivery.Given -> Delivery.Replaced
+            else -> Delivery.Lost
+        }
 
-    private fun vibrate(level: VibrationLevel) {
-        if (vibration.isPossible) vibration.vibrate(patternOf(level))
+    private fun vibrate(level: VibrationLevel): Delivery {
+        if (!vibration.isPossible) return Delivery.Lost
+        vibration.vibrate(patternOf(level))
+        return Delivery.Given
     }
 
     private fun patternOf(level: VibrationLevel): List<Duration> {

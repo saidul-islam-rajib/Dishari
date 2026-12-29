@@ -738,5 +738,33 @@
         "help": "It stops the signals from following each other when the position comes and goes."
       }
     }
+  },
+  {
+    "key": "rides.failed_paused_percent",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Part of a ride without warnings that counts as a failed ride, in percent",
+        "help": "The team gets an alert when many rides fail in the same hour."
+      }
+    }
+  },
+  {
+    "key": "rides.weeks",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 52,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Weeks shown on the page Rides",
+        "help": "Older weeks are kept but not shown."
+      }
+    }
   }
 ]

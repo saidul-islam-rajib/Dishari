@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 import platform.app.holemap.MapCopy
 import platform.app.holemap.Place
 import platform.app.settings.SettingValues
+import platform.app.signals.Delivery
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 import kotlin.time.Clock
@@ -44,14 +45,19 @@ class RideKeeper(
     private val elapsed: Elapsed,
     private val clock: Clock = Clock.System,
     private val findMuted: () -> Set<String> = { emptySet() },
+    private val readBattery: () -> Int? = { null },
+    private val onEnd: (RideCounts) -> Unit = {},
 ) {
     private class Running(
         val startedAt: Instant,
         val settings: SettingValues,
         var movedAt: Duration,
+        battery: Int?,
+        restarts: Int,
     ) {
         val ride = Ride(RideRules.from(settings))
         val teller = RideTeller(ride.rules.news)
+        val tally = RideTally(movedAt, ride.rules.news.pauseAfter, battery, restarts)
         val stopAfter = settings.number("ride.stop_minutes").minutes
         val noteEvery = settings.number("ride.note_seconds").seconds
         var notedAt: Instant? = null
@@ -86,11 +92,17 @@ class RideKeeper(
     }
 
     fun stop() {
+        val ended = running
         running = null
         watcher = null
         fastSince = null
         current.value = null
         saved.write(null)
+        ended?.let { onEnd(it.tally.finish(readBattery())) }
+    }
+
+    fun count(delivery: Delivery) {
+        running?.tally?.count(delivery)
     }
 
     fun forgetStop() = rememberStop(null)
@@ -115,6 +127,8 @@ class RideKeeper(
         val isMoving =
             moment.position?.let { it.isSteady && it.speed >= active.ride.rules.position.stillSpeed } ?: false
         if (isMoving) active.movedAt = at
+        active.tally.take(at, moment.state, isMoving)
+        moment.warning?.let { active.tally.count(it.kind) }
 
         if (at - active.movedAt >= active.stopAfter) {
             stop()
@@ -148,8 +162,9 @@ class RideKeeper(
     private fun begin(
         startedAt: Instant,
         values: SettingValues,
+        restarts: Int = 0,
     ) {
-        val next = Running(startedAt, SettingValues(values.all), elapsed.now())
+        val next = Running(startedAt, SettingValues(values.all), elapsed.now(), readBattery(), restarts)
         running = next
         watcher = null
         fastSince = null
@@ -178,7 +193,7 @@ class RideKeeper(
         val away = clock.now() - note.seenAt
 
         if (away in Duration.ZERO..values.number("ride.stop_minutes").minutes) {
-            begin(note.startedAt, values)
+            begin(note.startedAt, values, restarts = 1)
         } else {
             saved.write(null)
         }

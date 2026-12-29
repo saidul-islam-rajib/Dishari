@@ -10,6 +10,7 @@ import android.location.LocationManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.net.Uri
+import android.os.BatteryManager
 import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
@@ -39,6 +40,12 @@ class AndroidPhoneState(
             .firstOrNull { it.type in LISTENERS }
             ?.productName
             ?.toString()
+
+    override fun readBattery(): Int? {
+        val battery = context.getSystemService(BatteryManager::class.java)
+        if (battery.isCharging) return null
+        return battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in FULL }
+    }
 
     override fun openSettings(trouble: Trouble) {
         val screen =
@@ -86,6 +93,7 @@ class AndroidPhoneState(
             context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
     private companion object {
+        val FULL = 0..100
         const val VOICE_SETTINGS = "com.android.settings.TTS_SETTINGS"
         val LISTENERS =
             setOf(

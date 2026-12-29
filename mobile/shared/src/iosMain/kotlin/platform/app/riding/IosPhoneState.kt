@@ -11,6 +11,9 @@ import platform.Foundation.NSProcessInfo
 import platform.Foundation.isLowPowerModeEnabled
 import platform.UIKit.UIApplication
 import platform.UIKit.UIBackgroundRefreshStatus
+import platform.UIKit.UIDevice
+import platform.UIKit.UIDeviceBatteryState
+import kotlin.math.roundToInt
 
 class IosPhoneState(
     private val canShowNotices: () -> Boolean,
@@ -34,9 +37,17 @@ class IosPhoneState(
             .firstOrNull { it.portType !in OWN }
             ?.portName
 
+    override fun readBattery(): Int? {
+        val device = UIDevice.currentDevice
+        device.batteryMonitoringEnabled = true
+        val isUsed = device.batteryState == UIDeviceBatteryState.UIDeviceBatteryStateUnplugged
+        return if (isUsed) (device.batteryLevel * WHOLE).roundToInt() else null
+    }
+
     override fun openSettings(trouble: Trouble) = openPhoneSettings()
 
     private companion object {
+        const val WHOLE = 100
         val OWN = setOf(AVAudioSessionPortBuiltInSpeaker, AVAudioSessionPortBuiltInReceiver)
     }
 }

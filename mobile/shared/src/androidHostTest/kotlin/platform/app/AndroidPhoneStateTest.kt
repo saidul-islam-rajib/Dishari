@@ -8,6 +8,7 @@ import android.content.IntentFilter
 import android.location.LocationManager
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.BatteryManager
 import android.os.PowerManager
 import android.provider.Settings
 import org.junit.runner.RunWith
@@ -71,6 +72,18 @@ class AndroidPhoneStateTest {
         val helmet = AudioDeviceInfoBuilder.newBuilder().setType(AudioDeviceInfo.TYPE_BLUETOOTH_A2DP).build()
         shadowOf(audio).setOutputDevices(listOf(helmet))
         assertNotNull(phone.nameListener())
+    }
+
+    @Test
+    fun `the battery is read only while it is used`() {
+        val battery = shadowOf(app.getSystemService(BatteryManager::class.java))
+        battery.setIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY, 60)
+        assertEquals(60, phone.readBattery())
+        battery.setIsCharging(true)
+        assertNull(phone.readBattery())
+        battery.setIsCharging(false)
+        battery.setIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY, Int.MIN_VALUE)
+        assertNull(phone.readBattery())
     }
 
     @Test

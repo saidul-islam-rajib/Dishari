@@ -4,5 +4,7 @@ public static class LiveSettings
 {
     public const string SeriousDepthCm = "dangers.serious_depth_cm";
     public const string FillingRecheckHours = "dangers.filling_recheck_hours";
+    public const string FailedPausedPercent = "rides.failed_paused_percent";
+    public const string RideWeeks = "rides.weeks";
     public const string HoleMapRefreshSeconds = "hole_map.refresh_seconds";
 }

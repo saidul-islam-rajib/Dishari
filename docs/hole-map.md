@@ -19,6 +19,7 @@ Step 2 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Rides on iPhone | Rides start by themselves only with the location right "Always". The iPhone then wakes the app after about 500 metres, and not after the app was closed by a swipe. |
 | Calls on iPhone | An iPhone may refuse other sound during a call. The warning is then a vibration. |
 | iPhone vibration | An iPhone in a pocket has one fixed vibration, so the levels differ by number: three, two or one. |
+| Counts from rides | After a ride the app sends only numbers, and only from riders who said yes. The report has no place, time or account, and a number of its own so that it counts once. A ride failed when a warning reached nobody, the phone stopped the app, or half of it had no warnings. The team gets an alert when over a fifth of the rides of an hour failed. Wrong and missed warnings are counted when riders can report them. |
 | Test places | Real places of the test route stay out of the repository. Tests use invented places. |
 
 ## How the warning is decided

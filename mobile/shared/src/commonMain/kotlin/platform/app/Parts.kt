@@ -38,6 +38,7 @@ import platform.app.riding.NoLocations
 import platform.app.riding.PhoneState
 import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
+import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
@@ -129,7 +130,17 @@ private suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
-    val rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed) { preferences.current.value.muted }
+    val reports = RideReports(storage, server, answers, app, system)
+    val rides =
+        RideKeeper(
+            settings = settings.values,
+            map = holeMap.copy,
+            storage = storage,
+            elapsed = elapsed,
+            findMuted = { preferences.current.value.muted },
+            readBattery = phone::readBattery,
+            onEnd = reports::add,
+        )
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
     val languages = files.nameLanguages()
@@ -166,6 +177,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { settings.keepFresh() }
                     launch { holeMap.keepFresh { rides.lastPlace } }
                     launch { answerSender.keepSent() }
+                    launch { reports.keepSent() }
                 }
             },
     )

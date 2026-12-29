@@ -150,3 +150,20 @@ tests:
               severity: urgent
             exp_annotations:
               summary: Someone read too many records of people and was stopped. The gateway log names the account.
+  - name: Warnings that fail on many phones are reported and a few are not
+    interval: 1m
+    input_series:
+      - series: platform_rides_reported_total{job="live"}
+        values: 0+1x60 60+1x120
+      - series: platform_rides_failed_total{job="live"}
+        values: 0x60 0+0.5x120
+    alert_rule_test:
+      - eval_time: 61m
+        alertname: WarningsFailing
+      - eval_time: 170m
+        alertname: WarningsFailing
+        exp_alerts:
+          - exp_labels:
+              severity: urgent
+            exp_annotations:
+              summary: Warnings failed on 50% of the rides of the last hour.
