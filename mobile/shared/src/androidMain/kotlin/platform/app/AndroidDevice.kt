@@ -2,6 +2,7 @@ package platform.app
 
 import android.content.Context
 import io.ktor.client.engine.okhttp.OkHttp
+import kotlinx.io.files.Path
 import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
 import platform.app.maps.GoogleMapAdapter
@@ -21,11 +22,17 @@ fun createAndroidDevice(
     return Device(
         system = PhoneSystem.Android,
         engine = OkHttp.create(),
-        storage = FileStorage(File(context.filesDir, "saved")),
-        safeStorage = EncryptedStorage(FileStorage(File(context.noBackupFilesDir, "safe")), readKey),
+        storage = filesIn(context.filesDir, "saved"),
+        safeStorage = EncryptedStorage(filesIn(context.noBackupFilesDir, "safe"), readKey),
+        mapStorage = filesIn(context.noBackupFilesDir, "map"),
         random = { count -> ByteArray(count).also(random::nextBytes) },
         location = AndroidLocationAccess(context),
         maps = mapOf("google" to GoogleMapAdapter(context)),
         missingParts = findMissingParts(context),
     )
 }
+
+private fun filesIn(
+    folder: File,
+    name: String,
+) = FileStorage(Path(File(folder, name).path))

@@ -60,6 +60,7 @@ fun fakeServer(
 fun fakeDevice(
     storage: Storage = MemoryStorage(),
     safeStorage: Storage = MemoryStorage(),
+    mapStorage: Storage = MemoryStorage(),
     files: AppFiles = BuiltInFiles,
     location: LocationAccess = FakeLocation(),
     maps: Map<String, MapAdapter> = emptyMap(),
@@ -78,6 +79,7 @@ fun fakeDevice(
         createEngine(answer),
         storage,
         safeStorage,
+        mapStorage,
         { ByteArray(it) { 7 } },
         location,
         maps,

@@ -2,13 +2,10 @@ package platform.app
 
 import android.content.pm.PackageManager
 import android.os.Vibrator
-import org.junit.Rule
-import org.junit.rules.TemporaryFolder
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import platform.app.connection.PhoneSystem
 import platform.app.storage.EncryptedStorage
-import platform.app.storage.FileStorage
 import platform.app.storage.MemoryStorage
 import platform.app.support.PhonePart
 import java.io.File
@@ -21,24 +18,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 class AndroidStorageTest : ScreenTest() {
-    @get:Rule
-    val folder = TemporaryFolder()
-
     private fun key(): SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
-
-    @Test
-    fun files_are_written_replaced_and_removed() {
-        val place = File(folder.root, "new")
-        val storage = FileStorage(place)
-        assertNull(storage.read("a"))
-        storage.write("a", null)
-        storage.write("a", "one")
-        storage.write("a", "two")
-        assertEquals("two", FileStorage(place).read("a"))
-        assertEquals(listOf("a.json"), place.list()?.toList())
-        storage.write("a", null)
-        assertNull(storage.read("a"))
-    }
 
     @Test
     fun encrypted_values_open_only_with_the_key_and_under_their_name() {

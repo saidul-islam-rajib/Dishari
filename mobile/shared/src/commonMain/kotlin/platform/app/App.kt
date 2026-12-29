@@ -26,6 +26,7 @@ fun App(device: Device) {
         val texts by produceState<Texts?>(null, device, language) { value = device.files.readTexts(language) }
 
         LaunchedEffect(ready) { ready.settings.keepFresh() }
+        LaunchedEffect(ready) { ready.holeMap.keepFresh { null } }
         LaunchedEffect(ready) { ready.answerSender.keepSent() }
         AppTheme(ready.theme, preferences.look, preferences.textSize) {
             Surface {

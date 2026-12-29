@@ -18,6 +18,7 @@ import platform.app.connection.readApp
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
+import platform.app.holemap.HoleMap
 import platform.app.location.Access
 import platform.app.location.LocationAccess
 import platform.app.looks.Theme
@@ -39,6 +40,7 @@ class Device(
     val engine: HttpClientEngine,
     val storage: Storage,
     val safeStorage: Storage,
+    val mapStorage: Storage,
     val random: RandomBytes,
     val location: LocationAccess,
     maps: Map<String, MapAdapter> = emptyMap(),
@@ -58,6 +60,7 @@ class Parts(
     val server: Server,
     val install: Install,
     val settings: RemoteSettings,
+    val holeMap: HoleMap,
     val agreements: Agreements,
     val session: Session,
     val signUp: SignUp,
@@ -73,19 +76,22 @@ suspend fun Device.createParts(): Parts {
     val install = Install(safeStorage, random, server, app, system)
     val session = Session(safeStorage, server)
 
+    val settings =
+        RemoteSettings(
+            server,
+            storage,
+            tolerantJson.decodeFromString(files.read("settings.json")),
+            app.retrySeconds,
+        )
+
     return Parts(
         app = app,
         theme = files.readTheme(),
         languages = files.nameLanguages(),
         server = server,
         install = install,
-        settings =
-            RemoteSettings(
-                server,
-                storage,
-                tolerantJson.decodeFromString(files.read("settings.json")),
-                app.retrySeconds,
-            ),
+        settings = settings,
+        holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds),
         agreements = files.readAgreements(),
         session = session,
         signUp = SignUp(safeStorage, server, install, session, answers),

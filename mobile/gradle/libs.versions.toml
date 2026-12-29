@@ -7,6 +7,7 @@ androidCompose = "1.13.1"
 activity = "1.13.1"
 coroutines = "1.11.0"
 serialization = "1.13.0"
+io = "0.9.3"
 ktor = "3.6.3"
 kover = "0.9.11"
 robolectric = "4.18.1"
@@ -32,6 +33,7 @@ coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", ve
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 android-compose-test = { module = "androidx.compose.ui:ui-test-junit4", version.ref = "androidCompose" }
 android-compose-test-manifest = { module = "androidx.compose.ui:ui-test-manifest", version.ref = "androidCompose" }
+io-core = { module = "org.jetbrains.kotlinx:kotlinx-io-core", version.ref = "io" }
 ktor-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 ktor-content = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }

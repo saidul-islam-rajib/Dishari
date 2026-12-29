@@ -114,6 +114,7 @@ kotlin {
       implementation(libs.compose.resources)
       implementation(libs.coroutines.core)
       implementation(libs.serialization.json)
+      implementation(libs.io.core)
       implementation(libs.ktor.core)
       implementation(libs.ktor.json)
       implementation(libs.ktor.content)

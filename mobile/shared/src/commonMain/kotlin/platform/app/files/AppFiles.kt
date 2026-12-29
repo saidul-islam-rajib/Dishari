@@ -19,6 +19,10 @@ data class Branding(
     val appId: String,
 )
 
-val tolerantJson = Json { ignoreUnknownKeys = true }
+val tolerantJson =
+    Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+    }
 
 suspend fun AppFiles.readBranding(): Branding = tolerantJson.decodeFromString(read("branding.json"))

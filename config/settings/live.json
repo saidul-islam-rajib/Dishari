@@ -40,5 +40,19 @@
         "help": "How often an open app asks for changed holes. It stays under a minute, so a switched-off type stops in time. An unchanged map uses almost no data."
       }
     }
+  },
+  {
+    "key": "hole_map.areas_at_once",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Map areas in one download",
+        "help": "How many small areas an app asks for at once. Fewer are better on slow internet, more finish sooner."
+      }
+    }
   }
 ]

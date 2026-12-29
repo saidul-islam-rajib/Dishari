@@ -5,7 +5,11 @@ import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.usePinned
+import kotlinx.io.files.Path
 import platform.CoreMotion.CMMotionManager
+import platform.Foundation.NSApplicationSupportDirectory
+import platform.Foundation.NSSearchPathForDirectoriesInDomains
+import platform.Foundation.NSUserDomainMask
 import platform.Security.SecRandomCopyBytes
 import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
@@ -15,6 +19,7 @@ import platform.app.location.IosLocationAccess
 import platform.app.maps.IosMapAdapter
 import platform.app.maps.IosMapMaker
 import platform.app.storage.DefaultsStorage
+import platform.app.storage.FileStorage
 import platform.app.storage.KeychainStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
@@ -31,6 +36,7 @@ fun createIosDevice(maps: IosMapMaker): Device =
         engine = Darwin.create(),
         storage = DefaultsStorage(),
         safeStorage = KeychainStorage().also { startCleanAfterInstall(DefaultsStorage(), it::clear) },
+        mapStorage = FileStorage(Path(findSupportFolder(), "map")),
         random = ::readRandom,
         location = IosLocationAccess(),
         maps = mapOf("google" to IosMapAdapter(maps)),
@@ -46,6 +52,9 @@ internal fun startCleanAfterInstall(
         storage.write(INSTALLED, INSTALLED)
     }
 }
+
+internal fun findSupportFolder(): String =
+    NSSearchPathForDirectoriesInDomains(NSApplicationSupportDirectory, NSUserDomainMask, true).first() as String
 
 private const val INSTALLED = "installed"
 

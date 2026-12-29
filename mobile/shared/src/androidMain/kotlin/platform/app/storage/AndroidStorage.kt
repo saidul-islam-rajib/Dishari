@@ -2,36 +2,12 @@ package platform.app.storage
 
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import java.io.File
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
 import javax.crypto.spec.GCMParameterSpec
 import kotlin.io.encoding.Base64
-
-class FileStorage(
-    private val folder: File,
-) : Storage {
-    override fun read(name: String): String? = place(name).takeIf(File::isFile)?.readText()
-
-    override fun write(
-        name: String,
-        value: String?,
-    ) {
-        if (value == null) {
-            place(name).delete()
-            return
-        }
-
-        folder.mkdirs()
-        val next = File(folder, "$name.next")
-        next.writeText(value)
-        check(next.renameTo(place(name)))
-    }
-
-    private fun place(name: String) = File(folder, "$name.json")
-}
 
 class EncryptedStorage(
     private val inner: Storage,
