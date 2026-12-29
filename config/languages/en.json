@@ -277,6 +277,8 @@
   "dangers.no_size": "This type has no size.",
   "dangers.size_needed": "Say how big it is.",
   "dangers.wrong_size": "Choose a size from 1 to {maximum} centimetres.",
+  "dangers.level_needed": "The depth isn't known, so choose if this hole is serious.",
+  "dangers.no_level": "This type always warns, so it has no level.",
   "dangers.note_too_long": "Use {maximum} letters or fewer.",
   "permission.map.view": "See the map",
   "dashboard.map": "Map",

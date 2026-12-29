@@ -2,6 +2,7 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Application;
+using Platform.Live.Application;
 using Platform.Live.Tests.Running;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
@@ -10,8 +11,6 @@ namespace Platform.Live.Tests;
 
 public sealed class StartTests(Containers containers)
 {
-    private const string SeriousDepth = "dangers.serious_depth_cm";
-
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -56,7 +55,7 @@ public sealed class StartTests(Containers containers)
         await app.UseAsync(async services =>
         {
             await services.GetRequiredService<IKnownSettings>().KeepAsync(
-                new SettingValueChanged("live", SeriousDepth, "4", 2), Token);
+                new SettingValueChanged("live", LiveSettings.SeriousDepthCm, "4", 2), Token);
             return true;
         });
 
@@ -64,5 +63,5 @@ public sealed class StartTests(Containers containers)
     }
 
     private static Task<int> ReadDepthAsync(LiveApp app) => app.UseAsync(async services =>
-        (await services.GetRequiredService<ISettings>().ReadAsync(Token)).WholeNumber(SeriousDepth));
+        (await services.GetRequiredService<ISettings>().ReadAsync(Token)).WholeNumber(LiveSettings.SeriousDepthCm));
 }

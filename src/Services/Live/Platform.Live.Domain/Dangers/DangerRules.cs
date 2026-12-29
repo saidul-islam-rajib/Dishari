@@ -56,6 +56,16 @@ public sealed class DangerRules(HoleMapLimits limits)
             yield return new Error(
                 type.Sized ? DangerErrorCodes.SizeNeeded : DangerErrorCodes.NoSize, ErrorKind.Invalid, "size");
         }
+
+        if (!type.Sized && details.ChosenLevel is not null)
+        {
+            yield return new Error(DangerErrorCodes.NoLevel, ErrorKind.Invalid, "chosenLevel");
+        }
+
+        if (details is { Size.TellsLevel: false, ChosenLevel: null })
+        {
+            yield return new Error(DangerErrorCodes.LevelNeeded, ErrorKind.Invalid, "chosenLevel");
+        }
     }
 
     private static IEnumerable<Error> CheckLength(int? value, int maximum, string field)

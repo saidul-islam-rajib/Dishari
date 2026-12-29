@@ -9,5 +9,7 @@ public static class DangerErrorCodes
     public const string NoSize = "dangers.no_size";
     public const string SizeNeeded = "dangers.size_needed";
     public const string WrongSize = "dangers.wrong_size";
+    public const string LevelNeeded = "dangers.level_needed";
+    public const string NoLevel = "dangers.no_level";
     public const string NoteTooLong = "dangers.note_too_long";
 }

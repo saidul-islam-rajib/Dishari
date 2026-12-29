@@ -22,7 +22,19 @@ public enum DangerSource
     Other,
 }
 
-public sealed record DangerSize(int? DepthCm, int? WidthCm, int? LengthCm, bool SharpEdge);
+public enum DangerLevel
+{
+    Ignorable,
+    Serious,
+}
+
+public sealed record DangerSize(int? DepthCm, int? WidthCm, int? LengthCm, bool SharpEdge)
+{
+    public bool TellsLevel => SharpEdge || DepthCm is not null;
+
+    public DangerLevel LevelFor(int seriousDepthCm) =>
+        SharpEdge || DepthCm is null || DepthCm >= seriousDepthCm ? DangerLevel.Serious : DangerLevel.Ignorable;
+}
 
 public sealed record DangerDetails
 {
@@ -40,6 +52,8 @@ public sealed record DangerDetails
 
     public DangerSize? Size { get; init; }
 
+    public DangerLevel? ChosenLevel { get; init; }
+
     public DangerSource Source { get; init; }
 
     public string? Note { get; init; }
@@ -47,4 +61,7 @@ public sealed record DangerDetails
     public bool AffectsBothDirections => Direction is null;
 
     public bool NeedsRoadMatch => NearOtherRoad || Height != RoadHeight.Ground;
+
+    public DangerLevel LevelFor(int seriousDepthCm) =>
+        ChosenLevel ?? Size?.LevelFor(seriousDepthCm) ?? DangerLevel.Serious;
 }
