@@ -1,6 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { read } from "../session.ts";
+import { usePublicSettings } from "../publicSettings.ts";
 import { type TextKey, useTexts } from "../texts.ts";
 import { Button, Loaded, Notice } from "../ui/basics.tsx";
 import {
@@ -20,8 +19,6 @@ export type MapAdapters = Record<string, MapAdapter>;
 export const createMapAdapters = (): MapAdapters => ({ google: createGoogleMap(), test: showTestMap });
 
 const builtIn = createMapAdapters();
-
-const refreshEvery = 30_000;
 
 const showUnknownMap: MapAdapter = () => Promise.reject(new MapProblem("dashboard.map_unknown"));
 
@@ -45,11 +42,7 @@ export function MapView({
   start,
 }: MapViewProps) {
   const [tries, setTries] = useState(0);
-  const settings = useQuery({
-    queryKey: ["public-settings"],
-    queryFn: () => read<Record<string, string>>("/settings"),
-    refetchInterval: refreshEvery,
-  });
+  const settings = usePublicSettings();
 
   return (
     <Loaded query={settings}>

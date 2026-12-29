@@ -66,6 +66,7 @@ public sealed record RideLimits(
 
 public static class RideErrorCodes
 {
+    public const string Unknown = "rides.unknown";
     public const string AlreadyThere = "rides.already_there";
     public const string WrongLength = "rides.wrong_length";
     public const string WrongParts = "rides.wrong_parts";

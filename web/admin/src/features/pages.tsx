@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AuditPage } from "@/features/audit/AuditPage.tsx";
+import { FilmsPage } from "@/features/films/FilmsPage.tsx";
 import { HoleMapPage } from "@/features/map/HoleMapPage.tsx";
 import { RechecksPage } from "@/features/map/RechecksPage.tsx";
 import { RidesPage } from "@/features/map/RidesPage.tsx";
@@ -72,6 +73,13 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.rides_help",
     permission: "dangers.view",
     content: <RidesPage />,
+  },
+  {
+    path: "/films",
+    title: "dashboard.films",
+    help: "dashboard.films_help",
+    permission: "rides.record",
+    content: <FilmsPage />,
   },
   {
     path: "/memberships",

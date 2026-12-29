@@ -24,6 +24,19 @@ public sealed class RideStore(EvidenceContext context) : IRideStore
             .OrderBy(ride => ride.SentAt)
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<RideView>> ListOfAsync(
+        Guid collectorId, Guid? after, int size, CancellationToken cancellationToken)
+    {
+        var own = context.Rides.Where(ride => ride.CollectorId == collectorId);
+        var last = after is { } id ? new RideId(id) : default;
+        return await own
+            .Where(ride => after == null || own.Any(other => other.Id == last && other.SentAt > ride.SentAt))
+            .OrderByDescending(ride => ride.SentAt)
+            .Take(size)
+            .Select(ride => new RideView(ride.Id.Value, ride.StartedAt, ride.EndedAt))
+            .ToListAsync(cancellationToken);
+    }
+
     public Task ForgetAsync(Guid collectorId, CancellationToken cancellationToken) =>
         context.Rides.Where(ride => ride.CollectorId == collectorId).ExecuteDeleteAsync(cancellationToken);
 

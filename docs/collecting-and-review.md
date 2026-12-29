@@ -58,6 +58,10 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Bump without a picture or a sure place | It stays in the ride, but no reviewer sees it. A gap of more than 4 seconds in the route gives no place. |
 | Bumps as reports | A drop becomes a pothole report, a push up a speed breaker report. A reviewer decides on each. |
 | Keeping rides | The route and bumps leave the server after 90 days, and at once when the person's account is deleted. |
+| Video from another camera | On the dashboard page "Video from another camera". The route comes from a GPX file or from an own ride that the app recorded. The page shows picture and map side by side, so staff can check that both fit. |
+| Wrong clock in a camera | The page looks for the nearest shift of whole or half hours, up to 14, that puts the video on the route. Staff can correct the start by the second. |
+| Holes in such a video | Staff press a button at the moment the wheel reaches the hole. An own ride brings the bumps that the phone felt. |
+| Reasons | Every admin action still needs a reason, except sending an own ride, which is only recorded. |
 | Bumps of other riders | Only staff rides record bumps for now. Riders join with the pothole model in step 4, because it needs their own yes to send places. |
 | Low battery | At 20 percent, as a setting, only the video stops, and the app says so. A phone that is charging goes on filming (REQ-079). |
 | Sharp pictures at speed | An iPhone gets a longest time for each picture, 1/500 of a second. Android chooses the time itself, so the app asks for a picture one step darker, which halves that time. |

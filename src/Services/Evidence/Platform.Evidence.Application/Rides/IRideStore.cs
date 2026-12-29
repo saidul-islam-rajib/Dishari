@@ -10,6 +10,8 @@ public interface IRideStore
 
     Task<Ride?> FindOfVideoAsync(Guid collectorId, Guid videoId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<RideView>> ListOfAsync(Guid collectorId, Guid? after, int size, CancellationToken cancellationToken);
+
     Task ForgetAsync(Guid collectorId, CancellationToken cancellationToken);
 
     Task ForgetBeforeAsync(DateTimeOffset sentAt, CancellationToken cancellationToken);

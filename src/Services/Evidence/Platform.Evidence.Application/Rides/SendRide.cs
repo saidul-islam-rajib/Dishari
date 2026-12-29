@@ -12,7 +12,7 @@ public sealed record SendRide : ICommand<RideKept>, IAudited
 {
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.RecordRides);
 
-    public AuditSubject Audit => new("rides.send", Id.ToString(), null);
+    public AuditSubject Audit => new("rides.send", Id.ToString(), null) { NeedsReason = false };
 
     public Guid Id { get; init; }
 
@@ -44,7 +44,6 @@ public sealed class SendRideValidator : AbstractValidator<SendRide>
         RuleFor(request => request.Id).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
         RuleFor(request => request.StartedAt).NotNull().WithErrorCode(RequestErrorCodes.Required);
         RuleFor(request => request.EndedAt).NotNull().WithErrorCode(RequestErrorCodes.Required);
-        RuleFor(request => request.PhoneTime).NotNull().WithErrorCode(RequestErrorCodes.Required);
         RuleForEach(request => request.Parts).NotNull().WithErrorCode(RequestErrorCodes.Required);
         RuleForEach(request => request.Points).NotNull().WithErrorCode(RequestErrorCodes.Required);
         RuleForEach(request => request.Bumps)
@@ -77,7 +76,7 @@ public sealed class SendRideHandler(
         }
 
         var now = clock.GetUtcNow();
-        var clockFault = now - request.PhoneTime!.Value;
+        var clockFault = now - (request.PhoneTime ?? now);
         var filmed = request.ToFilmed();
         Error[] errors =
         [

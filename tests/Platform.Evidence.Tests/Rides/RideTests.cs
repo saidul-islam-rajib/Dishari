@@ -194,6 +194,44 @@ public sealed class RideTests(Containers containers)
     }
 
     [Fact]
+    public async Task A_person_finds_only_their_own_rides_and_uses_the_route_for_another_camera()
+    {
+        await using var app = new EvidenceApp(containers);
+        using var staff = await app.SignInAsync(Permissions.RecordRides);
+        using var other = await app.SignInAsync(Permissions.RecordRides);
+        var first = Draw(app, [], Bump(10_000));
+        await SendAsync(staff, first);
+        app.Clock.Move(TimeSpan.FromMinutes(2));
+        var second = Draw(app, []);
+        await SendAsync(staff, second);
+
+        var newest = await ReadRidesAsync(staff, "/rides?size=1");
+        (newest.Items.Single().Id, newest.HasMore).ShouldBe((second.Id, true));
+        (await ReadRidesAsync(staff, $"/rides?size=1&after={second.Id}")).Items.Single().Id.ShouldBe(first.Id);
+        (await ReadRidesAsync(other, "/rides")).Items.ShouldBeEmpty();
+        await ShouldFailAsync(
+            await other.GetAsync($"/rides/{first.Id}", Token), HttpStatusCode.NotFound, RideErrorCodes.Unknown);
+
+        var route = await (await staff.GetAsync($"/rides/{first.Id}", Token)).ReadAsync<RideRoute>();
+        route.Points.Count.ShouldBe(40);
+        route.Bumps.Single().AtMs.ShouldBe(10_000);
+        var video = await SendVideoAsync(staff);
+        await CheckAsync(app, video);
+        await SendAsync(staff, new SendRide
+        {
+            Id = Guid.CreateVersion7(),
+            StartedAt = route.StartedAt,
+            EndedAt = route.EndedAt,
+            Parts = [new RidePart(video, 3000, 20_000)],
+            Points = route.Points,
+            Bumps = route.Bumps,
+        });
+        await CutAsync(app, video, ReadWanted(app, video).Pictures.Select(picture => picture.Id));
+        var report = (await ReadReportsAsync(staff)).Single();
+        report.SeenAt.ShouldBe(route.StartedAt.AddSeconds(10), TimeSpan.FromMilliseconds(1));
+    }
+
+    [Fact]
     public async Task Old_rides_and_rides_of_people_who_left_are_forgotten()
     {
         await using var app = new EvidenceApp(containers);
@@ -217,6 +255,9 @@ public sealed class RideTests(Containers containers)
         response.StatusCode.ShouldBe(status);
         (await response.ReadCodesAsync()).ShouldContain(code);
     }
+
+    private static async Task<Page<RideView>> ReadRidesAsync(HttpClient staff, string path) =>
+        await (await staff.GetAsync(path, Token)).ReadAsync<Page<RideView>>();
 
     private static Task<bool> IsKeptAsync(EvidenceApp app, Guid id) => app.UseAsync(async services =>
         await services.GetRequiredService<IRideStore>().FindAsync(new RideId(id), Token) is not null);

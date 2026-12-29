@@ -1,0 +1,10 @@
+{
+  "accuracyMetres": 10,
+  "metresPerDilution": 5,
+  "edgeSeconds": 10,
+  "largestShiftHours": 14,
+  "shiftStepMinutes": 30,
+  "leastSpeed": 1,
+  "tries": 4,
+  "waitSeconds": 2
+}
