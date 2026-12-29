@@ -1,6 +1,7 @@
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Contracts.Events;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Recoveries;
 using Platform.Application;
 
@@ -27,7 +28,8 @@ public sealed class RecoveryNotice(
     public async Task SendAsync(Guid recoveryId, CancellationToken cancellationToken)
     {
         var recovery = await recoveries.FindAsync(new RecoveryId(recoveryId), cancellationToken);
-        var channel = CodeChannels.Choose(CodeChannels.FindOpen(await settings.ReadAsync(cancellationToken)), wanted: null);
+        var open = CodeChannels.FindOpen(await settings.ReadAsync(cancellationToken), ContactKind.Number);
+        var channel = CodeChannels.Choose(open, wanted: null);
 
         if (recovery?.AccountId is null || !channel.Succeeded)
         {

@@ -41,5 +41,8 @@ public sealed class PretendSms(PretendInbox inbox, TimeProvider clock)
 public sealed class PretendCall(PretendInbox inbox, TimeProvider clock)
     : PretendSender(CodeChannel.Call, inbox, clock);
 
-public sealed class PretendChat(PretendInbox inbox, TimeProvider clock)
-    : PretendSender(CodeChannel.Chat, inbox, clock);
+public sealed class PretendWhatsApp(PretendInbox inbox, TimeProvider clock)
+    : PretendSender(CodeChannel.WhatsApp, inbox, clock);
+
+public sealed class PretendEmail(PretendInbox inbox, TimeProvider clock)
+    : PretendSender(CodeChannel.Email, inbox, clock);

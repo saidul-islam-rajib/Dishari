@@ -1,6 +1,7 @@
 using FluentValidation;
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
 using Platform.Application;
@@ -79,7 +80,7 @@ public sealed class RequestCodeHandler(
         }
 
         var values = await settings.ReadAsync(cancellationToken);
-        var open = CodeChannels.FindOpen(values);
+        var open = CodeChannels.FindOpen(values, ContactKind.Number);
         var channel = CodeChannels.Choose(open, request.Channel);
         var number = numbers.Read(request.Number, values.List(AccountSettings.Countries));
 

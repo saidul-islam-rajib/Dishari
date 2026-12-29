@@ -1,3 +1,4 @@
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Application;
 using Platform.Domain;
@@ -6,15 +7,24 @@ namespace Platform.Accounts.Application.Codes;
 
 internal static class CodeChannels
 {
-    private static readonly (CodeChannel Channel, string Setting)[] _all =
+    private static readonly (CodeChannel Channel, string Setting, ContactKind Reaches)[] _all =
     [
-        (CodeChannel.Sms, AccountSettings.CodeBySms),
-        (CodeChannel.Call, AccountSettings.CodeByCall),
-        (CodeChannel.Chat, AccountSettings.CodeByChat),
+        (CodeChannel.WhatsApp, AccountSettings.CodeByWhatsApp, ContactKind.Number),
+        (CodeChannel.Sms, AccountSettings.CodeBySms, ContactKind.Number),
+        (CodeChannel.Email, AccountSettings.CodeByEmail, ContactKind.Email),
+        (CodeChannel.Call, AccountSettings.CodeByCall, ContactKind.Number),
     ];
 
-    public static IReadOnlyList<CodeChannel> FindOpen(SettingValues values) =>
-        [.. _all.Where(entry => values.Switch(entry.Setting)).Select(entry => entry.Channel)];
+    public static IReadOnlyList<CodeChannel> FindOpen(SettingValues values, ContactKind kind)
+    {
+        var order = values.List(AccountSettings.CodeOrder);
+        return
+        [
+            .. _all.Where(entry => entry.Reaches == kind && values.Switch(entry.Setting))
+                .Select(entry => entry.Channel)
+                .OrderBy(channel => FindPlace(order, channel)),
+        ];
+    }
 
     public static Result<CodeChannel> Choose(IReadOnlyList<CodeChannel> open, CodeChannel? wanted) => wanted switch
     {
@@ -23,4 +33,7 @@ internal static class CodeChannels
         { } channel when open.Contains(channel) => channel,
         _ => new Error(CodeErrorCodes.ChannelOff, ErrorKind.Invalid, "channel"),
     };
+
+    private static int FindPlace(IReadOnlyList<string> order, CodeChannel channel) =>
+        order.TakeWhile(name => !name.Equals(channel.ToString(), StringComparison.OrdinalIgnoreCase)).Count();
 }

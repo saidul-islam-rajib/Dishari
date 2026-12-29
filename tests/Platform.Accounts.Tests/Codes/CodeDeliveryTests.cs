@@ -23,30 +23,31 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
     public async ValueTask InitializeAsync()
     {
         await app.ChangeSettingAsync(AccountSettings.CodeBySms, "true");
-        await app.ChangeSettingAsync(AccountSettings.CodeByCall, "true");
-        await app.ChangeSettingAsync(AccountSettings.CodeByChat, "false");
+        await app.ChangeSettingAsync(AccountSettings.CodeByWhatsApp, "true");
+        await app.ChangeSettingAsync(AccountSettings.CodeByCall, "false");
+        await app.ChangeSettingAsync(AccountSettings.CodeOrder, "WhatsApp, Sms, Email, Call");
     }
 
     public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
-    public async Task The_code_comes_by_sms_first()
+    public async Task The_code_comes_in_whatsapp_first()
     {
         var number = Guest.NewNumber();
         var guest = await Guest.CreateAsync(app);
         var view = await (await guest.AskAsync(number)).ReadAsync<CodeRequestView>();
 
-        view.Channel.ShouldBe(CodeChannel.Sms);
-        view.Channels.ShouldBe([CodeChannel.Sms, CodeChannel.Call]);
+        view.Channel.ShouldBe(CodeChannel.WhatsApp);
+        view.Channels.ShouldBe([CodeChannel.WhatsApp, CodeChannel.Sms]);
         var message = await ReceiveAsync(app, number, 1);
-        message.Channel.ShouldBe(CodeChannel.Sms);
+        message.Channel.ShouldBe(CodeChannel.WhatsApp);
         message.Text.ShouldBe($"{await guest.ReadCodeAsync(view.RequestId)} is your Dishari code. Never share it with anyone.");
     }
 
     [Fact]
-    public async Task With_sms_off_a_new_person_signs_up_by_call()
+    public async Task With_whatsapp_off_a_new_person_signs_up_by_sms()
     {
-        await app.ChangeSettingAsync(AccountSettings.CodeBySms, "false");
+        await app.ChangeSettingAsync(AccountSettings.CodeByWhatsApp, "false");
         var number = Guest.NewNumber();
         var guest = await Guest.CreateAsync(app);
 
@@ -54,15 +55,39 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         var message = await ReceiveAsync(app, number, 1);
         (await guest.ConfirmAsync(view.RequestId, message.Text[..view.Digits])).EnsureSuccessStatusCode();
 
-        message.Channel.ShouldBe(CodeChannel.Call);
-        (await (await guest.AskAsync(number, CodeChannel.Sms)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
+        message.Channel.ShouldBe(CodeChannel.Sms);
+        (await (await guest.AskAsync(number, CodeChannel.WhatsApp)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
+    }
+
+    [Theory]
+    [InlineData("Sms, WhatsApp, Email, Call", CodeChannel.Sms, CodeChannel.WhatsApp, CodeChannel.Call)]
+    [InlineData("email,call", CodeChannel.Call, CodeChannel.WhatsApp, CodeChannel.Sms)]
+    [InlineData("Pigeon", CodeChannel.WhatsApp, CodeChannel.Sms, CodeChannel.Call)]
+    public async Task Admins_choose_the_order(string order, params CodeChannel[] expected)
+    {
+        await app.ChangeSettingAsync(AccountSettings.CodeByCall, "true");
+        await app.ChangeSettingAsync(AccountSettings.CodeOrder, order);
+        var guest = await Guest.CreateAsync(app);
+
+        var view = await (await guest.AskAsync(Guest.NewNumber())).ReadAsync<CodeRequestView>();
+
+        view.Channel.ShouldBe(expected[0]);
+        view.Channels.ShouldBe(expected);
+    }
+
+    [Fact]
+    public async Task An_email_way_is_never_used_for_a_number()
+    {
+        var guest = await Guest.CreateAsync(app);
+
+        (await (await guest.AskAsync(Guest.NewNumber(), CodeChannel.Email)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
     }
 
     [Fact]
     public async Task With_every_way_off_the_person_is_told()
     {
         await app.ChangeSettingAsync(AccountSettings.CodeBySms, "false");
-        await app.ChangeSettingAsync(AccountSettings.CodeByCall, "false");
+        await app.ChangeSettingAsync(AccountSettings.CodeByWhatsApp, "false");
         var guest = await Guest.CreateAsync(app);
 
         var response = await guest.AskAsync(Guest.NewNumber());
@@ -79,17 +104,17 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         var request = await guest.RequestAsync(number);
         var first = await ReceiveAsync(app, number, 1);
 
-        var early = await guest.ResendAsync(request, CodeChannel.Call);
+        var early = await guest.ResendAsync(request, CodeChannel.Sms);
         early.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
         (await early.ReadCodesAsync()).ShouldBe([CodeErrorCodes.TooSoon]);
 
         app.Clock.Move(_wait);
-        var again = await (await guest.ResendAsync(request, CodeChannel.Call)).ReadAsync<CodeRequestView>();
+        var again = await (await guest.ResendAsync(request, CodeChannel.Sms)).ReadAsync<CodeRequestView>();
         var second = await ReceiveAsync(app, number, 2);
 
         again.RequestId.ShouldBe(request);
-        again.Channel.ShouldBe(CodeChannel.Call);
-        second.Channel.ShouldBe(CodeChannel.Call);
+        again.Channel.ShouldBe(CodeChannel.Sms);
+        second.Channel.ShouldBe(CodeChannel.Sms);
         second.Text.ShouldBe(first.Text);
         (await guest.ConfirmAsync(request, second.Text[..again.Digits])).EnsureSuccessStatusCode();
         (await (await guest.ResendAsync(request)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.Used]);
@@ -112,7 +137,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         app.Clock.Move(_wait);
         (await (await guest.ResendAsync(request)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.TooManyRequests]);
         (await (await other.ResendAsync(request)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.UnknownRequest]);
-        (await (await guest.ResendAsync(request, CodeChannel.Chat)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
+        (await (await guest.ResendAsync(request, CodeChannel.Call)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
     }
 
     [Fact]
@@ -220,7 +245,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
     {
         public static readonly TimeSpan Delay = TimeSpan.FromSeconds(3);
 
-        public CodeChannel Channel => CodeChannel.Sms;
+        public CodeChannel Channel => CodeChannel.WhatsApp;
 
         public int Attempts { get; private set; }
 

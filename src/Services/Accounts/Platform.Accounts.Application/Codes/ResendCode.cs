@@ -1,4 +1,5 @@
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Application;
 using Platform.Domain;
@@ -27,7 +28,7 @@ public sealed class ResendCodeHandler(
         }
 
         var values = await settings.ReadAsync(cancellationToken);
-        var open = CodeChannels.FindOpen(values);
+        var open = CodeChannels.FindOpen(values, ContactKind.Number);
         var channel = CodeChannels.Choose(open, request.Channel);
 
         if (!channel.Succeeded)

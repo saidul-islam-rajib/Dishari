@@ -111,6 +111,18 @@
     }
   },
   {
+    "key": "codes.whatsapp_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes in WhatsApp",
+        "help": "Sends sign-in codes in WhatsApp."
+      }
+    }
+  },
+  {
     "key": "codes.sms_on",
     "kind": "Switch",
     "default": "true",
@@ -123,9 +135,21 @@
     }
   },
   {
-    "key": "codes.call_on",
+    "key": "codes.email_on",
     "kind": "Switch",
     "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by email",
+        "help": "Sends sign-in codes by email."
+      }
+    }
+  },
+  {
+    "key": "codes.call_on",
+    "kind": "Switch",
+    "default": "false",
     "audience": "Everyone",
     "texts": {
       "en": {
@@ -135,14 +159,15 @@
     }
   },
   {
-    "key": "codes.chat_on",
-    "kind": "Switch",
-    "default": "false",
+    "key": "codes.order",
+    "kind": "Text",
+    "default": "WhatsApp, Sms, Email, Call",
+    "maximumLength": 100,
     "audience": "Everyone",
     "texts": {
       "en": {
-        "name": "Codes by chat app",
-        "help": "Sends sign-in codes in a chat app such as WhatsApp."
+        "name": "Order of the code ways",
+        "help": "The ways WhatsApp, Sms, Email and Call, with commas between them. The first one that is on is used first."
       }
     }
   },
