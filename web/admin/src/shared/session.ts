@@ -18,7 +18,7 @@ export interface SignInDetails {
   code: string;
 }
 
-type Service = "accounts" | "live";
+type Service = "accounts" | "live" | "evidence";
 
 const addressOf = (service: Service) => `/api/${service}`;
 const badRequest = 400;
@@ -88,9 +88,20 @@ export const call = <T>(method: string, path: string, body?: unknown) =>
 export const callLive = <T>(method: string, path: string, body?: unknown) =>
   callService<T>("live", method, path, body);
 
+export const callEvidence = <T>(method: string, path: string, body?: unknown) =>
+  callService<T>("evidence", method, path, body);
+
+export const readEvidenceFile = async (path: string) =>
+  (await request("evidence", "GET", path, undefined)).blob();
+
 async function callService<T>(service: Service, method: string, path: string, body: unknown): Promise<T> {
+  const text = await (await request(service, method, path, body)).text();
+  return (text ? JSON.parse(text) : undefined) as T;
+}
+
+async function request(service: Service, method: string, path: string, body: unknown): Promise<Response> {
   try {
-    return await sendSigned<T>(service, method, path, body);
+    return await sendSigned(service, method, path, body);
   } catch (error) {
     if (!isSignedOut(error)) {
       throw error;
@@ -108,7 +119,7 @@ async function callService<T>(service: Service, method: string, path: string, bo
   }
 
   try {
-    return await sendSigned<T>(service, method, path, body);
+    return await sendSigned(service, method, path, body);
   } catch (error) {
     if (isSignedOut(error)) {
       expire();
@@ -125,8 +136,8 @@ function expire() {
 
 const isSignedOut = (error: unknown) => error instanceof ApiError && error.status === unauthorized;
 
-async function sendSigned<T>(service: Service, method: string, path: string, body: unknown): Promise<T> {
-  const response = await send(`${addressOf(service)}${path}`, {
+function sendSigned(service: Service, method: string, path: string, body: unknown) {
+  return send(`${addressOf(service)}${path}`, {
     method,
     headers: {
       ...(access && { Authorization: `Bearer ${access}` }),
@@ -134,8 +145,6 @@ async function sendSigned<T>(service: Service, method: string, path: string, bod
     },
     ...(body !== undefined && { body: JSON.stringify(body) }),
   });
-  const text = await response.text();
-  return (text ? JSON.parse(text) : undefined) as T;
 }
 
 export const read = <T>(path: string) => call<T>("GET", path);

@@ -4,7 +4,7 @@ import { useTexts } from "@/shared/texts.ts";
 import { Button } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { useChange } from "@/shared/useChange.ts";
-import { placeStep, sizes, sizeTitles } from "./DangerEditor.tsx";
+import { placeStep, sizes, sizeTitles } from "./DangerFields.tsx";
 import { type Danger, dangersKey, dangersPath } from "./dangers.ts";
 import { Panel } from "./Panel.tsx";
 import { emptyPin, numberOf, type Pins } from "./pins.ts";
