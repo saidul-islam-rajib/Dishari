@@ -42,7 +42,7 @@ Every choice, its reason and its replacement path are in [Technology](docs/techn
 | --- | --- |
 | [Motive and problems](docs/vision.md) | Why we build this, who it is for, the problems it solves and its limits |
 | [Approach](docs/approach.md) | How warnings work, how holes are found and checked, and how we use mathematics |
-| [Architecture](docs/architecture.md) | The services, how data moves, and what is decided or proposed |
+| [Architecture](docs/architecture.md) | The whole system in diagrams: services, flows, data, messages and running it, each marked built or planned |
 | [Technology](docs/technology.md) | Every chosen tool, why it was chosen and how it can be replaced |
 | [Planning](docs/planning.md) | Phases, build order, risks and open decisions |
 | [Step 1: foundation](docs/foundation.md) | The 40 tasks, the solution structure and the exit check |
