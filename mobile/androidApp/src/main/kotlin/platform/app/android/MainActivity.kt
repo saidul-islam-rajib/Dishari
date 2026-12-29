@@ -14,12 +14,15 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         device.location.refresh()
+        device.background.refresh()
+        device.prepareRide()
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         (device.location as AndroidLocationAccess).attach(this)
+        (application as PhoneApplication).background.attach(this)
         setContent { App(device) }
     }
 }

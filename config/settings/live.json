@@ -584,5 +584,187 @@
         "help": "If the phone closes the app during a ride, the app uses the last note to carry on."
       }
     }
+  },
+  {
+    "key": "position.every_seconds",
+    "kind": "Number",
+    "default": "1",
+    "minimum": 0.5,
+    "maximum": 5,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two positions from the phone",
+        "help": "A shorter time is more exact and uses more battery."
+      }
+    }
+  },
+  {
+    "key": "ride.wait_minutes",
+    "kind": "Number",
+    "default": "15",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes the app waits for a ride to start",
+        "help": "After this time without a ride the app stops using the location, to save battery."
+      }
+    }
+  },
+  {
+    "key": "signal.longest_delay_ms",
+    "kind": "WholeNumber",
+    "default": "1000",
+    "minimum": 200,
+    "maximum": 3000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest wait for the voice, in milliseconds",
+        "help": "If the voice hasn't started by then, the rider hears a beep instead."
+      }
+    }
+  },
+  {
+    "key": "signal.long_ms",
+    "kind": "WholeNumber",
+    "default": "600",
+    "minimum": 300,
+    "maximum": 1500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Long vibration, in milliseconds",
+        "help": "A serious danger gives three long vibrations."
+      }
+    }
+  },
+  {
+    "key": "signal.short_ms",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 50,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Short vibration, in milliseconds",
+        "help": "A smaller danger gives two short vibrations. A quick repeat gives one."
+      }
+    }
+  },
+  {
+    "key": "signal.pause_ms",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 50,
+    "maximum": 600,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Pause between two vibrations, in milliseconds",
+        "help": "It lets the rider count them."
+      }
+    }
+  },
+  {
+    "key": "signal.text_seconds",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 3,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds a written warning stays on the screen",
+        "help": "It leaves the screen by itself, so the rider never has to touch the phone."
+      }
+    }
+  },
+  {
+    "key": "signal.ready_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds the voice may take to get ready",
+        "help": "The test button waits this long for the voice before it beeps instead."
+      }
+    }
+  },
+  {
+    "key": "ride.check_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two checks before a ride",
+        "help": "The app looks again whether sound, location and battery settings let it warn."
+      }
+    }
+  },
+  {
+    "key": "ride.pause_signal_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds without warnings before the rider is told",
+        "help": "A short tunnel or bridge then makes no signal."
+      }
+    }
+  },
+  {
+    "key": "ride.return_signal_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds warnings must work again before the rider is told",
+        "help": "It stops the signals from following each other when the position comes and goes."
+      }
+    }
+  },
+  {
+    "key": "rides.failed_paused_percent",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Part of a ride without warnings that counts as a failed ride, in percent",
+        "help": "The team gets an alert when many rides fail in the same hour."
+      }
+    }
+  },
+  {
+    "key": "rides.weeks",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 52,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Weeks shown on the page Rides",
+        "help": "Older weeks are kept but not shown."
+      }
+    }
   }
 ]

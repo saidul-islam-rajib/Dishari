@@ -1,0 +1,50 @@
+{
+  "cellDegrees": 0.02,
+  "area": [
+    {
+      "latitude": 23.915,
+      "longitude": 90.345
+    },
+    {
+      "latitude": 23.915,
+      "longitude": 90.47
+    },
+    {
+      "latitude": 23.8,
+      "longitude": 90.52
+    },
+    {
+      "latitude": 23.68,
+      "longitude": 90.52
+    },
+    {
+      "latitude": 23.65,
+      "longitude": 90.45
+    },
+    {
+      "latitude": 23.665,
+      "longitude": 90.38
+    },
+    {
+      "latitude": 23.7,
+      "longitude": 90.32
+    },
+    {
+      "latitude": 23.8,
+      "longitude": 90.32
+    }
+  ],
+  "types": "1",
+  "conditions": [
+    {
+      "key": "rain",
+      "endsAt": "2099-01-01T00:00:00+00:00"
+    }
+  ],
+  "cells": [
+    {
+      "key": "1189_4520",
+      "version": "1"
+    }
+  ]
+}

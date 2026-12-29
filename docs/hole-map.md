@@ -15,6 +15,11 @@ Step 2 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Rain, fog, dust and power cuts | The team switches them on for Dhaka in the dashboard, with an end time. No weather company is used yet. |
 | Visits | Dashboard entries always show "not visited". Proof of a visit needs a live photo, so REQ-046 is finished with uploads in step 3. |
 | Starting by itself | On Android, when the phone notices a vehicle ride and the rider allowed location all the time. On iPhone, when the phone reports a large move. An iPhone app closed by the user's swipe isn't started again by the system, and the app says so. |
+| Android version | The app is built for Android 16 rules (level 36) and runs on Android 17. Built for level 37, a ride that started by itself could not speak, because Android 17 [silences](https://developer.android.com/about/versions/17/changes/bg-audio) apps that nobody opened. Google Play will ask for level 37 later. Before then, a spoken warning needs another way for such rides. |
+| Rides on iPhone | Rides start by themselves only with the location right "Always". The iPhone then wakes the app after about 500 metres, and not after the app was closed by a swipe. |
+| Calls on iPhone | An iPhone may refuse other sound during a call. The warning is then a vibration. |
+| iPhone vibration | An iPhone in a pocket has one fixed vibration, so the levels differ by number: three, two or one. |
+| Counts from rides | After a ride the app sends only numbers, and only from riders who said yes. The report has no place, time or account, and a number of its own so that it counts once. A ride failed when a warning reached nobody, the phone stopped the app, or half of it had no warnings. The team gets an alert when over a fifth of the rides of an hour failed. Wrong and missed warnings are counted when riders can report them. |
 | Test places | Real places of the test route stay out of the repository. Tests use invented places. |
 
 ## How the warning is decided
@@ -92,11 +97,11 @@ The gentle distance is `v × t + (v² − u²) ÷ 2a`, where `v` is the speed, `
 ## Exit check
 
 - [ ] A hole added in the dashboard warns on a test phone.
-- [ ] Replayed rides pass for each condition, online and offline.
-- [ ] A switched-off type stops within a minute.
+- [x] Replayed rides pass for each condition, online and offline.
+- [x] A switched-off type stops within a minute.
 - [ ] The owner rides the test route, and at least 9 of 10 saved holes warn 100 m or more ahead, with the phone in a pocket and offline.
 - [ ] The tester checks each requirement and the owner approves it before it is marked Developed.
 
-The last two need real phones on real roads, so they wait for a safe ride. Everything before them is tested without one.
+The open points need real phones, and the last ones real roads, so they wait for a safe ride. Until then, the server and both apps are tested with the same sample answers, so a hole from the dashboard is known to reach the voice of the phone.
 
 Each task is done as in [step 1](foundation.md#how-each-task-is-done).

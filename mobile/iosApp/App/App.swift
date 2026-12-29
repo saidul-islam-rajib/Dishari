@@ -3,16 +3,20 @@ import SwiftUI
 
 @main
 struct MainApp: App {
+    private let phone = PhoneApp(maps: GoogleMapMaker())
+
     var body: some Scene {
         WindowGroup {
-            SharedScreen().ignoresSafeArea()
+            SharedScreen(phone: phone).ignoresSafeArea()
         }
     }
 }
 
 struct SharedScreen: UIViewControllerRepresentable {
+    let phone: PhoneApp
+
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.MainViewController(maps: GoogleMapMaker())
+        phone.createScreen()
     }
 
     func updateUIViewController(_ controller: UIViewController, context: Context) {}

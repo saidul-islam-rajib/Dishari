@@ -23,6 +23,7 @@ data class MapSetUp(
     val points: List<MapPoint>,
     val showsPerson: Boolean,
     val isDark: Boolean,
+    val follows: Boolean = false,
 )
 
 interface MapAdapter {

@@ -70,5 +70,19 @@
         "help": "A larger number is closer to the road."
       }
     }
+  },
+  {
+    "audience": "Everyone",
+    "key": "maps.most_points",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 10,
+    "maximum": 5000,
+    "texts": {
+      "en": {
+        "name": "Most holes drawn on the map in the apps",
+        "help": "The nearest ones are drawn. More make the map slower on older phones."
+      }
+    }
   }
 ]

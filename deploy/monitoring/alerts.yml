@@ -66,3 +66,14 @@ groups:
           severity: soon
         annotations:
           summary: "One in twenty requests to {{ $labels.job }} takes over {{ $value | humanizeDuration }}."
+  - name: warnings
+    rules:
+      - alert: WarningsFailing
+        expr: |
+          sum(increase(platform_rides_failed_total[1h])) / sum(increase(platform_rides_reported_total[1h])) > 0.2
+          and sum(increase(platform_rides_failed_total[1h])) > 5
+        for: 5m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "Warnings failed on {{ $value | humanizePercentage }} of the rides of the last hour."

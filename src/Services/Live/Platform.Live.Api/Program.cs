@@ -2,6 +2,7 @@ using Platform.Live.Api.Conditions;
 using Platform.Live.Api.Dangers;
 using Platform.Live.Api.DangerTypes;
 using Platform.Live.Api.HoleMap;
+using Platform.Live.Api.Rides;
 using Platform.Live.Api.Roads;
 using Platform.Live.Infrastructure;
 using Platform.ServiceDefaults;
@@ -20,5 +21,6 @@ app.MapDangers();
 app.MapHoleMap();
 app.MapConditions();
 app.MapRoads();
+app.MapRides();
 
 await app.RunAsync();

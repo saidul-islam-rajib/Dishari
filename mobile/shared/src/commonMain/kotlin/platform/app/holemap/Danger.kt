@@ -1,6 +1,7 @@
 package platform.app.holemap
 
 import kotlinx.serialization.Serializable
+import platform.app.texts.DEFAULT_LANGUAGE
 import kotlin.time.Instant
 
 @Serializable
@@ -39,7 +40,9 @@ data class DangerType(
     val on: Boolean,
     val canBeMuted: Boolean,
     val texts: Map<String, DangerWords>,
-)
+) {
+    fun wordsIn(language: String): DangerWords? = texts[language] ?: texts[DEFAULT_LANGUAGE]
+}
 
 @Serializable
 data class CityCondition(

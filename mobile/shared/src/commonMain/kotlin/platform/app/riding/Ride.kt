@@ -1,5 +1,6 @@
 package platform.app.riding
 
+import platform.app.holemap.Coverage
 import platform.app.holemap.MapCopy
 import platform.app.settings.SettingValues
 import kotlin.time.Duration
@@ -10,6 +11,7 @@ data class RideRules(
     val road: RoadRules,
     val distance: DistanceRules,
     val choice: ChoiceRules,
+    val news: NewsRules,
 ) {
     companion object {
         fun from(settings: SettingValues) =
@@ -18,6 +20,7 @@ data class RideRules(
                 road = RoadRules.from(settings),
                 distance = DistanceRules.from(settings),
                 choice = ChoiceRules.from(settings),
+                news = NewsRules.from(settings),
             )
     }
 }
@@ -25,8 +28,15 @@ data class RideRules(
 data class RideMoment(
     val position: Position?,
     val warning: Warning? = null,
+    val coverage: Coverage = Coverage.Saved,
 ) {
-    val isPaused: Boolean get() = position?.isSteady != true
+    val state: RideState
+        get() =
+            when {
+                position?.isSteady != true -> RideState.Paused
+                coverage != Coverage.Saved -> RideState.NoMap
+                else -> RideState.Warning
+            }
 }
 
 class Ride(
@@ -52,6 +62,7 @@ class Ride(
         roads.take(position)
         val ahead = roads.findAhead(position, map.activeDangers(now))
         val wanted = distance.metresFor(position, map.activeConditions(now), now)
-        return RideMoment(position, choice.choose(position, ahead, wanted, map.types, muted))
+        val warning = choice.choose(position, ahead, wanted, map.types, muted)
+        return RideMoment(position, warning, map.coverageAt(position.place))
     }
 }

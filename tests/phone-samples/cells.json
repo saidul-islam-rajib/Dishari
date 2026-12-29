@@ -1,0 +1,51 @@
+[
+  {
+    "key": "1189_4520",
+    "version": "1",
+    "dangers": [
+      {
+        "id": "01a2bff8-0000-7000-8000-000000000001",
+        "type": "pothole",
+        "latitude": 23.78,
+        "longitude": 90.405,
+        "direction": 90,
+        "road": "Main",
+        "height": "Ground",
+        "needsRoadMatch": false,
+        "depthCm": 8,
+        "sharpEdge": false,
+        "endsAt": null
+      },
+      {
+        "id": "01a2bff8-0000-7000-8000-000000000002",
+        "type": "road_block",
+        "latitude": 23.78,
+        "longitude": 90.418,
+        "direction": null,
+        "road": "Main",
+        "height": "Ground",
+        "needsRoadMatch": false,
+        "depthCm": null,
+        "sharpEdge": false,
+        "endsAt": "2099-01-01T00:00:00+00:00"
+      }
+    ],
+    "roads": [
+      {
+        "id": "01a2bff8-0000-7000-8000-000000000003",
+        "road": "Main",
+        "height": "Ground",
+        "points": [
+          {
+            "latitude": 23.78,
+            "longitude": 90.4
+          },
+          {
+            "latitude": 23.78,
+            "longitude": 90.419
+          }
+        ]
+      }
+    ]
+  }
+]

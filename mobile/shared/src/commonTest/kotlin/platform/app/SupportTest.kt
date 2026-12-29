@@ -5,8 +5,6 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -37,11 +35,6 @@ private const val STORE = "https://store.example/app"
 
 @OptIn(ExperimentalTestApi::class)
 class SupportTest : ScreenTest() {
-    private fun ComposeUiTest.openSettings() {
-        onNode(hasText("Settings") and hasClickAction()).performClick()
-        waitForIdle()
-    }
-
     @Test
     fun only_a_lower_version_is_older() {
         assertTrue(Update.isOlder("1.2.3", "1.2.4"))

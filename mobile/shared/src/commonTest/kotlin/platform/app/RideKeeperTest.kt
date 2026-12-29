@@ -12,6 +12,7 @@ import platform.app.holemap.MapCopy
 import platform.app.holemap.Place
 import platform.app.riding.Fix
 import platform.app.riding.RideKeeper
+import platform.app.riding.RideState
 import platform.app.riding.Warning
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
@@ -73,12 +74,7 @@ class RideKeeperTest : ScreenTest() {
         val keeper = open(400.0)
         assertNull(keeper.now.value)
         assertEquals(listOf("at 400.0"), keeper.ride(40.0, 60.seconds).flatMap { it.first.dangers })
-        assertEquals(
-            false,
-            keeper.now.value
-                ?.moment
-                ?.isPaused,
-        )
+        assertEquals(RideState.Warning, assertNotNull(keeper.now.value).moment.state)
     }
 
     @Test
@@ -109,7 +105,7 @@ class RideKeeperTest : ScreenTest() {
         keeper.start()
         elapsed += 19.minutes
         keeper.check()
-        assertTrue(assertNotNull(keeper.now.value).moment.isPaused)
+        assertTrue(assertNotNull(keeper.now.value).moment.state == RideState.Paused)
         elapsed += 1.minutes
         keeper.check()
         assertNull(keeper.now.value)

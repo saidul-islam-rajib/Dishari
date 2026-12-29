@@ -13,6 +13,7 @@ import kotlinx.serialization.Serializable
 import platform.app.holemap.MapCopy
 import platform.app.holemap.Place
 import platform.app.settings.SettingValues
+import platform.app.signals.Delivery
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 import kotlin.time.Clock
@@ -40,17 +41,23 @@ fun interface Elapsed {
 class RideKeeper(
     private val settings: StateFlow<SettingValues>,
     private val map: StateFlow<MapCopy>,
-    storage: Storage,
+    private val storage: Storage,
     private val elapsed: Elapsed,
     private val clock: Clock = Clock.System,
     private val findMuted: () -> Set<String> = { emptySet() },
+    private val readBattery: () -> Int? = { null },
+    private val onEnd: (RideCounts) -> Unit = {},
 ) {
     private class Running(
         val startedAt: Instant,
         val settings: SettingValues,
         var movedAt: Duration,
+        battery: Int?,
+        restarts: Int,
     ) {
         val ride = Ride(RideRules.from(settings))
+        val teller = RideTeller(ride.rules.news)
+        val tally = RideTally(movedAt, ride.rules.news.pauseAfter, battery, restarts)
         val stopAfter = settings.number("ride.stop_minutes").minutes
         val noteEvery = settings.number("ride.note_seconds").seconds
         var notedAt: Instant? = null
@@ -59,6 +66,8 @@ class RideKeeper(
     private val saved = Saved(storage, "ride", RideNote.serializer())
     private val current = MutableStateFlow<RideNow?>(null)
     private val said = MutableSharedFlow<Warning>(extraBufferCapacity = MOST_WAITING)
+    private val told = MutableSharedFlow<RideNews>(extraBufferCapacity = MOST_WAITING)
+    private val stoppedBefore = MutableStateFlow(storage.read(STOPPED) != null)
     private var running: Running? = null
     private var watcher: PositionFilter? = null
     private var fastSince: Duration? = null
@@ -66,6 +75,10 @@ class RideKeeper(
     val now: StateFlow<RideNow?> = current.asStateFlow()
 
     val warnings: SharedFlow<Warning> = said.asSharedFlow()
+
+    val news: SharedFlow<RideNews> = told.asSharedFlow()
+
+    val wasStopped: StateFlow<Boolean> = stoppedBefore.asStateFlow()
 
     var lastPlace: Place? = null
         private set
@@ -79,12 +92,20 @@ class RideKeeper(
     }
 
     fun stop() {
+        val ended = running
         running = null
         watcher = null
         fastSince = null
         current.value = null
         saved.write(null)
+        ended?.let { onEnd(it.tally.finish(readBattery())) }
     }
+
+    fun count(delivery: Delivery) {
+        running?.tally?.count(delivery)
+    }
+
+    fun forgetStop() = rememberStop(null)
 
     fun take(fix: Fix) {
         if (!fix.isReal) return
@@ -106,6 +127,8 @@ class RideKeeper(
         val isMoving =
             moment.position?.let { it.isSteady && it.speed >= active.ride.rules.position.stillSpeed } ?: false
         if (isMoving) active.movedAt = at
+        active.tally.take(at, moment.state, isMoving)
+        moment.warning?.let { active.tally.count(it.kind) }
 
         if (at - active.movedAt >= active.stopAfter) {
             stop()
@@ -114,6 +137,7 @@ class RideKeeper(
 
         note(active)
         current.value = RideNow(active.startedAt, moment)
+        active.teller.take(moment.state, at, moment.warning != null)?.let(told::tryEmit)
         return moment.warning
     }
 
@@ -138,8 +162,9 @@ class RideKeeper(
     private fun begin(
         startedAt: Instant,
         values: SettingValues,
+        restarts: Int = 0,
     ) {
-        val next = Running(startedAt, SettingValues(values.all), elapsed.now())
+        val next = Running(startedAt, SettingValues(values.all), elapsed.now(), readBattery(), restarts)
         running = next
         watcher = null
         fastSince = null
@@ -163,17 +188,24 @@ class RideKeeper(
 
     private fun resume() {
         val note = saved.read() ?: return
+        rememberStop(STOPPED)
         val values = SettingValues(settings.value.all, note.settings)
         val away = clock.now() - note.seenAt
 
         if (away in Duration.ZERO..values.number("ride.stop_minutes").minutes) {
-            begin(note.startedAt, values)
+            begin(note.startedAt, values, restarts = 1)
         } else {
             saved.write(null)
         }
     }
 
+    private fun rememberStop(value: String?) {
+        storage.write(STOPPED, value)
+        stoppedBefore.value = value != null
+    }
+
     private companion object {
+        const val STOPPED = "ride-stopped"
         const val MOST_WAITING = 8
     }
 }

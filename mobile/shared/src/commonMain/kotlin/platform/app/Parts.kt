@@ -1,6 +1,10 @@
 package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import platform.app.account.AnswerSender
 import platform.app.account.Session
 import platform.app.account.SignUp
@@ -26,16 +30,33 @@ import platform.app.looks.readTheme
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.riding.CalmPhone
 import platform.app.riding.Elapsed
+import platform.app.riding.LocationSource
+import platform.app.riding.NoBackground
+import platform.app.riding.NoLocations
+import platform.app.riding.PhoneState
+import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
+import platform.app.riding.RideReports
+import platform.app.riding.RideWatch
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
+import platform.app.signals.NoVibration
+import platform.app.signals.NoVoice
+import platform.app.signals.Signals
+import platform.app.signals.Vibration
+import platform.app.signals.Voice
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
+import platform.app.support.SharedWork
 import platform.app.support.Update
+import platform.app.texts.DEFAULT_LANGUAGE
+import platform.app.texts.chooseLanguage
 import platform.app.texts.nameLanguages
+import platform.app.texts.readTexts
 import kotlin.time.TimeSource
 
 class Device(
@@ -46,6 +67,13 @@ class Device(
     val mapStorage: Storage,
     val random: RandomBytes,
     val location: LocationAccess,
+    val locations: LocationSource = NoLocations,
+    val background: RideBackground = NoBackground,
+    val voice: Voice = NoVoice,
+    val vibration: Vibration = NoVibration,
+    val phone: PhoneState = CalmPhone,
+    val askForNotices: () -> Unit = {},
+    val phoneLanguage: () -> String = { DEFAULT_LANGUAGE },
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),
     val files: AppFiles = BuiltInFiles,
@@ -55,6 +83,15 @@ class Device(
     val answers = Answers(storage)
     val parts = PhoneParts(storage, missingParts)
     val maps = maps + (TEST_MAP to TestMap)
+    private val opening = Mutex()
+    private var opened: Parts? = null
+
+    suspend fun open(): Parts = opening.withLock { opened ?: createParts().also { opened = it } }
+
+    fun prepareRide() {
+        val isAllowed = answers.given.value.isAccepted(LOCATION) && location.state.value == Access.Exact
+        if (isAllowed) background.keepReady() else background.rest()
+    }
 }
 
 class Parts(
@@ -69,11 +106,13 @@ class Parts(
     val agreements: Agreements,
     val session: Session,
     val signUp: SignUp,
-    val answerSender: AnswerSender,
     val update: Update,
+    val signals: Signals,
+    val watch: RideWatch,
+    val work: SharedWork,
 )
 
-suspend fun Device.createParts(): Parts {
+private suspend fun Device.createParts(): Parts {
     val app = files.readApp()
     val update = Update(storage, app.version)
     val server = Server(engine, app, system, update)
@@ -91,20 +130,56 @@ suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
+    val reports = RideReports(storage, server, answers, app, system)
+    val rides =
+        RideKeeper(
+            settings = settings.values,
+            map = holeMap.copy,
+            storage = storage,
+            elapsed = elapsed,
+            findMuted = { preferences.current.value.muted },
+            readBattery = phone::readBattery,
+            onEnd = reports::add,
+        )
+    val answerSender = AnswerSender(answers, session, app::retrySeconds)
+
+    val languages = files.nameLanguages()
+    val findLanguage = { chooseLanguage(languages.keys) }
+    val signals =
+        Signals(
+            voice = voice,
+            vibration = vibration,
+            settings = settings.values,
+            preferences = preferences.current,
+            map = holeMap.copy,
+            findText = { files.readTexts(findLanguage()).write(it) },
+            findLanguage = findLanguage,
+        )
+
     return Parts(
         app = app,
         theme = files.readTheme(),
-        languages = files.nameLanguages(),
+        languages = languages,
         server = server,
         install = install,
         settings = settings,
         holeMap = holeMap,
-        rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed),
+        rides = rides,
         agreements = files.readAgreements(),
         session = session,
         signUp = SignUp(safeStorage, server, install, session, answers),
-        answerSender = AnswerSender(answers, session, app::retrySeconds),
         update = update,
+        signals = signals,
+        watch = RideWatch(rides, locations, settings.values, signals),
+        work =
+            SharedWork {
+                coroutineScope {
+                    launch { settings.keepFresh() }
+                    launch { holeMap.keepFresh { rides.lastPlace } }
+                    launch { answerSender.keepSent() }
+                    launch { reports.keepSent() }
+                }
+            },
     )
 }
 
@@ -119,3 +194,6 @@ fun Device.answer(
         location.ask()
     }
 }
+
+fun Device.chooseLanguage(known: Set<String>): String =
+    chooseLanguage(listOf(preferences.current.value.language, phoneLanguage()), known.toList())

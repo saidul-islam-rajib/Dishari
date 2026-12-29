@@ -7,10 +7,14 @@ read_config() {
 APP_NAME=$(read_config branding name)
 APP_ID=$(read_config branding appId)
 APP_VERSION=$(read_config app version)
-LOCATION_REASON=$(python3 -c '
+read_text() {
+  python3 -c '
 import json, sys
-print(json.load(open(sys.argv[1]))["app.location_reason"].replace("{name}", sys.argv[2]))' ../../config/languages/en.json "$APP_NAME")
+print(json.load(open(sys.argv[1]))[sys.argv[2]].replace("{name}", sys.argv[3]))' ../../config/languages/en.json "$1" "$APP_NAME"
+}
+LOCATION_REASON=$(read_text app.location_reason)
+BACKGROUND_REASON=$(read_text app.background_reason)
 BUILD_NUMBER=${BUILD_NUMBER:-1}
 GOOGLE_MAPS_IOS_KEY=${GOOGLE_MAPS_IOS_KEY:-}
-export APP_NAME APP_ID APP_VERSION LOCATION_REASON GOOGLE_MAPS_IOS_KEY BUILD_NUMBER
+export APP_NAME APP_ID APP_VERSION LOCATION_REASON BACKGROUND_REASON GOOGLE_MAPS_IOS_KEY BUILD_NUMBER
 xcodegen generate

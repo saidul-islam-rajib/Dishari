@@ -1,5 +1,10 @@
 package platform.app
 
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -22,11 +27,24 @@ import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
+import platform.app.riding.CalmPhone
+import platform.app.riding.Elapsed
+import platform.app.riding.LocationSource
+import platform.app.riding.NoBackground
+import platform.app.riding.NoLocations
+import platform.app.riding.PhoneState
+import platform.app.riding.RIDE_COUNTS
+import platform.app.riding.RideBackground
 import platform.app.settings.SettingValues
+import platform.app.signals.NoVibration
+import platform.app.signals.NoVoice
+import platform.app.signals.Vibration
+import platform.app.signals.Voice
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.Update
+import kotlin.time.TimeSource
 
 typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
 
@@ -69,26 +87,46 @@ fun fakeDevice(
     maps: Map<String, MapAdapter> = emptyMap(),
     missing: Set<PhonePart> = emptySet(),
     isNew: Boolean = false,
+    background: RideBackground = NoBackground,
+    voice: Voice = NoVoice,
+    vibration: Vibration = NoVibration,
+    phone: PhoneState = CalmPhone,
+    askForNotices: () -> Unit = {},
+    locations: LocationSource = NoLocations,
+    elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
-        listOf("limits", "privacy", LOCATION).forEach {
-            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it != LOCATION, "en")
+        listOf("limits", "privacy", LOCATION, RIDE_COUNTS).forEach {
+            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it !in listOf(LOCATION, RIDE_COUNTS), "en")
         }
     }
 
     return Device(
-        PhoneSystem.Android,
-        createEngine(answer),
-        storage,
-        safeStorage,
-        mapStorage,
-        { ByteArray(it) { 7 } },
-        location,
-        maps,
-        missing,
-        files,
+        system = PhoneSystem.Android,
+        engine = createEngine(answer),
+        storage = storage,
+        safeStorage = safeStorage,
+        mapStorage = mapStorage,
+        random = { ByteArray(it) { 7 } },
+        location = location,
+        background = background,
+        voice = voice,
+        vibration = vibration,
+        phone = phone,
+        askForNotices = askForNotices,
+        locations = locations,
+        elapsed = elapsed,
+        maps = maps,
+        missingParts = missing,
+        files = files,
     )
+}
+
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.openSettings() {
+    onNode(hasText("Settings") and hasClickAction()).performClick()
+    waitForIdle()
 }
 
 fun builtInSettings(changes: Map<String, String> = emptyMap()): SettingValues {

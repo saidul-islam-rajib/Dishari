@@ -37,6 +37,8 @@ targets:
         CADisableMinimumFrameDurationOnPhone: true
         GoogleMapsKey: ${GOOGLE_MAPS_IOS_KEY}
         NSLocationWhenInUseUsageDescription: ${LOCATION_REASON}
+        NSLocationAlwaysAndWhenInUseUsageDescription: ${BACKGROUND_REASON}
+        UIBackgroundModes: [location, audio]
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
         UILaunchScreen: {}

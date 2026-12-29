@@ -166,7 +166,7 @@ fun mapWith(
         index =
             MapIndex(
                 0.02,
-                emptyList(),
+                listOf(Place(20.0, 85.0), Place(27.0, 85.0), Place(27.0, 95.0), Place(20.0, 95.0)),
                 "1",
                 listOfNotNull(condition).map { CityCondition(it, Replay.noon + 10.days) },
                 emptyList(),

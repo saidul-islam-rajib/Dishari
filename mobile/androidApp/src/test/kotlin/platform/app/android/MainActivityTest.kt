@@ -32,14 +32,14 @@ class MainActivityTest {
     @Before
     fun answer() {
         repeat(2) { screen.onNodeWithText("I understand").performScrollTo().performClick() }
-        screen.onNodeWithText("Not now").performScrollTo().performClick()
+        repeat(2) { screen.onNodeWithText("Not now").performScrollTo().performClick() }
     }
 
     @Suppress("DEPRECATION")
     @Test
     fun `a yes to location asks the phone and shows its answer`() {
         tab("Settings").performClick()
-        screen.onNode(isToggleable()).performClick()
+        screen.onNode(hasText("Use my location") and isToggleable()).performClick()
         val asked = shadowOf(screen.activity).lastRequestedPermission
         assertTrue(Manifest.permission.ACCESS_FINE_LOCATION in asked.requestedPermissions)
 

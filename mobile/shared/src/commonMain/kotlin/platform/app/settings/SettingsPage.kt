@@ -30,9 +30,15 @@ import platform.app.agreements.DocumentDialog
 import platform.app.agreements.LOCATION
 import platform.app.agreements.rememberDocument
 import platform.app.answer
+import platform.app.location.Access
 import platform.app.location.LocationChoice
 import platform.app.looks.Look
 import platform.app.looks.TextSize
+import platform.app.riding.RIDE_COUNTS
+import platform.app.riding.SelfStartChoice
+import platform.app.signals.DangerChoice
+import platform.app.signals.SignalChoice
+import platform.app.signals.SwitchRow
 import platform.app.support.PhonePart
 import platform.app.support.explain
 import platform.app.texts.LocalTexts
@@ -47,12 +53,24 @@ fun SettingsPage(
     val store = device.preferences
     val languages = parts.languages
     val given by device.answers.given.collectAsState()
+    val access by device.location.state.collectAsState()
     val preferences by store.current.collectAsState()
+    val map by parts.holeMap.copy.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         parts.agreements.firstUse.firstOrNull { it.key == LOCATION }?.let { agreement ->
             LocationChoice(device.location, given.isAccepted(LOCATION)) { device.answer(agreement, it, language) }
         }
+        if (given.isAccepted(LOCATION) && access == Access.Exact) {
+            SelfStartChoice(device.background, device.system)
+        }
+        parts.agreements.firstUse.firstOrNull { it.key == RIDE_COUNTS }?.let { agreement ->
+            SwitchRow(texts.write("app.ride_counts"), given.isAccepted(RIDE_COUNTS), true) {
+                device.answer(agreement, it, language)
+            }
+        }
+        SignalChoice(device)
+        DangerChoice(device, map, language)
         if (languages.size > 1) {
             Choice(
                 title = texts.write("app.language"),

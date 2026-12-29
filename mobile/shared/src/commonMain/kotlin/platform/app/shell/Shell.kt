@@ -32,7 +32,9 @@ import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
+import platform.app.riding.RideCard
 import platform.app.settings.SettingsPage
+import platform.app.signals.WrittenWarning
 import platform.app.support.Notices
 import platform.app.texts.LocalTexts
 
@@ -72,13 +74,25 @@ fun Shell(
         val settings by parts.settings.values.collectAsState()
 
         Column(Modifier.fillMaxSize().padding(space)) {
+            WrittenWarning(parts.signals, settings)
             Notices(device, parts, settings)
 
             pages.SaveableStateProvider(tab.name) {
                 when (tab) {
-                    Tab.Map -> MapPage(device, settings, emptyList())
-                    Tab.Account -> Page(tab.title) { AccountPage(parts, language) }
-                    Tab.Settings -> Page(tab.title) { SettingsPage(device, parts, language) }
+                    Tab.Map -> {
+                        Column {
+                            RideCard(device, parts, settings, language)
+                            MapPage(device, parts, settings, language)
+                        }
+                    }
+
+                    Tab.Account -> {
+                        Page(tab.title) { AccountPage(parts, language) }
+                    }
+
+                    Tab.Settings -> {
+                        Page(tab.title) { SettingsPage(device, parts, language) }
+                    }
                 }
             }
         }
