@@ -44,6 +44,7 @@ public static class EvidenceInfrastructure
         builder.AddFileStorage();
         builder.Services.AddSingleton<IUploadKinds>(new UploadKindFile());
         builder.Services.AddScoped<IUploadStore, UploadStore>();
+        builder.Services.AddScoped<IRemovalList, RemovalList>();
         builder.Services.AddScoped<ISenderStore, SenderStore>();
         builder.Services.AddScoped<IStorageLedger, StorageLedger>();
         builder.AddSettings<EvidenceContext>(typeof(EvidenceInfrastructure).Assembly);

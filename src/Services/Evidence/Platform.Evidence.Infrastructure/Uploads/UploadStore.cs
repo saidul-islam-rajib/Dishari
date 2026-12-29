@@ -8,7 +8,7 @@ using Platform.Persistence;
 
 namespace Platform.Evidence.Infrastructure.Uploads;
 
-internal sealed class UploadStore(EvidenceContext context) : IUploadStore
+public sealed class UploadStore(EvidenceContext context) : IUploadStore
 {
     public Task<Upload?> FindAsync(UploadId id, CancellationToken cancellationToken) =>
         context.Uploads.FirstOrDefaultAsync(upload => upload.Id == id, cancellationToken);
@@ -33,9 +33,33 @@ internal sealed class UploadStore(EvidenceContext context) : IUploadStore
     public Task<bool> WasSentAsync(Upload upload, CancellationToken cancellationToken) =>
         context.Uploads.AnyAsync(
             other => other.Id != upload.Id
-                && other.State != UploadState.Open
+                && other.ReceivedAt != null
                 && other.Plan.Fingerprint == upload.Plan.Fingerprint,
             cancellationToken);
+
+    public async Task<IReadOnlyList<Upload>> ListOfAsync(
+        Guid ownerId, Guid? after, int size, CancellationToken cancellationToken)
+    {
+        var own = context.Uploads.AsNoTracking().Where(upload => upload.OwnerId == ownerId);
+        var last = after is { } id ? new UploadId(id) : default;
+        return await own
+            .Where(upload => after == null
+                || own.Any(other => other.Id == last && other.StartedAt < upload.StartedAt))
+            .OrderBy(upload => upload.StartedAt)
+            .Take(size)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task ForgetOwnerAsync(Guid ownerId, CancellationToken cancellationToken)
+    {
+        await foreach (var upload in context.Uploads
+            .Where(upload => upload.OwnerId == ownerId).AsAsyncEnumerable().WithCancellation(cancellationToken))
+        {
+            upload.ForgetOwner();
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
 
     public void Add(Upload upload) => context.Uploads.Add(upload);
 
@@ -61,6 +85,8 @@ internal sealed class UploadMapping : IEntityTypeConfiguration<Upload>
         builder.Property(upload => upload.State).HasConversion<string>();
         builder.Ignore(upload => upload.FileKey);
         builder.HasIndex(upload => new { upload.OwnerId, upload.StartedAt });
+        builder.HasIndex(upload => upload.State).HasFilter("state <> 'Deleted'");
+        builder.HasIndex(upload => upload.ProvesHoleId);
     }
 }
 

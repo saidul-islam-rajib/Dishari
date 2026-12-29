@@ -27,6 +27,8 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
 
     public string StorageKey { get; init; } = containers.Storage.EvidenceKey;
 
+    public TimeSpan DeleteEvery { get; init; } = TimeSpan.FromHours(1);
+
     public PretendSignIn SignedIn { get; } = new();
 
     public MovableClock Clock { get; } = new();
@@ -76,6 +78,7 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("Storage:Address", StorageAddress);
         builder.UseSetting("Storage:Key", StorageKey);
         builder.UseSetting("Storage:Retries", "0");
+        builder.UseSetting("Storage:DeleteEvery", DeleteEvery.ToString());
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {

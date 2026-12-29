@@ -24,6 +24,7 @@ The gateway and the charts answer only on this computer. Put a web server with h
 | More than 5 of 100 requests fail for two minutes | Urgent |
 | The room for pictures and videos is used up, so uploads are paused | Urgent |
 | The room for pictures and videos is over 80 percent full | Soon |
+| Pictures or videos are still there an hour after they should be deleted | Urgent |
 | One in twenty answers takes over two seconds for ten minutes | Soon |
 
 Alerts go to `ALERT_ADDRESS` as a web request, once when they start and once when they end. A blip under a minute sends nothing. The rules are in [alerts.yml](../deploy/monitoring/alerts.yml), and the receivers in [alerting.yml](../deploy/monitoring/alerting.yml). The charts are at `127.0.0.1:3000`, with the user `admin` and `CHARTS_PASSWORD` from the secrets file.
@@ -37,6 +38,8 @@ The database accepts 200 connections, and each copy of a service keeps at most 4
 ## Files
 
 Pictures and videos are in the file storage, which no address outside the server can reach. It has three places: new files, checked files and locked files. The contents are encrypted, but the keys are in the list of files on the same disk, so encrypt the whole disk as well. The service may put a file into the locked place, but no part of the system can open it there.
+
+Files leave by themselves. The settings under `files.` say how long an unfinished upload, a first copy, a picture and a video stay. A picture that proves a hole on the map stays as long as the hole. If files stay after their time, an urgent alert comes after an hour.
 
 Set `STORAGE_FOLDER` in the secrets file to a folder on the large disk. The daily backup covers the databases, not the files, so copy that folder to another place too.
 

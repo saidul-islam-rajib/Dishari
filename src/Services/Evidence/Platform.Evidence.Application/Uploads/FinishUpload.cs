@@ -16,6 +16,7 @@ public sealed class FinishUploadHandler(
     UploadReader reader,
     SenderCheck senders,
     IFileStore files,
+    ICurrentUser user,
     TimeProvider clock) : IRequestHandler<FinishUpload, UploadView>
 {
     public async Task<Result<UploadView>> HandleAsync(FinishUpload request, CancellationToken cancellationToken)
@@ -33,7 +34,7 @@ public sealed class FinishUploadHandler(
 
         if (upload.State == UploadState.Open)
         {
-            var sender = await senders.CheckAsync(upload.OwnerId, cancellationToken);
+            var sender = await senders.CheckAsync(user.AccountId!.Value, cancellationToken);
 
             if (!sender.Succeeded)
             {

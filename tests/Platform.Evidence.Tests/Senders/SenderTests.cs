@@ -78,7 +78,7 @@ public sealed class SenderTests(Containers containers)
         await app.LearnAsync(new AgeChanged(account, null, HasGuardian: false, 2));
         await app.UseAsync(async services =>
         {
-            await new LeavingConsumer(services.GetRequiredService<ISenderStore>())
+            await new LeavingConsumer(services.GetRequiredService<ISenderStore>(), services.GetRequiredService<IUploadStore>())
                 .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
             return true;
         });

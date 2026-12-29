@@ -17,6 +17,10 @@ public interface IUploadStore
 
     Task<bool> WasSentAsync(Upload upload, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Upload>> ListOfAsync(Guid ownerId, Guid? after, int size, CancellationToken cancellationToken);
+
+    Task ForgetOwnerAsync(Guid ownerId, CancellationToken cancellationToken);
+
     void Add(Upload upload);
 
     void Add(UploadPart part);

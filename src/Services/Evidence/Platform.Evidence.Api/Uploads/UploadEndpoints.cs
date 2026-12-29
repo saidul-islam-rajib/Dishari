@@ -16,6 +16,8 @@ internal static class UploadEndpoints
     public static void MapUploads(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapCommand<StartUpload, UploadView>(HttpMethod.Post, "/uploads");
+        endpoints.MapQuery<ListOwnUploads, Page<OwnUpload>>("/uploads");
+        endpoints.MapCommand<DeleteUpload, Unit>(HttpMethod.Post, "/uploads/delete");
         endpoints.MapQuery<GetUpload, UploadView>("/uploads/{id:guid}");
         endpoints.MapCommand<FinishUpload, UploadView>(HttpMethod.Post, "/uploads/finish");
         endpoints.MapPut("/uploads/{id:guid}/parts/{number:int}", KeepAsync);

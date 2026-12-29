@@ -193,3 +193,18 @@ tests:
               severity: urgent
             exp_annotations:
               summary: The room for pictures and videos is used up. New uploads are paused.
+  - name: Files that stay after their time are reported and a short delay is not
+    interval: 1m
+    input_series:
+      - series: platform_files_late{job="evidence"}
+        values: 0x59 4x9 0x10 4x120
+    alert_rule_test:
+      - eval_time: 69m
+        alertname: FilesStay
+      - eval_time: 170m
+        alertname: FilesStay
+        exp_alerts:
+          - exp_labels:
+              severity: urgent
+            exp_annotations:
+              summary: 4 pictures or videos should be deleted by now and are still there. Check the file storage.

@@ -3,7 +3,7 @@ using Platform.Evidence.Application.Files;
 
 namespace Platform.Evidence.Infrastructure.Files;
 
-internal sealed class StorageOptions : IValidatableObject
+public sealed class StorageOptions : IValidatableObject
 {
     public const string Section = "Storage";
 
@@ -24,6 +24,9 @@ internal sealed class StorageOptions : IValidatableObject
 
     [Required]
     public TimeSpan? MeasureEvery { get; set; }
+
+    [Required]
+    public TimeSpan? DeleteEvery { get; set; }
 
     [Range(0, 10)]
     public int Retries { get; set; }

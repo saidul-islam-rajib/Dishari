@@ -12,6 +12,7 @@ public static class EvidenceApplication
         services
             .AddUseCases(typeof(EvidenceApplication).Assembly)
             .AddSingleton<StorageMeter>()
+            .AddScoped<FileRemover>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
             .AddScoped<UploadLimits>()

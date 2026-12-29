@@ -93,3 +93,10 @@ groups:
           severity: urgent
         annotations:
           summary: "The room for pictures and videos is used up. New uploads are paused."
+      - alert: FilesStay
+        expr: min(min_over_time(platform_files_late[1h])) > 0
+        for: 5m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "{{ $value }} pictures or videos should be deleted by now and are still there. Check the file storage."

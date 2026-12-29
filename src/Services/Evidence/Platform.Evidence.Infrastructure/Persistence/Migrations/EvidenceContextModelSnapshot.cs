@@ -97,13 +97,29 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<DateTimeOffset?>("FirstCopyGoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_copy_gone_at");
+
                     b.Property<long>("KeptBytes")
                         .HasColumnType("bigint")
                         .HasColumnName("kept_bytes");
 
-                    b.Property<Guid>("OwnerId")
+                    b.Property<DateTimeOffset?>("KeptSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("kept_since");
+
+                    b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
+
+                    b.Property<Guid?>("ProvesHoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("proves_hole_id");
 
                     b.Property<DateTimeOffset?>("ReceivedAt")
                         .HasColumnType("timestamp with time zone")
@@ -160,6 +176,13 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_uploads");
+
+                    b.HasIndex("ProvesHoleId")
+                        .HasDatabaseName("ix_uploads_proves_hole_id");
+
+                    b.HasIndex("State")
+                        .HasDatabaseName("ix_uploads_state")
+                        .HasFilter("state <> 'Deleted'");
 
                     b.HasIndex("OwnerId", "StartedAt")
                         .HasDatabaseName("ix_uploads_owner_id_started_at");

@@ -96,6 +96,62 @@
     }
   },
   {
+    "key": "files.open_hours",
+    "kind": "WholeNumber",
+    "default": "72",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours to finish an upload",
+        "help": "An upload that is still not finished after this time is deleted, and the phone starts it again."
+      }
+    }
+  },
+  {
+    "key": "files.first_copy_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 90,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to keep the first copy",
+        "help": "The first copy shows faces and number plates. It is deleted after this time, and the blurred copy stays."
+      }
+    }
+  },
+  {
+    "key": "files.picture_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to keep a picture",
+        "help": "A picture that proves a hole on the map stays as long as the hole."
+      }
+    }
+  },
+  {
+    "key": "files.video_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to keep a video",
+        "help": "A shorter time also counts for videos that are already there."
+      }
+    }
+  },
+  {
     "key": "storage.capacity_gb",
     "kind": "WholeNumber",
     "default": "3000",

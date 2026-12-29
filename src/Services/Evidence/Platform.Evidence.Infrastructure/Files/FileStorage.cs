@@ -27,6 +27,8 @@ internal static class FileStorage
             }));
         builder.Services.AddSingleton<IFileStore, S3FileStore>();
         builder.Services.AddHostedService<StorageWatch>();
+        builder.Services.AddSingleton<FileSweep>();
+        builder.Services.AddHostedService(services => services.GetRequiredService<FileSweep>());
         builder.Services.AddHealthChecks().AddCheck<StorageCheck>("storage", HealthStatus.Degraded);
     }
 }

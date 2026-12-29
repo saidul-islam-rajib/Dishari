@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Infrastructure.Persistence;
 
@@ -40,13 +41,14 @@ public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChange
     }
 }
 
-public sealed class LeavingConsumer(ISenderStore senders) : IEventConsumer<AccountDeleted>
+public sealed class LeavingConsumer(ISenderStore senders, IUploadStore uploads) : IEventConsumer<AccountDeleted>
 {
-    public Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
-        return senders.ChangeAsync(
+        await senders.ChangeAsync(
             integrationEvent.AccountId, sender => sender.Leave(integrationEvent.DeletedAt), cancellationToken);
+        await uploads.ForgetOwnerAsync(integrationEvent.AccountId, cancellationToken);
     }
 }
 

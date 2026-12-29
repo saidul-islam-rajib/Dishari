@@ -17,6 +17,8 @@ public enum UploadState
 {
     Open,
     Received,
+    Leaving,
+    Deleted,
 }
 
 public sealed record UploadPlan(FileKind Kind, string ContentType, long Bytes, int PartBytes, string Fingerprint)
@@ -45,7 +47,7 @@ public sealed class Upload : AggregateRoot<UploadId>
     {
     }
 
-    public Guid OwnerId { get; private set; }
+    public Guid? OwnerId { get; private set; }
 
     public UploadPlan Plan { get; private set; } = null!;
 
@@ -58,6 +60,14 @@ public sealed class Upload : AggregateRoot<UploadId>
     public DateTimeOffset StartedAt { get; private set; }
 
     public DateTimeOffset? ReceivedAt { get; private set; }
+
+    public DateTimeOffset? KeptSince { get; private set; }
+
+    public Guid? ProvesHoleId { get; private set; }
+
+    public DateTimeOffset? FirstCopyGoneAt { get; private set; }
+
+    public DateTimeOffset? DeletedAt { get; private set; }
 
     public string FileKey => Id.Value.ToString();
 
@@ -92,7 +102,44 @@ public sealed class Upload : AggregateRoot<UploadId>
 
         State = UploadState.Received;
         ReceivedAt = now;
+        KeptSince = now;
         return Unit.Value;
+    }
+
+    public void Prove(Guid holeId) => ProvesHoleId = holeId;
+
+    public void LetGo(DateTimeOffset now)
+    {
+        ProvesHoleId = null;
+        KeptSince = now;
+    }
+
+    public void AskToDelete()
+    {
+        if (State != UploadState.Deleted)
+        {
+            State = UploadState.Leaving;
+        }
+    }
+
+    public void ForgetOwner()
+    {
+        OwnerId = null;
+        AskToDelete();
+    }
+
+    public void LoseFirstCopy(DateTimeOffset now)
+    {
+        FirstCopyGoneAt = now;
+        KeptBytes = 0;
+    }
+
+    public void Delete(DateTimeOffset now)
+    {
+        FirstCopyGoneAt ??= now;
+        KeptBytes = 0;
+        DeletedAt = now;
+        State = UploadState.Deleted;
     }
 }
 
