@@ -54,5 +54,89 @@
         "help": "How many small areas an app asks for at once. Fewer are better on slow internet, more finish sooner."
       }
     }
+  },
+  {
+    "key": "position.widest_metres",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Widest uncertainty of a position, in metres",
+        "help": "When the phone is less sure than this about where it is, warnings pause and the app says so."
+      }
+    }
+  },
+  {
+    "key": "position.steady_count",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Good positions before warnings start",
+        "help": "How many positions must agree, one after the other, before warnings start or return."
+      }
+    }
+  },
+  {
+    "key": "position.lost_seconds",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds without a position before warnings pause",
+        "help": "For this long the app calculates where the rider is. After that it pauses warnings."
+      }
+    }
+  },
+  {
+    "key": "position.jump_limit",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far a position may jump",
+        "help": "A position further away than this many times its usual error is not believed at first."
+      }
+    }
+  },
+  {
+    "key": "position.change_of_speed",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Usual change of speed, in metres per second each second",
+        "help": "A larger value follows sudden braking and turning faster, a smaller one gives a calmer position."
+      }
+    }
+  },
+  {
+    "key": "position.still_speed_kmh",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed that counts as standing, in kilometres per hour",
+        "help": "Slower than this, the phone can't tell the direction, so the last known one stays."
+      }
+    }
   }
 ]

@@ -9,6 +9,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
 import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
@@ -18,8 +19,10 @@ import platform.app.connection.PhoneSystem
 import platform.app.connection.Server
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
+import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
+import platform.app.settings.SettingValues
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
@@ -86,4 +89,10 @@ fun fakeDevice(
         missing,
         files,
     )
+}
+
+fun builtInSettings(changes: Map<String, String> = emptyMap()): SettingValues {
+    var values = emptyMap<String, String>()
+    runTest { values = tolerantJson.decodeFromString(BuiltInFiles.read("settings.json")) }
+    return SettingValues(values, changes)
 }
