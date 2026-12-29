@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
@@ -24,21 +23,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
+import platform.app.looks.Symbol
 import platform.app.maps.MapPage
 import platform.app.reporting.ReportButton
 import platform.app.reporting.ReportPage
 import platform.app.reporting.ReportState
-import platform.app.resources.Res
-import platform.app.resources.tab_account
-import platform.app.resources.tab_map
-import platform.app.resources.tab_settings
 import platform.app.riding.RideCard
 import platform.app.riding.WrongWarningList
 import platform.app.settings.SettingsPage
@@ -48,11 +42,11 @@ import platform.app.texts.LocalTexts
 
 enum class Tab(
     val title: String,
-    val icon: DrawableResource,
+    val icon: String,
 ) {
-    Map("app.map", Res.drawable.tab_map),
-    Account("app.account", Res.drawable.tab_account),
-    Settings("app.settings", Res.drawable.tab_settings),
+    Map("app.map", "map"),
+    Account("app.account", "circle-user-round"),
+    Settings("app.settings", "settings"),
 }
 
 private const val MOST_ABOVE_MAP = 0.6f
@@ -75,7 +69,7 @@ fun Shell(
                     NavigationBarItem(
                         selected = entry == tab,
                         onClick = { tab = entry },
-                        icon = { Icon(painterResource(entry.icon), contentDescription = null) },
+                        icon = { Symbol(entry.icon) },
                         label = { Text(texts.write(entry.title)) },
                     )
                 }

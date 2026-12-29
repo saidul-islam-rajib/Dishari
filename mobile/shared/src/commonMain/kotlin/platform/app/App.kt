@@ -30,7 +30,7 @@ fun App(device: Device) {
 
         LaunchedEffect(ready) { ready.work.run() }
         LaunchedEffect(given, access) { device.prepareRide() }
-        AppTheme(ready.design, preferences.look, preferences.textSize) {
+        AppTheme(ready.design, preferences.look, preferences.textSize, ready.symbols, language) {
             Surface {
                 texts?.let { CompositionLocalProvider(LocalTexts provides it) { Opening(device, ready, language) } }
             }

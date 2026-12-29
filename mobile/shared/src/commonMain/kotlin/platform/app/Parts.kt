@@ -42,7 +42,9 @@ import platform.app.holemap.HoleMap
 import platform.app.location.Access
 import platform.app.location.LocationAccess
 import platform.app.looks.Design
+import platform.app.looks.SymbolList
 import platform.app.looks.readDesign
+import platform.app.looks.readSymbols
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
@@ -137,6 +139,7 @@ class Device(
 class Parts(
     val app: AppDetails,
     val design: Design,
+    val symbols: SymbolList,
     val languages: Map<String, String>,
     val server: Server,
     val install: Install,
@@ -265,6 +268,7 @@ private suspend fun Device.createParts(): Parts {
     return Parts(
         app = app,
         design = files.readDesign(),
+        symbols = files.readSymbols(),
         languages = languages,
         server = server,
         install = install,

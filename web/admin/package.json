@@ -12,9 +12,12 @@
     "build": "tsc --noEmit && vite build",
     "check": "biome check . && tsc --noEmit",
     "test": "vitest run --coverage",
+    "icons": "node tools/add-icons.ts",
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource/barlow": "6.0.1",
+    "@fontsource/hind-siliguri": "6.0.0",
     "@tanstack/react-query": "5.109.0",
     "i18next": "27.2.17",
     "qrcode.react": "4.2.0",
@@ -38,6 +41,7 @@
     "@vitejs/plugin-react": "6.4.0",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
+    "lucide-static": "1.96.0",
     "otpauth": "9.6.0",
     "typescript": "7.1.2",
     "vite": "8.4.6",

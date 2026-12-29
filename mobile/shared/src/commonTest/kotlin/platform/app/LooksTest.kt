@@ -26,8 +26,11 @@ import platform.app.looks.AppTheme
 import platform.app.looks.Design
 import platform.app.looks.Look
 import platform.app.looks.Looks
+import platform.app.looks.SymbolList
 import platform.app.looks.TextSize
+import platform.app.looks.families
 import platform.app.looks.readDesign
+import platform.app.looks.readSymbols
 import platform.app.settings.MemoryPreferences
 import platform.app.settings.Preferences
 import platform.app.texts.chooseLanguage
@@ -88,6 +91,26 @@ class LooksTest : ScreenTest() {
             val broken = AppFiles { path -> BuiltInFiles.read(path).replace("\"mainDeep\"", "\"other\"") }
 
             assertFailsWith<SerializationException> { broken.readDesign() }
+        }
+
+    @Test
+    fun every_language_gets_letters_that_the_app_brings() =
+        runTest {
+            val letters = BuiltInFiles.readDesign().letters
+
+            assertEquals("Hind Siliguri", letters.nameFor("bn"))
+            assertEquals(letters.usual, letters.nameFor("fr"))
+            assertTrue((letters.languages.values + letters.usual).all(families::containsKey))
+        }
+
+    @Test
+    fun an_unknown_danger_still_gets_an_icon_and_a_wrong_name_is_noticed() =
+        runTest {
+            val symbols = BuiltInFiles.readSymbols()
+
+            assertEquals(symbols.lines(symbols.unknownDanger), symbols.danger("fallen_tree"))
+            assertTrue(symbols.danger("pothole") != symbols.danger("fallen_tree"))
+            assertFailsWith<IllegalStateException> { symbols.lines("no-such-icon") }
         }
 
     @Test
@@ -170,11 +193,13 @@ class LooksTest : ScreenTest() {
             var design: Design? = null
             setContent {
                 val preferences by store.current.collectAsState()
-                val read by produceState<Design?>(null) { value = BuiltInFiles.readDesign() }
+                val read by produceState<Pair<Design, SymbolList>?>(null) {
+                    value = BuiltInFiles.readDesign() to BuiltInFiles.readSymbols()
+                }
 
-                read?.let {
-                    design = it
-                    AppTheme(it, preferences.look, preferences.textSize) {
+                read?.let { (found, symbols) ->
+                    design = found
+                    AppTheme(found, preferences.look, preferences.textSize, symbols, "en") {
                         page = Looks.colors.page
                         assertEquals(page, MaterialTheme.colorScheme.background)
                     }

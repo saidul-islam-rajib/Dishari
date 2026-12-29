@@ -24,6 +24,10 @@ export const listDesign = (): Record<string, string> => ({
   ...Object.fromEntries(
     Object.entries(design.corners).map(([name, corner]) => [`corner-${name}`, `${corner}px`]),
   ),
+  letters: [design.letters.usual, ...Object.values(design.letters.languages)]
+    .map((family) => `"${family}"`)
+    .concat(design.letters.others)
+    .join(", "),
   touch: rem(design.touch.dashboard),
 });
 

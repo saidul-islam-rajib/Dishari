@@ -64,8 +64,14 @@
     }
   },
   "letters": {
-    "main": "Barlow",
-    "bangla": "Hind Siliguri"
+    "usual": "Barlow",
+    "languages": {
+      "bn": "Hind Siliguri"
+    },
+    "others": [
+      "system-ui",
+      "sans-serif"
+    ]
   },
   "sizes": {
     "note": {

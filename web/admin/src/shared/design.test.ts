@@ -1,6 +1,8 @@
 import design from "@config/design.json";
 import { describe, expect, it } from "vitest";
+import letters from "@/letters.css?raw";
 import styles from "@/style.css?raw";
+import pageRules from "../../nginx.conf?raw";
 import { type ColorName, listDesign, showDesign } from "./design.ts";
 
 const readable = 4.5;
@@ -65,6 +67,17 @@ describe("the one design file", () => {
     expect(given).toEqual(expect.arrayContaining(used));
     expect(document.documentElement.style.getPropertyValue("--space-normal")).toBe("1rem");
     expect(styles).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
+
+  it("brings its own letters, and the page rules allow them", () => {
+    const families = [design.letters.usual, ...Object.values(design.letters.languages)];
+
+    for (const family of families) {
+      expect(letters).toContain(`@fontsource/${family.toLowerCase().replaceAll(" ", "-")}/400.css`);
+    }
+
+    expect(listDesign().letters).toContain(`"${design.letters.usual}"`);
+    expect(pageRules).toMatch(/font-src 'self'/);
   });
 
   it("has no text smaller than 14", () => {

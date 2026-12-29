@@ -65,6 +65,7 @@ val gatherResources =
         include(
           "branding.json",
           "design.json",
+          "icons.json",
           "reports.json",
           "danger-types.json",
           "languages/*.json",

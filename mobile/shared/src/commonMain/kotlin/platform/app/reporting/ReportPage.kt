@@ -13,7 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -41,20 +40,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import platform.app.Device
 import platform.app.Parts
 import platform.app.agreements.LOCATION
 import platform.app.connection.Network
 import platform.app.holemap.Place
 import platform.app.location.Access
+import platform.app.looks.Looks
+import platform.app.looks.Symbol
 import platform.app.maps.MapPlace
 import platform.app.maps.MapProblem
 import platform.app.maps.MapSetUp
 import platform.app.maps.chooseMap
 import platform.app.maps.readStart
-import platform.app.resources.Res
-import platform.app.resources.map_pin
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 import kotlin.time.Clock
@@ -305,11 +303,11 @@ private fun PlaceMap(
                 Modifier.fillMaxSize().semantics { contentDescription = texts.write("app.map") },
             )
         }
-        Icon(
-            painterResource(Res.drawable.map_pin),
-            contentDescription = null,
-            Modifier.size(48.dp).padding(bottom = 24.dp),
-            tint = MaterialTheme.colorScheme.error,
+        Symbol(
+            "map-pin",
+            Modifier.padding(bottom = Looks.spaces.huge),
+            color = Looks.colors.info,
+            size = Looks.spaces.huge,
         )
     }
 }

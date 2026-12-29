@@ -14,6 +14,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.sp
@@ -94,20 +95,22 @@ fun Colors.toScheme(isDark: Boolean): ColorScheme =
         onErrorContainer = bad,
     )
 
-private fun LetterSize.toStyle(weight: FontWeight) =
-    TextStyle(fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
+private fun LetterSize.toStyle(
+    weight: FontWeight,
+    family: FontFamily,
+) = TextStyle(fontFamily = family, fontSize = size.sp, lineHeight = line.sp, fontWeight = weight)
 
-fun Sizes.toLetters() =
+private fun Sizes.toLetters(family: FontFamily) =
     Letters(
-        note = note.toStyle(FontWeight.Normal),
-        text = text.toStyle(FontWeight.Normal),
-        large = large.toStyle(FontWeight.Normal),
-        title = title.toStyle(FontWeight.Bold),
-        heading = heading.toStyle(FontWeight.Bold),
-        headline = headline.toStyle(FontWeight.ExtraBold),
-        number = number.toStyle(FontWeight.ExtraBold),
-        sign = sign.toStyle(FontWeight.ExtraBold),
-        warning = warning.toStyle(FontWeight.ExtraBold),
+        note = note.toStyle(FontWeight.Normal, family),
+        text = text.toStyle(FontWeight.Normal, family),
+        large = large.toStyle(FontWeight.Normal, family),
+        title = title.toStyle(FontWeight.Bold, family),
+        heading = heading.toStyle(FontWeight.Bold, family),
+        headline = headline.toStyle(FontWeight.ExtraBold, family),
+        number = number.toStyle(FontWeight.ExtraBold, family),
+        sign = sign.toStyle(FontWeight.ExtraBold, family),
+        warning = warning.toStyle(FontWeight.ExtraBold, family),
     )
 
 private fun Letters.toTypography() =
@@ -148,11 +151,13 @@ fun AppTheme(
     design: Design,
     look: Look,
     textSize: TextSize,
+    symbols: SymbolList,
+    language: String,
     content: @Composable () -> Unit,
 ) {
     val isDark = look.isDark()
     val colors = if (isDark) design.colors.dark else design.colors.light
-    val letters = design.sizes.toLetters()
+    val letters = design.sizes.toLetters(design.letters.toFamily(language))
     val density = LocalDensity.current
     val scaled = Density(density.density, density.fontScale * textSize.scale)
 
@@ -160,6 +165,7 @@ fun AppTheme(
         LocalDesign provides design,
         LocalColors provides colors,
         LocalLetters provides letters,
+        LocalSymbols provides symbols,
         LocalDensity provides scaled,
     ) {
         MaterialTheme(colors.toScheme(isDark), design.corners.toShapes(), letters.toTypography(), content)

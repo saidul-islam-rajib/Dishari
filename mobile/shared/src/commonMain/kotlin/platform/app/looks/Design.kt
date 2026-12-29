@@ -130,8 +130,17 @@ data class Touch(
 )
 
 @Serializable
+data class LetterFamilies(
+    val usual: String,
+    val languages: Map<String, String> = emptyMap(),
+) {
+    fun nameFor(language: String): String = languages[language] ?: usual
+}
+
+@Serializable
 data class Design(
     val colors: BothColors,
+    val letters: LetterFamilies,
     val sizes: Sizes,
     val spaces: Spaces,
     val corners: Corners,

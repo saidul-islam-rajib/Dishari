@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api.ts";
 import { Button, type Column, Dialog, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
+import { dangerIcon, Icon, Sign } from "@/shared/ui/Icon.tsx";
 
 const columns: Column<string>[] = [{ title: "dashboard.name", show: (row) => row }];
 
@@ -22,6 +23,24 @@ function WithDialog() {
     </>
   );
 }
+
+describe("an icon", () => {
+  it("is not read aloud, and a danger sign is", () => {
+    const { container } = render(
+      <>
+        <Icon name="map" />
+        <Sign type="pothole" name="Pothole" />
+      </>,
+    );
+
+    expect(screen.getAllByRole("img")).toEqual([screen.getByRole("img", { name: "Pothole" })]);
+    expect(container.querySelectorAll("svg.icon path").length).toBeGreaterThan(0);
+  });
+
+  it("exists for a danger that nobody has drawn yet", () => {
+    expect(dangerIcon("fallen_tree")).toBe("circle-alert");
+  });
+});
 
 describe("a table", () => {
   it("shows its rows with headings", () => {
