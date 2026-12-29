@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Persistence;
@@ -39,6 +40,12 @@ internal sealed class UploadStore(EvidenceContext context) : IUploadStore
     public void Add(Upload upload) => context.Uploads.Add(upload);
 
     public void Add(UploadPart part) => context.UploadParts.Add(part);
+}
+
+internal sealed class StorageLedger(EvidenceContext context) : IStorageLedger
+{
+    public Task<long> SumBytesAsync(CancellationToken cancellationToken) =>
+        context.Uploads.SumAsync(upload => upload.KeptBytes, cancellationToken);
 }
 
 internal sealed class UploadMapping : IEntityTypeConfiguration<Upload>

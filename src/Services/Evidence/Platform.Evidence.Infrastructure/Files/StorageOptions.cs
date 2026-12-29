@@ -22,6 +22,9 @@ internal sealed class StorageOptions : IValidatableObject
     [Required]
     public TimeSpan? AnswerWithin { get; set; }
 
+    [Required]
+    public TimeSpan? MeasureEvery { get; set; }
+
     [Range(0, 10)]
     public int Retries { get; set; }
 

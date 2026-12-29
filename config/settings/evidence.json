@@ -94,5 +94,47 @@
         "help": "For people with the right to record rides."
       }
     }
+  },
+  {
+    "key": "storage.capacity_gb",
+    "kind": "WholeNumber",
+    "default": "3000",
+    "minimum": 1,
+    "maximum": 1000000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Room for pictures and videos, in gigabytes",
+        "help": "Set it a little below the size of the disk. Raise it after a disk is added."
+      }
+    }
+  },
+  {
+    "key": "storage.warn_percent",
+    "kind": "WholeNumber",
+    "default": "80",
+    "minimum": 10,
+    "maximum": 99,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Alert when this percent of the room is used",
+        "help": "The team gets an alert, and uploads go on."
+      }
+    }
+  },
+  {
+    "key": "storage.pause_percent",
+    "kind": "WholeNumber",
+    "default": "95",
+    "minimum": 20,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Stop uploads when this percent of the room is used",
+        "help": "New pictures and videos wait. Warnings and reports without a picture go on."
+      }
+    }
   }
 ]

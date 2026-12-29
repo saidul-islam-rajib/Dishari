@@ -26,6 +26,7 @@ internal static class FileStorage
                 ResponseChecksumValidation = ResponseChecksumValidation.WHEN_REQUIRED,
             }));
         builder.Services.AddSingleton<IFileStore, S3FileStore>();
+        builder.Services.AddHostedService<StorageWatch>();
         builder.Services.AddHealthChecks().AddCheck<StorageCheck>("storage", HealthStatus.Degraded);
     }
 }

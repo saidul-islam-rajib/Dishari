@@ -167,3 +167,29 @@ tests:
               severity: urgent
             exp_annotations:
               summary: Warnings failed on 50% of the rides of the last hour.
+  - name: Storage that fills is reported once for each step
+    interval: 1m
+    input_series:
+      - series: platform_storage_level{job="evidence"}
+        values: 0x9 1x19 2x30
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: StorageFilling
+      - eval_time: 20m
+        alertname: StorageFilling
+        exp_alerts:
+          - exp_labels:
+              severity: soon
+            exp_annotations:
+              summary: The room for pictures and videos is filling up. Add a disk or keep videos for a shorter time.
+      - eval_time: 20m
+        alertname: StorageFull
+      - eval_time: 40m
+        alertname: StorageFilling
+      - eval_time: 40m
+        alertname: StorageFull
+        exp_alerts:
+          - exp_labels:
+              severity: urgent
+            exp_annotations:
+              summary: The room for pictures and videos is used up. New uploads are paused.

@@ -1,11 +1,12 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Access;
+using Platform.Evidence.Application.Files;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Uploads;
 
-public sealed class UploadLimits(IUploadStore uploads, IPermissionChecker permissions, ISettings settings, TimeProvider clock)
+public sealed class UploadLimits(IUploadStore uploads, IPermissionChecker permissions, StorageRoom room, ISettings settings, TimeProvider clock)
 {
     private const long Megabyte = 1024 * 1024;
 
@@ -30,6 +31,11 @@ public sealed class UploadLimits(IUploadStore uploads, IPermissionChecker permis
                 UploadErrorCodes.TooLarge,
                 ErrorKind.Invalid,
                 details: new Dictionary<string, object> { ["megabytes"] = megabytes });
+        }
+
+        if ((await room.MeasureAsync(cancellationToken)).Level == StorageLevel.Paused)
+        {
+            return new Error(UploadErrorCodes.Paused, ErrorKind.Unavailable);
         }
 
         await uploads.WaitForTurnAsync(ownerId.ToString(), cancellationToken);

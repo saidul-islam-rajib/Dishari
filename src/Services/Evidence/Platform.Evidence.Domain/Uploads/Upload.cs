@@ -34,8 +34,10 @@ public sealed class Upload : AggregateRoot<UploadId>
     public Upload(UploadId id, Guid ownerId, UploadPlan plan, DateTimeOffset now)
         : base(id)
     {
+        ArgumentNullException.ThrowIfNull(plan);
         OwnerId = ownerId;
         Plan = plan;
+        KeptBytes = plan.Bytes;
         StartedAt = now;
     }
 
@@ -50,6 +52,8 @@ public sealed class Upload : AggregateRoot<UploadId>
     public string StorageName { get; private set; } = string.Empty;
 
     public UploadState State { get; private set; }
+
+    public long KeptBytes { get; private set; }
 
     public DateTimeOffset StartedAt { get; private set; }
 

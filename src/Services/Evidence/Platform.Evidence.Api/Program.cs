@@ -12,5 +12,6 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapUploads();
+app.MapStorage();
 
 await app.RunAsync();

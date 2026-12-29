@@ -299,6 +299,7 @@
   "uploads.too_large": "The file is too large. {megabytes} MB is the most.",
   "uploads.too_many": "You have sent {limit} in 24 hours. You can send more in {hours} hours.",
   "uploads.sent_before": "This file was sent before.",
+  "uploads.paused": "Pictures and videos can't be sent right now. You can still report without them.",
   "dangers.unknown": "This danger doesn't exist.",
   "dangers.already_there": "This danger was already added with other details.",
   "dangers.unchanged": "Nothing was changed.",

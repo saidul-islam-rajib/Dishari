@@ -22,6 +22,8 @@ The gateway and the charts answer only on this computer. Put a web server with h
 | A backup fails, or the last one is over a day old | Urgent |
 | Someone reads too many records of people and is stopped | Urgent, within a minute |
 | More than 5 of 100 requests fail for two minutes | Urgent |
+| The room for pictures and videos is used up, so uploads are paused | Urgent |
+| The room for pictures and videos is over 80 percent full | Soon |
 | One in twenty answers takes over two seconds for ten minutes | Soon |
 
 Alerts go to `ALERT_ADDRESS` as a web request, once when they start and once when they end. A blip under a minute sends nothing. The rules are in [alerts.yml](../deploy/monitoring/alerts.yml), and the receivers in [alerting.yml](../deploy/monitoring/alerting.yml). The charts are at `127.0.0.1:3000`, with the user `admin` and `CHARTS_PASSWORD` from the secrets file.

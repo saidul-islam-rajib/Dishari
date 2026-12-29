@@ -77,3 +77,19 @@ groups:
           severity: urgent
         annotations:
           summary: "Warnings failed on {{ $value | humanizePercentage }} of the rides of the last hour."
+  - name: storage
+    rules:
+      - alert: StorageFilling
+        expr: max(platform_storage_level) == 1
+        for: 5m
+        labels:
+          severity: soon
+        annotations:
+          summary: "The room for pictures and videos is filling up. Add a disk or keep videos for a shorter time."
+      - alert: StorageFull
+        expr: max(platform_storage_level) == 2
+        for: 1m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "The room for pictures and videos is used up. New uploads are paused."

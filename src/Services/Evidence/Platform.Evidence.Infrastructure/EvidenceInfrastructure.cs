@@ -5,6 +5,7 @@ using Platform.Access.Contracts.Events;
 using Platform.Application;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
+using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Contracts;
 using Platform.Evidence.Infrastructure.Files;
@@ -35,6 +36,7 @@ public static class EvidenceInfrastructure
         builder.AddFileStorage();
         builder.Services.AddSingleton<IUploadKinds>(new UploadKindFile());
         builder.Services.AddScoped<IUploadStore, UploadStore>();
+        builder.Services.AddScoped<IStorageLedger, StorageLedger>();
         builder.AddSettings<EvidenceContext>(typeof(EvidenceInfrastructure).Assembly);
         builder.AddAccess<EvidenceContext>(PermissionNames.ReadFrom(typeof(Permissions)));
         return builder;

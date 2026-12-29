@@ -9,4 +9,7 @@ public static class EvidenceSettings
     public const string VideosADay = "uploads.videos_a_day";
     public const string StaffMegabytes = "uploads.staff_mb";
     public const string StaffADay = "uploads.staff_a_day";
+    public const string CapacityGigabytes = "storage.capacity_gb";
+    public const string WarnPercent = "storage.warn_percent";
+    public const string PausePercent = "storage.pause_percent";
 }
