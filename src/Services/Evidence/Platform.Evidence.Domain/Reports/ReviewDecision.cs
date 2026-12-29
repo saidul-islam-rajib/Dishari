@@ -18,8 +18,9 @@ public sealed record HoleJudged(
 
 public sealed class ReviewDecision
 {
-    internal ReviewDecision(ReportId reportId, int number, Judgement judgement, Guid reviewerId, DateTimeOffset now)
+    internal ReviewDecision(ReportId reportId, int number, Judgement judgement, Guid reviewerId, bool isSecondLook, DateTimeOffset now)
     {
+        IsSecondLook = isSecondLook;
         ReportId = reportId;
         Number = number;
         Kind = judgement.Kind;
@@ -44,6 +45,8 @@ public sealed class ReviewDecision
     public string? Reason { get; private set; }
 
     public Guid ReviewerId { get; private set; }
+
+    public bool IsSecondLook { get; private set; }
 
     public DateTimeOffset DecidedAt { get; private set; }
 

@@ -6,6 +6,7 @@ using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Persistence;
+using Platform.Persistence;
 
 namespace Platform.Evidence.Infrastructure.Reports;
 
@@ -79,9 +80,10 @@ internal sealed class ReportMapping : IEntityTypeConfiguration<Report>
         builder.ComplexProperty(
             report => report.Sighting, sighting => sighting.Property(part => part.Height).HasConversion<string>());
         builder.Property(report => report.State).HasConversion<string>();
+        builder.Property(report => report.Hole!).HasJson().IsRequired(false);
         builder.PrimitiveCollection(report => report.Files);
         builder.HasIndex(report => report.Files).HasMethod("gin");
-        builder.HasIndex(report => report.SentAt).HasFilter("state = 'Waiting'");
+        builder.HasIndex(report => report.SentAt).HasFilter("state = 'Waiting' OR needs_second_look");
         builder.HasIndex(report => new { report.ReporterId, report.SentAt });
     }
 }

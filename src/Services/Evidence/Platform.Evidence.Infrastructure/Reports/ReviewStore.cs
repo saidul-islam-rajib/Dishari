@@ -14,7 +14,7 @@ internal sealed class ReviewStore(EvidenceContext context) : IReviewStore
         """
         SELECT report.id AS "Value"
         FROM reports AS report
-        WHERE report.state = 'Waiting'
+        WHERE (report.state = 'Waiting' OR report.needs_second_look)
             AND report.reporter_id IS DISTINCT FROM {0}
             AND NOT EXISTS (
                 SELECT 1
@@ -30,13 +30,13 @@ internal sealed class ReviewStore(EvidenceContext context) : IReviewStore
 
     public Task<Report?> FindHeldAsync(Guid reviewerId, DateTimeOffset now, CancellationToken cancellationToken) =>
         context.Reports
-            .Where(report => report.State == ReportState.Waiting && report.HolderId == reviewerId && report.HeldUntil > now)
+            .Where(report => (report.State == ReportState.Waiting || report.NeedsSecondLook) && report.HolderId == reviewerId && report.HeldUntil > now)
             .OrderBy(report => report.SentAt)
             .FirstOrDefaultAsync(cancellationToken);
 
     public async Task<Report?> FindNextAsync(ReviewNeed need, CancellationToken cancellationToken)
     {
-        var next = await Read($"{Waiting} ORDER BY report.sent_at LIMIT 1 FOR UPDATE SKIP LOCKED", need)
+        var next = await Read($"{Waiting} ORDER BY report.needs_second_look, report.sent_at LIMIT 1 FOR UPDATE SKIP LOCKED", need)
             .ToListAsync(cancellationToken);
         return next.Count == 0
             ? null

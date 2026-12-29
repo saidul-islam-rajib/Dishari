@@ -54,6 +54,20 @@
     }
   },
   {
+    "key": "review.second_look_percent",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Percent of decisions that a second person checks",
+        "help": "A different reviewer looks again without seeing the first decision. The second decision counts."
+      }
+    }
+  },
+  {
     "key": "uploads.picture_mb",
     "kind": "WholeNumber",
     "default": "20",

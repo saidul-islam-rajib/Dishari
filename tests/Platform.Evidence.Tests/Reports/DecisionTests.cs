@@ -170,6 +170,7 @@ public sealed class DecisionTests(Containers containers)
     private static async Task<Guid> TakeNewAsync(EvidenceApp app, HttpClient phone, HttpClient staff, params Guid[] files)
     {
         await app.SetAsync(EvidenceSettings.FileWaitMinutes, "0");
+        await app.SetAsync(EvidenceSettings.SecondLookPercent, "0");
         var report = await (await phone.SendAsync(ReportSamples.Create(app.Clock.GetUtcNow(), files))).ReadAsync<ReportView>();
         (await staff.TakeAsync()).Item!.Report.Id.ShouldBe(report.Id);
         return report.Id;

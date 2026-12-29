@@ -6,6 +6,7 @@ public static class EvidenceSettings
     public const string HoldMinutes = "review.hold_minutes";
     public const string FileWaitMinutes = "review.file_wait_minutes";
     public const string UnsureReviewers = "review.unsure_reviewers";
+    public const string SecondLookPercent = "review.second_look_percent";
     public const string PictureMegabytes = "uploads.picture_mb";
     public const string VideoMegabytes = "uploads.video_mb";
     public const string PicturesADay = "uploads.pictures_a_day";

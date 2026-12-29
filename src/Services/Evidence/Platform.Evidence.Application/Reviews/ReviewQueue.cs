@@ -45,7 +45,8 @@ public sealed class ReviewDesk(
         var minutes = (await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.HoldMinutes);
         var until = clock.GetUtcNow().AddMinutes(minutes);
         report.Hold(ReviewerId, until);
-        return new ReviewItem(ReportView.Of(report, await reports.ListFilesAsync(report.Files, cancellationToken)), until);
+        var view = ReportView.Of(report, await reports.ListFilesAsync(report.Files, cancellationToken));
+        return new ReviewItem(view with { State = ReportState.Waiting }, until);
     }
 
     public async Task<Result<Report>> FindHeldAsync(Guid id, CancellationToken cancellationToken)

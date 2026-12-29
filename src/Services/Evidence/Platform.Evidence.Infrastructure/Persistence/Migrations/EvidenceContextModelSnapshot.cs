@@ -85,6 +85,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("holder_id");
 
+                    b.Property<string>("Hole")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hole");
+
+                    b.Property<bool>("NeedsSecondLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_second_look");
+
                     b.Property<Guid?>("ReporterId")
                         .HasColumnType("uuid")
                         .HasColumnName("reporter_id");
@@ -157,7 +165,7 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("SentAt")
                         .HasDatabaseName("ix_reports_sent_at")
-                        .HasFilter("state = 'Waiting'");
+                        .HasFilter("state = 'Waiting' OR needs_second_look");
 
                     b.HasIndex("ReporterId", "SentAt")
                         .HasDatabaseName("ix_reports_reporter_id_sent_at");
@@ -182,6 +190,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<string>("Hole")
                         .HasColumnType("jsonb")
                         .HasColumnName("hole");
+
+                    b.Property<bool>("IsSecondLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_second_look");
 
                     b.Property<string>("Kind")
                         .IsRequired()

@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FluentValidation;
 using Platform.Application;
 using Platform.Dangers;
@@ -16,6 +17,7 @@ public sealed record DecisionView(
     DangerDetails? Hole,
     string? Reason,
     Guid ReviewerId,
+    bool SecondLook,
     DateTimeOffset DecidedAt,
     DateTimeOffset? UndoneAt,
     Guid? UndoneBy)
@@ -29,6 +31,7 @@ public sealed record DecisionView(
             decision.Hole,
             decision.Reason,
             decision.ReviewerId,
+            decision.IsSecondLook,
             decision.DecidedAt,
             decision.UndoneAt,
             decision.UndoneBy);
@@ -76,6 +79,8 @@ public sealed class DecideReviewHandler(
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<DecideReview, DecisionView>
 {
+    private const int Whole = 100;
+
     public async Task<Result<DecisionView>> HandleAsync(DecideReview request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -100,14 +105,12 @@ public sealed class DecideReviewHandler(
 
         var values = await settings.ReadAsync(cancellationToken);
         var report = found.Value;
-        var decision = report.Decide(
-            judgement, desk.ReviewerId, values.WholeNumber(EvidenceSettings.UnsureReviewers), identifiers.Next(), clock.GetUtcNow());
+        var policy = new ReviewPolicy(
+            values.WholeNumber(EvidenceSettings.UnsureReviewers),
+            RandomNumberGenerator.GetInt32(Whole) < values.WholeNumber(EvidenceSettings.SecondLookPercent));
+        var decision = report.Decide(judgement, desk.ReviewerId, policy, identifiers.Next(), clock.GetUtcNow());
         reviews.Add(decision);
-
-        if (hole is not null)
-        {
-            await proof.PointAsync(id.Value, id.Value, cancellationToken);
-        }
+        await proof.PointAsync(id.Value, report.State == ReportState.Approved ? id.Value : null, cancellationToken);
 
         return DecisionView.Of(decision);
     }
@@ -146,11 +149,7 @@ public sealed class UndoReviewHandler(
             return Result.Failure<DecisionView>(undone.Errors);
         }
 
-        if (decision.Hole is not null)
-        {
-            await proof.PointAsync(id.Value, null, cancellationToken);
-        }
-
+        await proof.PointAsync(id.Value, null, cancellationToken);
         return DecisionView.Of(decision);
     }
 }

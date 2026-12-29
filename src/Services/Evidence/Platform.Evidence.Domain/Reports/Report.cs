@@ -35,6 +35,8 @@ public sealed record Sighting
     public required DateTimeOffset SeenAt { get; init; }
 }
 
+public sealed record ReviewPolicy(int UnsureReviewers, bool SecondLook);
+
 public sealed class Report : AggregateRoot<ReportId>
 {
     public Report(ReportId id, Guid reporterId, Sighting sighting, IReadOnlyCollection<Guid> files, DateTimeOffset now)
@@ -69,6 +71,10 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public int UnsureReviewers { get; private set; }
 
+    public bool NeedsSecondLook { get; private set; }
+
+    public DangerDetails? Hole { get; private set; }
+
     public bool IsSameAs(Guid reporterId, Sighting sighting, IReadOnlyCollection<Guid> files) =>
         ReporterId == reporterId && Sighting == sighting && Files.SequenceEqual(files.Order());
 
@@ -89,26 +95,30 @@ public sealed class Report : AggregateRoot<ReportId>
         HeldUntil = null;
     }
 
-    public ReviewDecision Decide(Judgement judgement, Guid reviewerId, int unsureReviewers, Guid eventId, DateTimeOffset now)
+    public ReviewDecision Decide(Judgement judgement, Guid reviewerId, ReviewPolicy policy, Guid eventId, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(judgement);
+        ArgumentNullException.ThrowIfNull(policy);
+        var isSecondLook = NeedsSecondLook;
+        LetGo();
+        Decisions++;
 
-        if (judgement.Kind == ReviewKind.CantTell)
+        if (judgement.Kind == ReviewKind.CantTell && !isSecondLook)
         {
             UnsureReviewers++;
         }
 
-        State = judgement.Kind switch
+        var next = judgement.Kind switch
         {
             ReviewKind.Approve => ReportState.Approved,
             ReviewKind.Reject => ReportState.Rejected,
-            _ when UnsureReviewers >= unsureReviewers => ReportState.Unsure,
+            _ when isSecondLook => State,
+            _ when UnsureReviewers >= policy.UnsureReviewers => ReportState.Unsure,
             _ => ReportState.Waiting,
         };
-        LetGo();
-        Decisions++;
-        Announce(judgement.Hole, approved: true, reviewerId, judgement.Reason, eventId, now);
-        return new ReviewDecision(Id, Decisions, judgement, reviewerId, now);
+        NeedsSecondLook = !isSecondLook && policy.SecondLook && next is (ReportState.Approved or ReportState.Rejected);
+        MoveTo(next, judgement.Hole, new HoleStep(eventId, now, reviewerId, judgement.Reason));
+        return new ReviewDecision(Id, Decisions, judgement, reviewerId, isSecondLook, now);
     }
 
     public Result<Unit> Undo(ReviewDecision decision, Guid by, string? reason, Guid eventId, DateTimeOffset now)
@@ -120,15 +130,20 @@ public sealed class Report : AggregateRoot<ReportId>
             return new Error(ReviewErrorCodes.DecidedLater, ErrorKind.Conflict);
         }
 
-        if (decision.Kind == ReviewKind.CantTell)
+        if (decision is { Kind: ReviewKind.CantTell, IsSecondLook: false })
         {
             UnsureReviewers--;
         }
 
-        State = ReportState.Waiting;
+        if (NeedsSecondLook)
+        {
+            NeedsSecondLook = false;
+            LetGo();
+        }
+
         Decisions++;
         decision.Undo(by, now);
-        Announce(decision.Hole, approved: false, by, reason, eventId, now);
+        MoveTo(ReportState.Waiting, null, new HoleStep(eventId, now, by, reason));
         return Unit.Value;
     }
 
@@ -139,11 +154,21 @@ public sealed class Report : AggregateRoot<ReportId>
         Files = [];
     }
 
-    private void Announce(DangerDetails? hole, bool approved, Guid by, string? reason, Guid eventId, DateTimeOffset now)
+    private void MoveTo(ReportState next, DangerDetails? hole, HoleStep step)
     {
-        if (hole is not null)
+        var approved = next == ReportState.Approved;
+
+        if (approved == (State == ReportState.Approved))
         {
-            Raise(new HoleJudged(eventId, now, Id, Decisions, approved, hole, Sighting.SeenAt, by, reason));
+            State = next;
+            return;
         }
+
+        State = next;
+        Raise(new HoleJudged(
+            step.EventId, step.At, Id, Decisions, approved, (approved ? hole : Hole)!, Sighting.SeenAt, step.By, step.Reason));
+        Hole = approved ? hole : null;
     }
+
+    private sealed record HoleStep(Guid EventId, DateTimeOffset At, Guid By, string? Reason);
 }
