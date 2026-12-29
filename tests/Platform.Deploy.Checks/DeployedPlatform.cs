@@ -23,6 +23,8 @@ public sealed class DeployedPlatform : IAsyncLifetime
     };
 
     private AlertInbox? _alerts;
+    private PlatformClient? _people;
+    private Task<StaffPerson>? _owner;
 
     public static string Root { get; } = typeof(DeployedPlatform).Assembly
         .GetCustomAttributes<AssemblyMetadataAttribute>()
@@ -33,6 +35,10 @@ public sealed class DeployedPlatform : IAsyncLifetime
     public Uri Charts => new($"http://{_environment["CHARTS_ADDRESS"]}");
 
     internal AlertInbox Alerts => _alerts!;
+
+    internal PlatformClient People => _people ??= new PlatformClient(this);
+
+    internal Task<StaffPerson> OpenOwnerAsync() => _owner ??= OpenKnownOwnerAsync();
 
     public async ValueTask InitializeAsync()
     {
@@ -58,6 +64,7 @@ public sealed class DeployedPlatform : IAsyncLifetime
 
     public async ValueTask DisposeAsync()
     {
+        _people?.Dispose();
         await ComposeAsync("down", "--volumes", "--timeout", "2");
         File.Delete(_secrets);
 
@@ -84,6 +91,15 @@ public sealed class DeployedPlatform : IAsyncLifetime
 
     public async Task<string> AskMetricsAsync(string query) => await ComposeAsync(
         "exec", "--no-TTY", "metrics", "promtool", "query", "instant", "http://localhost:9090", query);
+
+    private async Task<StaffPerson> OpenKnownOwnerAsync()
+    {
+        var owner = await People.OpenOwnerAsync();
+        (await Eventually.IsTrueAsync(
+            async () => (await owner.Client.GetAsync(PlatformClient.InLive("admin/dangers"))).IsSuccessStatusCode,
+            CancellationToken.None)).ShouldBeTrue();
+        return owner;
+    }
 
     private async Task<bool> AnswersAsync(HttpClient client)
     {

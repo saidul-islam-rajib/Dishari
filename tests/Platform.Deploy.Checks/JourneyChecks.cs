@@ -12,11 +12,9 @@ public sealed class JourneyChecks(DeployedPlatform platform)
     private const int Rounds = 20;
     private const int StaffShown = 5;
     private const int UsualRecords = Rounds * StaffShown;
-    private const string GuestLimit = "gateway.guest_requests";
     private const string PeopleLimit = "gateway.people_records";
     private const string SmsOn = "codes.sms_on";
     private static readonly TimeSpan _slowest = TimeSpan.FromSeconds(2);
-    private static readonly TimeSpan _settingsArrive = TimeSpan.FromSeconds(12);
     private static readonly TimeSpan _alertLimit = TimeSpan.FromMinutes(1);
     private static readonly string[] _readerRights = ["staff.view", "settings.view"];
     private static readonly string[] _pages = ["account", "account/permissions", $"admin/staff?size={StaffShown}", "admin/settings"];
@@ -26,8 +24,8 @@ public sealed class JourneyChecks(DeployedPlatform platform)
     [Fact]
     public async Task People_and_a_full_team_use_the_system_and_a_large_copy_is_stopped()
     {
-        using var people = new PlatformClient(platform);
-        var owner = await people.OpenOwnerAsync();
+        var people = platform.People;
+        var owner = await platform.OpenOwnerAsync();
 
         await UsePhoneAsync(people, owner);
         await UndoSettingAsync(owner);
@@ -47,7 +45,7 @@ public sealed class JourneyChecks(DeployedPlatform platform)
         (await phone.GetAsync("admin/staff", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         await PlatformClient.ChangeSettingAsync(owner.Client, SmsOn, "false");
-        await Task.Delay(_settingsArrive, Token);
+        await Task.Delay(PlatformClient.SettingsArrive, Token);
         var called = await people.SignUpAsync(PlatformClient.NewNumber(), "Karim", "Call");
         (await PlatformClient.SendAsync(called, HttpMethod.Get, "account")).GetProperty("name").GetString().ShouldBe("Karim");
         await PlatformClient.ChangeSettingAsync(owner.Client, SmsOn, "true");
@@ -57,28 +55,24 @@ public sealed class JourneyChecks(DeployedPlatform platform)
 
     private static async Task UndoSettingAsync(StaffPerson owner)
     {
-        var before = await PlatformClient.ReadSettingAsync(owner.Client, GuestLimit);
-        var changed = await PlatformClient.ChangeSettingAsync(owner.Client, GuestLimit, "5000");
+        var before = await PlatformClient.ReadSettingAsync(owner.Client, PlatformClient.GuestLimit);
+        var changed = await PlatformClient.ChangeSettingAsync(owner.Client, PlatformClient.GuestLimit, "5000");
         changed.GetProperty("value").GetString().ShouldBe("5000");
         var version = changed.GetProperty("version").GetInt32();
         var undone = await PlatformClient.SendAsync(
             owner.Client,
             HttpMethod.Post,
             "admin/settings/undo",
-            new { key = GuestLimit, change = version, version, reason = "Check" });
+            new { key = PlatformClient.GuestLimit, change = version, version, reason = "Check" });
         undone.GetProperty("value").GetString().ShouldBe(before.GetProperty("value").GetString());
     }
 
     private static async Task<Guid> LimitRoleAsync(PlatformClient people, StaffPerson owner)
     {
-        var role = (await PlatformClient.SendAsync(
-            owner.Client,
-            HttpMethod.Post,
-            "admin/roles",
-            new { name = "Reader", permissions = _readerRights, reason = "Check" })).GetProperty("id").GetGuid();
+        var role = await PlatformClient.AddRoleAsync(owner, "Reader", _readerRights);
         var reader = await people.InviteAsync(owner, "Reader");
         (await reader.Client.GetAsync("admin/staff", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-        await GiveAsync(owner, role, reader);
+        await PlatformClient.GiveAsync(owner, role, reader);
         (await reader.Client.GetAsync("admin/staff", Token)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await reader.Client.GetAsync("admin/audit", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         return role;
@@ -86,9 +80,7 @@ public sealed class JourneyChecks(DeployedPlatform platform)
 
     private static async Task<StaffPerson[]> GatherTeamAsync(PlatformClient people, StaffPerson owner, Guid role)
     {
-        await PlatformClient.ChangeSettingAsync(owner.Client, GuestLimit, "100000");
-        await PlatformClient.ChangeSettingAsync(owner.Client, "gateway.phone_requests", "10000");
-        await Task.Delay(_settingsArrive, Token);
+        await PlatformClient.AllowManyAsync(owner);
         var team = new ConcurrentBag<StaffPerson>();
         await Parallel.ForEachAsync(
             Enumerable.Range(1, TeamSize),
@@ -97,7 +89,7 @@ public sealed class JourneyChecks(DeployedPlatform platform)
 
         foreach (var person in team)
         {
-            await GiveAsync(owner, role, person);
+            await PlatformClient.GiveAsync(owner, role, person);
         }
 
         return [.. team];
@@ -139,7 +131,7 @@ public sealed class JourneyChecks(DeployedPlatform platform)
     {
         await PlatformClient.ChangeSettingAsync(
             owner.Client, PeopleLimit, (2 * UsualRecords).ToString(CultureInfo.InvariantCulture));
-        await Task.Delay(_settingsArrive, Token);
+        await Task.Delay(PlatformClient.SettingsArrive, Token);
         (await Eventually.IsTrueAsync(
             async () => (await thief.Client.GetAsync("admin/staff?size=30", Token)).StatusCode
                 == HttpStatusCode.TooManyRequests,
@@ -155,10 +147,4 @@ public sealed class JourneyChecks(DeployedPlatform platform)
             _alertLimit - stopped.Elapsed)).ShouldBeTrue(
             await platform.AskMetricsAsync("platform_people_copies_stopped_total"));
     }
-
-    private static Task GiveAsync(StaffPerson owner, Guid role, StaffPerson person) => PlatformClient.SendAsync(
-        owner.Client,
-        HttpMethod.Post,
-        "admin/roles/give",
-        new { roleId = role, accountId = person.Account, reason = "Check" });
 }

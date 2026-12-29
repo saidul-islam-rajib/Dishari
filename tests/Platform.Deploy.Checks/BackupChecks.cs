@@ -8,7 +8,7 @@ namespace Platform.Deploy.Checks;
 
 public sealed partial class BackupChecks(DeployedPlatform platform)
 {
-    private static readonly string[] _services = ["accounts", "live"];
+    private static readonly string[] _services = [Services.Accounts, Services.Live];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(3);
 
     [Fact]
@@ -22,16 +22,27 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
             new { installId = phone, secret, system = "Android", appVersion = "0.1.0" },
             TestContext.Current.CancellationToken);
         registered.EnsureSuccessStatusCode();
+        var owner = await platform.OpenOwnerAsync();
+        var hole = await PlatformClient.AddHoleAsync(owner.Client, 23.75, 90.4);
+        var expected = new Dictionary<string, string>
+        {
+            [Services.Accounts] = phone,
+            [Services.Live] = hole.ToString(),
+        };
         await platform.ComposeAsync(["pause", .. _services]);
 
         try
         {
-            await BackUpAsync();
-            (await RestoreAsync("same_data")).ExitCode.ShouldBe(0);
+            foreach (var (service, text) in expected)
+            {
+                var copy = $"same_{service}";
+                await BackUpAsync(service);
+                (await RestoreAsync(copy, service: service)).ExitCode.ShouldBe(0);
 
-            var original = await DescribeAsync("accounts");
-            original.ShouldContain(phone);
-            Hash(await DescribeAsync("same_data")).ShouldBe(Hash(original));
+                var original = await DescribeAsync(service);
+                original.ShouldContain(text);
+                Hash(await DescribeAsync(copy)).ShouldBe(Hash(original));
+            }
         }
         finally
         {
@@ -103,10 +114,11 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
     [GeneratedRegex(@"^\\(un)?restrict .*$", RegexOptions.Multiline)]
     private static partial Regex RandomLines();
 
-    private Task<string> BackUpAsync() => InsideAsync("/opt/backup/backup.sh accounts");
+    private Task<string> BackUpAsync(string service = Services.Accounts) =>
+        InsideAsync($"/opt/backup/backup.sh {service}");
 
-    private Task<Finished> RestoreAsync(string target, string name = "") =>
-        TryInsideAsync($"/opt/backup/restore.sh accounts {target} {name}");
+    private Task<Finished> RestoreAsync(string target, string name = "", string service = Services.Accounts) =>
+        TryInsideAsync($"/opt/backup/restore.sh {service} {target} {name}");
 
     private async Task<string> DescribeAsync(string database) =>
         RandomLines().Replace(await InsideAsync($"pg_dump --no-owner {database}"), string.Empty);

@@ -8,15 +8,30 @@ using Platform.Testing;
 
 namespace Platform.Deploy.Checks;
 
+internal static class Services
+{
+    public const string Accounts = "accounts";
+    public const string Live = "live";
+}
+
 internal sealed record StaffPerson(Guid Account, string Number, HttpClient Client);
 
 internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 {
     private const string Password = "slow rickshaw 47";
+    public const string GuestLimit = "gateway.guest_requests";
+    private static readonly Dictionary<string, string> _manyRequests = new()
+    {
+        [GuestLimit] = "100000",
+        ["gateway.phone_requests"] = "10000",
+    };
+
     private static readonly TimeSpan _codePeriod = TimeSpan.FromSeconds(30);
     private static int _numbers;
 
     private readonly List<HttpClient> _clients = [];
+
+    public static TimeSpan SettingsArrive { get; } = TimeSpan.FromSeconds(12);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -24,7 +39,7 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 
     public HttpClient Open(string? accessToken = null)
     {
-        var client = new HttpClient { BaseAddress = new Uri(platform.Gateway, "/api/accounts/") };
+        var client = new HttpClient { BaseAddress = new Uri(platform.Gateway, $"/api/{Services.Accounts}/") };
 
         if (accessToken is not null)
         {
@@ -83,6 +98,8 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
             await SendAsync(owner.Client, HttpMethod.Post, "admin/staff", new { name, number, reason = "Joins" }), number);
     }
 
+    public static string InLive(string path) => $"/api/{Services.Live}/{path}";
+
     public static async Task<JsonElement> SendAsync(HttpClient client, HttpMethod method, string path, object? body = null)
     {
         using var request = new HttpRequestMessage(method, path) { Content = body is null ? null : JsonContent.Create(body) };
@@ -90,6 +107,35 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         var text = await response.Content.ReadAsStringAsync(Token);
         response.IsSuccessStatusCode.ShouldBeTrue($"{method} {path}: {(int)response.StatusCode} {text}");
         return text.Length == 0 ? default : JsonElement.Parse(text);
+    }
+
+    public static async Task<Guid> AddRoleAsync(StaffPerson owner, string name, params string[] permissions) =>
+        (await SendAsync(owner.Client, HttpMethod.Post, "admin/roles", new { name, permissions, reason = "Check" }))
+            .GetProperty("id").GetGuid();
+
+    public static Task GiveAsync(StaffPerson owner, Guid role, StaffPerson person) =>
+        SendAsync(
+            owner.Client,
+            HttpMethod.Post,
+            "admin/roles/give",
+            new { roleId = role, accountId = person.Account, reason = "Check" });
+
+    public static async Task<Guid> AddHoleAsync(HttpClient client, double latitude, double longitude)
+    {
+        var id = Guid.NewGuid();
+        await SendAsync(client, HttpMethod.Post, InLive("admin/dangers"), new
+        {
+            id,
+            danger = new
+            {
+                type = "pothole",
+                place = new { latitude, longitude },
+                direction = 90,
+                size = new { depthCm = 9, sharpEdge = false },
+            },
+            reason = "Check",
+        });
+        return id;
     }
 
     public static async Task<JsonElement> ReadSettingAsync(HttpClient client, string key) =>
@@ -100,6 +146,19 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     {
         var version = (await ReadSettingAsync(client, key)).GetProperty("version").GetInt32();
         return await SendAsync(client, HttpMethod.Put, "admin/settings", new { key, value, version, reason = "Check" });
+    }
+
+    public static async Task AllowManyAsync(StaffPerson owner)
+    {
+        foreach (var (key, value) in _manyRequests)
+        {
+            if ((await ReadSettingAsync(owner.Client, key)).GetProperty("value").GetString() != value)
+            {
+                await ChangeSettingAsync(owner.Client, key, value);
+            }
+        }
+
+        await Task.Delay(SettingsArrive, Token);
     }
 
     public void Dispose()
