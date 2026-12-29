@@ -313,6 +313,23 @@ class ReportBoxTest : ScreenTest() {
         }
 
     @Test
+    fun files_of_somebody_without_a_number_wait_and_say_why() =
+        runTest {
+            signIn()
+            evidence.refuse("evidence/uploads", "uploads.number_needed", HttpStatusCode.Forbidden)
+            val box = open()
+            box.add(report(shoot()))
+            send(box)
+            assertEquals(
+                "uploads.number_needed",
+                box.state.value.hold
+                    ?.code,
+            )
+            advanceTimeBy(1.hours)
+            assertTrue(box.isEmpty())
+        }
+
+    @Test
     fun a_server_that_has_not_heard_of_the_age_yet_is_asked_again() =
         runTest {
             signIn()

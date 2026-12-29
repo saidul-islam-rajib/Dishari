@@ -82,7 +82,13 @@ private fun OwnAccount(
         listOfNotNull(it.number, it.email).forEach { contact -> Text(contact) }
     }
     StepCards(parts.steps)
-    AgeCard(parts.age, language, settings.wholeNumber("accounts.adult_years"))
+    AgeCard(
+        parts.age,
+        parts.number,
+        state.account?.number != null,
+        language,
+        settings.wholeNumber("accounts.adult_years"),
+    )
     Problem(work)
     OutlinedButton({ work.start { session.signOut() } }, Modifier.fillMaxWidth(), enabled = !work.isBusy) {
         Text(texts.write("app.sign_out"))

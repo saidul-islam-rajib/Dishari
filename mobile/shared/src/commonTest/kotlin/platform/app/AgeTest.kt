@@ -27,13 +27,15 @@ import kotlin.test.assertTrue
 class AgeTest : ScreenTest() {
     private val sent = mutableListOf<Pair<String, String>>()
     private var age = """{ "stated": false }"""
+    private var account = """{ "id": "a1", "name": "Salma", "number": "+8801700000000" }"""
+    private var numberProblem: String? = null
     private var isWrongDate = false
     private var children = "[]"
 
     private val answer: Answer = { request ->
         val path = request.url.encodedPath.removePrefix("/api/accounts/")
         val body = request.body.toByteArray().decodeToString()
-        if (request.method == HttpMethod.Post) sent += path to body
+        if (request.method != HttpMethod.Get) sent += path to body
 
         when {
             path == "connect/token" -> {
@@ -41,7 +43,13 @@ class AgeTest : ScreenTest() {
             }
 
             path == "account" -> {
-                json("""{ "id": "a1", "name": "Salma" }""")
+                json(account)
+            }
+
+            path == "account/number" -> {
+                numberProblem
+                    ?.let { json("""{ "errors": [{ "code": "$it" }] }""", HttpStatusCode.Conflict) }
+                    ?: json("").also { account = """{ "id": "a1", "name": "Salma", "number": "+8801800000000" }""" }
             }
 
             path == "account/age" && request.method == HttpMethod.Post -> {
@@ -122,6 +130,33 @@ class AgeTest : ScreenTest() {
             assertEquals("account/guardian", sent.last().first)
             assertTrue(""""requestId":"q1","code":"123456"""" in sent.last().second)
             onNodeWithText("Your guardian").assertDoesNotExist()
+        }
+
+    @Test
+    fun somebody_with_only_an_email_confirms_a_number_first() =
+        runComposeUiTest {
+            account = """{ "id": "a1", "name": "Salma", "email": "salma@example.com" }"""
+            numberProblem = "accounts.number_in_use"
+            open()
+            onNodeWithText("salma@example.com").assertExists()
+            onNodeWithText("Day").assertDoesNotExist()
+            type("Your mobile number", " 01800000000 ")
+            press("Send me a code")
+            assertTrue(""""number":"01800000000"""" in sent.last().second)
+            assertTrue("Guardian" !in sent.last().second)
+            type("Code", "123456")
+            press("Continue")
+            onNodeWithText("Another account already uses this number.").assertExists()
+
+            numberProblem = null
+            press("Use another number")
+            type("Your mobile number", "01900000000")
+            press("Send me a code")
+            type("Code", "123456")
+            press("Continue")
+            assertEquals("account/number", sent.last().first)
+            onNodeWithText("+8801800000000").assertExists()
+            onNodeWithText("Day").performScrollTo().assertExists()
         }
 
     @Test
