@@ -44,7 +44,7 @@ The amount is set by admin. No one can approve their own request.
 
 ## REQ-340: Find false trips, orders and locations
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 False GPS, riders and passengers working together, false delivery and false refunds. A person checks before a penalty.
 
@@ -74,7 +74,7 @@ A target number of users, trips and orders is chosen in planning. Danger warning
 
 ## REQ-343: Test every service with pretend people and money
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 The owner is the only real user at first, so other roles are played by test accounts.
 
@@ -114,7 +114,7 @@ Uber sells this in some countries. The owner finds the partner.
 
 ## REQ-433: Map service that other businesses can use
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 Like Pathao Maps. Other companies connect to it to get four things: address suggestions while typing, routes with several stops, an address from a map pin, and distance and arrival time to many places. Suggested way: use our own places and OpenStreetMap data, because Google's terms may not allow selling its results (see REQ-431).
 

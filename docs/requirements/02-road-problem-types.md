@@ -4,7 +4,7 @@
 
 ## REQ-018: Hole levels: ignorable, serious, repaired, under water
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Not every hole in Dhaka is dangerous, so only the dangerous ones warn. The team decides which ones while collecting holes and while testing the model. Ignorable holes are saved without a warning. A hole can move between levels.
 
@@ -14,7 +14,7 @@ Not every hole in Dhaka is dangerous, so only the dangerous ones warn. The team 
 
 ## REQ-019: Serious hole size set by admin
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Riders can't change it. Suggested start: 5 cm deep or more, or any sharp edge.
 
@@ -24,7 +24,7 @@ Riders can't change it. Suggested start: 5 cm deep or more, or any sharp edge.
 
 ## REQ-020: Road covered with water
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Its own warning, not called a pothole.
 
@@ -34,7 +34,7 @@ Its own warning, not called a pothole.
 
 ## REQ-021: Stronger warning for a known hole under water
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 When water is reported where a hole is already saved.
 
@@ -44,7 +44,7 @@ When water is reported where a hole is already saved.
 
 ## REQ-022: Road under construction
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Its own type, not called a hole. Includes digging by WASA, gas, electricity or internet companies.
 
@@ -54,7 +54,7 @@ Its own type, not called a hole. Includes digging by WASA, gas, electricity or i
 
 ## REQ-023: Recheck construction every 2 days
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Configurable.
 
@@ -64,7 +64,7 @@ Configurable.
 
 ## REQ-024: Temporary road block
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Strikes, police, events or other reasons.
 
@@ -74,7 +74,7 @@ Strikes, police, events or other reasons.
 
 ## REQ-025: Neutral wording for road blocks
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Says only "Road blocked ahead", never who is blocking it.
 
@@ -84,7 +84,7 @@ Says only "Road blocked ahead", never who is blocking it.
 
 ## REQ-026: Road blocks expire by themselves
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Default 30 to 60 minutes unless confirmed again. Works offline too.
 
@@ -94,7 +94,7 @@ Default 30 to 60 minutes unless confirmed again. Works offline too.
 
 ## REQ-027: Rail crossing as a separate type
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Always warns, says to look both ways, and never says the track is clear.
 
@@ -104,7 +104,7 @@ Always warns, says to look both ways, and never says the track is clear.
 
 ## REQ-028: Speed breaker as a separate type
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Warns, especially when unmarked. Not counted as a pothole.
 
@@ -114,7 +114,7 @@ Warns, especially when unmarked. Not counted as a pothole.
 
 ## REQ-029: Metal bridge joint as a separate type
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Separate type.
 
@@ -124,7 +124,7 @@ Separate type.
 
 ## REQ-030: Loose sand as a separate type
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Separate type.
 
@@ -134,7 +134,7 @@ Separate type.
 
 ## REQ-031: Bricks on the road as a separate type
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Separate type.
 
@@ -144,7 +144,7 @@ Separate type.
 
 ## REQ-032: Missing manhole cover or open drain
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Highest danger. Stays active until someone visits.
 
@@ -154,7 +154,7 @@ Highest danger. Stays active until someone visits.
 
 ## REQ-033: Broken edge and bad patch as separate types
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 The government highways manual also separates a broken edge from a pothole.
 
@@ -164,7 +164,7 @@ The government highways manual also separates a broken edge from a pothole.
 
 ## REQ-034: Brick or sand filling keeps the hole active
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Rain can wash a temporary filling out.
 
@@ -174,7 +174,7 @@ Rain can wash a temporary filling out.
 
 ## REQ-035: Other danger
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 For anything not in the list, such as oil or a fallen tree. The team can turn repeated ones into new types.
 
@@ -184,7 +184,7 @@ For anything not in the list, such as oil or a fallen tree. The team can turn re
 
 ## REQ-036: Slippery road warning
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 First rain, mud, oil, wet metal.
 
@@ -194,7 +194,7 @@ First rain, mud, oil, wet metal.
 
 ## REQ-037: Crash-prone place warning
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Places where crashes repeat.
 
@@ -204,7 +204,7 @@ Places where crashes repeat.
 
 ## REQ-038: Too fast, heavy vehicle area, and wrong-way traffic warnings
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Three extra warnings, plus helmet and rain reminders before the ride.
 

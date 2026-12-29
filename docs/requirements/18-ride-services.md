@@ -74,7 +74,7 @@ Suggested way: the same steps as bike rides, with the official government fare s
 
 ## REQ-225: Vehicle rentals
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 Suggested way: rent a vehicle with a driver for some hours or a day. The owner finds the vehicle owners. Agents build the app side.
 
@@ -96,7 +96,7 @@ Suggested way: restaurants, menus, order tracking, and refunds for wrong orders.
 
 **Status:** Later · **Agreed:** Decided
 
-Suggested way: pickup, tracking, a code at delivery, and a list of items that can't be sent.
+Suggested way: pickup, tracking, a code at delivery, and a list of items that can't be sent. Uber lets people send or receive, shows common item types, and has deliveries for businesses.
 
 **Example:** Nila sends documents to her brother. Jamal delivers them after her brother shows the code.
 
@@ -114,7 +114,7 @@ Suggested way: buy everyday items from shops and have them delivered. The owner 
 
 ## REQ-229: Wallet inside the app
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 Like Pathao Pay. Suggested way: work with a licensed company. The owner handles the licence and partner. Agents make the app ready to connect.
 
@@ -156,7 +156,7 @@ Pathao Nepal has both. Suggested way: checked workers, a clear price before the 
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Food, restaurants, parcels and similar services are out of scope for now and may be added later. Their rows stay in the list with the status Later. Suggested way: now means rides, potholes and road safety, maps, ride payments, chat, support, safety, accounts and admin. Where another row names both rides and a later service, only the ride part is built now. Rentals, the full wallet and the map service for other businesses are not clear yet.
+Food, restaurants, parcels, shop and similar services come after the first launch. Their rows stay in the list with the status Later. Suggested way: now means rides, potholes and road safety, maps, ride payments, chat, support, safety, accounts and admin. Where another row names both rides and a later service, only the ride part is built now. Rentals, the full wallet and the map service for other businesses are also Later unless the owner says otherwise.
 
 **Example:** The developer agent looks for its next work. It skips the food rows, because they say Later, and starts with booking a bike ride.
 

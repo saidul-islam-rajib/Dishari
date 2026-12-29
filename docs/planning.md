@@ -20,16 +20,18 @@ Road warnings come first because they are the main safety goal, and rides need t
 
 | Step | Build | Finished when |
 | --- | --- | --- |
-| 1. Foundation | Accounts, roles, settings, dashboard shell, map adapter, monitoring and backups | A role can be added and limited, a setting can be undone, and a backup can be restored |
-| 2. Hole map and warnings | Holes added in the dashboard, offline map, and voice, text and vibration, on Android first and then iPhone | At least 9 of 10 saved holes on the test route warn 100 m or more ahead, with the phone in a pocket and offline (REQ-001) |
+| 1. Foundation | Accounts, roles, settings, dashboard shell, map adapter, monitoring and backups. Changed on 29 December: sign-up codes by WhatsApp first, then SMS or email, set by admins (REQ-454) | A role can be added and limited, a setting can be undone, and a backup can be restored |
+| 2. Hole map and warnings | Holes added in the dashboard, offline map, and voice, text and vibration, on Android first and then iPhone. Changed on 29 December: 200 to 400 m ahead, and only the rider's own lane when the phone is sure (REQ-001, 003, 004) | At least 9 of 10 saved holes in the rider's lane on the test route warn 200 m or more ahead, also at 50 and 60 km/h, with the phone in a pocket and offline (REQ-001) |
 | 3. Collecting and review | Staff video, uploads, blurring, review queue, rider reports and misuse limits | A hole filmed on a ride reaches the map after review, and no unchecked picture is visible |
 | 4. Pothole model | Labelling, training, comparing models and measuring on hidden roads | At least 95 of 100 warnings are correct in each condition tested (REQ-084) |
 | 5. Emergency and support | 999 button, crash check, emergency contacts and support tickets | Every emergency path works in a test without internet, where the requirement asks for it |
-| 6. Rides | Rider checks, booking, matching, fares, fees, tracking, chat, calls, ratings and safety tools | Complete trips work with pretend people and money (REQ-343) |
-| 7. Payments and complaints | Cash, payment partner, payouts, refunds and the daily money check | All test money matches at the end of each day (REQ-329) |
+| 6. Rides | Rider profile and checks, booking, a chosen rider, matching, fares, fees, tracking, chat, calls, profiles, ratings, ride history, saved places and safety tools | Complete trips work with pretend people and money (REQ-343) |
+| 7. Payments and complaints | Company account first, then cash, payment partner, ride packages, payouts and refunds, then event discounts, free rides and points, and the daily money check | All test money matches at the end of each day, and a repeated message changes nothing (REQ-329, 483, 488) |
 | 8. Live vehicles | Nearby bikes, buses, trucks and others from the front and behind | Tests with several phones warn only for real danger (REQ-116, 421) |
 | 9. Launch check | Law, privacy, security, load, battery and supported phones | The owner, the tests and the legal check all say yes |
 | After launch | Services marked Later | The owner brings them into scope |
+
+The changes to steps 1 and 2 are built right after step 3, the warnings first. In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450).
 
 Two rules apply to every step:
 
@@ -64,6 +66,8 @@ Two rules apply to every step:
 | 8 | Does the flooded-road warning stay, although finding hidden holes is out of scope? | Yes. |
 | 9 | What must be ready first, and by when? | No date is set. |
 | 10 | Which app opens first, Android or iPhone? | Android is built first. |
+| 11 | Should the app warn for every lane on the rider's side when it isn't sure of the lane (REQ-479)? | Yes, and admins can switch it off. |
+| 12 | Are the checks against false free rides right (REQ-489)? | Yes. An unclear trip goes to the team before it is paid. |
 
 ### For later steps
 

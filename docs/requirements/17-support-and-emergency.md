@@ -201,3 +201,13 @@ All news, document messages and support talks in one place, with earlier talks k
 **Example:** Jamal remembers that support explained a fee. He opens last month's talk and reads it again.
 
 **How to check:** A closed support talk can still be read later.
+
+## REQ-467: Safety checkup with progress
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber shows how many safety steps are done, such as 2 of 5. Suggested way: emergency contacts, trip sharing, trip code, warning sound and phone permissions.
+
+**Example:** Nila sees 2 of 5. She adds her sister as an emergency contact, and it becomes 3 of 5.
+
+**How to check:** Each finished step raises the number, and an open step leads to the right page.

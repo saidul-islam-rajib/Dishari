@@ -14,7 +14,7 @@ Recorded while riding, not bumps only.
 
 ## REQ-058: Bump sensing supports video
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Riders' phones also collect holes from bumps, useful in the dark, fog or water.
 
@@ -24,7 +24,7 @@ Riders' phones also collect holes from bumps, useful in the dark, fog or water.
 
 ## REQ-059: Accurate recording at 40 to 50 km/h
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Suggested: 1080p at 60 frames a second and a fast shutter by day.
 
@@ -34,7 +34,7 @@ Suggested: 1080p at 60 frames a second and a fast shutter by day.
 
 ## REQ-060: Record holes as accurately as possible
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 It doesn't have to be 100%, but recording must be more precise than warning.
 
@@ -54,7 +54,7 @@ No other hardware, except maybe a GPS unit for adding holes. Replaces the 3D cam
 
 ## REQ-062: One phone records, another phone warns
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The recording phone is on the back of the bike, facing backwards. The Android phone stays in a pocket for warnings.
 
@@ -64,7 +64,7 @@ The recording phone is on the back of the bike, facing backwards. The Android ph
 
 ## REQ-063: Bring in video recorded outside the app
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Until the iPhone app is ready, video from another phone or camera needs a way in, matched to GPS by time.
 
@@ -84,7 +84,7 @@ Slow, safe daytime tests, then keep the better one.
 
 ## REQ-427: Staff collect potholes on a ride with this same app
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Admin and staff ride at about 40 km/h with the phone on a mount that sees the road, never in a pocket. The app finds the holes in the video. Suggested way: tap "Start collecting" before moving and touch nothing while riding. The phone records video, GPS, time and bumps. Many pictures of the same hole count as one hole. The ride counts as the visit, with the video as proof in place of the live photo in REQ-046.
 
@@ -94,7 +94,7 @@ Admin and staff ride at about 40 km/h with the phone on a mount that sees the ro
 
 ## REQ-429: Collect potholes only by day and in dry weather
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Staff don't collect at night or on a rainy day, because pictures get blurred. This is only about collecting. Riders still get warnings at night and in rain, because those come from the saved map.
 

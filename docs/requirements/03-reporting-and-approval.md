@@ -4,7 +4,7 @@
 
 ## REQ-039: Three different riders add a hole automatically
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 The number 3 is configurable. Works this way when manual review is off. While review is on (REQ-428), the hole waits for the team first.
 
@@ -14,7 +14,7 @@ The number 3 is configurable. Works this way when manual review is off. While re
 
 ## REQ-040: Same rider three times goes to team review
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 It is not added automatically. This replaces the earlier idea that it counts as 3.
 
@@ -24,7 +24,7 @@ It is not added automatically. This replaces the earlier idea that it counts as 
 
 ## REQ-041: Count separate trips only
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Circling the same spot counts once.
 
@@ -34,7 +34,7 @@ Circling the same spot counts once.
 
 ## REQ-042: One report from the owner is enough
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 No 3-rider rule and no fraud check.
 
@@ -44,7 +44,7 @@ No 3-rider rule and no fraud check.
 
 ## REQ-043: Team reports are added directly
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 No fraud checks for the team.
 
@@ -64,7 +64,7 @@ The owner confirms what the AI found on their own rides, after parking.
 
 ## REQ-045: Show whether a team member really visited
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Each team-added hole must show if the person was there or trusted a rider.
 
@@ -74,7 +74,7 @@ Each team-added hole must show if the person was there or trusted a rider.
 
 ## REQ-046: Proof of a visit
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Phone within about 20 m, live photo taken in the app, fake GPS blocked, and time, place and staff name locked.
 
@@ -84,7 +84,7 @@ Phone within about 20 m, live photo taken in the app, fake GPS blocked, and time
 
 ## REQ-047: Show how each hole was confirmed
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Visited, rider confirmed, or approved from evidence.
 
@@ -94,7 +94,7 @@ Visited, rider confirmed, or approved from evidence.
 
 ## REQ-048: Everyone can add video, pictures and manual reports
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Open to all app users.
 
@@ -104,7 +104,7 @@ Open to all app users.
 
 ## REQ-049: Other riders' reports are reviewed by the team
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Applies until 3 different riders have reported the same hole. Until then it is a "possible hole" with no warning.
 
@@ -114,7 +114,7 @@ Applies until 3 different riders have reported the same hole. Until then it is a
 
 ## REQ-050: Simple and accurate manual reporting
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Few steps, correct place and authorised. Suggested: one large button, used only when stopped.
 
@@ -124,7 +124,7 @@ Few steps, correct place and authorised. Suggested: one large button, used only 
 
 ## REQ-051: Detect false reports
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Catch riders who add a hole on a route they were not on.
 
@@ -134,7 +134,7 @@ Catch riders who add a hole on a route they were not on.
 
 ## REQ-052: Fraud signals
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Fake GPS, impossible speed, repeated reports, new phones and phones that always travel together go to review. Each rider has a hidden trust score.
 
@@ -144,7 +144,7 @@ Fake GPS, impossible speed, repeated reports, new phones and phones that always 
 
 ## REQ-053: Trusted riders
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Riders the owner picks need only one sighting. While manual review is on (REQ-428), the hole still waits for the team.
 
@@ -154,7 +154,7 @@ Riders the owner picks need only one sighting. While manual review is on (REQ-42
 
 ## REQ-054: Repaired holes stop warning after a check
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 A new photo or a visit removes the hole. "No bump felt" never removes it.
 
@@ -164,7 +164,7 @@ A new photo or a visit removes the hole. "No bump felt" never removes it.
 
 ## REQ-055: Group phone reports of the same hole
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Same road and direction. Distance is configurable.
 
@@ -174,7 +174,7 @@ Same road and direction. Distance is configurable.
 
 ## REQ-056: Keep each hole's history
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 Dates when it appeared, grew, filled with water, was repaired and was last confirmed.
 
@@ -184,7 +184,7 @@ Dates when it appeared, grew, filled with water, was repaired and was last confi
 
 ## REQ-244: Team can move, merge or split holes
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Each change is recorded and can be undone.
 
@@ -194,7 +194,7 @@ Each change is recorded and can be undone.
 
 ## REQ-428: Manual review for every hole, with an on/off setting
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 On from the start. Admin can turn it off later, and then holes are added automatically. Suggested way: while it is on, holes from the model, from three riders (REQ-039) and from trusted riders (REQ-053) all wait for the team. A hole that staff add by hand was already checked by a person, so it goes live at once.
 
