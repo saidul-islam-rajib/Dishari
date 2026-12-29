@@ -17,7 +17,7 @@ The gateway and the charts answer only on this computer. Put a web server with h
 
 | What | Alert |
 | --- | --- |
-| A service, the database, Kafka or Redis stops for a minute | Urgent |
+| A service, the database, Kafka, Redis or the file storage stops for a minute | Urgent |
 | A check gives no answer for three minutes | Urgent |
 | A backup fails, or the last one is over a day old | Urgent |
 | Someone reads too many records of people and is stopped | Urgent, within a minute |
@@ -31,6 +31,12 @@ These alerts run beside the server. If the whole computer stops, they stop too, 
 ## Database connections
 
 The database accepts 200 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
+
+## Files
+
+Pictures and videos are in the file storage, which no address outside the server can reach. It has three places: new files, checked files and locked files. The contents are encrypted, but the keys are in the list of files on the same disk, so encrypt the whole disk as well. The service may put a file into the locked place, but no part of the system can open it there.
+
+Set `STORAGE_FOLDER` in the secrets file to a folder on the large disk. The daily backup covers the databases, not the files, so copy that folder to another place too.
 
 ## Backup
 

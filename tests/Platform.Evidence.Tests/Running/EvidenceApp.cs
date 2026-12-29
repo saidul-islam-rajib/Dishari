@@ -15,6 +15,10 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
 
     public string Kafka { get; init; } = containers.Kafka;
 
+    public string StorageAddress { get; init; } = containers.Storage.Address;
+
+    public string StorageKey { get; init; } = containers.Storage.EvidenceKey;
+
     public PretendSignIn SignedIn { get; } = new();
 
     public MovableClock Clock { get; } = new();
@@ -39,6 +43,9 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("Messaging:Service", new NpgsqlConnectionStringBuilder(Database).Database);
         builder.UseSetting("Messaging:SingleCopy", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
+        builder.UseSetting("Storage:Address", StorageAddress);
+        builder.UseSetting("Storage:Key", StorageKey);
+        builder.UseSetting("Storage:Retries", "0");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {

@@ -18,4 +18,10 @@ public sealed class LocalOptions
 
     [Required]
     public string DatabaseTag { get; set; } = string.Empty;
+
+    [Required]
+    public string StorageImage { get; set; } = string.Empty;
+
+    [Required]
+    public string StorageTag { get; set; } = string.Empty;
 }

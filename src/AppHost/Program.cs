@@ -18,6 +18,14 @@ var liveDatabase = postgres.AddDatabase("live-database");
 var evidenceDatabase = postgres.AddDatabase("evidence-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
+var evidenceStorageKey = LocalSecrets.CreatePassword();
+var storage = builder.AddContainer("storage", local.StorageImage, local.StorageTag)
+    .WithBindMount("../../deploy/storage", "/opt/storage", isReadOnly: true)
+    .WithEntrypoint("/opt/storage/start.sh")
+    .WithEnvironment("EVIDENCE_STORAGE_KEY", evidenceStorageKey)
+    .WithEnvironment("VISION_STORAGE_KEY", LocalSecrets.CreatePassword())
+    .WithHttpEndpoint(targetPort: 8333, name: "http")
+    .WithHttpHealthCheck("/healthz");
 
 var accounts = builder.AddDotnetProject("accounts", "../Services/Accounts/Platform.Accounts.Api/Platform.Accounts.Api.csproj")
     .WithHttpEndpoint()
@@ -46,9 +54,12 @@ var evidence = builder.AddDotnetProject("evidence", "../Services/Evidence/Platfo
     .WithReference(evidenceDatabase, "database")
     .WithReference(kafka, "kafka")
     .WithReference(accounts)
+    .WithEnvironment("Storage__Address", storage.GetEndpoint("http"))
+    .WithEnvironment("Storage__Key", evidenceStorageKey)
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
     .WaitFor(evidenceDatabase)
     .WaitFor(kafka)
+    .WaitFor(storage)
     .RequireLatestCode();
 
 var dashboard = builder.AddViteApp("dashboard", "../../web/admin")

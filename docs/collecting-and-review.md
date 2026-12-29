@@ -25,7 +25,7 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 ## The path of a file
 
 1. The phone asks for a place to send a file, and gives its size, kind and fingerprint. Limits and blocks are checked here, before a byte is sent.
-2. The phone sends the file in parts straight to the closed storage, and goes on after a lost connection.
+2. The phone sends the file in parts through the gateway, and goes on after a lost connection. The storage itself can't be reached from outside.
 3. Vision removes hidden data such as the place inside the file, checks the content, and blurs faces and plates.
 4. Only the blurred copy reaches the review queue. The first copy is deleted after a set time.
 5. A reviewer approves, rejects or can't tell. An approved hole goes to Live through Kafka, and then to every phone.

@@ -6,6 +6,7 @@ using Platform.Application;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Contracts;
+using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Messaging;
 using Platform.Persistence;
@@ -29,6 +30,7 @@ public static class EvidenceInfrastructure
         builder.AddMessaging<EvidenceContext>(
             [typeof(EvidenceContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(EvidenceInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.AddFileStorage();
         builder.AddSettings<EvidenceContext>(typeof(EvidenceInfrastructure).Assembly);
         builder.AddAccess<EvidenceContext>(PermissionNames.ReadFrom(typeof(Permissions)));
         return builder;

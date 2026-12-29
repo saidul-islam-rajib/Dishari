@@ -1,0 +1,93 @@
+using System.Net;
+using Amazon.S3;
+using Amazon.S3.Model;
+using Platform.Evidence.Application.Files;
+
+namespace Platform.Evidence.Infrastructure.Files;
+
+internal sealed class S3FileStore(IAmazonS3 storage, StorageOptions options) : IFileStore
+{
+    public async Task<string> StartAsync(string key, string kind, CancellationToken cancellationToken)
+    {
+        var request = new InitiateMultipartUploadRequest { BucketName = Incoming, Key = key, ContentType = kind };
+        return (await storage.InitiateMultipartUploadAsync(request, cancellationToken)).UploadId;
+    }
+
+    public async Task<StoredPart> KeepPartAsync(
+        string key, string upload, int number, Stream content, long length, CancellationToken cancellationToken)
+    {
+        var request = new UploadPartRequest
+        {
+            BucketName = Incoming,
+            Key = key,
+            UploadId = upload,
+            PartNumber = number,
+            InputStream = content,
+            PartSize = length,
+        };
+        return new StoredPart(number, (await storage.UploadPartAsync(request, cancellationToken)).ETag);
+    }
+
+    public Task FinishAsync(string key, string upload, IReadOnlyCollection<StoredPart> parts, CancellationToken cancellationToken) =>
+        storage.CompleteMultipartUploadAsync(
+            new CompleteMultipartUploadRequest
+            {
+                BucketName = Incoming,
+                Key = key,
+                UploadId = upload,
+                PartETags = [.. parts.OrderBy(part => part.Number).Select(part => new PartETag(part.Number, part.Mark))],
+            },
+            cancellationToken);
+
+    public async Task CancelAsync(string key, string upload, CancellationToken cancellationToken)
+    {
+        try
+        {
+            await storage.AbortMultipartUploadAsync(
+                new AbortMultipartUploadRequest { BucketName = Incoming, Key = key, UploadId = upload }, cancellationToken);
+        }
+        catch (AmazonS3Exception missing) when (missing.StatusCode == HttpStatusCode.NotFound)
+        {
+        }
+    }
+
+    public async Task<OpenedFile?> OpenAsync(FilePlace place, string key, FileRange? range, CancellationToken cancellationToken)
+    {
+        var request = new GetObjectRequest { BucketName = options.Places[place], Key = key };
+
+        if (range is not null)
+        {
+            request.ByteRange = new ByteRange($"bytes={range.From}-{range.To}");
+        }
+
+        try
+        {
+            var answer = await storage.GetObjectAsync(request, cancellationToken);
+            var total = long.TryParse(answer.ContentRange?.Split('/')[^1], out var size) ? size : answer.ContentLength;
+            return new OpenedFile(answer.ResponseStream, answer.Headers.ContentType, answer.ContentLength, total);
+        }
+        catch (AmazonS3Exception missing) when (missing.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+    }
+
+    public async Task LockAsync(FilePlace from, string key, CancellationToken cancellationToken)
+    {
+        await storage.CopyObjectAsync(
+            new CopyObjectRequest
+            {
+                SourceBucket = options.Places[from],
+                SourceKey = key,
+                DestinationBucket = options.Places[FilePlace.Locked],
+                DestinationKey = key,
+            },
+            cancellationToken);
+        await DeleteAsync(from, key, cancellationToken);
+    }
+
+    public Task DeleteAsync(FilePlace place, string key, CancellationToken cancellationToken) =>
+        storage.DeleteObjectAsync(options.Places[place], key, cancellationToken);
+
+    private string Incoming => options.Places[FilePlace.Incoming];
+}

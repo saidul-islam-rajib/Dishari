@@ -65,6 +65,23 @@ services:
       timeout: 3s
       retries: 20
 
+  storage:
+    <<: *service
+    image: ${IMAGE_storage}
+    entrypoint: ["/opt/storage/start.sh"]
+    environment:
+      EVIDENCE_STORAGE_KEY: ${EVIDENCE_STORAGE_KEY}
+      VISION_STORAGE_KEY: ${VISION_STORAGE_KEY}
+      STORAGE_FOLDER: /data
+    volumes:
+      - ./storage:/opt/storage:ro
+      - ${STORAGE_FOLDER:-storage}:/data
+    healthcheck:
+      test: test -f /tmp/ready
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
   accounts:
     <<: *service
     image: platform-accounts-api:${VERSION:-0.1.0}
@@ -107,6 +124,8 @@ services:
       <<: *telemetry
       ConnectionStrings__database: Host=database;Database=evidence;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
+      Storage__Address: http://storage:8333
+      Storage__Key: ${EVIDENCE_STORAGE_KEY}
       services__accounts__http__0: http://accounts:8080
     depends_on:
       database:
@@ -223,6 +242,7 @@ secrets:
 
 volumes:
   database:
+  storage:
   backups:
   kafka:
   metrics:
