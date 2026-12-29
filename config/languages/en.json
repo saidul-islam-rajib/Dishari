@@ -502,6 +502,7 @@
   "app.ride_paused": "Warnings are paused until the position is steady",
   "app.ride_end": "End ride",
   "app.open_phone_settings": "Open the phone's settings",
+  "app.background_reason": "{name} uses your location also when it is closed, to notice that you ride and to warn you about holes ahead.",
   "app.location_reason": "{name} uses your location to warn you about holes ahead and to show you on the map.",
   "app.number": "Your mobile number",
   "app.send_code": "Send me a code",

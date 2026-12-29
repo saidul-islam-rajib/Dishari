@@ -27,6 +27,7 @@ import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
 import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
+import platform.app.riding.RideRun
 import platform.app.riding.RideWatch
 import platform.app.riding.SelfStart
 import platform.app.storage.MemoryStorage
@@ -161,6 +162,25 @@ class RideWatchTest : ScreenTest() {
             second.cancel()
             runCurrent()
             assertEquals(0, running)
+        }
+
+    @Test
+    fun a_run_starts_once_waits_longer_and_stops() =
+        runTest {
+            val device = fakeDevice()
+            val run = RideRun(backgroundScope) { device.open() }
+            assertFalse(run.isRunning)
+            run.stop()
+            run.start()
+            device.open()
+            runCurrent()
+            assertTrue(run.isRunning)
+            run.start()
+            run.stop()
+            runCurrent()
+            assertFalse(run.isRunning)
+            run.start()
+            assertTrue(run.isRunning)
         }
 
     @Test
