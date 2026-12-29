@@ -16,7 +16,7 @@ final class GoogleMapMaker: @preconcurrency IosMapMaker {
 }
 
 @MainActor
-final class GoogleMap: NSObject, @preconcurrency IosMap, GMSMapViewDelegate {
+final class GoogleMap: NSObject, @preconcurrency IosMap, @preconcurrency GMSMapViewDelegate {
     private let map: GMSMapView
     private let watcher: MapWatcher
 
