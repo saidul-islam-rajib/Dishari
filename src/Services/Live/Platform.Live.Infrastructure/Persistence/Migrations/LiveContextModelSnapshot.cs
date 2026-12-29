@@ -399,6 +399,10 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("height");
 
+                    b.Property<string>("Lanes")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("lanes");
+
                     b.Property<DateTimeOffset>("LearnedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("learned_at");

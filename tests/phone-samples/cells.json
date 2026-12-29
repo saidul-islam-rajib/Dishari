@@ -46,7 +46,12 @@
             "latitude": 23.78,
             "longitude": 90.419
           }
-        ]
+        ],
+        "lanes": {
+          "count": 3,
+          "metres": 3,
+          "rides": 1
+        }
       }
     ]
   }

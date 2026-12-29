@@ -38,6 +38,15 @@ internal sealed class Track(IReadOnlyList<Flat> points)
         return best;
     }
 
+    public Track MoveRight(double metres) => new(
+    [
+        .. points.Select((point, index) =>
+        {
+            var way = WayAt(index);
+            return way.Length == 0 ? point : point + (new Flat(way.North, -way.East) * (metres / way.Length));
+        }),
+    ]);
+
     public Track Smooth() => new(
     [
         .. points.Select((point, index) => index == 0 || index == points.Count - 1

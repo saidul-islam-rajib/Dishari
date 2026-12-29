@@ -12,6 +12,7 @@ public sealed record RoadLineView(
     RoadKind Road,
     RoadHeight Height,
     IReadOnlyList<Place> Points,
+    RoadLanes? Lanes,
     int Rides,
     DateTimeOffset LearnedAt,
     int Version)
@@ -19,7 +20,7 @@ public sealed record RoadLineView(
     public static RoadLineView From(RoadLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return new RoadLineView(line.Id.Value, line.Road, line.Height, line.Points, line.Rides, line.LearnedAt, line.Version);
+        return new RoadLineView(line.Id.Value, line.Road, line.Height, line.Points, line.Lanes, line.Rides, line.LearnedAt, line.Version);
     }
 }
 

@@ -173,6 +173,85 @@ public sealed class RoadLearnerTests
         Learn(Ride(North().Select(place => place with { Longitude = place.Longitude + 2 }))).New.ShouldBeEmpty();
     }
 
+    [Theory]
+    [InlineData(1, 3)]
+    [InlineData(2, 0)]
+    [InlineData(3, -3)]
+    public void A_ride_in_any_lane_gives_the_same_middle_line(int lane, double east)
+    {
+        var line = Learn(Ride(North()) with { Kept = new KeptLane(3, lane) }).New.ShouldHaveSingleItem();
+
+        line.Points.ShouldAllBe(point => Math.Abs(EastOf(point) - east) < 0.1);
+        line.Lanes.ShouldBe(new RoadLanes(3, 3, 1));
+    }
+
+    [Fact]
+    public void Rides_in_different_lanes_make_one_line_in_the_middle()
+    {
+        Learn(Ride(North(east: -3)) with { Kept = new KeptLane(3, 1) });
+        Learn(Ride(North(east: 3)) with { Kept = new KeptLane(3, 3) }).Better.ShouldHaveSingleItem();
+
+        var line = _known.ShouldHaveSingleItem();
+        line.Points.ShouldAllBe(point => Math.Abs(EastOf(point)) < 0.1);
+        (line.Rides, line.Lanes!.Rides).ShouldBe((2, 2));
+    }
+
+    [Fact]
+    public void A_ride_that_told_its_lane_replaces_a_line_without_lanes()
+    {
+        Learn(Ride(North(east: 4)));
+        Learn(Ride(North(east: 1.5)) with { Kept = new KeptLane(2, 2) });
+
+        var line = _known.ShouldHaveSingleItem();
+        line.Points.ShouldAllBe(point => Math.Abs(EastOf(point)) < 0.1);
+        (line.Rides, line.Lanes).ShouldBe((2, new RoadLanes(2, 3, 1)));
+    }
+
+    [Fact]
+    public void A_ride_that_told_no_lane_never_moves_a_line_with_lanes()
+    {
+        Learn(Ride(North()) with { Kept = new KeptLane(1, 1) });
+        Learn(Ride(North(east: 5)));
+
+        var line = _known.ShouldHaveSingleItem();
+        line.Points.ShouldAllBe(point => Math.Abs(EastOf(point)) < 0.1);
+        (line.Rides, line.Lanes!.Rides).ShouldBe((2, 1));
+    }
+
+    [Fact]
+    public void A_ride_on_a_part_of_a_line_changes_no_lanes()
+    {
+        Learn(Ride(North(1000)));
+        Learn(Ride(North(300)) with { Kept = new KeptLane(3, 2) });
+        _known.ShouldHaveSingleItem().Lanes.ShouldBeNull();
+
+        Learn(Ride(North(1000)) with { Kept = new KeptLane(3, 2) });
+        Learn(Ride(North(300)) with { Kept = new KeptLane(3, 2) });
+        Learn(Ride(North(300, east: 5)) with { Kept = new KeptLane(2, 1) });
+        var line = _known.ShouldHaveSingleItem();
+        line.Lanes.ShouldBe(new RoadLanes(3, 3, 1));
+        line.Points.ShouldAllBe(point => Math.Abs(EastOf(point)) < 0.1);
+    }
+
+    [Fact]
+    public void A_road_that_got_another_number_of_lanes_is_learned_again()
+    {
+        Learn(Ride(North()) with { Kept = new KeptLane(2, 1) });
+        Learn(Ride(North()) with { Kept = new KeptLane(4, 1) });
+
+        _known.ShouldHaveSingleItem().Lanes.ShouldBe(new RoadLanes(4, 3, 1));
+    }
+
+    [Theory]
+    [InlineData(1, 1, true)]
+    [InlineData(6, 6, true)]
+    [InlineData(0, 0, false)]
+    [InlineData(2, 3, false)]
+    [InlineData(2, 0, false)]
+    [InlineData(7, 1, false)]
+    public void A_lane_lies_on_the_road(int lanes, int lane, bool expected) =>
+        new KeptLane(lanes, lane).IsOnRoad(6).ShouldBe(expected);
+
     [Fact]
     public void A_long_line_belongs_to_every_area_it_crosses()
     {

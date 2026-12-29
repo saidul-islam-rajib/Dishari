@@ -52,6 +52,9 @@
     "stepMetres": 10,
     "tidyMetres": 1.5,
     "mostRidesCounted": 20,
+    "laneMetres": 3,
+    "mostLanes": 6,
+    "wholeLineShare": 0.9,
     "maximumParts": 50,
     "maximumFixes": 8000
   }

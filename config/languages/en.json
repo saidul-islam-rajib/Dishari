@@ -459,6 +459,7 @@
   "dashboard.road_send": "Teach these roads",
   "dashboard.road_taught": "New road lines: {added}. Lines that became more exact: {better}.",
   "dashboard.roads_on_map": "Show road lines on the map",
+  "roads.wrong_lane": "Choose a lane that this road has.",
   "roads.unknown": "This road line doesn't exist.",
   "roads.already_there": "This ride was already sent by someone else.",
   "roads.nothing_learned": "No road could be learned from this ride. The position was too unsure, too short or outside the area.",

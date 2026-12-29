@@ -35,5 +35,6 @@ internal sealed class RoadLineMapping : IEntityTypeConfiguration<RoadLine>
         builder.Property(line => line.Road).HasConversion<string>();
         builder.Property(line => line.Height).HasConversion<string>();
         builder.Property(line => line.Points).HasJson();
+        builder.Property(line => line.Lanes!).HasJson().IsRequired(false);
     }
 }

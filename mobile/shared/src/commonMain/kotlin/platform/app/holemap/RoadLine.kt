@@ -3,11 +3,19 @@ package platform.app.holemap
 import kotlinx.serialization.Serializable
 
 @Serializable
+data class RoadLanes(
+    val count: Int,
+    val metres: Double,
+    val rides: Int,
+)
+
+@Serializable
 data class RoadShape(
     val id: String,
     val road: Road,
     val height: RoadHeight,
     val points: List<Place>,
+    val lanes: RoadLanes? = null,
 )
 
 data class RoadSpot(

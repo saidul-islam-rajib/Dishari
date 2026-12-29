@@ -41,12 +41,17 @@ public sealed record DangerForPhone(
     }
 }
 
-public sealed record RoadForPhone(Guid Id, RoadKind Road, RoadHeight Height, IReadOnlyList<Place> Points)
+public sealed record RoadForPhone(
+    Guid Id,
+    RoadKind Road,
+    RoadHeight Height,
+    IReadOnlyList<Place> Points,
+    RoadLanes? Lanes)
 {
     public static RoadForPhone From(RoadLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return new RoadForPhone(line.Id.Value, line.Road, line.Height, line.Points);
+        return new RoadForPhone(line.Id.Value, line.Road, line.Height, line.Points, line.Lanes);
     }
 }
 

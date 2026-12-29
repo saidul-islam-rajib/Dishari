@@ -37,6 +37,8 @@ public sealed class LearnRoadsValidator : AbstractValidator<LearnRoads>
             .WithErrorCode(RequestErrorCodes.Required)
             .Must(parts => parts!.All(part => Enum.IsDefined(part.Road) && Enum.IsDefined(part.Height)))
             .WithErrorCode(RequestErrorCodes.WrongFormat)
+            .Must(parts => parts!.All(part => part.Kept?.IsOnRoad(limits.MostLanes) ?? true))
+            .WithErrorCode(RoadErrorCodes.WrongLane)
             .Must(parts => parts!.Count <= limits.MaximumParts
                 && parts.Sum(part => (long)part.Fixes.Count) <= limits.MaximumFixes)
             .WithErrorCode(RequestErrorCodes.OutOfRange);

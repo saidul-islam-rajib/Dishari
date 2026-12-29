@@ -133,6 +133,7 @@ erDiagram
         string road
         string height
         json points
+        json lanes "count, width, rides"
         int rides
     }
     ride_reports {

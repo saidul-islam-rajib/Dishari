@@ -66,6 +66,7 @@ public sealed class RoadEndpointTests(Containers containers)
         (await CodesOfAsync()).ShouldBe([RequestErrorCodes.Required]);
         (await CodesOfAsync(new RidePart(RoadKind.Main, RoadHeight.Ground, null!))).ShouldBe([RequestErrorCodes.Required]);
         (await CodesOfAsync(Ride(North(), (RoadKind)9))).ShouldBe([RequestErrorCodes.WrongFormat]);
+        (await CodesOfAsync(Ride(North()) with { Kept = new KeptLane(2, 3) })).ShouldBe([RoadErrorCodes.WrongLane]);
         (await CodesOfAsync(tooMany)).ShouldBe([RequestErrorCodes.OutOfRange]);
         (await CodesOfAsync([.. Enumerable.Repeat(Ride(North()), 51)])).ShouldBe([RequestErrorCodes.OutOfRange]);
         (await (await team.TryLearnAsync(Guid.Empty, Ride(North()))).ReadCodesAsync()).ShouldBe([RequestErrorCodes.Required]);
