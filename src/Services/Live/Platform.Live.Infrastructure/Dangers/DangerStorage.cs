@@ -49,6 +49,11 @@ internal sealed class DangerStore(LiveContext context) : IDangerStore
         return await found.OrderByDescending(danger => danger.Order).Take(size).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Danger>> ListActiveAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
+        await context.Dangers.AsNoTracking()
+            .Where(danger => danger.State == DangerState.Active && (danger.EndsAt == null || danger.EndsAt > now))
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<Danger>> ListUnconfirmedAsync(
         UnconfirmedFilter filter,
         int size,

@@ -14,6 +14,8 @@ public interface IDangerStore
 
     Task<IReadOnlyList<Danger>> ListAsync(DangerFilter filter, Guid? after, int size, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Danger>> ListActiveAsync(DateTimeOffset now, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Danger>> ListUnconfirmedAsync(UnconfirmedFilter filter, int size, CancellationToken cancellationToken);
 
     Task<DangerChange?> FindChangeAsync(DangerId id, int version, CancellationToken cancellationToken);

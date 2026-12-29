@@ -18,6 +18,10 @@ public sealed record HoleMapLimits
     public required int MergeWithinMetres { get; init; }
 
     public required int MaximumTogether { get; init; }
+
+    public required double CellDegrees { get; init; }
+
+    public required int MaximumCells { get; init; }
 }
 
 public sealed class DangerRules(HoleMapLimits limits)

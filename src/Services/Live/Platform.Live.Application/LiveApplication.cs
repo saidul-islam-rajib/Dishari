@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
+using Platform.Live.Application.HoleMap;
 
 namespace Platform.Live.Application;
 
@@ -13,5 +14,7 @@ public static class LiveApplication
             .AddScoped<DangerTypeReader>()
             .AddScoped<DangerWork>()
             .AddScoped<DangerLife>()
-            .AddScoped<DangerViewers>();
+            .AddScoped<DangerViewers>()
+            .AddScoped<HoleMapBuilder>()
+            .AddSingleton<HoleMapReader>();
 }

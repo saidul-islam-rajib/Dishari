@@ -1,5 +1,6 @@
 using Platform.Live.Api.Dangers;
 using Platform.Live.Api.DangerTypes;
+using Platform.Live.Api.HoleMap;
 using Platform.Live.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.SignIn;
@@ -14,5 +15,6 @@ app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapDangerTypes();
 app.MapDangers();
+app.MapHoleMap();
 
 await app.RunAsync();

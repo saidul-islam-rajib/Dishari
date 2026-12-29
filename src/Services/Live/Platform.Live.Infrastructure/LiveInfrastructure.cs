@@ -7,6 +7,7 @@ using Platform.Live.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
+using Platform.Live.Application.HoleMap;
 using Platform.Live.Contracts;
 using Platform.Live.Infrastructure.Dangers;
 using Platform.Live.Infrastructure.DangerTypes;
@@ -34,6 +35,8 @@ public static class LiveInfrastructure
             [typeof(LiveContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(LiveInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddSingleton<IDangerTypeCatalog>(new DangerTypeFile());
+        var times = builder.Services.AddValidated<HoleMapTimes>(builder.Configuration, HoleMapTimes.Section);
+        builder.Services.AddSingleton(new HoleMapOptions(times.RefreshAfter!.Value));
         builder.Services.AddSingleton(DangerRuleFile.Read());
         builder.Services.AddScoped<IDangerStore, DangerStore>();
         builder.Services.AddScoped<IDangerTypeStore, DangerTypeStore>();

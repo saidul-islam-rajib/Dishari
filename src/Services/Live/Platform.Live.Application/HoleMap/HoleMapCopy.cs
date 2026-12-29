@@ -1,0 +1,83 @@
+using System.Security.Cryptography;
+using System.Text.Json;
+using Platform.Live.Domain.Dangers;
+
+namespace Platform.Live.Application.HoleMap;
+
+public sealed record DangerForPhone(
+    Guid Id,
+    string Type,
+    double Latitude,
+    double Longitude,
+    int? Direction,
+    RoadKind Road,
+    RoadHeight Height,
+    bool NeedsRoadMatch,
+    int? DepthCm,
+    bool SharpEdge,
+    DateTimeOffset? EndsAt)
+{
+    public static DangerForPhone From(Danger danger)
+    {
+        ArgumentNullException.ThrowIfNull(danger);
+        var details = danger.Facts.Details;
+        return new DangerForPhone(
+            danger.Id.Value,
+            danger.Type,
+            danger.Latitude,
+            danger.Longitude,
+            details.Direction,
+            details.Road,
+            details.Height,
+            details.NeedsRoadMatch,
+            details.Size?.DepthCm,
+            details.Size?.SharpEdge ?? false,
+            danger.EndsAt);
+    }
+}
+
+public sealed record MapCellCopy(string Key, string Version, IReadOnlyList<DangerForPhone> Dangers)
+{
+    public static MapCellCopy Create(string key, IEnumerable<DangerForPhone> dangers)
+    {
+        DangerForPhone[] ordered = [.. dangers.OrderBy(danger => danger.Id)];
+        return new MapCellCopy(key, ContentVersion.Of(ordered), ordered);
+    }
+}
+
+public static class ContentVersion
+{
+    private const int Length = 16;
+
+    public static string Of<T>(T content) =>
+        Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(content)))[..Length];
+}
+
+public sealed record MapCellVersion(string Key, string Version);
+
+public sealed record HoleMapIndex(double CellDegrees, IReadOnlyList<Place> Area, IReadOnlyList<MapCellVersion> Cells);
+
+public sealed class HoleMapCopy
+{
+    private readonly SortedDictionary<string, MapCellCopy> _cells = new(StringComparer.Ordinal);
+
+    public HoleMapCopy(HoleMapLimits limits, IEnumerable<Danger> dangers)
+    {
+        ArgumentNullException.ThrowIfNull(limits);
+
+        foreach (var cell in dangers.GroupBy(danger => MapCell.KeyOf(danger.Facts.Details.Place, limits.CellDegrees)))
+        {
+            _cells[cell.Key] = MapCellCopy.Create(cell.Key, cell.Select(DangerForPhone.From));
+        }
+
+        Index = new HoleMapIndex(
+            limits.CellDegrees,
+            limits.Area,
+            [.. _cells.Values.Select(cell => new MapCellVersion(cell.Key, cell.Version))]);
+    }
+
+    public HoleMapIndex Index { get; }
+
+    public IReadOnlyList<MapCellCopy> Find(IEnumerable<string> keys) =>
+        [.. keys.Distinct().Select(key => _cells.GetValueOrDefault(key)).OfType<MapCellCopy>()];
+}

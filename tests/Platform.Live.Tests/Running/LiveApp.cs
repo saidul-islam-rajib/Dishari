@@ -15,6 +15,8 @@ public sealed class LiveApp(Containers containers) : WebApplicationFactory<Progr
 
     public string Kafka { get; init; } = containers.Kafka;
 
+    public TimeSpan MapRefresh { get; init; } = TimeSpan.Zero;
+
     public PretendSignIn SignedIn { get; } = new();
 
     public MovableClock Clock { get; } = new();
@@ -39,6 +41,7 @@ public sealed class LiveApp(Containers containers) : WebApplicationFactory<Progr
         builder.UseSetting("Messaging:Service", new NpgsqlConnectionStringBuilder(Database).Database);
         builder.UseSetting("Messaging:SingleCopy", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
+        builder.UseSetting("HoleMap:RefreshAfter", MapRefresh.ToString());
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {
