@@ -39,6 +39,11 @@ class AndroidVoice(
     override var canSpeak = false
         private set
 
+    override var isReady = false
+        private set
+
+    private val isSilent: Boolean get() = audio.getStreamVolume(AudioManager.STREAM_MUSIC) == 0
+
     private val progress =
         object : UtteranceProgressListener() {
             override fun onStart(id: String) = settle(id, true)
@@ -64,7 +69,10 @@ class AndroidVoice(
         beeper = createBeeper()
         speech =
             TextToSpeech(context) { status ->
-                handler.post { if (status == TextToSpeech.SUCCESS) choose(language) }
+                handler.post {
+                    if (status == TextToSpeech.SUCCESS) choose(language)
+                    isReady = true
+                }
             }
     }
 
@@ -72,7 +80,7 @@ class AndroidVoice(
         text: String,
         within: Duration,
     ): Boolean {
-        val engine = speech ?: return false
+        val engine = speech?.takeUnless { isSilent } ?: return false
         val id = (++count).toString()
         val hasStarted = CompletableDeferred<Boolean>()
         started[id] = hasStarted
@@ -89,7 +97,7 @@ class AndroidVoice(
     }
 
     override fun beep(): Boolean {
-        val player = beeper?.takeIf { it.state == AudioTrack.STATE_INITIALIZED } ?: return false
+        val player = beeper?.takeIf { it.state == AudioTrack.STATE_INITIALIZED && !isSilent } ?: return false
         audio.requestAudioFocus(quietOthers)
         player.stop()
         player.reloadStaticData()
@@ -103,6 +111,7 @@ class AndroidVoice(
 
     override fun release() {
         canSpeak = false
+        isReady = false
         speech?.shutdown()
         speech = null
         beeper?.release()

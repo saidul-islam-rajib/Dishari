@@ -32,6 +32,7 @@ import platform.app.resources.Res
 import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
+import platform.app.riding.RideCard
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
 import platform.app.support.Notices
@@ -78,9 +79,20 @@ fun Shell(
 
             pages.SaveableStateProvider(tab.name) {
                 when (tab) {
-                    Tab.Map -> MapPage(device, settings, emptyList())
-                    Tab.Account -> Page(tab.title) { AccountPage(parts, language) }
-                    Tab.Settings -> Page(tab.title) { SettingsPage(device, parts, language) }
+                    Tab.Map -> {
+                        Column {
+                            RideCard(device, parts, settings, language)
+                            MapPage(device, settings, emptyList())
+                        }
+                    }
+
+                    Tab.Account -> {
+                        Page(tab.title) { AccountPage(parts, language) }
+                    }
+
+                    Tab.Settings -> {
+                        Page(tab.title) { SettingsPage(device, parts, language) }
+                    }
                 }
             }
         }

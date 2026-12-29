@@ -29,6 +29,7 @@ import platform.app.location.IosLocationSource
 import platform.app.location.readUpTime
 import platform.app.maps.IosMapAdapter
 import platform.app.maps.IosMapMaker
+import platform.app.riding.IosPhoneState
 import platform.app.riding.IosRideBackground
 import platform.app.riding.RideRun
 import platform.app.signals.IosNotices
@@ -43,7 +44,8 @@ import platform.app.support.PhonePart
 class PhoneApp(
     maps: IosMapMaker,
 ) {
-    private val device = createIosDevice(maps)
+    private val notices = IosNotices()
+    private val device = createIosDevice(maps, notices)
 
     init {
         refresh()
@@ -57,18 +59,21 @@ class PhoneApp(
     fun createScreen(): UIViewController = ComposeUIViewController { App(device) }
 
     private fun refresh() {
+        notices.refresh()
         device.location.refresh()
         device.background.refresh()
         device.prepareRide()
     }
 }
 
-fun createIosDevice(maps: IosMapMaker): Device {
+fun createIosDevice(
+    maps: IosMapMaker,
+    notices: IosNotices,
+): Device {
     lateinit var device: Device
     val storage = DefaultsStorage()
     val location = IosLocationAccess()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    val notices = IosNotices()
     val run = RideRun(scope, notices::write) { device.open() }
 
     device =
@@ -84,6 +89,7 @@ fun createIosDevice(maps: IosMapMaker): Device {
             background = IosRideBackground(storage, run, location::openPhoneSettings),
             voice = IosVoice(),
             vibration = IosVibration(scope),
+            phone = IosPhoneState({ notices.isAllowed }, location::openPhoneSettings),
             askForNotices = notices::ask,
             phoneLanguage = { NSLocale.currentLocale.languageCode },
             maps = mapOf("google" to IosMapAdapter(maps)),

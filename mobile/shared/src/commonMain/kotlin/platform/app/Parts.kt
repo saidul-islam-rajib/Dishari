@@ -30,10 +30,12 @@ import platform.app.looks.readTheme
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.riding.CalmPhone
 import platform.app.riding.Elapsed
 import platform.app.riding.LocationSource
 import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
+import platform.app.riding.PhoneState
 import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideWatch
@@ -67,6 +69,7 @@ class Device(
     val background: RideBackground = NoBackground,
     val voice: Voice = NoVoice,
     val vibration: Vibration = NoVibration,
+    val phone: PhoneState = CalmPhone,
     val askForNotices: () -> Unit = {},
     val phoneLanguage: () -> String = { DEFAULT_LANGUAGE },
     maps: Map<String, MapAdapter> = emptyMap(),

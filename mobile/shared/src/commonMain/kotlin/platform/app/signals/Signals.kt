@@ -1,11 +1,13 @@
 package platform.app.signals
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 import platform.app.holemap.MapCopy
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
@@ -13,12 +15,15 @@ import platform.app.settings.Preferences
 import platform.app.settings.SettingValues
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 enum class SignalWay { Voice, Text, Vibration }
 
 enum class VibrationLevel { Serious, Minor, Short }
 
 interface Voice {
+    val isReady: Boolean
+
     val canSpeak: Boolean
 
     fun prepare(language: String)
@@ -40,6 +45,8 @@ interface Vibration {
 }
 
 object NoVoice : Voice {
+    override val isReady = true
+
     override val canSpeak = false
 
     override fun prepare(language: String) = Unit
@@ -68,13 +75,37 @@ class Signals(
     private val map: StateFlow<MapCopy>,
     private val findLanguage: () -> String,
 ) {
+    private var isKept = false
     private val written = MutableSharedFlow<String>(extraBufferCapacity = MOST_WAITING)
 
     val texts: SharedFlow<String> = written.asSharedFlow()
 
-    suspend fun keepReady() = preferences.map { findLanguage() }.distinctUntilChanged().collect(voice::prepare)
+    val hasNoVoice: Boolean get() = isKept && voice.isReady && !voice.canSpeak
 
-    fun release() = voice.release()
+    suspend fun keepReady() {
+        isKept = true
+        preferences.map { findLanguage() }.distinctUntilChanged().collect(voice::prepare)
+    }
+
+    fun release() {
+        isKept = false
+        voice.release()
+    }
+
+    suspend fun tryOut(text: String) {
+        if (!isKept) {
+            voice.prepare(findLanguage())
+            withTimeoutOrNull(settings.value.number("signal.ready_seconds").seconds) {
+                while (!voice.isReady) delay(readTime("signal.pause_ms"))
+            }
+        }
+        tell(text, VibrationLevel.Serious)
+
+        if (!isKept) {
+            delay(settings.value.number("warning.speech_seconds").seconds)
+            if (!isKept) voice.release()
+        }
+    }
 
     suspend fun play(warning: Warning) {
         val type = map.value.types[warning.type] ?: return

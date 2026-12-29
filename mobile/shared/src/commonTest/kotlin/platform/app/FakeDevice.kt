@@ -27,7 +27,9 @@ import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
+import platform.app.riding.CalmPhone
 import platform.app.riding.NoBackground
+import platform.app.riding.PhoneState
 import platform.app.riding.RideBackground
 import platform.app.settings.SettingValues
 import platform.app.signals.NoVibration
@@ -83,6 +85,7 @@ fun fakeDevice(
     background: RideBackground = NoBackground,
     voice: Voice = NoVoice,
     vibration: Vibration = NoVibration,
+    phone: PhoneState = CalmPhone,
     askForNotices: () -> Unit = {},
     answer: Answer = { json("{}") },
 ): Device {
@@ -103,6 +106,7 @@ fun fakeDevice(
         background = background,
         voice = voice,
         vibration = vibration,
+        phone = phone,
         askForNotices = askForNotices,
         maps = maps,
         missingParts = missing,

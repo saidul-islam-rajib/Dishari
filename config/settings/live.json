@@ -682,5 +682,33 @@
         "help": "It leaves the screen by itself, so the rider never has to touch the phone."
       }
     }
+  },
+  {
+    "key": "signal.ready_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds the voice may take to get ready",
+        "help": "The test button waits this long for the voice before it beeps instead."
+      }
+    }
+  },
+  {
+    "key": "ride.check_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two checks before a ride",
+        "help": "The app looks again whether sound, location and battery settings let it warn."
+      }
+    }
   }
 ]

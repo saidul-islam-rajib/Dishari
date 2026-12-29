@@ -22,7 +22,6 @@ import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
 import platform.app.chooseLanguage
-import platform.app.riding.RideNow
 import platform.app.texts.Texts
 import platform.app.texts.readTexts
 import kotlin.time.Duration.Companion.minutes
@@ -70,7 +69,7 @@ class RideService : Service() {
                 launch { ready.signals.texts.collect { write(texts, it, ready) } }
                 launch {
                     ready.rides.now
-                        .map(::textFor)
+                        .map { it?.describe() ?: "app.ride_waiting" }
                         .distinctUntilChanged()
                         .collect { show(texts, it) }
                 }
@@ -96,13 +95,6 @@ class RideService : Service() {
             lock.release()
         }
     }
-
-    private fun textFor(ride: RideNow?): String =
-        when {
-            ride == null -> "app.ride_waiting"
-            ride.moment.isPaused -> "app.ride_paused"
-            else -> "app.ride_on"
-        }
 
     private fun show(
         texts: Texts?,

@@ -20,6 +20,7 @@ import platform.AVFAudio.AVSpeechSynthesisVoice
 import platform.AVFAudio.AVSpeechSynthesizer
 import platform.AVFAudio.AVSpeechSynthesizerDelegateProtocol
 import platform.AVFAudio.AVSpeechUtterance
+import platform.AVFAudio.outputVolume
 import platform.AVFAudio.setActive
 import platform.Foundation.NSData
 import platform.Foundation.create
@@ -36,6 +37,10 @@ class IosVoice : Voice {
     private var hasStarted: CompletableDeferred<Boolean>? = null
 
     override val canSpeak: Boolean get() = chosen != null
+
+    override val isReady: Boolean get() = speech != null
+
+    private val isSilent: Boolean get() = session.outputVolume == 0f
 
     private val speechWatcher =
         object : NSObject(), AVSpeechSynthesizerDelegateProtocol {
@@ -98,7 +103,7 @@ class IosVoice : Voice {
         within: Duration,
     ): Boolean {
         val engine = speech ?: return false
-        if (!session.setActive(true, null)) return false
+        if (isSilent || !session.setActive(true, null)) return false
 
         val started = CompletableDeferred<Boolean>()
         val utterance = AVSpeechUtterance(string = text).also { it.voice = chosen }
@@ -118,7 +123,7 @@ class IosVoice : Voice {
 
     override fun beep(): Boolean {
         val player = beeper ?: return false
-        if (!session.setActive(true, null)) return false
+        if (isSilent || !session.setActive(true, null)) return false
         player.currentTime = 0.0
         return player.play()
     }

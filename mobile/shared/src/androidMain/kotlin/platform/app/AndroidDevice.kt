@@ -8,6 +8,7 @@ import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
 import platform.app.location.AndroidLocationSource
 import platform.app.maps.GoogleMapAdapter
+import platform.app.riding.AndroidPhoneState
 import platform.app.riding.AndroidRideBackground
 import platform.app.signals.AndroidVibration
 import platform.app.signals.AndroidVoice
@@ -39,6 +40,7 @@ fun createAndroidDevice(
         background = background,
         voice = AndroidVoice(context),
         vibration = AndroidVibration(context),
+        phone = AndroidPhoneState(context),
         askForNotices = background::askForNotices,
         phoneLanguage = { Locale.getDefault().language },
         maps = mapOf("google" to GoogleMapAdapter(context)),

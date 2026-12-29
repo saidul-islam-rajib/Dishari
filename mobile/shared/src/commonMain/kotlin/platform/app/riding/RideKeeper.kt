@@ -31,7 +31,9 @@ data class RideNote(
 data class RideNow(
     val startedAt: Instant,
     val moment: RideMoment,
-)
+) {
+    fun describe(): String = if (moment.isPaused) "app.ride_paused" else "app.ride_on"
+}
 
 fun interface Elapsed {
     fun now(): Duration
@@ -40,7 +42,7 @@ fun interface Elapsed {
 class RideKeeper(
     private val settings: StateFlow<SettingValues>,
     private val map: StateFlow<MapCopy>,
-    storage: Storage,
+    private val storage: Storage,
     private val elapsed: Elapsed,
     private val clock: Clock = Clock.System,
     private val findMuted: () -> Set<String> = { emptySet() },
@@ -59,6 +61,7 @@ class RideKeeper(
     private val saved = Saved(storage, "ride", RideNote.serializer())
     private val current = MutableStateFlow<RideNow?>(null)
     private val said = MutableSharedFlow<Warning>(extraBufferCapacity = MOST_WAITING)
+    private val stoppedBefore = MutableStateFlow(storage.read(STOPPED) != null)
     private var running: Running? = null
     private var watcher: PositionFilter? = null
     private var fastSince: Duration? = null
@@ -66,6 +69,8 @@ class RideKeeper(
     val now: StateFlow<RideNow?> = current.asStateFlow()
 
     val warnings: SharedFlow<Warning> = said.asSharedFlow()
+
+    val wasStopped: StateFlow<Boolean> = stoppedBefore.asStateFlow()
 
     var lastPlace: Place? = null
         private set
@@ -85,6 +90,8 @@ class RideKeeper(
         current.value = null
         saved.write(null)
     }
+
+    fun forgetStop() = rememberStop(null)
 
     fun take(fix: Fix) {
         if (!fix.isReal) return
@@ -163,6 +170,7 @@ class RideKeeper(
 
     private fun resume() {
         val note = saved.read() ?: return
+        rememberStop(STOPPED)
         val values = SettingValues(settings.value.all, note.settings)
         val away = clock.now() - note.seenAt
 
@@ -173,7 +181,13 @@ class RideKeeper(
         }
     }
 
+    private fun rememberStop(value: String?) {
+        storage.write(STOPPED, value)
+        stoppedBefore.value = value != null
+    }
+
     private companion object {
+        const val STOPPED = "ride-stopped"
         const val MOST_WAITING = 8
     }
 }

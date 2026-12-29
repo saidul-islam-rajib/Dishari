@@ -3,6 +3,7 @@ package platform.app
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import platform.app.holemap.DangerType
@@ -32,11 +33,14 @@ class FakeVoice(
     override var canSpeak: Boolean = true,
     var startsInTime: Boolean = true,
     var canBeep: Boolean = true,
+    var readiesInTime: Boolean = true,
 ) : Voice {
+    override var isReady = false
     val heard = mutableListOf<String>()
 
     override fun prepare(language: String) {
         heard += "ready $language"
+        isReady = readiesInTime
     }
 
     override suspend fun say(
@@ -207,6 +211,46 @@ class SignalsTest : ScreenTest() {
             runCurrent()
             signals.release()
             assertEquals(listOf("ready bn", "সামনে গর্ত", "Speed breaker ahead", "ready en", "off"), voice.heard)
+        }
+
+    @Test
+    fun a_test_wakes_the_voice_and_lets_it_rest_again() =
+        runTest {
+            fakeSignals(voice).tryOut("Test")
+            assertEquals(listOf("ready en", "Test", "off"), voice.heard)
+        }
+
+    @Test
+    fun a_test_with_a_voice_that_never_gets_ready_beeps() =
+        runTest {
+            voice.readiesInTime = false
+            voice.canSpeak = false
+            fakeSignals(voice).tryOut("Test")
+            assertEquals(listOf("ready en", "beep", "off"), voice.heard)
+        }
+
+    @Test
+    fun a_test_leaves_a_voice_that_is_in_use_alone() =
+        runTest {
+            val signals = fakeSignals(voice)
+            backgroundScope.launch { signals.keepReady() }
+            runCurrent()
+            signals.tryOut("Test")
+            assertEquals(listOf("ready en", "Test"), voice.heard)
+            assertFalse(signals.hasNoVoice)
+            voice.canSpeak = false
+            assertTrue(signals.hasNoVoice)
+        }
+
+    @Test
+    fun a_ride_that_starts_during_a_test_keeps_its_voice() =
+        runTest {
+            val signals = fakeSignals(voice)
+            launch { signals.tryOut("Test") }
+            runCurrent()
+            backgroundScope.launch { signals.keepReady() }
+            advanceUntilIdle()
+            assertFalse("off" in voice.heard)
         }
 
     @Test

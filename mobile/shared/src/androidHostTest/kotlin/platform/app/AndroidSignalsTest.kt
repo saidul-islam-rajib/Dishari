@@ -8,6 +8,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.runBlocking
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -17,6 +18,7 @@ import org.robolectric.shadows.ShadowTextToSpeech
 import platform.app.signals.AndroidVibration
 import platform.app.signals.AndroidVoice
 import java.util.Locale
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,6 +33,9 @@ class AndroidSignalsTest {
     private val audio = shadowOf(app.getSystemService(AudioManager::class.java))
     private val looper = shadowOf(Looper.getMainLooper())
     private val voice = AndroidVoice(app)
+
+    @BeforeTest
+    fun turnUp() = app.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, 5, 0)
 
     private fun open(status: Int = TextToSpeech.SUCCESS) {
         ShadowTextToSpeech.addLanguageAvailability(Locale.forLanguageTag("en"))
@@ -66,6 +71,16 @@ class AndroidSignalsTest {
         assertNotNull(audio.lastAudioFocusRequest)
         looper.idleFor(java.time.Duration.ofSeconds(1))
         assertNotNull(audio.lastAbandonedAudioFocusRequest)
+    }
+
+    @Test
+    fun `sound turned down to zero counts as not heard`() {
+        open()
+        app.getSystemService(AudioManager::class.java).setStreamVolume(AudioManager.STREAM_MUSIC, 0, 0)
+        assertFalse(voice.beep())
+        val said = say()
+        looper.idle()
+        assertFalse(runBlocking { said.await() })
     }
 
     @Test
