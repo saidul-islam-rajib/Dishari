@@ -18,12 +18,14 @@ public sealed class HoleMapBuilder(
     public async Task<HoleMapCopy> BuildAsync(CancellationToken cancellationToken)
     {
         var now = clock.GetUtcNow();
-        var known = (await types.ListAsync(cancellationToken)).ToDictionary(type => type.Definition.Key, type => type.State);
+        var all = await types.ListAsync(cancellationToken);
+        var known = all.ToDictionary(type => type.Definition.Key, type => type.State);
         var seriousDepth = (await settings.ReadAsync(cancellationToken)).WholeNumber(LiveSettings.SeriousDepthCm);
         var active = await dangers.ListActiveAsync(now, cancellationToken);
         return new HoleMapCopy(
             rules.Limits,
-            active.Where(danger => known.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepth, now)));
+            active.Where(danger => known.TryGetValue(danger.Type, out var type) && danger.Warns(type, seriousDepth, now)),
+            [.. all.Select(DangerTypeView.From)]);
     }
 }
 

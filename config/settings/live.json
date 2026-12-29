@@ -26,5 +26,19 @@
         "help": "Rain can wash a temporary filling out, so the team is asked again after this time. The hole warns until it is repaired."
       }
     }
+  },
+  {
+    "key": "hole_map.refresh_seconds",
+    "kind": "WholeNumber",
+    "default": "40",
+    "minimum": 10,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between hole map checks",
+        "help": "How often an open app asks for changed holes. It stays under a minute, so a switched-off type stops in time. An unchanged map uses almost no data."
+      }
+    }
   }
 ]

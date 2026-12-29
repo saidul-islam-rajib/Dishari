@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using Platform.Live.Application.DangerTypes;
 using Platform.Live.Domain.Dangers;
 
 namespace Platform.Live.Application.HoleMap;
@@ -55,13 +56,17 @@ public static class ContentVersion
 
 public sealed record MapCellVersion(string Key, string Version);
 
-public sealed record HoleMapIndex(double CellDegrees, IReadOnlyList<Place> Area, IReadOnlyList<MapCellVersion> Cells);
+public sealed record HoleMapIndex(
+    double CellDegrees,
+    IReadOnlyList<Place> Area,
+    string Types,
+    IReadOnlyList<MapCellVersion> Cells);
 
 public sealed class HoleMapCopy
 {
     private readonly SortedDictionary<string, MapCellCopy> _cells = new(StringComparer.Ordinal);
 
-    public HoleMapCopy(HoleMapLimits limits, IEnumerable<Danger> dangers)
+    public HoleMapCopy(HoleMapLimits limits, IEnumerable<Danger> dangers, IReadOnlyList<DangerTypeView> types)
     {
         ArgumentNullException.ThrowIfNull(limits);
 
@@ -73,6 +78,7 @@ public sealed class HoleMapCopy
         Index = new HoleMapIndex(
             limits.CellDegrees,
             limits.Area,
+            ContentVersion.Of(types),
             [.. _cells.Values.Select(cell => new MapCellVersion(cell.Key, cell.Version))]);
     }
 
