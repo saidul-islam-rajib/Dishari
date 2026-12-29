@@ -6,9 +6,10 @@ import sys
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from threading import Event
+from typing import Any
 
 from vision.domain.files import ReceivedFile, Refusal
-from vision.imaging.limits import ImagingSettings
+from vision.imaging.settings import ImagingSettings
 from vision.infrastructure.settings import ROOT, SandboxSettings
 from vision.work import SETUP_FAULT
 
@@ -32,7 +33,7 @@ class Job:
     kind: str
     source: str
     target: str
-    imaging: dict[str, dict[str, str | int]]
+    imaging: dict[str, Any]
     memory_bytes: int
     file_bytes: int
 

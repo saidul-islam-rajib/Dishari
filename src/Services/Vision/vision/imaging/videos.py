@@ -1,4 +1,5 @@
 from collections.abc import Iterator
+from itertools import chain
 from pathlib import Path
 from typing import cast
 
@@ -10,7 +11,9 @@ from av.video.frame import VideoFrame
 from av.video.stream import VideoStream
 
 from vision.domain.files import Refusal
+from vision.imaging.hiding import Hider
 from vision.imaging.limits import RefusedError, VideoSettings
+from vision.imaging.pixels import Pixels
 
 CONTENT_TYPE = "video/mp4"
 CONTAINER = "mov"
@@ -20,7 +23,7 @@ QUARTER = 90
 DEFAULT_RATE = 30
 
 
-def remake(source: Path, target: Path, settings: VideoSettings) -> str:
+def remake(source: Path, target: Path, settings: VideoSettings, hider: Hider) -> str:
     try:
         opened = av.open(source, format=CONTAINER, options={"protocol_whitelist": "file", "enable_drefs": "0"})
     except FFmpegError as error:
@@ -36,41 +39,38 @@ def remake(source: Path, target: Path, settings: VideoSettings) -> str:
         if stream.codec_context.width and stream.codec_context.height:
             settings.check(stream.codec_context.width, stream.codec_context.height)
 
-        _write(_read(film, stream, settings), stream, target, settings)
+        _write(hider.hide_all(_read(film, stream, settings)), stream, target, settings)
 
     return CONTENT_TYPE
 
 
-def _write(frames: Iterator[VideoFrame], stream: VideoStream, target: Path, settings: VideoSettings) -> None:
+def _write(frames: Iterator[tuple[int, Pixels]], stream: VideoStream, target: Path, settings: VideoSettings) -> None:
     first = next(frames, None)
 
     if first is None or stream.time_base is None:
         raise RefusedError(Refusal.UNREADABLE)
 
-    width, height = settings.fit(first.width, first.height)
     options = {"preset": settings.preset, "crf": str(settings.quality)}
 
     with av.open(target, "w", format="mp4", options={"movflags": "+faststart", "fflags": "+bitexact"}) as film:
         output = cast(
             "VideoStream", film.add_stream(settings.codec, rate=stream.average_rate or DEFAULT_RATE, options=options)
         )
-        output.width, output.height, output.pix_fmt = width, height, STORED_COLOURS
+        output.height, output.width = first[1].shape[:2]
+        output.pix_fmt = STORED_COLOURS
         output.time_base = output.codec_context.time_base = stream.time_base
         output.codec_context.gop_size = settings.key_frame_every
         output.codec_context.thread_count = settings.threads
 
-        for frame in _chain(first, frames):
-            film.mux(output.encode(frame.reformat(width, height, STORED_COLOURS)))
+        for moment, pixels in chain([first], frames):
+            frame = VideoFrame.from_ndarray(pixels, format=COLOURS)
+            frame.pts, frame.time_base = moment, stream.time_base
+            film.mux(output.encode(frame.reformat(format=STORED_COLOURS)))
 
         film.mux(output.encode(None))
 
 
-def _chain(first: VideoFrame, others: Iterator[VideoFrame]) -> Iterator[VideoFrame]:
-    yield first
-    yield from others
-
-
-def _read(film: InputContainer, stream: VideoStream, settings: VideoSettings) -> Iterator[VideoFrame]:
+def _read(film: InputContainer, stream: VideoStream, settings: VideoSettings) -> Iterator[tuple[int, Pixels]]:
     start: int | None = None
     last = -1
 
@@ -87,7 +87,7 @@ def _read(film: InputContainer, stream: VideoStream, settings: VideoSettings) ->
             continue
 
         last = moment
-        yield _turn(frame, moment)
+        yield moment, _stand_up(frame, settings.fit(frame.width, frame.height))
 
 
 def _decode(film: InputContainer, stream: VideoStream) -> Iterator[VideoFrame]:
@@ -105,9 +105,6 @@ def _decode(film: InputContainer, stream: VideoStream) -> Iterator[VideoFrame]:
             continue
 
 
-def _turn(frame: VideoFrame, moment: int) -> VideoFrame:
-    pixels = np.rot90(frame.to_ndarray(format=COLOURS), round(frame.rotation / QUARTER))
-    clean = VideoFrame.from_ndarray(np.ascontiguousarray(pixels), format=COLOURS)
-    clean.pts = moment
-    clean.time_base = frame.time_base
-    return clean
+def _stand_up(frame: VideoFrame, size: tuple[int, int]) -> Pixels:
+    pixels = frame.reformat(*size, format=COLOURS).to_ndarray().astype(np.uint8, copy=False)
+    return np.ascontiguousarray(np.rot90(pixels, round(frame.rotation / QUARTER)))

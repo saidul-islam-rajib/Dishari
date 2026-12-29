@@ -6,7 +6,10 @@ from pathlib import Path
 
 from vision.domain.files import FileKind
 from vision.imaging import pictures, videos
-from vision.imaging.limits import ImagingSettings, RefusedError
+from vision.imaging.finding import FaceFinder, MissingModelError
+from vision.imaging.hiding import Hider
+from vision.imaging.limits import RefusedError
+from vision.imaging.settings import ImagingSettings
 
 SETUP_FAULT = 3
 NO_ROOM = {errno.ENOSPC, errno.EDQUOT}
@@ -25,9 +28,11 @@ def remake(kind: FileKind, source: Path, target: Path, imaging: ImagingSettings)
     try:
         match kind:
             case FileKind.PICTURE:
-                return {"contentType": pictures.remake(source, target, imaging.picture)}
+                hider = Hider([FaceFinder(imaging.faces, imaging.faces.picture_views)], imaging.hiding)
+                return {"contentType": pictures.remake(source, target, imaging.picture, hider)}
             case FileKind.VIDEO:
-                return {"contentType": videos.remake(source, target, imaging.video)}
+                hider = Hider([FaceFinder(imaging.faces, imaging.faces.video_views)], imaging.hiding)
+                return {"contentType": videos.remake(source, target, imaging.video, hider)}
     except RefusedError as error:
         return {"refusal": error.refusal.value}
 
@@ -39,6 +44,9 @@ def main() -> None:
     try:
         imaging = ImagingSettings.model_validate(job["imaging"])
         answer = remake(FileKind(job["kind"]), Path(job["source"]), Path(job["target"]), imaging)
+    except MissingModelError as error:
+        sys.stderr.write(str(error))
+        sys.exit(SETUP_FAULT)
     except OSError as error:
         if error.errno in NO_ROOM:
             sys.stderr.write(str(error))

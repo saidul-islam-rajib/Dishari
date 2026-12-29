@@ -44,5 +44,27 @@ quality = 21
 key_frame_every = 30
 threads = 4
 
+[imaging.faces]
+model = "face_detection_yunet_2023mar.onnx"
+certainty = 0.3
+picture_views = [
+    { side = 4096 },
+    { side = 1280 },
+    { side = 1280, quarters = 1 },
+    { side = 1280, quarters = 2 },
+    { side = 1280, quarters = 3 },
+]
+video_views = [
+    { side = 1920 },
+    { side = 640 },
+    { side = 640, quarters = 1 },
+    { side = 640, quarters = 3 },
+]
+
+[imaging.hiding]
+margin = 0.3
+spots = 4
+frames_around = 3
+
 [telemetry]
 every_seconds = 10

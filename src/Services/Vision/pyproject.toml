@@ -9,6 +9,7 @@ dependencies = [
     "boto3>=1.40",
     "confluent-kafka>=2.11",
     "numpy>=2.3",
+    "opencv-python-headless>=5",
     "opentelemetry-exporter-otlp-proto-grpc>=1.37",
     "opentelemetry-sdk>=1.37",
     "pillow>=12",
@@ -38,7 +39,7 @@ select = ["ALL"]
 ignore = ["COM812", "CPY", "D", "ISC001", "TD", "FIX", "EM", "TRY003"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S108", "S310", "S603", "S607", "PLR2004", "SLF001"]
+"tests/**" = ["S101", "S108", "S310", "S603", "S607", "PLR0913", "PLR2004", "SLF001"]
 "vision/infrastructure/sandbox.py" = ["S603"]
 
 [tool.mypy]

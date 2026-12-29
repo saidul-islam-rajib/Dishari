@@ -4,7 +4,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field, NonNegativeInt, PositiveFloat, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, PydanticBaseSettingsSource, SettingsConfigDict, TomlConfigSettingsSource
 
-from vision.imaging.limits import ImagingSettings
+from vision.imaging.settings import ImagingSettings
 
 ROOT = Path(__file__).parents[2]
 

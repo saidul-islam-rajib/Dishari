@@ -5,9 +5,10 @@ import numpy as np
 import pytest
 from PIL import Image, ImageCms
 
-from tests.samples import MARK, corners, draw, picture
+from tests.samples import IMAGING, MARK, corners, draw, picture
 from vision.domain.files import Refusal
 from vision.imaging import pictures
+from vision.imaging.hiding import Hider
 from vision.imaging.limits import PictureSettings, RefusedError
 
 SETTINGS = PictureSettings(shortest_side=64, most_pixels=1_000_000, longest_side=512, quality=90)
@@ -17,7 +18,7 @@ UPRIGHT = ["red", "green", "blue", "grey"]
 def remake(folder: Path, content: bytes) -> Image.Image:
     source, target = Path(folder, "source"), Path(folder, "target")
     source.write_bytes(content)
-    assert pictures.remake(source, target, SETTINGS) == "image/jpeg"
+    assert pictures.remake(source, target, SETTINGS, Hider([], IMAGING.hiding)) == "image/jpeg"
     assert MARK.encode() not in target.read_bytes()
     return Image.open(target)
 

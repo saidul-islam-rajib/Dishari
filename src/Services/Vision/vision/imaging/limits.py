@@ -37,10 +37,5 @@ class VideoSettings(SizeLimits):
     threads: PositiveInt
 
 
-class ImagingSettings(BaseModel):
-    picture: PictureSettings
-    video: VideoSettings
-
-
 def _to_even(side: float) -> int:
     return max(EVEN, int(side) // EVEN * EVEN)
