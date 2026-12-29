@@ -36,6 +36,7 @@ public sealed class StartUploadValidator : AbstractValidator<StartUpload>
 public sealed class StartUploadHandler(
     IUploadStore uploads,
     UploadReader reader,
+    UploadLimits limits,
     IUploadKinds kinds,
     IFileStore files,
     ICurrentUser user,
@@ -55,8 +56,22 @@ public sealed class StartUploadHandler(
                 : new Error(UploadErrorCodes.AlreadyThere, ErrorKind.Conflict);
         }
 
-        var name = await files.StartAsync(id.Value.ToString(), plan.ContentType, cancellationToken);
-        var upload = new Upload(id, user.AccountId!.Value, plan, name, clock.GetUtcNow());
+        var owner = user.AccountId!.Value;
+        var allowed = await limits.CheckAsync(owner, plan, cancellationToken);
+
+        if (!allowed.Succeeded)
+        {
+            return Result.Failure<UploadView>(allowed.Errors);
+        }
+
+        var upload = new Upload(id, owner, plan, clock.GetUtcNow());
+
+        if (await uploads.WasSentAsync(upload, cancellationToken))
+        {
+            return new Error(UploadErrorCodes.SentBefore, ErrorKind.Conflict);
+        }
+
+        upload.OpenAt(await files.StartAsync(upload.FileKey, plan.ContentType, cancellationToken));
         uploads.Add(upload);
         return UploadView.Of(upload, []);
     }

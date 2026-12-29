@@ -31,12 +31,11 @@ public sealed record UploadPlan(FileKind Kind, string ContentType, long Bytes, i
 
 public sealed class Upload : AggregateRoot<UploadId>
 {
-    public Upload(UploadId id, Guid ownerId, UploadPlan plan, string storageName, DateTimeOffset now)
+    public Upload(UploadId id, Guid ownerId, UploadPlan plan, DateTimeOffset now)
         : base(id)
     {
         OwnerId = ownerId;
         Plan = plan;
-        StorageName = storageName;
         StartedAt = now;
     }
 
@@ -57,6 +56,8 @@ public sealed class Upload : AggregateRoot<UploadId>
     public DateTimeOffset? ReceivedAt { get; private set; }
 
     public string FileKey => Id.Value.ToString();
+
+    public void OpenAt(string storageName) => StorageName = storageName;
 
     public Result<Unit> CheckPart(int number, long bytes) => (State, number) switch
     {

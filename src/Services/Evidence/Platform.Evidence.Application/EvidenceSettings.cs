@@ -3,4 +3,10 @@ namespace Platform.Evidence.Application;
 public static class EvidenceSettings
 {
     public const string ReviewOn = "review.on";
+    public const string PictureMegabytes = "uploads.picture_mb";
+    public const string VideoMegabytes = "uploads.video_mb";
+    public const string PicturesADay = "uploads.pictures_a_day";
+    public const string VideosADay = "uploads.videos_a_day";
+    public const string StaffMegabytes = "uploads.staff_mb";
+    public const string StaffADay = "uploads.staff_a_day";
 }

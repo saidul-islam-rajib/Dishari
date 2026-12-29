@@ -18,6 +18,24 @@ internal sealed class UploadStore(EvidenceContext context) : IUploadStore
     public Task<UploadPart?> FindPartAsync(UploadId id, int number, CancellationToken cancellationToken) =>
         context.UploadParts.FirstOrDefaultAsync(part => part.UploadId == id && part.Number == number, cancellationToken);
 
+    public Task WaitForTurnAsync(string name, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({name}, 0))", cancellationToken);
+
+    public async Task<IReadOnlyList<DateTimeOffset>> ListStartsAsync(
+        Guid ownerId, IReadOnlyCollection<FileKind> kinds, DateTimeOffset since, CancellationToken cancellationToken) =>
+        await context.Uploads
+            .Where(upload => upload.OwnerId == ownerId && upload.StartedAt > since && kinds.Contains(upload.Plan.Kind))
+            .OrderBy(upload => upload.StartedAt)
+            .Select(upload => upload.StartedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<bool> WasSentAsync(Upload upload, CancellationToken cancellationToken) =>
+        context.Uploads.AnyAsync(
+            other => other.Id != upload.Id
+                && other.State != UploadState.Open
+                && other.Plan.Fingerprint == upload.Plan.Fingerprint,
+            cancellationToken);
+
     public void Add(Upload upload) => context.Uploads.Add(upload);
 
     public void Add(UploadPart part) => context.UploadParts.Add(part);

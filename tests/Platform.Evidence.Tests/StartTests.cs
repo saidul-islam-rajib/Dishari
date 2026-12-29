@@ -4,8 +4,6 @@ using Npgsql;
 using Platform.Application;
 using Platform.Evidence.Application;
 using Platform.Evidence.Tests.Running;
-using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 
 namespace Platform.Evidence.Tests;
 
@@ -52,12 +50,7 @@ public sealed class StartTests(Containers containers)
         await using var app = new EvidenceApp(containers);
         (await IsReviewOnAsync(app)).ShouldBeTrue();
 
-        await app.UseAsync(async services =>
-        {
-            await services.GetRequiredService<IKnownSettings>().KeepAsync(
-                new SettingValueChanged("evidence", EvidenceSettings.ReviewOn, "false", 2), Token);
-            return true;
-        });
+        await app.SetAsync(EvidenceSettings.ReviewOn, "false");
 
         (await IsReviewOnAsync(app)).ShouldBeFalse();
     }

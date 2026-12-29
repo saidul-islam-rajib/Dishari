@@ -13,10 +13,15 @@ internal sealed class SampleFile
     private readonly byte[][] _parts;
 
     public SampleFile(int bytes = 100, string contentType = "image/jpeg")
+        : this(RandomNumberGenerator.GetBytes(bytes), contentType)
     {
-        Content = RandomNumberGenerator.GetBytes(bytes);
+    }
+
+    private SampleFile(byte[] content, string contentType)
+    {
+        Content = content;
         _parts = [.. Content.Chunk(PartBytes)];
-        Start = new StartUpload(Guid.CreateVersion7(), contentType, bytes, PartBytes, Fingerprint.OfParts(_parts.Select(HashOf)));
+        Start = new StartUpload(Guid.CreateVersion7(), contentType, content.Length, PartBytes, Fingerprint.OfParts(_parts.Select(HashOf)));
     }
 
     public byte[] Content { get; }
@@ -28,6 +33,8 @@ internal sealed class SampleFile
     public string Path => $"/uploads/{Id}";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public SampleFile Copy() => new(Content, Start.ContentType!);
 
     public Task<HttpResponseMessage> StartAsync(HttpClient phone, StartUpload? other = null) =>
         phone.PostAsJsonAsync("/uploads", other ?? Start, Token);

@@ -10,6 +10,13 @@ public interface IUploadStore
 
     Task<UploadPart?> FindPartAsync(UploadId id, int number, CancellationToken cancellationToken);
 
+    Task WaitForTurnAsync(string name, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<DateTimeOffset>> ListStartsAsync(
+        Guid ownerId, IReadOnlyCollection<FileKind> kinds, DateTimeOffset since, CancellationToken cancellationToken);
+
+    Task<bool> WasSentAsync(Upload upload, CancellationToken cancellationToken);
+
     void Add(Upload upload);
 
     void Add(UploadPart part);

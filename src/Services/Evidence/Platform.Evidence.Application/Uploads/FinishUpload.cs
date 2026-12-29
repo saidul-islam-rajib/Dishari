@@ -28,6 +28,13 @@ public sealed class FinishUploadHandler(IUploadStore uploads, UploadReader reade
 
         if (upload.State == UploadState.Open)
         {
+            await uploads.WaitForTurnAsync(upload.Plan.Fingerprint, cancellationToken);
+
+            if (await uploads.WasSentAsync(upload, cancellationToken))
+            {
+                return new Error(UploadErrorCodes.SentBefore, ErrorKind.Conflict);
+            }
+
             var received = upload.Receive(parts, clock.GetUtcNow());
 
             if (!received.Succeeded)

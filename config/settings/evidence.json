@@ -10,5 +10,89 @@
         "help": "While this is on, every hole that the team did not add itself waits for a reviewer. When it is off, sure holes go live by themselves and unsure ones still wait."
       }
     }
+  },
+  {
+    "key": "uploads.picture_mb",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest picture, in megabytes",
+        "help": "A larger picture is refused before it is sent."
+      }
+    }
+  },
+  {
+    "key": "uploads.video_mb",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 10,
+    "maximum": 2000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest video of a rider, in megabytes",
+        "help": "A clip of 10 seconds needs about 30 megabytes."
+      }
+    }
+  },
+  {
+    "key": "uploads.pictures_a_day",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Pictures one person can send in 24 hours",
+        "help": "The next picture is refused with the time when it can be sent."
+      }
+    }
+  },
+  {
+    "key": "uploads.videos_a_day",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Videos one person can send in 24 hours",
+        "help": "The next video is refused with the time when it can be sent."
+      }
+    }
+  },
+  {
+    "key": "uploads.staff_mb",
+    "kind": "WholeNumber",
+    "default": "8000",
+    "minimum": 100,
+    "maximum": 50000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Largest file from staff, in megabytes",
+        "help": "For people with the right to record rides. An hour of video needs about 8000 megabytes."
+      }
+    }
+  },
+  {
+    "key": "uploads.staff_a_day",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 10,
+    "maximum": 10000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Files one staff member can send in 24 hours",
+        "help": "For people with the right to record rides."
+      }
+    }
   }
 ]

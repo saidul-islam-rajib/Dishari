@@ -3,12 +3,17 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.Evidence.Contracts;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Evidence.Tests.Running;
 
 public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<Program>
 {
+    private int _version = 1;
+
     public Containers Containers => containers;
 
     public string Database { get; init; } = containers.NewDatabase();
@@ -35,6 +40,14 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
         await using var scope = Services.CreateAsyncScope();
         return await work(scope.ServiceProvider);
     }
+
+    public Task SetAsync(string key, string value) => UseAsync(async services =>
+    {
+        await services.GetRequiredService<IKnownSettings>().KeepAsync(
+            new SettingValueChanged(EvidenceContracts.Service, key, value, Interlocked.Increment(ref _version)),
+            TestContext.Current.CancellationToken);
+        return true;
+    });
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

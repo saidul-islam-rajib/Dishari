@@ -10,4 +10,7 @@ public static class UploadErrorCodes
     public const string WrongSize = "uploads.wrong_size";
     public const string WrongFingerprint = "uploads.wrong_fingerprint";
     public const string PartsMissing = "uploads.parts_missing";
+    public const string TooLarge = "uploads.too_large";
+    public const string TooMany = "uploads.too_many";
+    public const string SentBefore = "uploads.sent_before";
 }
