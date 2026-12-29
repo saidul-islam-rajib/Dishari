@@ -78,7 +78,7 @@ public sealed class DeleteOwnDataHandler(
         var accountId = new AccountId(user.AccountId!.Value);
 
         if (await accounts.FindLockedAsync(accountId, cancellationToken) is not { } account
-            || !code.Value.NumberIndex.AsSpan().SequenceEqual(account.NumberIndex))
+            || !code.Value.ContactIndex.AsSpan().SequenceEqual(account.NumberIndex))
         {
             return new Error(CodeErrorCodes.UnknownRequest, ErrorKind.NotFound, "requestId");
         }

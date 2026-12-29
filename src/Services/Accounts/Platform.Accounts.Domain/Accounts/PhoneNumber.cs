@@ -23,4 +23,4 @@ public sealed partial record PhoneNumber : SingleValue<string>
     private static partial Regex InternationalPattern();
 }
 
-public sealed record ProtectedNumber(byte[] Content, byte[] Index);
+public sealed record ProtectedContact(byte[] Content, byte[] Index);

@@ -18,7 +18,7 @@ public static class RecoveryErrorCodes
     public const string NoAccount = "recoveries.no_account";
 }
 
-public sealed record RecoveryClaim(ProtectedNumber OldNumber, ProtectedNumber NewNumber, PersonName Name, string? Note)
+public sealed record RecoveryClaim(ProtectedContact OldNumber, ProtectedContact NewNumber, PersonName Name, string? Note)
 {
     public const int MaximumNoteLength = 500;
 }
@@ -81,7 +81,7 @@ public sealed class Recovery : AggregateRoot<RecoveryId>
 
     public bool? Approved { get; private set; }
 
-    public ProtectedNumber NewNumber => new(NewNumberContent, NewNumberIndex);
+    public ProtectedContact NewNumber => new(NewNumberContent, NewNumberIndex);
 
     public static Recovery Request(
         RecoveryId id,

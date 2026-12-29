@@ -59,7 +59,7 @@ internal sealed class CodePart(AccountsContext context, TimeProvider clock) : IP
     }
 
     private IQueryable<CodeRequest> Find(AccountId accountId) => context.CodeRequests.Where(request =>
-        context.Accounts.Any(account => account.Id == accountId && account.NumberIndex == request.NumberIndex));
+        context.Accounts.Any(account => account.Id == accountId && account.NumberIndex == request.ContactIndex));
 }
 
 internal sealed class SessionPart(AccountsContext context) : IPersonalPart

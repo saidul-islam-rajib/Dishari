@@ -449,24 +449,29 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("code_content");
 
+                    b.Property<byte[]>("ContactContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contact_content");
+
+                    b.Property<byte[]>("ContactIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contact_index");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
 
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("language");
-
-                    b.Property<byte[]>("NumberContent")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("number_content");
-
-                    b.Property<byte[]>("NumberIndex")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("number_index");
 
                     b.Property<Guid>("PhoneId")
                         .HasColumnType("uuid")
@@ -506,8 +511,8 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_code_requests");
 
-                    b.HasIndex("NumberIndex", "RequestedAt")
-                        .HasDatabaseName("ix_code_requests_number_index_requested_at");
+                    b.HasIndex("ContactIndex", "RequestedAt")
+                        .HasDatabaseName("ix_code_requests_contact_index_requested_at");
 
                     b.HasIndex("PhoneId", "RequestedAt")
                         .HasDatabaseName("ix_code_requests_phone_id_requested_at");

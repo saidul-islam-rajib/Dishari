@@ -39,14 +39,14 @@ public sealed class AcceptGuardianHandler(
         }
 
         var code = await codes.CheckAsync(
-            request.Phone, request.RequestId, request.Code, CodePurpose.Guardian, cancellationToken);
+            request.Phone, request.RequestId, request.Code, CodePurpose.Guardian, ContactKind.Number, cancellationToken);
 
         if (!code.Succeeded)
         {
             return Result.Failure<AgeView>(code.Errors);
         }
 
-        var guardian = await accounts.FindByNumberAsync(code.Value.NumberIndex, cancellationToken);
+        var guardian = await accounts.FindByNumberAsync(code.Value.ContactIndex, cancellationToken);
 
         if (guardian?.Id == accountId)
         {
@@ -59,7 +59,7 @@ public sealed class AcceptGuardianHandler(
         }
 
         code.Value.Use(now);
-        age.AcceptGuardian(code.Value.Number, identifiers.Next(), now);
+        age.AcceptGuardian(code.Value.Contact, identifiers.Next(), now);
         return AgeView.Of(age, now);
     }
 }

@@ -29,6 +29,7 @@
   "phones.install_id_in_use": "Another phone already uses this identity.",
   "phones.not_recognised": "This phone is not recognised. Open the app again.",
   "accounts.wrong_number": "Enter a working mobile number.",
+  "accounts.wrong_email": "Enter a full email address, such as name@example.com.",
   "accounts.country_not_served": "Numbers from this country can't sign up yet.",
   "accounts.name_needed": "Enter your name.",
   "accounts.wrong_name": "Enter a name of at most {maximum} letters.",

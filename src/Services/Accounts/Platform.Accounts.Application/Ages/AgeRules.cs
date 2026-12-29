@@ -25,7 +25,7 @@ public static class Birthday
 
 public sealed class GuardianNumbers(IAgeStore ages, IIdentifierSource identifiers, TimeProvider clock)
 {
-    public async Task MoveAsync(Account account, ProtectedNumber number, CancellationToken cancellationToken)
+    public async Task MoveAsync(Account account, ProtectedContact number, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(account);
         ArgumentNullException.ThrowIfNull(number);

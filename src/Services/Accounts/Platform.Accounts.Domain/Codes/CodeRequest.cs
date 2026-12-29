@@ -22,7 +22,8 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
     private CodeRequest(
         CodeRequestId id,
         PhoneId phoneId,
-        ProtectedNumber number,
+        ContactKind kind,
+        ProtectedContact contact,
         byte[] code,
         CodeLimits limits,
         CodePurpose purpose,
@@ -31,8 +32,9 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         : base(id)
     {
         PhoneId = phoneId;
-        NumberContent = number.Content;
-        NumberIndex = number.Index;
+        Kind = kind;
+        ContactContent = contact.Content;
+        ContactIndex = contact.Index;
         CodeContent = code;
         TriesLeft = limits.Tries;
         Purpose = purpose;
@@ -47,9 +49,11 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
 
     public PhoneId PhoneId { get; private set; }
 
-    public byte[] NumberContent { get; private set; } = [];
+    public ContactKind Kind { get; private set; }
 
-    public byte[] NumberIndex { get; private set; } = [];
+    public byte[] ContactContent { get; private set; } = [];
+
+    public byte[] ContactIndex { get; private set; } = [];
 
     public byte[] CodeContent { get; private set; } = [];
 
@@ -71,12 +75,13 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
 
     public DateTimeOffset? UsedAt { get; private set; }
 
-    public ProtectedNumber Number => new(NumberContent, NumberIndex);
+    public ProtectedContact Contact => new(ContactContent, ContactIndex);
 
     public static CodeRequest Start(
         CodeRequestId id,
         PhoneId phoneId,
-        ProtectedNumber number,
+        ContactKind kind,
+        ProtectedContact contact,
         byte[] code,
         CodeLimits limits,
         CodePurpose purpose,
@@ -84,9 +89,9 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
         string language,
         DateTimeOffset now)
     {
-        ArgumentNullException.ThrowIfNull(number);
+        ArgumentNullException.ThrowIfNull(contact);
         ArgumentNullException.ThrowIfNull(limits);
-        var request = new CodeRequest(id, phoneId, number, code, limits, purpose, language, now);
+        var request = new CodeRequest(id, phoneId, kind, contact, code, limits, purpose, language, now);
         request.Send(channel, id.Value, now);
         return request;
     }
@@ -150,7 +155,7 @@ public sealed class CodeRequest : AggregateRoot<CodeRequestId>
 
     public void Forget(DateTimeOffset now)
     {
-        NumberContent = [];
+        ContactContent = [];
         CodeContent = [];
         UsedAt ??= now;
     }

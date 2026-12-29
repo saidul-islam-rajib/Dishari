@@ -246,7 +246,7 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
             async () =>
             {
                 var message = (await SendAsync(guest, HttpMethod.Get, "pretend/messages")).EnumerateArray()
-                    .LastOrDefault(sent => sent.GetProperty("number").GetString() == number);
+                    .LastOrDefault(sent => sent.GetProperty("address").GetString() == number);
                 code = message.ValueKind == JsonValueKind.Undefined
                     ? null
                     : message.GetProperty("text").GetString()!.Split(' ')

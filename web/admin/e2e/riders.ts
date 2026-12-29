@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { type APIRequestContext, type APIResponse, expect } from "@playwright/test";
 
 interface Message {
-  number: string;
+  address: string;
   text: string;
 }
 
@@ -34,7 +34,7 @@ export async function signUpRider(request: APIRequestContext, number: string, na
   let code: string | undefined;
   await expect(async () => {
     const messages = await read<Message[]>(await request.get("/api/accounts/pretend/messages"));
-    const text = messages.findLast((sent) => sent.number === number)?.text;
+    const text = messages.findLast((sent) => sent.address === number)?.text;
     code = text?.match(new RegExp(`\\b\\d{${digits}}\\b`))?.[0];
     expect(code).toBeDefined();
   }).toPass(patience);

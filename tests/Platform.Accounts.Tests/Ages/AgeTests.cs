@@ -112,7 +112,7 @@ public sealed class AgeTests(AccountsApp app, Containers containers) : IClassFix
         var inbox = app.Services.GetRequiredService<PretendInbox>();
 
         (await Eventually.IsTrueAsync(
-            () => Task.FromResult(inbox.Messages.Any(message => message.Number == number
+            () => Task.FromResult(inbox.Messages.Any(message => message.Address == number
                 && message.Text.Contains("guardian", StringComparison.Ordinal)
                 && message.Text.Contains(code, StringComparison.Ordinal))),
             Token)).ShouldBeTrue();

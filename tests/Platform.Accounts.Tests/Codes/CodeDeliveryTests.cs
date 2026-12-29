@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Messages;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Tests.Running;
@@ -80,6 +81,57 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         var guest = await Guest.CreateAsync(app);
 
         (await (await guest.AskAsync(Guest.NewNumber(), CodeChannel.Email)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
+    }
+
+    [Fact]
+    public async Task A_code_reaches_an_email_address()
+    {
+        var email = Guest.NewEmail();
+        var guest = await Guest.CreateAsync(app);
+
+        var view = await (await guest.AskByEmailAsync($" {email.ToUpperInvariant()} ")).ReadAsync<CodeRequestView>();
+
+        view.Channel.ShouldBe(CodeChannel.Email);
+        view.Channels.ShouldBe([CodeChannel.Email]);
+        var message = await ReceiveAsync(app, email, 1);
+        message.Channel.ShouldBe(CodeChannel.Email);
+        message.Text.ShouldStartWith(await guest.ReadCodeAsync(view.RequestId));
+    }
+
+    [Fact]
+    public async Task An_email_code_is_sent_again_only_by_email()
+    {
+        var guest = await Guest.CreateAsync(app);
+        var view = await (await guest.AskByEmailAsync(Guest.NewEmail())).ReadAsync<CodeRequestView>();
+        app.Clock.Move(_wait);
+
+        (await (await guest.ResendAsync(view.RequestId, CodeChannel.Sms)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
+        (await (await guest.ResendAsync(view.RequestId)).ReadAsync<CodeRequestView>()).Channel.ShouldBe(CodeChannel.Email);
+    }
+
+    [Fact]
+    public async Task With_email_off_nobody_gets_a_code_by_email()
+    {
+        await app.ChangeSettingAsync(AccountSettings.CodeByEmail, "false");
+        var guest = await Guest.CreateAsync(app);
+
+        var response = await guest.AskByEmailAsync(Guest.NewEmail());
+
+        response.StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+        (await response.ReadCodesAsync()).ShouldBe([CodeErrorCodes.NoChannel]);
+        await app.ChangeSettingAsync(AccountSettings.CodeByEmail, "true");
+    }
+
+    [Fact]
+    public async Task A_wrong_or_misplaced_email_is_refused()
+    {
+        var guest = await Guest.CreateAsync(app);
+
+        (await (await guest.AskByEmailAsync("salma")).ReadCodesAsync()).ShouldBe([AccountErrorCodes.WrongEmail]);
+        (await (await guest.AskByEmailAsync(Guest.NewEmail(), number: Guest.NewNumber())).ReadCodesAsync())
+            .ShouldBe([RequestErrorCodes.WrongFormat]);
+        (await (await guest.AskByEmailAsync(Guest.NewEmail(), purpose: CodePurpose.Guardian)).ReadCodesAsync())
+            .ShouldBe([RequestErrorCodes.WrongFormat]);
     }
 
     [Fact]
@@ -163,7 +215,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
             });
         }
 
-        app.Services.GetRequiredService<PretendInbox>().Messages.Count(message => message.Number == number).ShouldBe(1);
+        app.Services.GetRequiredService<PretendInbox>().Messages.Count(message => message.Address == number).ShouldBe(1);
     }
 
     [Theory]
@@ -222,7 +274,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
     private static async Task<PretendMessage> ReceiveAsync(AccountsApp app, string number, int count)
     {
         var inbox = app.Services.GetRequiredService<PretendInbox>();
-        PretendMessage[] Find() => [.. inbox.Messages.Where(message => message.Number == number)];
+        PretendMessage[] Find() => [.. inbox.Messages.Where(message => message.Address == number)];
         (await Eventually.IsTrueAsync(() => Task.FromResult(Find().Length >= count), Token)).ShouldBeTrue();
         return Find()[count - 1];
     }

@@ -9,7 +9,7 @@ public readonly record struct AccountId(Guid Value) : IEntityId<AccountId>
 
 public sealed class Account : AggregateRoot<AccountId>
 {
-    private Account(AccountId id, PersonName name, ProtectedNumber number, DateTimeOffset now)
+    private Account(AccountId id, PersonName name, ProtectedContact number, DateTimeOffset now)
         : base(id)
     {
         Name = name.Value;
@@ -30,7 +30,7 @@ public sealed class Account : AggregateRoot<AccountId>
 
     public DateTimeOffset CreatedAt { get; private set; }
 
-    public static Account Open(AccountId id, PersonName name, ProtectedNumber number, DateTimeOffset now)
+    public static Account Open(AccountId id, PersonName name, ProtectedContact number, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(number);
@@ -41,7 +41,7 @@ public sealed class Account : AggregateRoot<AccountId>
         PersonName.Create(name) is { Succeeded: true, Value.Value: var given }
         && string.Equals(given, Name, StringComparison.OrdinalIgnoreCase);
 
-    public void MoveTo(ProtectedNumber number)
+    public void MoveTo(ProtectedContact number)
     {
         ArgumentNullException.ThrowIfNull(number);
         NumberContent = number.Content;

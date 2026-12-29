@@ -55,14 +55,14 @@ public sealed class AccountAge : AggregateRoot<AccountId>
 
     public bool IsMinor(DateTimeOffset now) => AdultAt > now;
 
-    public void AcceptGuardian(ProtectedNumber number, Guid eventId, DateTimeOffset now)
+    public void AcceptGuardian(ProtectedContact number, Guid eventId, DateTimeOffset now)
     {
         MoveGuardian(number);
         GuardianAgreedAt = now;
         Announce(eventId, now);
     }
 
-    public void MoveGuardian(ProtectedNumber number)
+    public void MoveGuardian(ProtectedContact number)
     {
         ArgumentNullException.ThrowIfNull(number);
         GuardianContent = number.Content;

@@ -37,7 +37,7 @@ public sealed class ConfirmCodeHandler(
         }
 
         var code = checkedCode.Value;
-        var known = await accounts.FindByNumberAsync(code.NumberIndex, cancellationToken);
+        var known = await accounts.FindByNumberAsync(code.ContactIndex, cancellationToken);
         var account = known is null || request.NotMyAccount
             ? await OpenAsync(known, code, request.Name, cancellationToken)
             : await RecogniseAsync(known, code, request.Name, cancellationToken);
@@ -77,7 +77,7 @@ public sealed class ConfirmCodeHandler(
             previous.LoseNumber();
         }
 
-        var account = Account.Open(new AccountId(identifiers.Next()), name.Value, code.Number, clock.GetUtcNow());
+        var account = Account.Open(new AccountId(identifiers.Next()), name.Value, code.Contact, clock.GetUtcNow());
         accounts.Add(account);
         return account;
     }

@@ -26,8 +26,14 @@ public interface IAccountStore
     void Remove(Account account);
 }
 
-internal static class NumberProtection
+internal static class ContactProtection
 {
-    public static ProtectedNumber Protect(this IPersonalData data, PhoneNumber number) =>
-        new(data.Protect(number.Value), data.Index(number.Value));
+    public static ProtectedContact Protect(this IPersonalData data, PhoneNumber number) =>
+        data.ProtectContact(number.Value);
+
+    public static ProtectedContact Protect(this IPersonalData data, EmailAddress email) =>
+        data.ProtectContact(email.Value);
+
+    private static ProtectedContact ProtectContact(this IPersonalData data, string value) =>
+        new(data.Protect(value), data.Index(value));
 }

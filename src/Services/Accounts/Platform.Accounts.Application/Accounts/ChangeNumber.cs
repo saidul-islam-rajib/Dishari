@@ -33,15 +33,15 @@ public sealed class ChangeNumberHandler(
             return Result.Failure<Unit>(code.Errors);
         }
 
-        if (await accounts.FindByNumberAsync(code.Value.NumberIndex, cancellationToken) is not null)
+        if (await accounts.FindByNumberAsync(code.Value.ContactIndex, cancellationToken) is not null)
         {
             return new Error(AccountErrorCodes.NumberInUse, ErrorKind.Conflict, "number");
         }
 
         var accountId = new AccountId(user.AccountId!.Value);
         var account = await accounts.FindAsync(accountId, cancellationToken);
-        await guardians.MoveAsync(account!, code.Value.Number, cancellationToken);
-        account!.MoveTo(code.Value.Number);
+        await guardians.MoveAsync(account!, code.Value.Contact, cancellationToken);
+        account!.MoveTo(code.Value.Contact);
         code.Value.Use(clock.GetUtcNow());
         var open = await sessions.ListOpenAsync(accountId, cancellationToken);
         keeper.End(open.Where(session => session.Id.Value != user.SessionId), SessionEnd.AccountMoved);

@@ -6,7 +6,7 @@ public interface IMessageSender
 {
     CodeChannel Channel { get; }
 
-    Task SendAsync(string number, string text, CancellationToken cancellationToken);
+    Task SendAsync(string address, string text, CancellationToken cancellationToken);
 }
 
 public interface IMessageTexts

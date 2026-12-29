@@ -21,12 +21,12 @@ public sealed class CodeStore(AccountsContext context) : ICodeStore, ICodeLangua
         context.CodeRequests.SingleOrDefaultAsync(request => request.Id == id, cancellationToken);
 
     public Task<int> CountSinceAsync(
-        byte[] numberIndex,
+        byte[] contactIndex,
         PhoneId phoneId,
         DateTimeOffset since,
         CancellationToken cancellationToken) =>
         context.CodeRequests.CountAsync(
-            request => (request.NumberIndex == numberIndex || request.PhoneId == phoneId) && request.RequestedAt > since,
+            request => (request.ContactIndex == contactIndex || request.PhoneId == phoneId) && request.RequestedAt > since,
             cancellationToken);
 
     public void Add(CodeRequest request) => context.CodeRequests.Add(request);
@@ -37,9 +37,10 @@ internal sealed class CodeRequestMapping : IEntityTypeConfiguration<CodeRequest>
     public void Configure(EntityTypeBuilder<CodeRequest> builder)
     {
         builder.Property(request => request.Channel).HasConversion<string>();
+        builder.Property(request => request.Kind).HasConversion<string>();
         builder.Property(request => request.Purpose).HasConversion<string>();
-        builder.Ignore(request => request.Number);
-        builder.HasIndex(request => new { request.NumberIndex, request.RequestedAt });
+        builder.Ignore(request => request.Contact);
+        builder.HasIndex(request => new { request.ContactIndex, request.RequestedAt });
         builder.HasIndex(request => new { request.PhoneId, request.RequestedAt });
         builder.HasOne<Phone>().WithMany().HasForeignKey(request => request.PhoneId);
     }

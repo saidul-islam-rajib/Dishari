@@ -74,7 +74,7 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         (await Guest.RefreshAsync(karim.Guest.Client, karim.Tokens.Refresh)).IsSuccessStatusCode.ShouldBeFalse();
         (await FindMentionsAsync(own, karim.Account.ToString())).ShouldBe(["audit_records"]);
         (await own.ReadAsync(context => context.CodeRequests.CountAsync(
-            request => request.NumberContent.Length > 0 && request.PhoneId == new Domain.Phones.PhoneId(karim.Guest.Phone.PhoneId),
+            request => request.ContactContent.Length > 0 && request.PhoneId == new Domain.Phones.PhoneId(karim.Guest.Phone.PhoneId),
             Token))).ShouldBe(0);
         (await own.ReadAsync(context => context.Recoveries.CountAsync(Token))).ShouldBe(0);
         (await own.ReadAsync(context => context.Roles.SingleAsync(role => !role.IsOwner, Token))).People.ShouldBe(0);
