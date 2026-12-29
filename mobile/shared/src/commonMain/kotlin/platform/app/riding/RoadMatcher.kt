@@ -1,0 +1,201 @@
+package platform.app.riding
+
+import platform.app.holemap.Danger
+import platform.app.holemap.HALF_CIRCLE
+import platform.app.holemap.Place
+import platform.app.holemap.Plane
+import platform.app.holemap.Road
+import platform.app.holemap.RoadHeight
+import platform.app.holemap.RoadLine
+import platform.app.holemap.RoadSpot
+import platform.app.holemap.angleBetween
+import platform.app.holemap.radians
+import platform.app.settings.SettingValues
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.tan
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+
+data class RoadRules(
+    val turnDegrees: Double,
+    val besideMetres: Double,
+    val besideDegrees: Double,
+    val lineMetres: Double,
+    val clearMetres: Double,
+    val pathLength: Duration,
+    val aheadMetres: Double,
+) {
+    companion object {
+        fun from(settings: SettingValues) =
+            RoadRules(
+                turnDegrees = settings.number("road.turn_degrees"),
+                besideMetres = settings.number("road.beside_metres"),
+                besideDegrees = settings.number("road.beside_degrees"),
+                lineMetres = settings.number("road.line_metres"),
+                clearMetres = settings.number("road.clear_metres"),
+                pathLength = settings.number("road.path_seconds").seconds,
+                aheadMetres = settings.number("road.ahead_metres"),
+            )
+    }
+}
+
+data class Ahead(
+    val danger: Danger,
+    val metres: Double,
+)
+
+data class RoadMatch(
+    val line: RoadLine,
+    val metresAlong: Double,
+    val isAgainst: Boolean,
+)
+
+class RoadMatcher(
+    private val rules: RoadRules,
+    private val lines: List<RoadLine>,
+) {
+    private val path = ArrayDeque<Position>()
+    private val refused = mutableSetOf<RoadLine>()
+
+    var match: RoadMatch? = null
+        private set
+
+    fun take(position: Position) {
+        if (position.direction == null) return
+        val last = path.lastOrNull()
+
+        if (last == null || position.place.metresTo(last.place) >= SMALLEST_STEP_METRES) {
+            path.addLast(position)
+        }
+
+        while (position.at - path.first().at > rules.pathLength && path.size > 1) path.removeFirst()
+        match = findRoad(position)
+    }
+
+    fun forget() {
+        path.clear()
+        refused.clear()
+        match = null
+    }
+
+    fun findAhead(
+        position: Position,
+        dangers: List<Danger>,
+    ): List<Ahead> =
+        dangers
+            .mapNotNull { danger -> metresTo(danger, position)?.let { Ahead(danger, it) } }
+            .filter { it.metres in 0.0..rules.aheadMetres }
+            .sortedBy { it.metres }
+
+    private fun metresTo(
+        danger: Danger,
+        position: Position,
+    ): Double? {
+        if (position.place.metresTo(danger.place) > rules.aheadMetres) return null
+        val road = match
+        val alongRoad = road?.let { metresAlong(it, danger) }
+
+        return when {
+            alongRoad != null -> alongRoad
+            danger.needsLine -> null
+            road != null && !road.line.isSameKind(danger) -> null
+            else -> metresStraight(danger, position)
+        }
+    }
+
+    private fun metresAlong(
+        road: RoadMatch,
+        danger: Danger,
+    ): Double? {
+        if (!road.line.isSameKind(danger)) return null
+        val sign = if (road.isAgainst) -1 else 1
+        return road.line
+            .spots(danger.place, rules.lineMetres)
+            .filter { spot ->
+                danger.direction?.let { angleBetween(it.toDouble(), spot.direction) <= rules.turnDegrees }
+                    ?: true
+            }.map { (it.metresAlong - road.metresAlong) * sign }
+            .filter { it >= 0 }
+            .minOrNull()
+    }
+
+    private fun metresStraight(
+        danger: Danger,
+        position: Position,
+    ): Double? {
+        val direction = position.direction ?: return null
+        val isOtherWay = danger.direction?.let { angleBetween(it.toDouble(), direction) > rules.turnDegrees } ?: false
+        if (isOtherWay) return null
+
+        val way = Plane(position.place).toFlat(danger.place)
+        val turned = radians(angleBetween(way.direction ?: direction, direction))
+        val ahead = way.length * cos(turned)
+        val beside = way.length * sin(turned)
+        return ahead.takeIf { it >= 0 && beside <= rules.besideMetres + it * tan(radians(rules.besideDegrees)) }
+    }
+
+    private fun findRoad(position: Position): RoadMatch? {
+        val all = lines.mapNotNull { measure(it, position) }.sortedBy { it.metresAside }
+        val best = all.firstOrNull()
+
+        if (best != null && best.isNearerThanAll(all.filterNot { it == best })) refused -= best.line
+
+        val possible = all.filterNot { it.line in refused }
+        val chosen = possible.firstOrNull() ?: return null
+        if (!chosen.isNearerThanAll(possible - chosen) || chosen.count < KNOWN_AFTER) return null
+
+        refused += (all - chosen).filter { it.count >= KNOWN_AFTER }.map { it.line }
+        refused.retainAll(all.map { it.line }.toSet())
+        return RoadMatch(chosen.line, chosen.last.metresAlong, chosen.isAgainst)
+    }
+
+    private fun Measured.isNearerThanAll(others: List<Measured>) =
+        others.all { it.metresAside - metresAside >= rules.clearMetres }
+
+    private class Measured(
+        val line: RoadLine,
+        val last: RoadSpot,
+        val isAgainst: Boolean,
+        val metresAside: Double,
+        val count: Int,
+    )
+
+    private fun measure(
+        line: RoadLine,
+        position: Position,
+    ): Measured? {
+        val direction = position.direction ?: return null
+        val (last, isAgainst) = spotOn(line, position.place, direction) ?: return null
+        val spots = path.mapNotNull { spotOn(line, it.place, it.direction ?: direction)?.first }
+        val aside = if (spots.isEmpty()) last.metresAside else spots.map { it.metresAside }.average()
+        return Measured(line, last, isAgainst, aside, spots.size)
+    }
+
+    private fun spotOn(
+        line: RoadLine,
+        place: Place,
+        direction: Double,
+    ): Pair<RoadSpot, Boolean>? =
+        line
+            .spots(place, rules.lineMetres)
+            .filter { it.metresAlong > 0 && it.metresAlong < line.length }
+            .mapNotNull { spot ->
+                val angle = angleBetween(direction, spot.direction)
+                when {
+                    angle <= rules.turnDegrees -> spot to false
+                    angle >= HALF_CIRCLE - rules.turnDegrees -> spot to true
+                    else -> null
+                }
+            }.minByOrNull { it.first.metresAside }
+
+    private fun RoadLine.isSameKind(danger: Danger) = shape.road == danger.road && shape.height == danger.height
+
+    private val Danger.needsLine: Boolean
+        get() = needsRoadMatch || height != RoadHeight.Ground || road == Road.ServiceLane
+
+    private companion object {
+        const val SMALLEST_STEP_METRES = 2.0
+        const val KNOWN_AFTER = 3
+    }
+}

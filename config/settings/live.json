@@ -138,5 +138,103 @@
         "help": "Slower than this, the phone can't tell the direction, so the last known one stays."
       }
     }
+  },
+  {
+    "key": "road.turn_degrees",
+    "kind": "Number",
+    "default": "45",
+    "minimum": 10,
+    "maximum": 80,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest difference in direction, in degrees",
+        "help": "A danger warns only when the rider goes its way, give or take this much. This keeps the opposite side of the road silent."
+      }
+    }
+  },
+  {
+    "key": "road.beside_metres",
+    "kind": "Number",
+    "default": "15",
+    "minimum": 3,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far beside the rider a danger may be, in metres",
+        "help": "Used where no road line is known yet."
+      }
+    }
+  },
+  {
+    "key": "road.beside_degrees",
+    "kind": "Number",
+    "default": "8",
+    "minimum": 0,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How much wider the view gets further ahead, in degrees",
+        "help": "A larger value finds dangers after a bend sooner, and brings more false warnings from roads beside."
+      }
+    }
+  },
+  {
+    "key": "road.line_metres",
+    "kind": "Number",
+    "default": "15",
+    "minimum": 3,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far from a road line a rider still counts as on it, in metres",
+        "help": "It covers the width of the road and the usual error of a phone."
+      }
+    }
+  },
+  {
+    "key": "road.clear_metres",
+    "kind": "Number",
+    "default": "6",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How much nearer one road must be than another, in metres",
+        "help": "When two roads are closer to equal than this, the app isn't sure and stays silent about dangers on a flyover or a service lane."
+      }
+    }
+  },
+  {
+    "key": "road.path_seconds",
+    "kind": "Number",
+    "default": "8",
+    "minimum": 3,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds of riding used to find the road",
+        "help": "A longer path tells roads apart better, a shorter one notices a turn sooner."
+      }
+    }
+  },
+  {
+    "key": "road.ahead_metres",
+    "kind": "Number",
+    "default": "600",
+    "minimum": 200,
+    "maximum": 2000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far ahead the app looks, in metres",
+        "help": "It must be further than the longest warning distance."
+      }
+    }
   }
 ]
