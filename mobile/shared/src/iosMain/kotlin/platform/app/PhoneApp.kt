@@ -31,6 +31,9 @@ import platform.app.maps.IosMapAdapter
 import platform.app.maps.IosMapMaker
 import platform.app.riding.IosRideBackground
 import platform.app.riding.RideRun
+import platform.app.signals.IosNotices
+import platform.app.signals.IosVibration
+import platform.app.signals.IosVoice
 import platform.app.storage.DefaultsStorage
 import platform.app.storage.FileStorage
 import platform.app.storage.KeychainStorage
@@ -64,7 +67,9 @@ fun createIosDevice(maps: IosMapMaker): Device {
     lateinit var device: Device
     val storage = DefaultsStorage()
     val location = IosLocationAccess()
-    val run = RideRun(CoroutineScope(SupervisorJob() + Dispatchers.Main)) { device.open() }
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val notices = IosNotices()
+    val run = RideRun(scope, notices::write) { device.open() }
 
     device =
         Device(
@@ -77,6 +82,9 @@ fun createIosDevice(maps: IosMapMaker): Device {
             location = location,
             locations = IosLocationSource(),
             background = IosRideBackground(storage, run, location::openPhoneSettings),
+            voice = IosVoice(),
+            vibration = IosVibration(scope),
+            askForNotices = notices::ask,
             phoneLanguage = { NSLocale.currentLocale.languageCode },
             maps = mapOf("google" to IosMapAdapter(maps)),
             missingParts = if (CMMotionManager().deviceMotionAvailable) emptySet() else setOf(PhonePart.Motion),

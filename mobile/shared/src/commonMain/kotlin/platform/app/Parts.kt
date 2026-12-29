@@ -67,6 +67,7 @@ class Device(
     val background: RideBackground = NoBackground,
     val voice: Voice = NoVoice,
     val vibration: Vibration = NoVibration,
+    val askForNotices: () -> Unit = {},
     val phoneLanguage: () -> String = { DEFAULT_LANGUAGE },
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),

@@ -7,6 +7,7 @@ import platform.app.Parts
 
 class RideRun(
     private val scope: CoroutineScope,
+    private val alongside: suspend (Parts) -> Unit = {},
     private val open: suspend () -> Parts,
 ) {
     private var job: Job? = null
@@ -24,7 +25,11 @@ class RideRun(
             scope.launch {
                 val ready = open()
                 parts = ready
-                val work = launch { ready.work.run() }
+                val work =
+                    launch {
+                        launch { ready.work.run() }
+                        launch { alongside(ready) }
+                    }
                 ready.watch.run()
                 work.cancel()
             }

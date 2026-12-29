@@ -16,6 +16,7 @@
   "ios": [
     "NSLocationWhenInUseUsageDescription",
     "NSLocationAlwaysAndWhenInUseUsageDescription",
-    "background location"
+    "background location",
+    "background audio"
   ]
 }
