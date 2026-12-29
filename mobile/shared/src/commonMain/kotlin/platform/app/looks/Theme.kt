@@ -58,6 +58,8 @@ fun Colors.toScheme(isDark: Boolean): ColorScheme =
     (if (isDark) darkColorScheme() else lightColorScheme()).copy(
         primary = toColor(main),
         onPrimary = toColor(onMain),
+        primaryContainer = toColor(main),
+        onPrimaryContainer = toColor(onMain),
         secondaryContainer = toColor(good),
         onSecondaryContainer = toColor(ink),
         background = toColor(page),
