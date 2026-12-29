@@ -11,6 +11,8 @@ public sealed class Sender(Guid accountId)
 
     public bool HasGuardian { get; private set; }
 
+    public bool LacksNumber { get; private set; }
+
     public int Version { get; private set; }
 
     public DateTimeOffset? LeftAt { get; private set; }
@@ -28,7 +30,7 @@ public sealed class Sender(Guid accountId)
         return Unit.Value;
     }
 
-    public void Learn(DateTimeOffset? adultAt, bool hasGuardian, int version)
+    public void Learn(DateTimeOffset? adultAt, bool hasGuardian, bool hasNumber, int version)
     {
         if (LeftAt is not null || version <= Version)
         {
@@ -37,6 +39,7 @@ public sealed class Sender(Guid accountId)
 
         AdultAt = adultAt;
         HasGuardian = hasGuardian;
+        LacksNumber = !hasNumber;
         Version = version;
     }
 
@@ -45,6 +48,7 @@ public sealed class Sender(Guid accountId)
         LeftAt ??= now;
         AdultAt = null;
         HasGuardian = false;
+        LacksNumber = false;
         Trusted = false;
         Version = 0;
     }
@@ -52,6 +56,7 @@ public sealed class Sender(Guid accountId)
     public Result<Unit> Check(DateTimeOffset now) => this switch
     {
         { Version: 0 } => new Error(UploadErrorCodes.AgeNeeded, ErrorKind.Forbidden),
+        { LacksNumber: true } => new Error(UploadErrorCodes.NumberNeeded, ErrorKind.Forbidden),
         { HasGuardian: false } when AdultAt > now => new Error(UploadErrorCodes.GuardianNeeded, ErrorKind.Forbidden),
         _ => Unit.Value,
     };

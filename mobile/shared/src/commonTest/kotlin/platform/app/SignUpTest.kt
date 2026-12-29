@@ -4,6 +4,8 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -61,7 +63,7 @@ class SignUpTest : ScreenTest() {
             open()
             onNodeWithText("Send me a code").assertIsNotEnabled()
             askCode()
-            shows("We sent a code of 6 numbers to 01700000000.")
+            shows("We sent a code of 6 numbers to 01700000000 in WhatsApp.")
             type("Code", "123 456")
             press("Continue")
             shows("Welcome. What is your name?")
@@ -120,6 +122,65 @@ class SignUpTest : ScreenTest() {
         }
 
     @Test
+    fun the_number_and_whatsapp_come_first() =
+        runComposeUiTest {
+            open()
+            onNodeWithText("WhatsApp").assertIsSelected()
+            onNodeWithText("SMS").assertIsNotSelected()
+            onNodeWithText("Phone call").assertDoesNotExist()
+            askCode()
+            assertTrue("\"channel\":null" in accounts.find("codes").single())
+
+            press("Use another number")
+            press("SMS")
+            onNodeWithText("SMS").assertIsSelected()
+            press("Send me a code")
+            assertTrue("\"channel\":\"Sms\"" in accounts.find("codes").last())
+        }
+
+    @Test
+    fun a_person_signs_up_with_an_email() =
+        runComposeUiTest {
+            accounts.sentBy = "Email"
+            accounts.channels = """["Email"]"""
+            open()
+            press("Use my email instead")
+            onNodeWithText("WhatsApp").assertDoesNotExist()
+            onNodeWithText("Send me a code").assertIsNotEnabled()
+            type("Your email", " salma@example.com ")
+            press("Send me a code")
+
+            shows("We sent a code of 6 numbers to salma@example.com by email.")
+            val asked = accounts.find("codes").single()
+            assertTrue("\"email\":\"salma@example.com\"" in asked)
+            assertTrue("\"number\":null" in asked)
+
+            accounts.refuse("codes/resend", "codes.unknown_request")
+            press("Send it by email")
+            assertTrue("\"email\":\"salma@example.com\"" in accounts.find("codes").last())
+
+            press("Use another email")
+            onNodeWithText("salma@example.com").assertExists()
+            press("Use my phone number instead")
+            onNodeWithText("Your mobile number").assertExists()
+        }
+
+    @Test
+    fun the_page_follows_a_new_setting_while_it_is_open() =
+        runComposeUiTest {
+            open()
+            onNodeWithText("WhatsApp").assertIsSelected()
+            accounts.settings = """{ "codes.order": "Email, Sms, WhatsApp, Call", "codes.whatsapp_on": "false" }"""
+            mainClock.advanceTimeBy(301_000)
+            waitForIdle()
+
+            onNodeWithText("Your email").assertExists()
+            press("Use my phone number instead")
+            onNodeWithText("WhatsApp").assertDoesNotExist()
+            onNodeWithText("SMS").assertDoesNotExist()
+        }
+
+    @Test
     fun another_code_waits_its_time() =
         runComposeUiTest {
             accounts.resendAt = (Clock.System.now() + 10.minutes).toString()
@@ -147,10 +208,10 @@ class SignUpTest : ScreenTest() {
             askCode()
             type("Code", "123456")
             press("Continue")
-            shows("This number already has an account. Enter the name on it.")
+            shows("There is already an account for 01700000000. Enter the name on it.")
             type("Name", "Karim")
             press("Continue")
-            shows("This number already has an account. Enter the name on it, or say it isn't yours.")
+            shows("There is already an account for this. Enter the name on it, or say it isn't yours.")
             type("Name", "Salma")
             press("Continue")
             shows("Sign out")
@@ -207,7 +268,7 @@ class SignUpTest : ScreenTest() {
             open()
             accounts.refuse("codes", "phones.not_recognised")
             askCode()
-            shows("We sent a code of 6 numbers to 01700000000.")
+            shows("We sent a code of 6 numbers to 01700000000 in WhatsApp.")
             assertEquals(2, accounts.find("phones").size)
         }
 

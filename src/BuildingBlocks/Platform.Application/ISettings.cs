@@ -13,6 +13,9 @@ public sealed class SettingValues(IReadOnlyDictionary<string, string> values)
         ? value
         : throw new KeyNotFoundException($"The setting {key} is not declared.");
 
+    public TChoice Choice<TChoice>(string key)
+        where TChoice : struct, Enum => Enum.Parse<TChoice>(Text(key));
+
     public bool Switch(string key) => bool.Parse(Text(key));
 
     public int WholeNumber(string key) => int.Parse(Text(key), CultureInfo.InvariantCulture);

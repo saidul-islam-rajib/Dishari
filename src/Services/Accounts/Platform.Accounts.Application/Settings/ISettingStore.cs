@@ -4,6 +4,10 @@ namespace Platform.Accounts.Application.Settings;
 
 public interface ISettingStore
 {
+    Task LockAsync(IReadOnlyList<string> keys, CancellationToken cancellationToken);
+
+    Task<IReadOnlyDictionary<string, string>> ReadValuesAsync(CancellationToken cancellationToken);
+
     Task<Setting?> FindAsync(string key, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Setting>> ListAsync(CancellationToken cancellationToken);

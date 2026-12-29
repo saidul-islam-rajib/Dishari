@@ -1,6 +1,7 @@
 using FluentValidation;
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
 using Platform.Application;
@@ -25,7 +26,13 @@ public sealed record CodeRequestView(
         request.SentAt + values.Seconds(AccountSettings.CodeResendSeconds));
 }
 
-public sealed record RequestCode(PhoneProof? Phone, string? Number, CodeChannel? Channel, string? Language, CodePurpose Purpose = CodePurpose.OwnNumber)
+public sealed record RequestCode(
+    PhoneProof? Phone,
+    string? Number,
+    CodeChannel? Channel,
+    string? Language,
+    CodePurpose Purpose = CodePurpose.OwnNumber,
+    string? Email = null)
     : ICommand<CodeRequestView>
 {
     public static AccessRule Access => AccessRule.Anyone;
@@ -40,6 +47,9 @@ public sealed class RequestCodeValidator : AbstractValidator<RequestCode>
         RuleFor(request => request.Language)
             .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
             .Matches(LanguagePattern).WithErrorCode(RequestErrorCodes.WrongFormat);
+        RuleFor(request => request.Email)
+            .Null().When(request => request.Number is not null || request.Purpose != CodePurpose.OwnNumber)
+            .WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(request => request.Purpose).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
     }
 }
@@ -49,7 +59,7 @@ public interface ICodeStore
     Task<CodeRequest?> FindAsync(CodeRequestId id, CancellationToken cancellationToken);
 
     Task<int> CountSinceAsync(
-        byte[] numberIndex,
+        byte[] contactIndex,
         PhoneId phoneId,
         DateTimeOffset since,
         CancellationToken cancellationToken);
@@ -79,19 +89,19 @@ public sealed class RequestCodeHandler(
         }
 
         var values = await settings.ReadAsync(cancellationToken);
-        var open = CodeChannels.FindOpen(values);
+        var kind = request.Email is null ? ContactKind.Number : ContactKind.Email;
+        var open = CodeChannels.FindOpen(values, kind);
         var channel = CodeChannels.Choose(open, request.Channel);
-        var number = numbers.Read(request.Number, values.List(AccountSettings.Countries));
+        var contact = ReadContact(request, values);
 
-        if (!number.Succeeded || !channel.Succeeded)
+        if (!contact.Succeeded || !channel.Succeeded)
         {
-            return Result.Failure<CodeRequestView>([.. number.Errors, .. channel.Errors]);
+            return Result.Failure<CodeRequestView>([.. contact.Errors, .. channel.Errors]);
         }
 
         var now = clock.GetUtcNow();
-        var protectedNumber = personalData.Protect(number.Value);
         var recent = await codes.CountSinceAsync(
-            protectedNumber.Index, phone.Value.Id, now - _countedPeriod, cancellationToken);
+            contact.Value.Index, phone.Value.Id, now - _countedPeriod, cancellationToken);
 
         if (recent >= values.WholeNumber(AccountSettings.CodesPerHour))
         {
@@ -101,7 +111,8 @@ public sealed class RequestCodeHandler(
         var code = CodeRequest.Start(
             new CodeRequestId(identifiers.Next()),
             phone.Value.Id,
-            protectedNumber,
+            kind,
+            contact.Value,
             personalData.Protect(CodeNumbers.Create(values.WholeNumber(AccountSettings.CodeDigits))),
             new CodeLimits(values.Seconds(AccountSettings.CodeSeconds), values.WholeNumber(AccountSettings.CodeTries)),
             request.Purpose,
@@ -110,5 +121,17 @@ public sealed class RequestCodeHandler(
             now);
         codes.Add(code);
         return CodeRequestView.From(code, values, open);
+    }
+
+    private Result<ProtectedContact> ReadContact(RequestCode request, SettingValues values)
+    {
+        if (request.Email is null)
+        {
+            var number = numbers.Read(request.Number, values.List(AccountSettings.Countries));
+            return number.Succeeded ? personalData.Protect(number.Value) : Result.Failure<ProtectedContact>(number.Errors);
+        }
+
+        var email = EmailAddress.Create(request.Email);
+        return email.Succeeded ? personalData.Protect(email.Value) : Result.Failure<ProtectedContact>(email.Errors);
     }
 }

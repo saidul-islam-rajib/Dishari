@@ -84,7 +84,7 @@ public sealed class TokenCookieTests(AccountsApp app) : IClassFixture<AccountsAp
 
         var own = await (await person.Client.GetAsync("/account", Token)).ReadAsync<OwnAccount>();
 
-        own.ShouldBe(new OwnAccount(person.Account, "Salma", person.Number));
+        own.ShouldBe(new OwnAccount(person.Account, "Salma", person.Number, Email: null));
         using var guest = app.CreateClient();
         (await guest.GetAsync("/account", Token)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }

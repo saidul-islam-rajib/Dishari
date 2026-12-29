@@ -11,13 +11,13 @@ public sealed record ChangeSetting(string Key, string? Value, int Version, strin
     public AuditSubject Audit => new("settings.change", Key, Reason);
 }
 
-public sealed class ChangeSettingHandler(ISettingStore settings, ChangeStamps stamps)
+public sealed class ChangeSettingHandler(SettingGuard guard, ChangeStamps stamps)
     : IRequestHandler<ChangeSetting, SettingView>
 {
     public async Task<Result<SettingView>> HandleAsync(ChangeSetting request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var found = await settings.FindForChangeAsync(request.Key, request.Version, cancellationToken);
+        var found = await guard.FindAsync(request.Key, request.Version, cancellationToken);
 
         if (!found.Succeeded)
         {
@@ -26,6 +26,8 @@ public sealed class ChangeSettingHandler(ISettingStore settings, ChangeStamps st
 
         var setting = found.Value;
         var changed = setting.Change(request.Value, stamps.Next(request.Reason));
-        return changed.Succeeded ? SettingView.From(setting) : Result.Failure<SettingView>(changed.Errors);
+        return changed.Succeeded
+            ? await guard.AcceptAsync(setting, cancellationToken)
+            : Result.Failure<SettingView>(changed.Errors);
     }
 }

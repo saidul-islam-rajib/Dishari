@@ -71,7 +71,7 @@ public sealed class RequestRecoveryHandler(
 
         var now = clock.GetUtcNow();
         var claim = new RecoveryClaim(
-            personalData.Protect(oldNumber.Value), code.Value.Number, name.Value, request.Note?.Trim());
+            personalData.Protect(oldNumber.Value), code.Value.Contact, name.Value, request.Note?.Trim());
         var account = await accounts.FindByNumberAsync(claim.OldNumber.Index, cancellationToken);
         var recovery = Recovery.Request(
             new RecoveryId(identifiers.Next()),

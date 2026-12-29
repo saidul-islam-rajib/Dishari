@@ -294,6 +294,14 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
+                    b.Property<byte[]>("EmailContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("email_content");
+
+                    b.Property<byte[]>("EmailIndex")
+                        .HasColumnType("bytea")
+                        .HasColumnName("email_index");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(100)
@@ -317,6 +325,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_accounts");
 
+                    b.HasIndex("EmailIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_accounts_email_index");
+
                     b.HasIndex("NumberIndex")
                         .IsUnique()
                         .HasDatabaseName("ix_accounts_number_index");
@@ -324,23 +336,23 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("accounts");
                 });
 
-            modelBuilder.Entity("Platform.Accounts.Domain.Accounts.BlockedNumber", b =>
+            modelBuilder.Entity("Platform.Accounts.Domain.Accounts.BlockedContact", b =>
                 {
-                    b.Property<byte[]>("NumberIndex")
+                    b.Property<byte[]>("ContactIndex")
                         .HasColumnType("bytea")
-                        .HasColumnName("number_index");
+                        .HasColumnName("contact_index");
 
                     b.Property<Guid>("AccountId")
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
 
-                    b.HasKey("NumberIndex")
-                        .HasName("pk_blocked_numbers");
+                    b.HasKey("ContactIndex")
+                        .HasName("pk_blocked_contacts");
 
                     b.HasIndex("AccountId")
-                        .HasDatabaseName("ix_blocked_numbers_account_id");
+                        .HasDatabaseName("ix_blocked_contacts_account_id");
 
-                    b.ToTable("blocked_numbers");
+                    b.ToTable("blocked_contacts");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Ages.AccountAge", b =>
@@ -364,6 +376,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.Property<byte[]>("GuardianIndex")
                         .HasColumnType("bytea")
                         .HasColumnName("guardian_index");
+
+                    b.Property<bool>("HasNumber")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_number");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
@@ -449,24 +465,29 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("bytea")
                         .HasColumnName("code_content");
 
+                    b.Property<byte[]>("ContactContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contact_content");
+
+                    b.Property<byte[]>("ContactIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contact_index");
+
                     b.Property<DateTimeOffset>("ExpiresAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expires_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
 
                     b.Property<string>("Language")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("language");
-
-                    b.Property<byte[]>("NumberContent")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("number_content");
-
-                    b.Property<byte[]>("NumberIndex")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("number_index");
 
                     b.Property<Guid>("PhoneId")
                         .HasColumnType("uuid")
@@ -506,8 +527,8 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_code_requests");
 
-                    b.HasIndex("NumberIndex", "RequestedAt")
-                        .HasDatabaseName("ix_code_requests_number_index_requested_at");
+                    b.HasIndex("ContactIndex", "RequestedAt")
+                        .HasDatabaseName("ix_code_requests_contact_index_requested_at");
 
                     b.HasIndex("PhoneId", "RequestedAt")
                         .HasDatabaseName("ix_code_requests_phone_id_requested_at");

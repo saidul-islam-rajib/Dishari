@@ -28,6 +28,7 @@ data class Account(
     val id: String,
     val name: String,
     val number: String? = null,
+    val email: String? = null,
 )
 
 @Serializable

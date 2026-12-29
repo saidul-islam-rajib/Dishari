@@ -440,6 +440,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("has_guardian");
 
+                    b.Property<bool>("LacksNumber")
+                        .HasColumnType("boolean")
+                        .HasColumnName("lacks_number");
+
                     b.Property<DateTimeOffset?>("LeftAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("left_at");

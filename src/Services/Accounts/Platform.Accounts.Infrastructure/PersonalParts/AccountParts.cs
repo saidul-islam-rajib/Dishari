@@ -31,6 +31,7 @@ internal sealed class AccountPart(AccountsContext context, IPersonalData persona
                 Id = account.Id.Value,
                 account.Name,
                 Number = account.NumberContent is { } content ? personalData.Reveal(content) : null,
+                Email = account.EmailContent is { } email ? personalData.Reveal(email) : null,
                 account.CreatedAt,
             };
     }
@@ -59,7 +60,8 @@ internal sealed class CodePart(AccountsContext context, TimeProvider clock) : IP
     }
 
     private IQueryable<CodeRequest> Find(AccountId accountId) => context.CodeRequests.Where(request =>
-        context.Accounts.Any(account => account.Id == accountId && account.NumberIndex == request.NumberIndex));
+        context.Accounts.Any(account => account.Id == accountId
+            && (account.NumberIndex == request.ContactIndex || account.EmailIndex == request.ContactIndex)));
 }
 
 internal sealed class SessionPart(AccountsContext context) : IPersonalPart

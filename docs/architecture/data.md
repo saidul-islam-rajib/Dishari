@@ -6,7 +6,7 @@ A test fails when a built table is missing on this page.
 
 ## Accounts
 
-**Built.** `blocked_numbers` is **building**.
+**Built.**
 
 ```mermaid
 erDiagram
@@ -27,12 +27,15 @@ erDiagram
         string name
         bytes number_content "encrypted"
         bytes number_index "protected form for search"
+        bytes email_content "encrypted, may be empty"
+        bytes email_index "protected form for search"
     }
     account_ages {
         uuid id PK
         time adult_at
         bytes guardian_index
         time guardian_agreed_at
+        bool has_number
     }
     phones {
         uuid id PK
@@ -72,8 +75,8 @@ erDiagram
         string target
         string reason
     }
-    blocked_numbers {
-        bytes number_index
+    blocked_contacts {
+        bytes contact_index
         uuid account_id
     }
 ```

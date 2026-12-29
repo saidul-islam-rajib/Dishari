@@ -4,9 +4,10 @@ namespace Platform.Accounts.Domain.Codes;
 
 public enum CodeChannel
 {
+    WhatsApp,
     Sms,
+    Email,
     Call,
-    Chat,
 }
 
 public sealed record CodeSendingRequested(

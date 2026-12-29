@@ -37,6 +37,7 @@ internal static class MessageRegistration
         builder.Services.AddSingleton<PretendInbox>();
         builder.Services.AddSingleton<IMessageSender, PretendSms>();
         builder.Services.AddSingleton<IMessageSender, PretendCall>();
-        builder.Services.AddSingleton<IMessageSender, PretendChat>();
+        builder.Services.AddSingleton<IMessageSender, PretendWhatsApp>();
+        builder.Services.AddSingleton<IMessageSender, PretendEmail>();
     }
 }

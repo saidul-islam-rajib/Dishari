@@ -4,7 +4,7 @@ The marks are explained in [Architecture](../architecture.md#what-the-marks-mean
 
 ## Sign in with a code
 
-**Built** with SMS and calls. WhatsApp as the first way, email, and the order set by admins are **building** (REQ-454). Warnings need no account. An account is needed for uploads and rides (REQ-109, 185, 248).
+**Built**, with WhatsApp as the first way, SMS, email and calls, in the order set by admins (REQ-454). No sender company is connected yet, so a pretend sender carries the codes. Warnings need no account. An account is needed for uploads and rides (REQ-109, 185, 248).
 
 ```mermaid
 sequenceDiagram
@@ -21,7 +21,7 @@ sequenceDiagram
     K->>A: Read again, so a slow company blocks nobody
     A->>S: Send 6 digits by the first way that is on, valid 5 minutes
     opt No code came
-        P->>App: Try the next way, nothing is typed again
+        P->>App: Choose another way, nothing is typed again
     end
     P->>App: Types the code
     App->>A: Code, and the name if asked

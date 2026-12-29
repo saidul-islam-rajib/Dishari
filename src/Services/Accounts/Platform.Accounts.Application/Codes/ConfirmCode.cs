@@ -29,7 +29,7 @@ public sealed class ConfirmCodeHandler(
     public async Task<Result<OpenSession>> HandleAsync(ConfirmCode request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var checkedCode = await codes.CheckAsync(request.Phone, request.RequestId, request.Code, cancellationToken);
+        var checkedCode = await codes.CheckAnyContactAsync(request.Phone, request.RequestId, request.Code, cancellationToken);
 
         if (!checkedCode.Succeeded)
         {
@@ -37,7 +37,7 @@ public sealed class ConfirmCodeHandler(
         }
 
         var code = checkedCode.Value;
-        var known = await accounts.FindByNumberAsync(code.NumberIndex, cancellationToken);
+        var known = await accounts.FindByContactAsync(code.Kind, code.ContactIndex, cancellationToken);
         var account = known is null || request.NotMyAccount
             ? await OpenAsync(known, code, request.Name, cancellationToken)
             : await RecogniseAsync(known, code, request.Name, cancellationToken);
@@ -64,6 +64,11 @@ public sealed class ConfirmCodeHandler(
         string? givenName,
         CancellationToken cancellationToken)
     {
+        if (FindClosed(code.Kind, (await settings.ReadAsync(cancellationToken)).Choice<SignUpContact>(AccountSettings.SignUpWith)) is { } closed)
+        {
+            return closed;
+        }
+
         var name = PersonName.Create(givenName);
 
         if (!name.Succeeded)
@@ -73,14 +78,25 @@ public sealed class ConfirmCodeHandler(
 
         if (previous is not null)
         {
-            await guardians.ReleaseAsync(previous, cancellationToken);
-            previous.LoseNumber();
+            if (code.Kind == ContactKind.Number)
+            {
+                await guardians.LoseAsync(previous, cancellationToken);
+            }
+
+            previous.Lose(code.Kind);
         }
 
-        var account = Account.Open(new AccountId(identifiers.Next()), name.Value, code.Number, clock.GetUtcNow());
+        var account = Account.Open(new AccountId(identifiers.Next()), name.Value, code.Kind, code.Contact, clock.GetUtcNow());
         accounts.Add(account);
         return account;
     }
+
+    private static Error? FindClosed(ContactKind kind, SignUpContact open) => (kind, open) switch
+    {
+        (ContactKind.Email, SignUpContact.Number) => new Error(AccountErrorCodes.NumberOnly, ErrorKind.Conflict, "email"),
+        (ContactKind.Number, SignUpContact.Email) => new Error(AccountErrorCodes.EmailOnly, ErrorKind.Conflict, "number"),
+        _ => null,
+    };
 
     private async Task<Result<Account>> RecogniseAsync(
         Account account,

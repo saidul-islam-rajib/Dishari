@@ -4,7 +4,7 @@ using Platform.Accounts.Domain.Codes;
 
 namespace Platform.Accounts.Infrastructure.Messages;
 
-public sealed record PretendMessage(CodeChannel Channel, string Number, string Text, DateTimeOffset SentAt);
+public sealed record PretendMessage(CodeChannel Channel, string Address, string Text, DateTimeOffset SentAt);
 
 public sealed class PretendInbox(MessageOptions options)
 {
@@ -28,9 +28,9 @@ public abstract class PretendSender(CodeChannel channel, PretendInbox inbox, Tim
 {
     public CodeChannel Channel => channel;
 
-    public Task SendAsync(string number, string text, CancellationToken cancellationToken)
+    public Task SendAsync(string address, string text, CancellationToken cancellationToken)
     {
-        inbox.Add(new PretendMessage(channel, number, text, clock.GetUtcNow()));
+        inbox.Add(new PretendMessage(channel, address, text, clock.GetUtcNow()));
         return Task.CompletedTask;
     }
 }
@@ -41,5 +41,8 @@ public sealed class PretendSms(PretendInbox inbox, TimeProvider clock)
 public sealed class PretendCall(PretendInbox inbox, TimeProvider clock)
     : PretendSender(CodeChannel.Call, inbox, clock);
 
-public sealed class PretendChat(PretendInbox inbox, TimeProvider clock)
-    : PretendSender(CodeChannel.Chat, inbox, clock);
+public sealed class PretendWhatsApp(PretendInbox inbox, TimeProvider clock)
+    : PretendSender(CodeChannel.WhatsApp, inbox, clock);
+
+public sealed class PretendEmail(PretendInbox inbox, TimeProvider clock)
+    : PretendSender(CodeChannel.Email, inbox, clock);

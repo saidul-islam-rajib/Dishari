@@ -22,6 +22,7 @@ private val CONTENT_TYPES =
     ShotKind.entries.associate { it.ending to it.contentType } + ("mov" to "video/quicktime")
 
 const val AGE_NEEDED = "uploads.age_needed"
+const val NUMBER_NEEDED = "uploads.number_needed"
 const val GUARDIAN_NEEDED = "uploads.guardian_needed"
 const val BLOCKED = "misuse.blocked"
 const val SUSPENDED = "misuse.suspended"
@@ -166,7 +167,7 @@ class FileSender(
                 FileResult.Later(problem, problem.readWait() ?: 1.hours)
             }
 
-            refusal.has(PAUSED) -> {
+            refusal.has(PAUSED) || refusal.has(NUMBER_NEEDED) -> {
                 FileResult.Later(problem, null)
             }
 

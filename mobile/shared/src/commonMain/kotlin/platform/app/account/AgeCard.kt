@@ -29,6 +29,8 @@ import platform.app.texts.LocalTexts
 @Composable
 fun AgeCard(
     age: OwnAge,
+    number: OwnNumber,
+    hasNumber: Boolean,
     language: String,
     adultYears: Int,
 ) {
@@ -45,7 +47,13 @@ fun AgeCard(
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
-            state == null || state?.isReady == true -> {}
+            state == null -> {}
+
+            !hasNumber -> {
+                NumberCard(number, language)
+            }
+
+            state?.isReady == true -> {}
 
             state?.stated == false -> {
                 BirthDateForm(age, work, adultYears)
@@ -96,25 +104,9 @@ private fun GuardianForm(
     language: String,
     adultYears: Int,
 ) {
-    val texts = LocalTexts.current
-    var number by rememberSaveable { mutableStateOf("") }
-
     Title("app.guardian")
-    Text(texts.write("app.guardian_help", mapOf("years" to adultYears)))
-    OutlinedTextField(
-        number,
-        { number = it },
-        Modifier.fillMaxWidth(),
-        label = { Text(texts.write("app.guardian_number")) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-        singleLine = true,
-    )
-    Problem(work)
-    Button(
-        { work.start { age.askGuardian(number, language) } },
-        Modifier.fillMaxWidth(),
-        enabled = !work.isBusy && number.isNotBlank(),
-    ) { Text(texts.write("app.guardian_send_code")) }
+    Text(LocalTexts.current.write("app.guardian_help", mapOf("years" to adultYears)))
+    AskingForm("app.guardian_number", "app.guardian_send_code", work) { age.askGuardian(it, language) }
 }
 
 @Composable
@@ -122,19 +114,73 @@ private fun GuardianCodeForm(
     age: OwnAge,
     work: Work,
 ) {
+    Title("app.guardian")
+    Text(LocalTexts.current.write("app.guardian_code_help"))
+    AnsweringForm("app.guardian_agree", work, age::changeGuardian, age::confirmGuardian)
+}
+
+@Composable
+private fun NumberCard(
+    number: OwnNumber,
+    language: String,
+) {
+    val requestId by number.requestId.collectAsState()
+    val work = rememberWork(requestId)
+
+    Title("app.confirm_number")
+    if (requestId == null) {
+        Text(LocalTexts.current.write("app.confirm_number_help"))
+        AskingForm("app.number", "app.send_code", work) { number.ask(it, language) }
+    } else {
+        Text(LocalTexts.current.write("app.confirm_code_help"))
+        AnsweringForm("app.continue", work, number::change, number::confirm)
+    }
+}
+
+@Composable
+private fun AskingForm(
+    label: String,
+    action: String,
+    work: Work,
+    onSend: suspend (String) -> Unit,
+) {
+    val texts = LocalTexts.current
+    var number by rememberSaveable { mutableStateOf("") }
+
+    OutlinedTextField(
+        number,
+        { number = it },
+        Modifier.fillMaxWidth(),
+        label = { Text(texts.write(label)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
+        singleLine = true,
+    )
+    Problem(work)
+    Button(
+        { work.start { onSend(number) } },
+        Modifier.fillMaxWidth(),
+        enabled = !work.isBusy && number.isNotBlank(),
+    ) { Text(texts.write(action)) }
+}
+
+@Composable
+private fun AnsweringForm(
+    action: String,
+    work: Work,
+    onChange: () -> Unit,
+    onConfirm: suspend (String) -> Unit,
+) {
     val texts = LocalTexts.current
     var code by rememberSaveable { mutableStateOf("") }
 
-    Title("app.guardian")
-    Text(texts.write("app.guardian_code_help"))
     NumberEntry("app.code", code, MOST_DIGITS, Modifier.fillMaxWidth()) { code = it }
     Problem(work)
     Button(
-        { work.start { age.confirmGuardian(code) } },
+        { work.start { onConfirm(code) } },
         Modifier.fillMaxWidth(),
         enabled = !work.isBusy && code.isNotEmpty(),
-    ) { Text(texts.write("app.guardian_agree")) }
-    TextButton(age::changeGuardian, enabled = !work.isBusy) { Text(texts.write("app.change_number")) }
+    ) { Text(texts.write(action)) }
+    TextButton(onChange, enabled = !work.isBusy) { Text(texts.write("app.change_number")) }
 }
 
 @Composable

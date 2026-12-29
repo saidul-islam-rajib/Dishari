@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { type APIRequestContext, type APIResponse, expect } from "@playwright/test";
 
 interface Message {
-  number: string;
+  address: string;
   text: string;
 }
 
@@ -19,22 +19,30 @@ async function read<T>(answer: APIResponse): Promise<T> {
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
-export async function signUpRider(request: APIRequestContext, number: string, name: string) {
+async function askCode(request: APIRequestContext, number: string) {
   const secret = randomBytes(32).toString("base64url");
   const { phoneId } = await read<{ phoneId: string }>(
     await request.post("/api/accounts/phones", {
       data: { installId: randomUUID(), secret, system: "Android", appVersion: "1.0.0" },
     }),
   );
-  const { requestId, digits } = await read<{ requestId: string; digits: number }>(
+  const code = await read<{ requestId: string; digits: number; channel: string }>(
     await request.post("/api/accounts/codes", {
       data: { phone: { phoneId, secret }, number, language: "en" },
     }),
   );
+  return { ...code, phoneId, secret };
+}
+
+export const askWay = async (request: APIRequestContext, number: string) =>
+  (await askCode(request, number)).channel;
+
+export async function signUpRider(request: APIRequestContext, number: string, name: string) {
+  const { requestId, digits, phoneId, secret } = await askCode(request, number);
   let code: string | undefined;
   await expect(async () => {
     const messages = await read<Message[]>(await request.get("/api/accounts/pretend/messages"));
-    const text = messages.findLast((sent) => sent.number === number)?.text;
+    const text = messages.findLast((sent) => sent.address === number)?.text;
     code = text?.match(new RegExp(`\\b\\d{${digits}}\\b`))?.[0];
     expect(code).toBeDefined();
   }).toPass(patience);

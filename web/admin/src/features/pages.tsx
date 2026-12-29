@@ -12,6 +12,7 @@ import { DoubtedPage } from "@/features/riders/DoubtedPage.tsx";
 import { RidersPage } from "@/features/riders/RidersPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
+import { SignUpPage } from "@/features/sign-up/SignUpPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
@@ -116,6 +117,13 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.roles_help",
     permission: "roles.view",
     content: <RolesPage />,
+  },
+  {
+    path: "/sign-up",
+    title: "dashboard.sign_up",
+    help: "dashboard.sign_up_help",
+    permission: "settings.view",
+    content: <SignUpPage />,
   },
   {
     path: "/settings",

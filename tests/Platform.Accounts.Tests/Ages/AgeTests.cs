@@ -8,6 +8,7 @@ using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.PersonalParts;
 using Platform.Accounts.Application.Recoveries;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Ages;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Infrastructure.Cleaning;
@@ -79,6 +80,44 @@ public sealed class AgeTests(AccountsApp app, Containers containers) : IClassFix
     }
 
     [Fact]
+    public async Task Somebody_with_only_an_email_confirms_a_number_before_the_birth_date()
+    {
+        var person = await app.SignUpByEmailAsync();
+        var birthDate = new DateOnly(1990, 1, 1);
+
+        var refused = await SendAgeAsync(person, birthDate);
+        refused.StatusCode.ShouldBe(HttpStatusCode.Conflict);
+        (await refused.ReadCodesAsync()).ShouldBe([AgeErrorCodes.NumberNeeded]);
+
+        var taken = await app.SignUpAsync();
+        (await (await TryMoveAsync(person, taken.Number)).ReadCodesAsync()).ShouldBe([AccountErrorCodes.NumberInUse]);
+        await MoveAsync(person, Guest.NewNumber());
+
+        (await StateAsync(person, birthDate)).Stated.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task A_number_that_goes_to_somebody_else_is_noticed_and_can_be_replaced()
+    {
+        var person = await app.SignUpByEmailAsync();
+        var number = Guest.NewNumber();
+        await MoveAsync(person, number);
+        await StateAsync(person, new DateOnly(1990, 1, 1));
+        (await FindAsync(person)).HasNumber.ShouldBeTrue();
+
+        (await (await Guest.CreateAsync(app)).SignUpAsync(number, "Nila", notMine: true)).EnsureSuccessStatusCode();
+        var lost = await FindAsync(person);
+        lost.HasNumber.ShouldBeFalse();
+
+        var back = await (await person.Guest.SignUpByEmailAsync(person.Number)).ReadTokensAsync();
+        back.Account.ShouldBe(person.Account);
+        await MoveAsync(person with { Tokens = back, Client = back.Use(app) }, Guest.NewNumber());
+        var again = await FindAsync(person);
+        again.HasNumber.ShouldBeTrue();
+        again.Version.ShouldBe(lost.Version + 1);
+    }
+
+    [Fact]
     public async Task A_guardian_agrees_with_a_code_and_can_take_it_back()
     {
         var guardian = await app.SignUpAsync();
@@ -112,7 +151,7 @@ public sealed class AgeTests(AccountsApp app, Containers containers) : IClassFix
         var inbox = app.Services.GetRequiredService<PretendInbox>();
 
         (await Eventually.IsTrueAsync(
-            () => Task.FromResult(inbox.Messages.Any(message => message.Number == number
+            () => Task.FromResult(inbox.Messages.Any(message => message.Address == number
                 && message.Text.Contains("guardian", StringComparison.Ordinal)
                 && message.Text.Contains(code, StringComparison.Ordinal))),
             Token)).ShouldBeTrue();
@@ -302,11 +341,14 @@ public sealed class AgeTests(AccountsApp app, Containers containers) : IClassFix
     private static Task<HttpResponseMessage> StopAsync(Person guardian, Person child) =>
         guardian.Client.SendAsync(HttpMethod.Post, $"{ChildrenPath}/stop", new StopBeingGuardian(child.Account));
 
-    private static async Task MoveAsync(Person person, string number)
+    private static async Task MoveAsync(Person person, string number) =>
+        (await TryMoveAsync(person, number)).EnsureSuccessStatusCode();
+
+    private static async Task<HttpResponseMessage> TryMoveAsync(Person person, string number)
     {
         var request = await person.Guest.RequestAsync(number);
-        (await person.Client.SendAsync(HttpMethod.Put, "/account/number", new ChangeNumber(
-            person.Guest.Phone, request, await person.Guest.ReadCodeAsync(request)))).EnsureSuccessStatusCode();
+        return await person.Client.SendAsync(HttpMethod.Put, "/account/number", new ChangeNumber(
+            person.Guest.Phone, request, await person.Guest.ReadCodeAsync(request)));
     }
 
     private Task<AccountAge> FindAsync(Person person) => FindAsync(app, person);

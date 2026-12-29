@@ -13,7 +13,6 @@ public sealed class JourneyChecks(DeployedPlatform platform)
     private const int StaffShown = 5;
     private const int UsualRecords = Rounds * StaffShown;
     private const string PeopleLimit = "gateway.people_records";
-    private const string SmsOn = "codes.sms_on";
     private static readonly TimeSpan _slowest = TimeSpan.FromSeconds(2);
     private static readonly TimeSpan _alertLimit = TimeSpan.FromMinutes(1);
     private static readonly string[] _readerRights = ["staff.view", "settings.view"];
@@ -43,12 +42,6 @@ public sealed class JourneyChecks(DeployedPlatform platform)
         account.GetProperty("name").GetString().ShouldBe("Salma");
         account.GetProperty("number").GetString().ShouldBe(number);
         (await phone.GetAsync("admin/staff", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
-
-        await PlatformClient.ChangeSettingAsync(owner.Client, SmsOn, "false");
-        await Task.Delay(PlatformClient.SettingsArrive, Token);
-        var called = await people.SignUpAsync(PlatformClient.NewNumber(), "Karim", "Call");
-        (await PlatformClient.SendAsync(called, HttpMethod.Get, "account")).GetProperty("name").GetString().ShouldBe("Karim");
-        await PlatformClient.ChangeSettingAsync(owner.Client, SmsOn, "true");
 
         await PlatformClient.SendAsync(phone, HttpMethod.Post, "sessions/sign-out-everywhere", new { });
     }

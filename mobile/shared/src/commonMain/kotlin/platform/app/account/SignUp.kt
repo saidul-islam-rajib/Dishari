@@ -30,6 +30,11 @@ enum class NameQuestion {
 @Serializable
 data class SignUpState(
     val number: String = "",
+    val email: String = "",
+    val chosen: Contact? = null,
+    val way: String? = null,
+    val sentTo: Contact = Contact.Number,
+    val sentBy: String = "",
     val requestId: String? = null,
     val digits: Int = 0,
     val channels: List<String> = emptyList(),
@@ -37,7 +42,11 @@ data class SignUpState(
     val question: NameQuestion = NameQuestion.None,
     val code: String = "",
     val name: String = "",
-)
+) {
+    val address: String get() = read(sentTo).trim()
+
+    fun read(contact: Contact): String = if (contact == Contact.Email) email else number
+}
 
 internal enum class CodePurpose {
     OwnNumber,
@@ -47,10 +56,11 @@ internal enum class CodePurpose {
 @Serializable
 internal data class RequestCode(
     val phone: PhoneProof,
-    val number: String,
+    val number: String?,
     val channel: String?,
     val language: String,
     val purpose: CodePurpose = CodePurpose.OwnNumber,
+    val email: String? = null,
 )
 
 @Serializable
@@ -64,6 +74,7 @@ private data class ResendCode(
 internal data class CodeRequest(
     val requestId: String,
     val digits: Int,
+    val channel: String = "",
     val channels: List<String>,
     val resendAt: Instant,
 )
@@ -83,11 +94,24 @@ class SignUp(
 
     fun type(
         number: String = state.value.number,
+        email: String = state.value.email,
         code: String = state.value.code,
         name: String = state.value.name,
-    ) = keep(state.value.copy(number = number, code = code.filter(Char::isLetterOrDigit), name = name))
+    ) = keep(
+        state.value.copy(
+            number = number,
+            email = email.filterNot(Char::isWhitespace),
+            code = code.filter(Char::isLetterOrDigit),
+            name = name,
+        ),
+    )
 
-    fun changeNumber() = keep(SignUpState(number = state.value.number, name = state.value.name))
+    fun choose(contact: Contact) = keep(state.value.copy(chosen = contact, way = null))
+
+    fun choose(way: String) = keep(state.value.copy(way = way))
+
+    fun changeAddress() =
+        with(state.value) { keep(SignUpState(number = number, email = email, chosen = sentTo, name = name)) }
 
     fun isNotMine() = keep(state.value.copy(question = NameQuestion.OtherOwner, name = ""))
 
@@ -95,22 +119,30 @@ class SignUp(
 
     suspend fun askCode(
         language: String,
-        channel: String? = null,
+        contact: Contact = state.value.sentTo,
+        channel: String? = state.value.way,
     ) {
+        val typed = state.value.read(contact).trim()
+        val request = { phone: PhoneProof ->
+            when (contact) {
+                Contact.Number -> RequestCode(phone, typed, channel, language)
+                Contact.Email -> RequestCode(phone, null, channel, language, email = typed)
+            }
+        }
         val answer =
             install.withPhone { phone ->
                 server.send(ACCOUNTS, "codes") {
-                    json(RequestCode(phone, state.value.number.trim(), channel, language))
+                    json(request(phone))
                 }
             }
-        remember(answer)
+        remember(answer, contact)
     }
 
     suspend fun askAgain(
         channel: String,
         language: String,
     ) {
-        val requestId = state.value.requestId ?: return askCode(language, channel)
+        val requestId = state.value.requestId ?: return askCode(language, channel = channel)
         val answer =
             try {
                 install.withPhone { phone ->
@@ -118,9 +150,9 @@ class SignUp(
                 }
             } catch (refusal: ServerRefusal) {
                 if (!refusal.has(UNKNOWN_REQUEST)) throw refusal
-                return askCode(language, channel)
+                return askCode(language, channel = channel)
             }
-        remember(answer)
+        remember(answer, state.value.sentTo)
     }
 
     suspend fun confirm() {
@@ -162,11 +194,16 @@ class SignUp(
             else -> null
         }
 
-    private suspend fun remember(answer: HttpResponse) {
+    private suspend fun remember(
+        answer: HttpResponse,
+        contact: Contact,
+    ) {
         val request = answer.read<CodeRequest>()
         val wait = request.resendAt - readTime(answer)
         keep(
             state.value.copy(
+                sentTo = contact,
+                sentBy = request.channel,
                 requestId = request.requestId,
                 digits = request.digits,
                 channels = request.channels,

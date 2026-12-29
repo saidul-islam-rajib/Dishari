@@ -20,6 +20,8 @@ public static class AccountsApplication
         services.AddUseCases(typeof(AccountsApplication).Assembly);
         services.AddScoped<ChangeStamps>();
         services.AddScoped<SettingDefiner>();
+        services.AddScoped<SettingGuard>();
+        services.AddSingleton<ISettingRule, SignUpRule>();
         services.AddScoped<PhoneGuard>();
         services.AddScoped<CodeRequestFinder>();
         services.AddScoped<CodeCheck>();

@@ -1,4 +1,5 @@
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Application;
 using Platform.Domain;
@@ -12,13 +13,21 @@ public sealed class CodeCheck(CodeRequestFinder requests, IPersonalData personal
         Guid requestId,
         string? entered,
         CancellationToken cancellationToken) =>
-        CheckAsync(phone, requestId, entered, CodePurpose.OwnNumber, cancellationToken);
+        CheckAsync(phone, requestId, entered, CodePurpose.OwnNumber, ContactKind.Number, cancellationToken);
+
+    public Task<Result<CodeRequest>> CheckAnyContactAsync(
+        PhoneProof? phone,
+        Guid requestId,
+        string? entered,
+        CancellationToken cancellationToken) =>
+        CheckAsync(phone, requestId, entered, CodePurpose.OwnNumber, kind: null, cancellationToken);
 
     public async Task<Result<CodeRequest>> CheckAsync(
         PhoneProof? phone,
         Guid requestId,
         string? entered,
         CodePurpose purpose,
+        ContactKind? kind,
         CancellationToken cancellationToken)
     {
         var found = await requests.FindAsync(phone, requestId, cancellationToken);
@@ -28,7 +37,7 @@ public sealed class CodeCheck(CodeRequestFinder requests, IPersonalData personal
             return found;
         }
 
-        if (found.Value.Purpose != purpose)
+        if (found.Value.Purpose != purpose || (kind ?? found.Value.Kind) != found.Value.Kind)
         {
             return new Error(CodeErrorCodes.UnknownRequest, ErrorKind.NotFound, "requestId");
         }

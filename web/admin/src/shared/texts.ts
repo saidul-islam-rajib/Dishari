@@ -46,6 +46,8 @@ export function startTexts(found: Record<string, Record<string, string>> = langu
   });
 }
 
+export const findText = (key: string) => (texts.exists(key) ? (key as TextKey) : undefined);
+
 export function chooseLanguage(language: string) {
   localStorage.setItem(chosenLanguage, language);
   return texts.changeLanguage(language);

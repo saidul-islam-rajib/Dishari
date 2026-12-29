@@ -4,7 +4,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
-import platform.app.connection.ACCOUNTS
 import platform.app.connection.Install
 import platform.app.connection.PhoneProof
 import platform.app.connection.Problem
@@ -38,7 +37,7 @@ private data class BirthDate(
 )
 
 @Serializable
-private data class GuardianCode(
+internal data class NumberCode(
     val phone: PhoneProof,
     val requestId: String,
     val code: String,
@@ -88,13 +87,7 @@ class OwnAge(
         number: String,
         language: String,
     ) {
-        val answer =
-            install.withPhone { phone ->
-                server.send(ACCOUNTS, "codes") {
-                    json(RequestCode(phone, number.trim(), null, language, CodePurpose.Guardian))
-                }
-            }
-        request.value = answer.read<CodeRequest>().requestId
+        request.value = askForCode(server, install, number, language, CodePurpose.Guardian)
     }
 
     fun changeGuardian() {
@@ -105,7 +98,7 @@ class OwnAge(
         val asked = request.value ?: return
         current.value =
             install.withPhone { phone ->
-                session.send("account/guardian") { json(GuardianCode(phone, asked, code.trim())) }.read<Age>()
+                session.send("account/guardian") { json(NumberCode(phone, asked, code.trim())) }.read<Age>()
             }
         request.value = null
     }

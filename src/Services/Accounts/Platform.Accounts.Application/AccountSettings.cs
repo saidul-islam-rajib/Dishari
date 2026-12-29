@@ -13,7 +13,10 @@ public static class AccountSettings
     public const string CodeKeepHours = "codes.keep_hours";
     public const string CodeBySms = "codes.sms_on";
     public const string CodeByCall = "codes.call_on";
-    public const string CodeByChat = "codes.chat_on";
+    public const string CodeByWhatsApp = "codes.whatsapp_on";
+    public const string CodeByEmail = "codes.email_on";
+    public const string SignUpWith = "accounts.sign_up_with";
+    public const string CodeOrder = "codes.order";
     public const string AccessSeconds = "sessions.access_seconds";
     public const string SessionDays = "sessions.days";
     public const string OpenTypes = "accounts.open_types";

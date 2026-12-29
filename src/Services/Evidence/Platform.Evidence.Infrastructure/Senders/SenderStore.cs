@@ -48,7 +48,8 @@ public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChange
         ArgumentNullException.ThrowIfNull(integrationEvent);
         return senders.ChangeAsync(
             integrationEvent.AccountId,
-            sender => sender.Learn(integrationEvent.AdultAt, integrationEvent.HasGuardian, integrationEvent.Version),
+            sender => sender.Learn(
+                integrationEvent.AdultAt, integrationEvent.HasGuardian, integrationEvent.HasNumber, integrationEvent.Version),
             cancellationToken);
     }
 }

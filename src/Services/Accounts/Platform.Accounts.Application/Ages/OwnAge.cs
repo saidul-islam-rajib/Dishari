@@ -1,3 +1,4 @@
+using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Ages;
 using Platform.Application;
@@ -31,6 +32,7 @@ public sealed record StateAge(DateOnly BirthDate) : ICommand<AgeView>
 
 public sealed class StateAgeHandler(
     IAgeStore ages,
+    IAccountStore accounts,
     LocalCalendar calendar,
     ISettings settings,
     ICurrentUser user,
@@ -53,6 +55,11 @@ public sealed class StateAgeHandler(
         if (await ages.FindAsync(accountId, cancellationToken) is not null)
         {
             return new Error(AgeErrorCodes.AlreadyStated, ErrorKind.Conflict, "birthDate");
+        }
+
+        if ((await accounts.FindAsync(accountId, cancellationToken))?.NumberIndex is null)
+        {
+            return new Error(AgeErrorCodes.NumberNeeded, ErrorKind.Conflict, "number");
         }
 
         var years = (await settings.ReadAsync(cancellationToken)).WholeNumber(AccountSettings.AdultYears);

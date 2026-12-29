@@ -38,9 +38,9 @@ public sealed class MisuseStore(EvidenceContext context) : IMisuseStore
     public void Add(MisuseStep step) => context.MisuseSteps.Add(step);
 }
 
-public sealed class BlockedNumberConsumer(IServiceScopeFactory scopes) : IEventConsumer<BlockedNumberUsed>
+public sealed class BlockedContactConsumer(IServiceScopeFactory scopes) : IEventConsumer<BlockedContactUsed>
 {
-    public async Task HandleAsync(BlockedNumberUsed integrationEvent, CancellationToken cancellationToken)
+    public async Task HandleAsync(BlockedContactUsed integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         await using var scope = scopes.CreateAsyncScope();

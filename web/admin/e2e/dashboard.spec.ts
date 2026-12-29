@@ -1,6 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectAccessible, join, type Person, signIn } from "./people.ts";
-import { firstCheck, type Rider, sendPicture, sendReport, signUpRider } from "./riders.ts";
+import { askWay, firstCheck, type Rider, sendPicture, sendReport, signUpRider } from "./riders.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -99,6 +99,37 @@ test("a setting is changed and undone", async () => {
   await expectAccessible(page);
   await page.getByRole("button", { name: "Close" }).click();
   await expect(card.getByText("6", { exact: true })).toBeVisible();
+});
+
+test("the next sign-up uses the way that was moved first", async ({ request }) => {
+  let numbers = 0;
+  const nextNumber = () => `+88018${String(++numbers).padStart(8, "0")}`;
+  expect(await askWay(request, nextNumber())).toBe("WhatsApp");
+  await page.getByRole("navigation").getByRole("link", { name: "Sign-up and codes" }).click();
+  await expectAccessible(page);
+  const sms = page.getByRole("article", { name: "SMS" });
+  const dialog = page.getByRole("dialog");
+
+  await sms.getByRole("button", { name: "Move up: SMS" }).click();
+  await dialog.getByLabel("Reason").fill("WhatsApp is slow today");
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(sms).toContainText("Used first");
+  await expect(async () => expect(await askWay(request, nextNumber())).toBe("Sms")).toPass({
+    timeout: 30_000,
+  });
+
+  await page.getByRole("button", { name: "Switch off: WhatsApp" }).click();
+  await dialog.getByLabel("Reason").fill("Not needed");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog).toBeHidden();
+  await sms.getByRole("button", { name: "Switch off: SMS" }).click();
+  await dialog.getByLabel("Reason").fill("Not needed");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(dialog.getByText(/must stay on/)).toBeVisible();
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Cancel" }).click();
+  await expect(dialog).toBeHidden();
 });
 
 test("the map follows the setting without new code", async () => {

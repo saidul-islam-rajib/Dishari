@@ -32,6 +32,14 @@ internal static class People
         return new Person(number, guest, tokens, tokens.Use(app));
     }
 
+    public static async Task<Person> SignUpByEmailAsync(this AccountsApp app, string? email = null)
+    {
+        var guest = await Guest.CreateAsync(app);
+        email ??= Guest.NewEmail();
+        var tokens = await (await guest.SignUpByEmailAsync(email)).ReadTokensAsync();
+        return new Person(email, guest, tokens, tokens.Use(app));
+    }
+
     public static async Task<Person> SignUpOwnerAsync(this AccountsApp app)
     {
         var person = await app.SignUpAsync();

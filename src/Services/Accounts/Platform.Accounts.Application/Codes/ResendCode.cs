@@ -27,7 +27,7 @@ public sealed class ResendCodeHandler(
         }
 
         var values = await settings.ReadAsync(cancellationToken);
-        var open = CodeChannels.FindOpen(values);
+        var open = CodeChannels.FindOpen(values, found.Value.Kind);
         var channel = CodeChannels.Choose(open, request.Channel);
 
         if (!channel.Succeeded)

@@ -293,7 +293,7 @@ public sealed class RecoveryTests(AccountsApp app) : IClassFixture<AccountsApp>
 
     private async Task ShouldBeNotifiedAsync(string number) => (await Eventually.IsTrueAsync(
         () => Task.FromResult(app.Services.GetRequiredService<PretendInbox>().Messages.Any(message =>
-            message.Number == number && message.Text.Contains("object", StringComparison.Ordinal))),
+            message.Address == number && message.Text.Contains("object", StringComparison.Ordinal))),
         Token)).ShouldBeTrue();
 
     private Task<Account> FindAsync(Guid id) =>
