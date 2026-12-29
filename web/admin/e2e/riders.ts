@@ -53,7 +53,7 @@ export async function signUpRider(request: APIRequestContext, number: string, na
   return { Authorization: `Bearer ${access_token}` };
 }
 
-type Rider = Awaited<ReturnType<typeof signUpRider>>;
+export type Rider = Awaited<ReturnType<typeof signUpRider>>;
 
 export async function sendPicture(request: APIRequestContext, headers: Rider, path: string) {
   const picture = await readFile(path);

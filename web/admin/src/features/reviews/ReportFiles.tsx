@@ -4,7 +4,10 @@ import { callEvidence, readEvidenceFile } from "@/shared/session.ts";
 import { hasText, type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import type { ReportFile } from "./reviews.ts";
+
+const hidePath = "/admin/uploads/hide";
 
 export function ReportFiles({ files }: { files: ReportFile[] }) {
   const { write } = useTexts();
@@ -40,15 +43,35 @@ function explainFile({ hidden, refusal, state }: ReportFile): TextKey | undefine
   return state === "Received" ? "uploads.not_checked" : "dashboard.file_missing";
 }
 
+function useFileName({ kind }: ReportFile, number: number) {
+  const { write } = useTexts();
+  return write(kind === "Video" ? "dashboard.video_number" : "dashboard.picture_number", { number });
+}
+
 function OneFile({ file, number }: { file: ReportFile; number: number }) {
   const { write } = useTexts();
-  const [isHidden, setIsHidden] = useState(false);
-  const problem = isHidden ? "uploads.hidden" : explainFile(file);
+  const [hidden, setHidden] = useState(file.hidden);
+  const problem = explainFile({ ...file, hidden });
+  const name = useFileName(file, number);
+
+  async function showAgain(reason: string) {
+    await callEvidence("POST", hidePath, { id: file.id, hidden: false, reason });
+    setHidden(false);
+  }
 
   return problem ? (
-    <p className="help">{write(problem)}</p>
+    <>
+      <p className="help">{write(problem)}</p>
+      {hidden && file.state === "Checked" && (
+        <ReasonButton
+          text="dashboard.show_again"
+          title={write("dashboard.show_file_again", { name })}
+          send={showAgain}
+        />
+      )}
+    </>
   ) : (
-    <ShownFile file={file} number={number} onHidden={() => setIsHidden(true)} />
+    <ShownFile file={file} number={number} onHidden={() => setHidden(true)} />
   );
 }
 
@@ -64,10 +87,10 @@ function ShownFile({ file, number, onHidden }: { file: ReportFile; number: numbe
     staleTime: Number.POSITIVE_INFINITY,
   });
   const isVideo = file.kind === "Video";
-  const name = write(isVideo ? "dashboard.video_number" : "dashboard.picture_number", { number });
+  const name = useFileName(file, number);
 
   async function hide({ reason }: FormValues) {
-    await callEvidence("POST", "/admin/uploads/hide", { id: file.id, hidden: true, reason });
+    await callEvidence("POST", hidePath, { id: file.id, hidden: true, reason });
     queries.removeQueries({ queryKey });
     onHidden();
   }

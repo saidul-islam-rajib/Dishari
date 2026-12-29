@@ -13,6 +13,8 @@ internal static class FileEndpoints
     public static void MapFiles(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapCommand<HideFile, Unit>(HttpMethod.Post, "/admin/uploads/hide");
+        endpoints.MapQuery<ListStoppedViewers, IReadOnlyList<StoppedViewer>>("/admin/viewers/stopped");
+        endpoints.MapCommand<EndViewStop, Unit>(HttpMethod.Post, "/admin/viewers/resume");
         endpoints.MapGet("/uploads/{id:guid}/file", (Guid id, HttpContext context, IDispatcher dispatcher) =>
             ShowAsync(new ViewOwnFile(id, ReadRange(context.Request)), context, dispatcher));
         endpoints.MapGet("/admin/uploads/{id:guid}/file", (Guid id, HttpContext context, IDispatcher dispatcher) =>

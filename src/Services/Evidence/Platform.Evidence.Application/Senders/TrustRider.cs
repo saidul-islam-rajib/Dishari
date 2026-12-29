@@ -2,6 +2,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Access;
+using Platform.Evidence.Domain.Misuse;
 
 namespace Platform.Evidence.Application.Senders;
 
@@ -20,11 +21,17 @@ public sealed class TrustRiderValidator : AbstractValidator<TrustRider>
         RuleFor(request => request.AccountId).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
 }
 
-public sealed class TrustRiderHandler(ISenderStore senders) : IRequestHandler<TrustRider, TrustView>
+public sealed class TrustRiderHandler(ISenderStore senders, ICurrentUser user) : IRequestHandler<TrustRider, TrustView>
 {
     public async Task<Result<TrustView>> HandleAsync(TrustRider request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        if (request.AccountId == user.AccountId)
+        {
+            return new Error(MisuseErrorCodes.OwnAccount, ErrorKind.Forbidden, "accountId");
+        }
+
         var kept = (await senders.OpenAsync(request.AccountId, cancellationToken)).Trust(request.Trusted);
         return kept.Succeeded
             ? new TrustView(request.AccountId, request.Trusted)

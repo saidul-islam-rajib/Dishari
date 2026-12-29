@@ -3,6 +3,7 @@ import { DangerFields, readDanger } from "@/features/map/DangerFields.tsx";
 import { type KnownType, useDangerTexts, useKnownTypes } from "@/features/map/dangers.ts";
 import { Panel } from "@/features/map/Panel.tsx";
 import { showPins, usePins } from "@/features/map/pins.ts";
+import { Reporters } from "@/features/riders/Reporters.tsx";
 import { findProblems } from "@/shared/api.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { callEvidence } from "@/shared/session.ts";
@@ -320,6 +321,7 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
           </div>
         )}
       </dl>
+      <Reporters report={report.id} />
       <ReportFiles files={report.files} />
       <JoinedReports reports={joined} />
       <MapView points={points} start={place} onPlace={pins.moveActive} />
