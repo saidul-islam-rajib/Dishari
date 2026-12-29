@@ -13,6 +13,7 @@ public static class EvidenceApplication
             .AddUseCases(typeof(EvidenceApplication).Assembly)
             .AddSingleton<StorageMeter>()
             .AddScoped<FileRemover>()
+            .AddScoped<FileViewer>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
             .AddScoped<UploadLimits>()

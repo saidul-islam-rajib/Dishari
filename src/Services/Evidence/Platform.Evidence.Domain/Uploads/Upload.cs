@@ -84,6 +84,8 @@ public sealed class Upload : AggregateRoot<UploadId>
 
     public DateTimeOffset? PutAwayAt { get; private set; }
 
+    public DateTimeOffset? HiddenAt { get; private set; }
+
     public Guid? ProvesHoleId { get; private set; }
 
     public DateTimeOffset? FirstCopyGoneAt { get; private set; }
@@ -175,6 +177,18 @@ public sealed class Upload : AggregateRoot<UploadId>
     }
 
     public void PutAway(DateTimeOffset now) => PutAwayAt = now;
+
+    public void Hide(DateTimeOffset now) => HiddenAt ??= now;
+
+    public void ShowAgain() => HiddenAt = null;
+
+    public Result<Unit> CheckView() => this switch
+    {
+        { HiddenAt: not null } => new Error(UploadErrorCodes.Hidden, ErrorKind.NotFound),
+        { State: UploadState.Received } => new Error(UploadErrorCodes.NotChecked, ErrorKind.Conflict),
+        { State: UploadState.Checked } => Unit.Value,
+        _ => new Error(UploadErrorCodes.Unknown, ErrorKind.NotFound),
+    };
 
     public void Prove(Guid holeId) => ProvesHoleId = holeId;
 

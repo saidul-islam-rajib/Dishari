@@ -13,6 +13,7 @@ public static class EvidenceSettings
     public const string FirstCopyDays = "files.first_copy_days";
     public const string PictureDays = "files.picture_days";
     public const string VideoDays = "files.video_days";
+    public const string PieceMegabytes = "files.piece_mb";
     public const string CapacityGigabytes = "storage.capacity_gb";
     public const string WarnPercent = "storage.warn_percent";
     public const string PausePercent = "storage.pause_percent";

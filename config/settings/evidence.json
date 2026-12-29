@@ -152,6 +152,20 @@
     }
   },
   {
+    "key": "files.piece_mb",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 64,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Largest piece of a video to send at once, in MB",
+        "help": "A hidden video stops at the end of the piece. Smaller pieces stop it sooner."
+      }
+    }
+  },
+  {
     "key": "storage.capacity_gb",
     "kind": "WholeNumber",
     "default": "3000",
