@@ -11,6 +11,7 @@
     "RepeatedReport": -1,
     "PlaceNotConfirmed": 0,
     "NewRider": 0,
-    "LowTrust": 0
+    "LowTrust": 0,
+    "BlockedRider": 0
   }
 }

@@ -73,6 +73,10 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public ReportId? LeadId { get; private set; }
 
+    public ReportId HoleId => LeadId ?? Id;
+
+    public DateTimeOffset? DoubtedAt { get; private set; }
+
     public int Joined { get; private set; }
 
     public DateTimeOffset? SeenAgainAt { get; private set; }
@@ -115,6 +119,12 @@ public sealed class Report : AggregateRoot<ReportId>
     }
 
     public void Mark(IReadOnlyList<FraudSign> signs) => Signs = signs;
+
+    public void SetSign(FraudSign sign, bool isSeen) =>
+        Signs = isSeen ? [.. Signs.Union([sign])] : [.. Signs.Except([sign])];
+
+    public void Doubt(DateTimeOffset? since) =>
+        DoubtedAt = State == ReportState.Approved && since is not null ? DoubtedAt ?? since : null;
 
     public void JoinTo(Report lead)
     {
@@ -229,6 +239,11 @@ public sealed class Report : AggregateRoot<ReportId>
     private void MoveTo(ReportState next, DangerDetails? hole, HoleStep step)
     {
         var approved = next == ReportState.Approved;
+
+        if (!approved)
+        {
+            DoubtedAt = null;
+        }
 
         if (approved == (State == ReportState.Approved))
         {

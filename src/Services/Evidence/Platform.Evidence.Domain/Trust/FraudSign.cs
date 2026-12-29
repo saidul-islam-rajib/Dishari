@@ -10,4 +10,5 @@ public enum FraudSign
     NewRider,
     TravelTogether,
     LowTrust,
+    BlockedRider,
 }

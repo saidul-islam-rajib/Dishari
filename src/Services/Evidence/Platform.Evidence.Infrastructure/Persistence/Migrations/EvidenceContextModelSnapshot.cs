@@ -164,6 +164,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("decisions");
 
+                    b.Property<DateTimeOffset?>("DoubtedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("doubted_at");
+
                     b.PrimitiveCollection<Guid[]>("Files")
                         .IsRequired()
                         .HasColumnType("uuid[]")
@@ -287,6 +291,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_reports");
+
+                    b.HasIndex("DoubtedAt")
+                        .HasDatabaseName("ix_reports_doubted_at")
+                        .HasFilter("doubted_at IS NOT NULL");
 
                     b.HasIndex("Files")
                         .HasDatabaseName("ix_reports_files");

@@ -65,6 +65,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddScoped<IMisuseStore, MisuseStore>();
         builder.Services.AddScoped<IReportStore, ReportStore>();
         builder.Services.AddScoped<IRiderPastStore, RiderPastStore>();
+        builder.Services.AddScoped<IDoubtStore, DoubtStore>();
         builder.Services.AddScoped<IReviewStore, ReviewStore>();
         builder.Services.AddScoped<IHoleProofStore, HoleProofStore>();
         builder.Services.AddScoped<IUploadStore, UploadStore>();

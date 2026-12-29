@@ -31,7 +31,8 @@ export type FraudSign =
   | "RepeatedReport"
   | "NewRider"
   | "TravelTogether"
-  | "LowTrust";
+  | "LowTrust"
+  | "BlockedRider";
 
 export interface ReviewTurn {
   item: {

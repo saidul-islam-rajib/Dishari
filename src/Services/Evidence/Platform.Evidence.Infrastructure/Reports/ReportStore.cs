@@ -142,6 +142,7 @@ internal sealed class ReportMapping : IEntityTypeConfiguration<Report>
         builder.PrimitiveCollection(report => report.Signs).ElementType(sign => sign.HasConversion<string>());
         builder.HasIndex(report => report.Files).HasMethod("gin");
         builder.HasIndex(report => report.SentAt).HasFilter("lead_id IS NULL AND (state = 'Waiting' OR needs_second_look)");
+        builder.HasIndex(report => report.DoubtedAt).HasFilter("doubted_at IS NOT NULL");
         builder.HasIndex(report => new { report.ReporterId, report.SentAt });
     }
 }
