@@ -4,7 +4,7 @@
 
 ## REQ-311: See everything before renting
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 Car type, seats, hours, distance, driver, fuel, extra time price and total.
 
@@ -14,7 +14,7 @@ Car type, seats, hours, distance, driver, fuel, extra time price and total.
 
 ## REQ-312: Rental starts, gets longer and ends
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 Start and end are confirmed by both people. Extra time needs agreement first.
 
@@ -24,7 +24,7 @@ Start and end are confirmed by both people. Extra time needs agreement first.
 
 ## REQ-313: Rental cancelled or the car doesn't come
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 Clear cancel times, a replacement car or the full money back.
 
@@ -34,7 +34,7 @@ Clear cancel times, a replacement car or the full money back.
 
 ## REQ-314: Damage or something left in the car
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 Both sides send pictures. A person decides before any extra charge.
 
@@ -44,7 +44,7 @@ Both sides send pictures. A person decides before any extra charge.
 
 ## REQ-416: Offer your own price for a rental
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 Pathao has this for rentals. Used only where the government allows it, because fare bidding on rides was banned in May 2026, by news reports.
 

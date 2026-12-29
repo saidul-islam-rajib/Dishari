@@ -6,7 +6,7 @@
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Shows what is missing, what is being checked and why something was refused. It can be corrected and sent again. Pathao and Uber have this.
+Follows the way Uber and Pathao do it in Bangladesh. Suggested order: 1. City and an optional code from a friend. 2. Bike, CNG or car, with brand, model and number plate. 3. Clear face photo. 4. National ID and driving licence. 5. Vehicle registration and tax token, plus fitness and insurance papers where needed. 6. The BRTA certificate for the vehicle (REQ-209). 7. The safety lesson (REQ-278). 8. The team checks and approves. The app shows what is missing, what is being checked and why something was refused. It can be corrected and sent again. Admin can change the steps and papers for each vehicle type.
 
 **Example:** Jamal's licence picture is not clear. The app tells him, and he sends a new one the same day.
 
@@ -76,7 +76,7 @@ The same warnings as REQ-195, for food, parcel and shop deliveries.
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Each trip's price, fee, tips, bonuses and cuts, by day and week. Pathao and Uber have this.
+The rider sees each ride one by one, with what they earned from it in detail: price, fee, tips, bonuses and cuts. Also totals by day, week and month. Pathao and Uber have this.
 
 **Example:** Jamal earned less than he expected. He opens the day and sees each trip and each cut.
 
@@ -196,7 +196,7 @@ Weekly and yearly statements to download.
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Pathao Nepal has this for drivers. The rider pays a fixed fee for a period and keeps the full price of each trip. Suggested way: the rider chooses, and the app shows which choice costs less. Admin sets the fee.
+Pathao Nepal has this for drivers. The rider pays a fixed fee and keeps the full price of each trip. The fee is a ride package, see REQ-482 to REQ-484. Suggested way: if admin offers both a cut and a package, the app shows which one costs the rider less.
 
 **Example:** Jamal rides every day, so he picks the fixed fee. He keeps the full 120 taka from a 120 taka trip.
 
@@ -211,3 +211,33 @@ Every choice is a setting, not fixed in the code: we take a cut from each trip, 
 **Example:** Admin makes the first month free for every new rider. Jamal keeps the full 120 taka from each trip. Next month a small cut starts, and the app tells him a week before.
 
 **How to check:** Five test riders have five settings: a cut, a fixed fee, free, a discount, and free until a date. Each one gets the right amount after the same trip. After a change, old trips keep their old fee.
+
+## REQ-482: Ride packages by days, time or kilometres
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Riders buy a package and keep the full price of each trip. Admin creates, prices, changes and stops packages in the dashboard. Uber sells time and earnings passes in Bangladesh, and Pathao Nepal sells 24-hour, 7-day and 30-day passes. No kilometre package was found in either app, so that one is our own. Suggested way: call it a "ride package", not points, because points are the customers' rewards (REQ-257). Only kilometres with a passenger count. A price change never touches a package already bought.
+
+**Example:** Jamal rides only on Fridays, so he buys a 1-day package. Karim rides a little every day, so he buys 100 km and uses it slowly.
+
+**How to check:** Admin creates a 1-day, a 7-day and a 100 km package without a new app version. A 10 km trip takes exactly 10 km from the kilometre package.
+
+## REQ-483: Pay for a ride package by mobile banking or bank
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Mobile banking (MFS) such as bKash or Nagad, or a bank account. Suggested way: the package starts by itself when the payment is confirmed, and the rider gets a receipt. A failed payment gives no package. A payment made twice is returned. Admin sees every sale. Agents make the app ready to connect, see REQ-215.
+
+**Example:** Karim pays for 100 km with bKash. A few seconds later the app shows 100 km left and a receipt.
+
+**How to check:** A confirmed test payment starts the package once, even if the message comes twice. A failed one starts nothing.
+
+## REQ-484: Ride requests come only with an active package
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+A checked rider with an active package gets ride requests and can accept them. Without one, the app shows the packages instead. Riders that admin made free, or who pay a cut, need no package (REQ-450). Suggested way: the app warns before a package ends. A trip that has started always finishes, with no extra charge, even if the package ends on the way. Pothole warnings never need a package.
+
+**Example:** Jamal's package ends at 6 pm, but he is still carrying Salma. The trip finishes as normal. Then the app asks if he wants a new package.
+
+**How to check:** A rider without a package gets no request. After buying one, requests come. A package that ends during a trip doesn't stop the trip.

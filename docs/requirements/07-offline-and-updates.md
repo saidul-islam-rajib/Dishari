@@ -4,7 +4,7 @@
 
 ## REQ-092: Limited offline mode
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Saved warnings work without internet. Features that need internet are out of service.
 
@@ -14,7 +14,7 @@ Saved warnings work without internet. Features that need internet are out of ser
 
 ## REQ-093: Same warning accuracy offline for saved holes
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 New holes from others arrive only after reconnecting.
 
@@ -24,7 +24,7 @@ New holes from others arrive only after reconnecting.
 
 ## REQ-094: Show what needs internet
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 A banner or toast if needed, or the feature is not shown. Suggested: greyed out with "Needs internet", and no pop-ups while riding.
 
@@ -34,7 +34,7 @@ A banner or toast if needed, or the feature is not shown. Suggested: greyed out 
 
 ## REQ-095: Old data is fine offline, then updates at once
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Everything updates as soon as the internet returns.
 
@@ -44,7 +44,7 @@ Everything updates as soon as the internet returns.
 
 ## REQ-096: Smooth updates in the background
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 No loading screen, only changes downloaded, nearest road first, old data kept until the new data is complete.
 
@@ -54,7 +54,7 @@ No loading screen, only changes downloaded, nearest road first, old data kept un
 
 ## REQ-097: Reports made offline are sent later
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Sent once, without duplicates.
 
@@ -64,7 +64,7 @@ Sent once, without duplicates.
 
 ## REQ-098: Say "No warnings available here"
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 When no map is saved for the area. Can't be turned off.
 
@@ -74,7 +74,7 @@ When no map is saved for the area. Can't be turned off.
 
 ## REQ-099: Show "Last updated" time
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Small text, no reminder.
 

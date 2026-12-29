@@ -4,7 +4,7 @@
 
 ## REQ-169: Block users who misuse the app
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 For fraud or other serious misuse. A block stops reports, pictures and videos from that user.
 
@@ -14,7 +14,7 @@ For fraud or other serious misuse. A block stops reports, pictures and videos fr
 
 ## REQ-170: Suspend users or features for a time
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 A temporary stop for a user, or only for some things such as uploads.
 
@@ -24,7 +24,7 @@ A temporary stop for a user, or only for some things such as uploads.
 
 ## REQ-171: Block or hide pictures, videos and other content
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 The team can hide one item without blocking the user.
 
@@ -34,7 +34,7 @@ The team can hide one item without blocking the user.
 
 ## REQ-172: Stop improper pictures and videos
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Users may upload things nobody should see.
 
@@ -44,7 +44,7 @@ Users may upload things nobody should see.
 
 ## REQ-173: Stop uploads meant to fill the storage
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Includes repeated, very large and useless files.
 
@@ -54,7 +54,7 @@ Includes repeated, very large and useless files.
 
 ## REQ-174: Stop unnecessary requests
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Protects the server from people or programs that send too many.
 
@@ -64,7 +64,7 @@ Protects the server from people or programs that send too many.
 
 ## REQ-176: Fair steps before a block
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Warning, upload limit, temporary suspension, then block. Very serious misuse can be blocked at once. The steps are configurable.
 
@@ -74,7 +74,7 @@ Warning, upload limit, temporary suspension, then block. Very serious misuse can
 
 ## REQ-177: Every action has a reason, an end date and a record
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Shows who did it and when. A permanent block has no end date, but still has a reason.
 
@@ -84,7 +84,7 @@ Shows who did it and when. A permanent block has no end date, but still has a re
 
 ## REQ-178: Users can ask for a review of a block
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 A different team member decides.
 
@@ -94,7 +94,7 @@ A different team member decides.
 
 ## REQ-179: Blocked users still get safety warnings
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 They lose reporting and uploads only.
 
@@ -104,7 +104,7 @@ They lose reporting and uploads only.
 
 ## REQ-180: Every upload is checked and hidden until it passes
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Applies to pictures and videos from riders.
 
@@ -114,7 +114,7 @@ Applies to pictures and videos from riders.
 
 ## REQ-181: Limits on uploads and requests for each user
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Number, size and length. All configurable by admin.
 
@@ -124,7 +124,7 @@ Number, size and length. All configurable by admin.
 
 ## REQ-182: Pause uploads before the storage is full
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Alerts come first. Warnings and simple hole reports keep working.
 
@@ -134,7 +134,7 @@ Alerts come first. Warnings and simple hole reports keep working.
 
 ## REQ-183: Staff misuse is recorded and stopped
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Staff see only what their role needs, and their actions are logged.
 
@@ -144,7 +144,7 @@ Staff see only what their role needs, and their actions are logged.
 
 ## REQ-184: Suspected illegal content is locked away
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Staff can't open or share it. The owner follows a legal process agreed with a lawyer, and doesn't simply delete it.
 
@@ -154,7 +154,7 @@ Staff can't open or share it. The owner follows a legal process agreed with a la
 
 ## REQ-185: Uploads need a verified phone number, warnings don't
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 REQ-109 lets riders use the app without registering, and that stays true for warnings.
 
@@ -164,7 +164,7 @@ REQ-109 lets riders use the app without registering, and that stays true for war
 
 ## REQ-186: Blocked users can't return by reinstalling
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 The random install ID changes after a reinstall, so a block needs the verified phone number too.
 
@@ -174,7 +174,7 @@ The random install ID changes after a reinstall, so a block needs the verified p
 
 ## REQ-187: Under 18s need a guardian's consent
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 The Personal Data Protection Act 2026 treats anyone under 18 as a child.
 
@@ -184,7 +184,7 @@ The Personal Data Protection Act 2026 treats anyone under 18 as a child.
 
 ## REQ-188: Recheck old reports from a blocked user
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 False holes they helped to add must not stay.
 

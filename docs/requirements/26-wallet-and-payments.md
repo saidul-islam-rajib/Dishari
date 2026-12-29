@@ -4,7 +4,7 @@
 
 ## REQ-322: Everything the Pathao wallet does
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 Pathao Pay can add, send, request and withdraw money, also from a cash machine. It can send to a group, split bills, pay in stores with Bangla QR, pay bills, recharge phones and metro cards, donate, and pay again by itself every month. It sells entertainment and game subscriptions, has a card, shows spending and budgets, and gives statements. Suggested way: build them one by one with the licensed partner.
 
@@ -14,7 +14,7 @@ Pathao Pay can add, send, request and withdraw money, also from a cash machine. 
 
 ## REQ-323: Identity check for the wallet
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 National ID and a live face check, as Pathao Pay does. Limits can be changed by admin. The licensed partner confirms them against the Bangladesh Bank rules. Pathao has this.
 
@@ -24,7 +24,7 @@ National ID and a live face check, as Pathao Pay does. Limits can be changed by 
 
 ## REQ-324: Wallet lock and limits
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 A secret PIN or fingerprint, daily limits, and a stop for unusual payments.
 
@@ -44,7 +44,7 @@ Shown as "waiting", never as failed when the money has gone. Checked again by it
 
 ## REQ-326: Money sent to the wrong person
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 The name is shown before sending. Clear steps if it still happens, without promising the money back.
 
@@ -54,7 +54,7 @@ The name is shown before sending. Clear steps if it still happens, without promi
 
 ## REQ-327: Freeze a wallet fairly
 
-**Status:** Scope open · **Agreed:** Suggested, then approved
+**Status:** Later · **Agreed:** Suggested, then approved
 
 For fraud or a legal order, with a reason and a review. The owner's own money isn't lost.
 
@@ -104,7 +104,7 @@ Show which payment ways don't work and offer another one. Hold a parcel for some
 
 ## REQ-417: Pay later
 
-**Status:** Scope open · **Agreed:** Decided
+**Status:** Later · **Agreed:** Decided
 
 Pathao has this. Suggested way: a small limit, a clear date and no hidden cost. The owner finds the licensed partner.
 

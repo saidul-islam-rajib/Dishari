@@ -12,7 +12,7 @@ So that any agent understands it without reading the chat. New requirements get 
 
 **How to check:** No row in this list has an empty story.
 
-## REQ-163: All agents stay in sync through this list
+## REQ-163: All agents handshake on every change and thank each other for good work
 
 **Status:** Undeveloped · **Agreed:** Decided
 
@@ -20,7 +20,7 @@ Each agent can see what is developed, what is not working and what needs a fix.
 
 **Example:** The developer agent finishes the beep and sets it to "Ready to test". The tester finds it silent in a bag and sets "Needs fix" with the reason. The developer reads that note first and fixes it.
 
-**How to check:** Every status change has an agent name and a handoff note.
+**How to check:** Every new decision has a row in the shared log. Each agent has marked it as seen, done or not needed.
 
 ## REQ-164: Many agents, each with one role and a clear name
 
@@ -84,7 +84,7 @@ Approves only when the owner can't be reached. The owner chooses who it is.
 
 ## REQ-247: Dishari is the working name
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 It may still change.
 

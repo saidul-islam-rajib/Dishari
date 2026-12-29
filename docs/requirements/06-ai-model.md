@@ -54,7 +54,7 @@ Measured separately for day, night, rain and fog.
 
 ## REQ-085: Possible holes go to manual review
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Used later to improve the model. Busy roads come first.
 

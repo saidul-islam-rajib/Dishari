@@ -14,7 +14,7 @@ Replaces the limit of US$20 a month. Admin can still set an alert amount.
 
 ## REQ-128: Up to 3 TB of storage
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The owner can add more.
 
@@ -24,7 +24,7 @@ The owner can add more.
 
 ## REQ-129: Riders send short clips
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 A 10-second clip or a few pictures around the hole, on Wi-Fi by default.
 
@@ -50,9 +50,9 @@ A 10-second clip or a few pictures around the hole, on Wi-Fi by default.
 
 ## REQ-133: Python, an Android app and an iPhone app, with the other tools chosen after the requirements
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
-Python, an Android app and an iPhone app are chosen. Python is for the pothole model. The main server uses ASP.NET Core, see REQ-426. The language of the two apps, and whether they share code, the dashboard tools and the database are chosen in planning, for accuracy, speed and cost.
+Python, an Android app and an iPhone app are chosen. Python is for the pothole model. The main server uses ASP.NET Core, see REQ-426. Chosen on 28 December: Kotlin Multiplatform for both apps, so they share code, React for the web dashboard, and .NET 10 with Kafka for the server. The database and other tools are written in the plan.
 
 **Example:** The architect agent starts with Python, Android and iPhone, because these are decided. It then compares the other tools and writes down why each one was chosen.
 

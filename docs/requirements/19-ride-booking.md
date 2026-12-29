@@ -36,7 +36,7 @@ Suggested way: Pickup, destination, price before booking, nearest rider, live ar
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Suggested way: The same price for passenger and rider, with the discount, our fee and the rider's earning shown. Follows BRTA's price rules, reported in May 2026 as no bidding and a fee of 15% at most.
+Suggested way: The same price for passenger and rider, with the discount, our fee and the rider's earning shown. Follows BRTA's price rules, reported in May 2026 as no bidding and a fee of 15% at most. The booking page also shows the arrival time, and the old price crossed out when there is a real discount, as Uber does.
 
 **Example:** Salma has a discount. Jamal sees it before he accepts, so they don't argue at the end.
 
@@ -110,7 +110,7 @@ Uber has this.
 
 **Example:** Salma leaves her bag on a trip. She contacts Jamal in the app without either of them seeing the other's number.
 
-**How to check:** Phone numbers stay hidden from both people.
+**How to check:** Phone numbers stay hidden from both people, unless the customer has turned theirs on (REQ-478).
 
 ## REQ-220: Exact pickup point
 
@@ -236,11 +236,11 @@ Before the trip when known, and as separate lines on the receipt.
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Between passenger, rider, courier and receiver. Both people keep the full history, see REQ-365. After the trip, the choice in REQ-419 decides if new messages can be sent. Uber has this.
+Between passenger, rider, courier and receiver. The customer can choose to show their number to riders, see REQ-478. Both people keep the full history, see REQ-365. After the trip, the choice in REQ-419 decides if new messages can be sent. Uber has this.
 
 **Example:** Jamal can't find the gate. He calls Salma through the app, and later nobody has the other's number.
 
-**How to check:** Neither person can see the other's number, during or after the trip.
+**How to check:** Neither person can see the other's number, during or after the trip, unless the customer has turned theirs on (REQ-478).
 
 ## REQ-270: Report unsafe riding or a missing helmet
 
@@ -286,11 +286,11 @@ Seats, luggage, documents, price and safety steps for bike, car and CNG. Bikes c
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Date, route, price parts and rider, kept for the user. Pathao and Uber have this.
+Both riders and customers can open every past ride. The customer sees the amount, the start, the end, the total kilometres, how long it took, the date, the price parts and the rider. Pathao and Uber have this. What the rider sees of the address follows REQ-275.
 
 **Example:** Salma's office asks for proof of travel. She opens last week's trip and sends the receipt.
 
-**How to check:** Every finished trip has a receipt that matches the payment.
+**How to check:** Every finished trip has a receipt that matches the payment. The start, end, kilometres and time of a test ride match what really happened.
 
 ## REQ-275: Hide exact addresses after a trip
 
@@ -406,7 +406,7 @@ Uber has choices for wheelchairs, child seats, pets and easy entry. Shown only w
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Such as a quiet trip, or how to be told on arrival: a call, a message or waiting at the gate.
+Such as a quiet trip, or how to be told on arrival: a call, a message or waiting at the gate. Uber also lets people choose how the rider can find them at the pickup.
 
 **Example:** Salma has a headache and chooses "Quiet trip". Jamal doesn't talk on the way.
 
@@ -471,3 +471,133 @@ For people without the app. Uber does this for older people, and Pathao takes re
 **Example:** Salma's grandfather has a simple phone. He calls, and Rafi books a CNG for him.
 
 **How to check:** A booking made by staff on the phone works like one from the app.
+
+## REQ-455: Report a place that is missing from the search
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Pathao's app has a "Missing Place" button. Suggested way: the person puts a pin on the map and writes the name. The team checks it, as in REQ-207, and then everyone can find it.
+
+**Example:** Nila searches for a new clinic and can't find it. She taps "Place not found", puts a pin on it and writes the name. Rafi approves it, and the next person finds the clinic.
+
+**How to check:** A missing test place is reported, approved and then found in the search.
+
+## REQ-456: Offer your own fare for a CNG or car
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Pathao's app shows "Offer your fare" for CNG and cars, not for bikes. News reports from May 2026 say the government banned fare bidding on rides. So it is built with a switch and stays off until the rule allows it. While it is off, REQ-212 (one clear price) applies. REQ-416 is the same idea for rentals.
+
+**Example:** The rule changes one day, so admin switches this on. Salma offers Tk 280 for a CNG that costs about Tk 305. A driver accepts, and that is the final price.
+
+**How to check:** With the switch off, nobody sees it. With the switch on in a test, a driver accepts an offer, and the price can't change after that.
+
+## REQ-461: Recent places, your own address text, or a point on the map
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Pathao's app offers all three when someone chooses a place. Extends REQ-252, saved places. A recent place can be removed from the list.
+
+**Example:** Salma goes to the same office every day, so it is first in her recent places. For a friend's house without a number, she puts the pin on the map.
+
+**How to check:** A test trip can be booked in each of the three ways, and a removed place doesn't come back by itself.
+
+## REQ-462: Show traffic on the ride map
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Pathao's ride map has a traffic light button. We read it as a button that shows traffic. Suggested way: the traffic comes from the map company that admin has chosen, see REQ-431.
+
+**Example:** Salma sees that the main road is red. She leaves ten minutes earlier.
+
+**How to check:** One tap shows or hides the traffic colours, and the booking stays as it was.
+
+## REQ-464: Cheaper bike ride for a longer wait
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber calls it Bike Saver. The lower price and the expected wait are both shown before booking. Suggested way: the rider sees the lower price too, before accepting.
+
+**Example:** Karim is not in a hurry. He picks the cheaper bike, waits a few minutes more and pays less.
+
+**How to check:** Both choices are shown side by side, and the cheaper one never hides its wait.
+
+## REQ-465: Filter past trips and book one again
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber filters by account, date and service, and has a "Rebook" button. Extends REQ-274.
+
+**Example:** Salma goes to her aunt every month. She opens last month's trip, taps "Book again" and sees today's price.
+
+**How to check:** A test user finds a trip from last month with the filters and books it again in two taps. The new price is shown first.
+
+## REQ-471: Automatic tip
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber lets people set a tip for every ride. Suggested way: it is off until the person sets it, the amount is shown before payment, and it can be changed or removed after each trip.
+
+**Example:** Salma sets a tip of Tk 10 for every ride. After one bad trip she removes it before paying.
+
+**How to check:** A tip is never added unless the person set it, and the receipt shows it on its own line.
+
+## REQ-472: Choose how riders are matched for a booked-ahead ride
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has this under Reserve. Extends REQ-262. Suggested way: any rider, a favourite rider first, or only riders with a high rating. The app says if a choice makes finding a rider harder.
+
+**Example:** Nila has an early flight. She chooses a rider with a high rating the evening before.
+
+**How to check:** Each choice changes which test riders get the request.
+
+## REQ-473: Find another rider by itself if yours will be late
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber calls it Auto rematch, and people choose how it works. Suggested way: the same price or lower, with one message. The first rider isn't charged if the delay was not their fault. Extends REQ-357.
+
+**Example:** Jamal is stuck behind a closed road. The app finds Salma another rider who is closer, and tells both of them.
+
+**How to check:** In a test, a late rider is replaced only when the passenger has switched this on, and the price doesn't go up.
+
+## REQ-474: Reminder to book at the right time
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber calls it Commute alerts. Suggested way: the person sets the days, the place and the arrival time. The app uses the traffic to say when to book.
+
+**Example:** Salma must be at work at 9. At 8:05 the app says, "Book now to arrive on time".
+
+**How to check:** The reminder comes early enough for a test trip to arrive on time.
+
+## REQ-476: See a rider's profile and ask for that rider
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+The customer sees the rider's profile: rating details, total kilometres ridden and more, and can ask for this rider. Suggested way: also photo, first name, vehicle, number of trips, time with us and praise. Never the home address, phone number or papers. If the rider is busy, far away or says no, the app offers another one. Extends REQ-370 and REQ-372.
+
+**Example:** Salma had a safe trip with Jamal last week. She opens his profile, sees 4.9 stars and 12,400 km, and asks for him again. He is free, so he accepts.
+
+**How to check:** A test customer opens a profile, sees the right rating and kilometres, and sends a request to that rider only. If the rider doesn't accept in time, another one is offered.
+
+## REQ-477: See the customer's information before and during a trip
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+The rider sees the customer's rating and other useful information, and their own chat with this customer. Suggested way: first name, photo if the customer allows it, number of trips, praise and how they like to be picked up (REQ-378). A rider never sees another rider's chat, and exact addresses follow REQ-275.
+
+**Example:** Jamal gets a request from Salma. He sees 4.8 stars and 35 trips, and opens their old chat to remember which gate she uses.
+
+**How to check:** A test rider sees the customer's rating and only their own chat. The phone number isn't shown, see REQ-478.
+
+## REQ-480: Monthly summary for customers and riders
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Customers see the total they spent on rides each month. Suggested way: also the number of trips, total kilometres, total time and savings from discounts, with last month beside it. Riders see the same for their earnings (REQ-284). The numbers come from the finished trips, so they always match the receipts.
+
+**Example:** At the end of December, Salma sees 22 trips, 180 km and Tk 3,400 spent. Jamal sees what he earned in the same month.
+
+**How to check:** The monthly total is the same as the sum of that month's receipts. A refunded trip lowers the total.

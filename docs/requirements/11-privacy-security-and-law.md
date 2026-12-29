@@ -4,7 +4,7 @@
 
 ## REQ-118: Privacy, security and rider safety come first
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The first priority for the whole project.
 
@@ -14,7 +14,7 @@ The first priority for the whole project.
 
 ## REQ-119: Blur faces and number plates
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Before anyone else sees a picture or video.
 
@@ -24,7 +24,7 @@ Before anyone else sees a picture or video.
 
 ## REQ-120: Configurable deletion of video
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 30 days by default. May be 15 days or never.
 
@@ -34,7 +34,7 @@ Before anyone else sees a picture or video.
 
 ## REQ-121: Ask for consent before collecting location
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Clear, and can be withdrawn. Needed under the data protection law.
 
@@ -44,7 +44,7 @@ Clear, and can be withdrawn. Needed under the data protection law.
 
 ## REQ-122: No touching the phone while riding
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Section 49 of the Road Transport Act 2018 bans phone use while driving.
 
@@ -64,7 +64,7 @@ Ask BRTA or a lawyer about automatic warnings and earphones. The owner arranges 
 
 ## REQ-124: Rules for filming
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Fixed mount only, no restricted places, and ask who owns the road about permission.
 
@@ -74,7 +74,7 @@ Fixed mount only, no restricted places, and ask who owns the road about permissi
 
 ## REQ-125: Tell riders the app's limits
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 It lowers the risk but can't prevent every crash. Silence doesn't mean a safe road.
 
@@ -124,7 +124,7 @@ National ID, licence and face pictures are in their own locked place. The rest o
 
 ## REQ-347: Stop large copies of user data
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 A limit, an alarm and an automatic stop when a person or program reads far more records than normal. REQ-183 covers staff. This one also covers programs and stolen keys.
 
@@ -134,7 +134,7 @@ A limit, an alarm and an automatic stop when a person or program reads far more 
 
 ## REQ-348: Ask only for the phone access that is needed
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Never read SMS or the whole contact list. Each request says why, and a "no" doesn't break other services.
 
@@ -151,3 +151,33 @@ A page shows every real message from the team. The app says that staff never ask
 **Example:** Someone calls Karim and asks for his code. He checks the app, sees that the team didn't call, and reports it.
 
 **How to check:** A real message appears on the page, and a test fake doesn't.
+
+## REQ-468: Privacy page with a guided checkup
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has a privacy centre and a guided tour of the privacy settings. Suggested way: it shows what we keep, why and for how long, and leads to download, delete and consent (REQ-121, REQ-142, REQ-143).
+
+**Example:** Karim wonders who can see his location. He opens the privacy page, reads one line about it and turns one choice off.
+
+**How to check:** A new user can find and change each privacy choice from this page.
+
+## REQ-475: More ways to protect an account
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber has passkeys, a password, an authenticator app, 2-step verification and a backup phone number. Suggested way: all are optional for customers. For staff, the second step is required, as in REQ-144. Uber also has an account checkup that guides people to complete and protect their account.
+
+**Example:** Nila turns on 2-step verification. Someone steals her password, but still can't open her account.
+
+**How to check:** A test account with 2-step verification can't be opened with the first step alone. The backup number helps after a lost phone.
+
+## REQ-478: The customer's phone number is hidden until they show it
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Riders can't see it by default. The customer can turn it on in the settings and off again at any time. Suggested way: when it is on, only the rider of the current trip sees it. Calls and chat in the app work without it (REQ-269, REQ-366).
+
+**Example:** Salma never shows her number, and Jamal calls her through the app. Karim prefers normal calls, so he turns his number on for his riders.
+
+**How to check:** For a new customer, a test rider finds the number nowhere. After the customer turns it on, the rider sees it. After it is turned off, it is gone again.

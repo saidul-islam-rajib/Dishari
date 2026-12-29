@@ -4,7 +4,7 @@
 
 ## REQ-100: Web admin dashboard
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 A private website for admin and staff to run the whole system. It opens in a computer browser, with nothing to install. One of the three parts we build: Android app, iPhone app and web admin dashboard.
 
@@ -14,7 +14,7 @@ A private website for admin and staff to run the whole system. It opens in a com
 
 ## REQ-101: Everything important is configurable
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Changes must apply correctly and easily.
 
@@ -24,7 +24,7 @@ Changes must apply correctly and easily.
 
 ## REQ-102: Safe limits, change history and undo for settings
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Each setting has a safe default.
 
@@ -34,7 +34,7 @@ Each setting has a safe default.
 
 ## REQ-103: Roles and permissions
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Add, edit and delete roles, and choose what each can do.
 
@@ -44,7 +44,7 @@ Add, edit and delete roles, and choose what each can do.
 
 ## REQ-104: Team of about 100 people, 24/7
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Support staff who review reports. Starts with the owner only.
 
@@ -54,7 +54,7 @@ Support staff who review reports. Starts with the owner only.
 
 ## REQ-105: Shared review queue
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Two people never get the same report. Serious holes and busy roads come first.
 
@@ -64,7 +64,7 @@ Two people never get the same report. Serious holes and busy roads come first.
 
 ## REQ-106: Record who approved what
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Name and time are saved, and approvals can be undone. A second person rechecks a small sample.
 
@@ -74,7 +74,7 @@ Name and time are saved, and approvals can be undone. A second person rechecks a
 
 ## REQ-423: Admin and staff add potholes in the dashboard
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 At any time, by staff whose role allows it. The hole goes live at once, as in REQ-043. Suggested way: put a pin on the map, then add the type, size, a picture and where the information came from. A hole added from the office shows "not visited" until someone proves a visit in the phone app, as in REQ-045 and REQ-046.
 

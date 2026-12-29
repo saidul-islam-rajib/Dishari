@@ -4,7 +4,7 @@
 
 ## REQ-107: Android and iPhone apps
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Both are needed. Every design and tool must work for both from the start. Which one opens first isn't decided yet. Until then, Android is built first.
 
@@ -14,7 +14,7 @@ Both are needed. Every design and tool must work for both from the start. Which 
 
 ## REQ-108: iPhone app
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Required, not only an idea for the future. It does everything the Android app does. Where Apple doesn't allow something, the list says what happens instead. Building it needs Apple's own tools and a developer account.
 
@@ -24,7 +24,7 @@ Required, not only an idea for the future. It does everything the Android app do
 
 ## REQ-109: Riders may use the app without registering
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The phone is identified instead.
 
@@ -34,7 +34,7 @@ The phone is identified instead.
 
 ## REQ-110: Identify phones by a random install ID, not IP
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 IP addresses change and are shared.
 
@@ -44,7 +44,7 @@ IP addresses change and are shared.
 
 ## REQ-111: English now, Bangla easy to add
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 No text fixed inside the code.
 
@@ -74,7 +74,7 @@ Their hands are free. Riders and drivers can't.
 
 ## REQ-238: List of supported phones
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 The oldest Android and iPhone versions, and what happens if a sensor is missing.
 
@@ -94,8 +94,18 @@ Warnings never stop for this reason. Works like REQ-079 for low battery.
 
 ## REQ-240: Test button for sound and vibration
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 **Example:** Before leaving home, Nila presses Test. She hears the voice and feels the vibration, so she knows both work.
 
 **How to check:** One press plays a sample warning before the ride.
+
+## REQ-452: The best UI we can make
+
+**Status:** In development · **Agreed:** Decided
+
+For the Android app, the iPhone app and the web admin dashboard. Suggested way: one design style everywhere, clear words, large buttons, light and dark colours, and as few taps as possible. It follows the rules for no touching while riding (REQ-122) and for people who see or hear less (REQ-255).
+
+**Example:** Nila opens the app for the first time. She finds the ride button at once and books a bike without asking anyone. The screen looks clean, by day and at night.
+
+**How to check:** Suggested way: at least five people who have never seen the app finish the main tasks without help. The owner looks at every main screen before it is called finished.

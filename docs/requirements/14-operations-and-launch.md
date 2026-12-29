@@ -4,7 +4,7 @@
 
 ## REQ-137: First use screens
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Explain consent, location permission and the app's limits.
 
@@ -14,9 +14,9 @@ Explain consent, location permission and the app's limits.
 
 ## REQ-138: Start warnings automatically
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
-Begin when riding starts, so nobody forgets.
+Every ride has warnings on by default, because warnings are the main purpose of the app. They begin when riding starts, so nobody forgets.
 
 **Example:** Karim is late and forgets to open the app. When he starts riding, the warnings start by themselves.
 
@@ -24,7 +24,7 @@ Begin when riding starts, so nobody forgets.
 
 ## REQ-139: Battery target
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Such as under 10% an hour without video.
 
@@ -34,7 +34,7 @@ Such as under 10% an hour without video.
 
 ## REQ-140: Detect when the phone stops the app
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Many Android phones close background apps. Alert before the ride.
 
@@ -54,7 +54,7 @@ A clear reason for background location, and a privacy policy.
 
 ## REQ-142: Riders see and delete their data
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 **Example:** Karim stops using the app. He opens his data, sees his trips and deletes them all.
 
@@ -62,7 +62,7 @@ A clear reason for background location, and a privacy policy.
 
 ## REQ-143: Riders download their data
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 **Example:** Nila taps "Download my data" and gets one file with her trips and reports.
 
@@ -70,7 +70,7 @@ A clear reason for background location, and a privacy policy.
 
 ## REQ-144: Encryption and staff two-step login
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Also block stolen staff phones.
 
@@ -80,7 +80,7 @@ Also block stolen staff phones.
 
 ## REQ-145: Daily backup with a tested restore
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 **Example:** The server breaks on Tuesday. The team brings back Monday night's copy, and all the holes are there again.
 
@@ -88,7 +88,7 @@ Also block stolen staff phones.
 
 ## REQ-146: Monitoring
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Alert the owner when the server, GPS or warnings fail.
 
@@ -98,7 +98,7 @@ Alert the owner when the server, GPS or warnings fail.
 
 ## REQ-147: Emergency stop
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Admin can switch off a bad warning type for everyone.
 
@@ -108,7 +108,7 @@ Admin can switch off a bad warning type for everyone.
 
 ## REQ-148: Safe app updates
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Old versions keep working safely or ask to update.
 
@@ -118,7 +118,7 @@ Old versions keep working safely or ask to update.
 
 ## REQ-149: Weekly success numbers
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Correct, wrong and missed warnings.
 
@@ -128,7 +128,7 @@ Correct, wrong and missed warnings.
 
 ## REQ-150: Wrong-warning button
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 One tap after the ride.
 

@@ -2,51 +2,51 @@
 
 [All requirement areas](README.md)
 
-## REQ-001: Warn 100 to 200 m before a hole
+## REQ-001: Warn 200 to 400 m before a hole, also at 50 to 60 km/h
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
-The rider hears or feels the warning before they can see the hole.
+Changed on 29 December from 100 to 200 m. The rider hears or feels the warning long before they can see the hole. A hole that comes into the rider's lane at less than 200 m, for example after a lane change, is warned about at once. REQ-014 still applies when it is too late.
 
-**Example:** Karim rides at 40 km/h near Place C. A hole is saved 150 m ahead. He hears "Pothole ahead, slow down" long before he can see it.
+**Example:** Karim rides at 55 km/h near Place C. A hole is saved in his lane, 400 m ahead. He hears "Pothole ahead, slow down" long before he can see it.
 
-**How to check:** On the test route, at least 9 of 10 saved holes give a warning 100 m or more ahead.
+**How to check:** On the test route, at least 9 of 10 saved holes in the rider's lane give a warning between 400 and 200 m ahead. Simulated rides at 50 and 60 km/h pass too.
 
 ## REQ-002: Warn early enough to slow down gently
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 This is the main safety rule for every warning.
 
 **Example:** Karim is doing 50 km/h with a bus behind him. The warning comes early, so he eases off the throttle and rolls past the hole at about 20 km/h. He never brakes hard.
 
-**How to check:** At 40 and 50 km/h, the rider can reach about 20 km/h before the hole without hard braking.
+**How to check:** At 40, 50 and 60 km/h, the rider can reach about 20 km/h before the hole without hard braking.
 
 ## REQ-003: Warning distance depends on speed and conditions
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
-Defaults: 100 m at 40 km/h, 150 m at 50 km/h, 200 m in rain, fog or at night. Admin can change each number.
+The distance is always between 200 and 400 m. Suggested way: 200 m at 40 km/h, 300 m at 50 km/h, and 400 m at 60 km/h or in rain, fog or at night. Admin can change each number.
 
-**Example:** On a clear morning Karim does 40 km/h and is warned at 100 m. That night, in rain, the same hole warns him at 200 m.
+**Example:** On a clear morning Karim does 40 km/h and is warned at 200 m. That night, in rain, the same hole warns him at 400 m.
 
 **How to check:** Simulated rides at each speed and condition trigger at the set distance.
 
-## REQ-004: Warn for the whole road width
+## REQ-004: Warn only for holes in the rider's own lane
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
-No left or right in the warning, because GPS can't tell a 10-inch path.
+Changed on 29 December from the whole road width. A hole in another lane isn't shown or spoken until the rider is in that lane. Suggested way: staff save the lane of each hole. The phone finds the rider's lane from GPS, movement sensors and the map, and we measure on real roads how often it is right. When it is unsure, see REQ-479.
 
-**Example:** The hole is on the left, but the phone can't know which part of the road Karim is on. It says "Pothole ahead", not "Pothole on the left".
+**Example:** A hole is in the left lane, and Karim rides in the right lane. He hears nothing. He moves to the left lane, and the app says "Pothole ahead, slow down".
 
-**How to check:** No warning text mentions a side of the road.
+**How to check:** A hole in the next lane gives no warning. After the rider moves into that lane, the warning comes. The share of rides with the right lane is measured and reported.
 
-## REQ-005: Warn only for the rider's side of the road
+## REQ-005: Never warn for the opposite side of the road
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
-No warnings for the opposite side. Admin can change this. Read as: all lanes going the rider's way, because GPS can't separate lanes.
+Holes on the opposite side aren't shown or spoken during a ride. Admin can change this. On the rider's own side, REQ-004 decides by lane.
 
 **Example:** A hole is saved on one side of a divided road. Karim rides the other way, across the divider, and hears nothing.
 
@@ -54,7 +54,7 @@ No warnings for the opposite side. Admin can change this. Read as: all lanes goi
 
 ## REQ-006: One warning per hole
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Default is one. After passing it, the app looks for the next hole. The number is configurable.
 
@@ -64,7 +64,7 @@ Default is one. After passing it, the app looks for the next hole. The number is
 
 ## REQ-007: Say when many holes are close together
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Holes within 5 m count as one place, and the rider is told there are probably several.
 
@@ -74,7 +74,7 @@ Holes within 5 m count as one place, and the rider is told there are probably se
 
 ## REQ-008: Short beep for quick repeat holes
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 When the next hole comes too soon for speech, use a short beep instead of voice.
 
@@ -84,7 +84,7 @@ When the next hole comes too soon for speech, use a short beep instead of voice.
 
 ## REQ-009: Choose voice, text or vibration, with voice as default
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Configurable by the rider: voice, text, vibration or several together. Voice is on by default. The phone may be in a pocket or bag, on a bike or in a car.
 
@@ -94,7 +94,7 @@ Configurable by the rider: voice, text, vibration or several together. Voice is 
 
 ## REQ-010: Many warning types, switched on or off by admin
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 For example 15 types. Admin chooses which ones the system shows.
 
@@ -104,7 +104,7 @@ For example 15 types. Admin chooses which ones the system shows.
 
 ## REQ-011: Riders choose which warnings they want
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 A rider can ignore some types for themselves.
 
@@ -114,7 +114,7 @@ A rider can ignore some types for themselves.
 
 ## REQ-012: Serious dangers can't be muted
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Riders can mute minor types only.
 
@@ -124,7 +124,7 @@ Riders can mute minor types only.
 
 ## REQ-013: Calm wording
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Says "Pothole ahead, slow down". Never says swerve, brake hard, move left or move right.
 
@@ -134,7 +134,7 @@ Says "Pothole ahead, slow down". Never says swerve, brake hard, move left or mov
 
 ## REQ-014: No sudden voice when it is too late
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 If the hole is 1 to 2 seconds away, stay silent or give one short vibration. Testing decides which.
 
@@ -144,7 +144,7 @@ If the hole is 1 to 2 seconds away, stay silent or give one short vibration. Tes
 
 ## REQ-015: Works with the phone in a pocket or bag
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 The screen can be locked. Vibration may not be felt in a bag, so sound is needed there.
 
@@ -154,7 +154,7 @@ The screen can be locked. Vibration may not be felt in a bag, so sound is needed
 
 ## REQ-016: No warning when the system is unsure
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Unclear holes are saved as "possible hole" and never warn riders.
 
@@ -164,7 +164,7 @@ Unclear holes are saved as "possible hole" and never warn riders.
 
 ## REQ-017: A sudden small hole beside traffic is test case 1
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 A smooth road, a sudden small hole and a CNG beside the rider.
 
@@ -174,7 +174,7 @@ A smooth road, a sudden small hole and a CNG beside the rider.
 
 ## REQ-231: Tell the rider when warnings stop
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 One short signal if GPS or warnings stop during a ride, and another when they return. Silence must not feel like a safe road.
 
@@ -184,7 +184,7 @@ One short signal if GPS or warnings stop during a ride, and another when they re
 
 ## REQ-232: The most serious danger is announced first
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 For two dangers close together.
 
@@ -194,7 +194,7 @@ For two dangers close together.
 
 ## REQ-233: Warnings are heard over calls, music and maps
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 **Example:** Karim is listening to music. It gets quiet for a moment, he hears "Pothole ahead", and the music returns.
 
@@ -202,7 +202,7 @@ For two dangers close together.
 
 ## REQ-234: Warnings work in silent mode and with Bluetooth helmets
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 If they can't work, the app says so before the ride.
 
@@ -212,7 +212,7 @@ If they can't work, the app says so before the ride.
 
 ## REQ-235: A different vibration for each danger level
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Also helps riders who can't hear well.
 
@@ -222,7 +222,7 @@ Also helps riders who can't hear well.
 
 ## REQ-236: Limit on warning delay
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 From detecting a danger to warning about it. For example 1 second, configurable.
 
@@ -232,7 +232,7 @@ From detecting a danger to warning about it. For example 1 second, configurable.
 
 ## REQ-237: No changes during a ride
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 App updates and new settings wait until the bike stops. New holes and blocks still arrive, and admin's emergency stop (REQ-147) still works at once.
 
@@ -242,10 +242,30 @@ App updates and new settings wait until the bike stops. New holes and blocks sti
 
 ## REQ-422: Keep false alarms very low
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 For holes, other dangers and vehicles. Too many false alarms make riders ignore the real ones. Works with REQ-016 and REQ-084. Suggested way: count false alarms for every 100 km, with a limit set by admin. A warning type that passes the limit goes to the team at once.
 
 **Example:** A dark shadow near Place D looks like a hole. The app isn't sure, so Karim hears nothing. The place goes to Sadia for a check.
 
 **How to check:** On test rides with known roads, false alarms for every 100 km stay under the limit, counted separately for day, night, rain and fog. Missed holes are shown beside them.
+
+## REQ-479: If the lane is unclear, still warn
+
+**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+
+Suggested by us, not decided. Phone GPS is often wrong by 5 to 10 m, and a lane is only about 3 m wide. So sometimes the phone can't know the lane. Then the app warns for every hole on the rider's side of the road, with the same words. A missed real hole is worse than an extra warning. It can be switched off by admin.
+
+**Example:** Karim rides under the metro line, and the phone can't tell his lane. A hole is ahead in the next lane. The app warns him anyway, so he slows down and is safe.
+
+**How to check:** In simulated rides with an unclear lane, no hole on the rider's side is missed. The number of extra warnings is counted and shown.
+
+## REQ-481: Warning summary: correct, wrong, missed and rightly silent
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Riders and customers see how many warnings came and how good they were, for each ride and each month. Suggested way, in simple words: Correct (true positive): a warning came and the hole was real. Wrong (false positive): a warning came, but there was no hole. Missed (false negative): a real hole in the rider's lane gave no warning. Rightly silent (true negative): the app passed a known place that needs no warning, such as a repaired hole or a hole in another lane, and said nothing. People can mark a warning as right or wrong only after the ride. Later checks by the team can correct the numbers. Anything not checked is shown as "not checked yet". The same numbers feed REQ-149 and REQ-422.
+
+**Example:** Karim's December summary shows 64 warnings: 58 correct, 3 wrong and 3 not checked yet. It also shows 2 missed holes and 40 places where the app was rightly silent.
+
+**How to check:** In a replayed ride with known holes, all four numbers match the expected ones. An unchecked warning is never counted as correct.
