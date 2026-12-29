@@ -204,7 +204,7 @@ sequenceDiagram
     V->>T: Place, direction, speed and vehicle kind<br/>under a random number that changes often
     T->>T: Count many phones in one bus once
     R->>T: I am riding too, follow the small areas around me
-    T-->>R: Vehicles nearby, without any person
+    T-->>R: Vehicle kind, direction and rough place, without any person
     R->>R: Show vehicle, direction and rough distance on the map
     opt Comes nearer fast, or stops suddenly ahead
         R->>R: Say "Bike from behind"
