@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Net;
 using Platform.Testing;
 
@@ -9,6 +10,8 @@ public sealed class JourneyChecks(DeployedPlatform platform)
 {
     private const int TeamSize = 100;
     private const int Rounds = 20;
+    private const int StaffShown = 5;
+    private const int UsualRecords = Rounds * StaffShown;
     private const string GuestLimit = "gateway.guest_requests";
     private const string PeopleLimit = "gateway.people_records";
     private const string SmsOn = "codes.sms_on";
@@ -16,7 +19,7 @@ public sealed class JourneyChecks(DeployedPlatform platform)
     private static readonly TimeSpan _settingsArrive = TimeSpan.FromSeconds(12);
     private static readonly TimeSpan _alertLimit = TimeSpan.FromMinutes(1);
     private static readonly string[] _readerRights = ["staff.view", "settings.view"];
-    private static readonly string[] _pages = ["account", "account/permissions", "admin/staff?size=5", "admin/settings"];
+    private static readonly string[] _pages = ["account", "account/permissions", $"admin/staff?size={StaffShown}", "admin/settings"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -134,7 +137,9 @@ public sealed class JourneyChecks(DeployedPlatform platform)
 
     private async Task StopLargeCopyAsync(StaffPerson owner, StaffPerson thief, StaffPerson other)
     {
-        await PlatformClient.ChangeSettingAsync(owner.Client, PeopleLimit, "60");
+        await PlatformClient.ChangeSettingAsync(
+            owner.Client, PeopleLimit, (2 * UsualRecords).ToString(CultureInfo.InvariantCulture));
+        await Task.Delay(_settingsArrive, Token);
         (await Eventually.IsTrueAsync(
             async () => (await thief.Client.GetAsync("admin/staff?size=30", Token)).StatusCode
                 == HttpStatusCode.TooManyRequests,
