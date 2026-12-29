@@ -15,7 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
 val sampleDistanceRules =
-    DistanceRules(40 / 3.6, 100.0, 50 / 3.6, 150.0, 200.0, 20 / 3.6, 4.seconds, 1.5, 0.0, 250.milliseconds)
+    DistanceRules(40 / 3.6, 100.0, 50 / 3.6, 150.0, 200.0, 20 / 3.6, 4.seconds, 1.5, 0.0, 2.0, 250.milliseconds)
 
 class WarningDistanceTest : ScreenTest() {
     private val dhaka = Place(23.8, 90.4)
@@ -94,7 +94,7 @@ class WarningDistanceTest : ScreenTest() {
     @Test
     fun every_condition_and_the_night_warn_earlier() {
         val position = Position(dhaka, 40 / 3.6, 0.0, 4.0, true, 0.seconds)
-        val extra = 4.0 + 40 / 3.6 / 4
+        val extra = 2 * 4.0 + 40 / 3.6 / 4
         assertEquals(100 + extra, distance.metresFor(position, emptySet(), noon), 0.001)
         assertEquals(200 + extra, distance.metresFor(position, setOf("a_new_condition"), noon), 0.001)
         assertEquals(

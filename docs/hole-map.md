@@ -27,7 +27,7 @@ The whole decision runs on the phone, in shared code without any screen or netwo
 4. **Choice.** Close dangers are joined, the most serious comes first, and each one warns once.
 5. **Signal.** Voice, text, vibration or a short beep, or silence when it is too late.
 
-The gentle distance is `v × t + (v² − u²) ÷ 2a`, where `v` is the speed, `u` the wanted speed at the hole, `t` the time to hear and react, and `a` a gentle slowing. Each value is a setting with safe limits. The phone's own GPS error and the time until its next check are added, so the warning comes at the chosen distance or a little before it, never after.
+The gentle distance is `v × t + (v² − u²) ÷ 2a`, where `v` is the speed, `u` the wanted speed at the hole, `t` the time to hear and react, and `a` a gentle slowing. Each value is a setting with safe limits. Twice the phone's own GPS error and the time until its next check are added, so the warning comes at the chosen distance or a little before it, never after.
 
 ## Tasks 1 to 10: the Live service
 

@@ -19,6 +19,7 @@ data class DistanceRules(
     val reactTime: Duration,
     val slowing: Double,
     val nightSunDegrees: Double,
+    val errorTimes: Double,
     val checkEvery: Duration,
 ) {
     companion object {
@@ -33,6 +34,7 @@ data class DistanceRules(
                 reactTime = settings.number("warning.react_seconds").seconds,
                 slowing = settings.number("warning.slowing"),
                 nightSunDegrees = settings.number("warning.night_sun_degrees"),
+                errorTimes = settings.number("warning.error_times"),
                 checkEvery = settings.number("warning.check_seconds").seconds,
             )
     }
@@ -61,7 +63,7 @@ class WarningDistance(
     ): Double {
         val isHardToSee = conditions.isNotEmpty() || isNight(position.place, now)
         val untilNextCheck = position.speed * rules.checkEvery.toDouble(DurationUnit.SECONDS)
-        return metresFor(position.speed, isHardToSee) + position.uncertaintyMetres + untilNextCheck
+        return metresFor(position.speed, isHardToSee) + position.uncertaintyMetres * rules.errorTimes + untilNextCheck
     }
 
     private fun chosenMetres(speed: Double): Double =

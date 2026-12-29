@@ -1,6 +1,7 @@
 package platform.app.riding
 
 import platform.app.holemap.Danger
+import platform.app.holemap.Flat
 import platform.app.holemap.HALF_CIRCLE
 import platform.app.holemap.Place
 import platform.app.holemap.Plane
@@ -53,10 +54,10 @@ data class RoadMatch(
 
 class RoadMatcher(
     private val rules: RoadRules,
-    private val lines: List<RoadLine>,
+    var lines: List<RoadLine> = emptyList(),
 ) {
     private val path = ArrayDeque<Position>()
-    private val refused = mutableSetOf<RoadLine>()
+    private val refused = mutableSetOf<String>()
 
     var match: RoadMatch? = null
         private set
@@ -67,9 +68,9 @@ class RoadMatcher(
 
         if (last == null || position.place.metresTo(last.place) >= SMALLEST_STEP_METRES) {
             path.addLast(position)
+            path.removeAll { position.at - it.at > rules.pathLength }
         }
 
-        while (position.at - path.first().at > rules.pathLength && path.size > 1) path.removeFirst()
         match = findRoad(position)
     }
 
@@ -82,17 +83,25 @@ class RoadMatcher(
     fun findAhead(
         position: Position,
         dangers: List<Danger>,
-    ): List<Ahead> =
-        dangers
-            .mapNotNull { danger -> metresTo(danger, position)?.let { Ahead(danger, it) } }
-            .filter { it.metres in 0.0..rules.aheadMetres }
+    ): List<Ahead> {
+        val direction = position.direction ?: return emptyList()
+        val plane = Plane(position.place)
+        return dangers
+            .mapNotNull { danger ->
+                plane
+                    .toFlat(danger.place)
+                    .takeIf { it.length <= rules.aheadMetres }
+                    ?.let { metresTo(danger, it, direction) }
+                    ?.let { Ahead(danger, it) }
+            }.filter { it.metres in 0.0..rules.aheadMetres }
             .sortedBy { it.metres }
+    }
 
     private fun metresTo(
         danger: Danger,
-        position: Position,
+        way: Flat,
+        direction: Double,
     ): Double? {
-        if (position.place.metresTo(danger.place) > rules.aheadMetres) return null
         val road = match
         val alongRoad = road?.let { metresAlong(it, danger) }
 
@@ -100,7 +109,7 @@ class RoadMatcher(
             alongRoad != null -> alongRoad
             danger.needsLine -> null
             road != null && !road.line.isSameKind(danger) -> null
-            else -> metresStraight(danger, position)
+            else -> metresStraight(danger, way, direction)
         }
     }
 
@@ -122,13 +131,12 @@ class RoadMatcher(
 
     private fun metresStraight(
         danger: Danger,
-        position: Position,
+        way: Flat,
+        direction: Double,
     ): Double? {
-        val direction = position.direction ?: return null
         val isOtherWay = danger.direction?.let { angleBetween(it.toDouble(), direction) > rules.turnDegrees } ?: false
         if (isOtherWay) return null
 
-        val way = Plane(position.place).toFlat(danger.place)
         val turned = radians(angleBetween(way.direction ?: direction, direction))
         val ahead = way.length * cos(turned)
         val beside = way.length * sin(turned)
@@ -139,14 +147,14 @@ class RoadMatcher(
         val all = lines.mapNotNull { measure(it, position) }.sortedBy { it.metresAside }
         val best = all.firstOrNull()
 
-        if (best != null && best.isNearerThanAll(all.filterNot { it == best })) refused -= best.line
+        if (best != null && best.isNearerThanAll(all.filterNot { it == best })) refused -= best.line.shape.id
 
-        val possible = all.filterNot { it.line in refused }
+        val possible = all.filterNot { it.line.shape.id in refused }
         val chosen = possible.firstOrNull() ?: return null
         if (!chosen.isNearerThanAll(possible - chosen) || chosen.count < KNOWN_AFTER) return null
 
-        refused += (all - chosen).filter { it.count >= KNOWN_AFTER }.map { it.line }
-        refused.retainAll(all.map { it.line }.toSet())
+        refused += (all - chosen).filter { it.count >= KNOWN_AFTER }.map { it.line.shape.id }
+        refused.retainAll(all.map { it.line.shape.id }.toSet())
         return RoadMatch(chosen.line, chosen.last.metresAlong, chosen.isAgainst)
     }
 

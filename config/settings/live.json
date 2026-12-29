@@ -364,6 +364,20 @@
     }
   },
   {
+    "key": "warning.error_times",
+    "kind": "Number",
+    "default": "2",
+    "minimum": 0,
+    "maximum": 4,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How many times the GPS error is added to the distance",
+        "help": "With 2, about 19 of 20 warnings come at the chosen distance or earlier, even when the phone's position is a little behind."
+      }
+    }
+  },
+  {
     "key": "warning.check_seconds",
     "kind": "Number",
     "default": "0.25",
