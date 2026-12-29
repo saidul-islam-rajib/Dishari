@@ -30,6 +30,7 @@ private const val QUALITY = 0.9
 class IosCamera(
     private val isThere: () -> Boolean = ::hasCamera,
     private val askRight: suspend () -> Boolean = ::askForCamera,
+    private val findScreen: () -> UIViewController? = ::findOpenScreen,
 ) : Camera {
     private var watcher: PickerWatcher? = null
 
@@ -57,15 +58,6 @@ class IosCamera(
         picker.delegate = next
         screen.presentViewController(picker, animated = true, completion = null)
         return next.result.await().also { watcher = null }
-    }
-
-    private fun findScreen(): UIViewController? {
-        val window =
-            UIApplication.sharedApplication.connectedScenes
-                .filterIsInstance<UIWindowScene>()
-                .flatMap { it.windows.filterIsInstance<UIWindow>() }
-                .firstOrNull { it.isKeyWindow() }
-        return generateSequence(window?.rootViewController) { it.presentedViewController }.lastOrNull()
     }
 }
 
@@ -120,3 +112,12 @@ private suspend fun askForCamera(): Boolean =
             false
         }
     }
+
+private fun findOpenScreen(): UIViewController? {
+    val window =
+        UIApplication.sharedApplication.connectedScenes
+            .filterIsInstance<UIWindowScene>()
+            .flatMap { it.windows.filterIsInstance<UIWindow>() }
+            .firstOrNull { it.isKeyWindow() }
+    return generateSequence(window?.rootViewController) { it.presentedViewController }.lastOrNull()
+}

@@ -36,6 +36,9 @@ class IosCameraTest {
                 ShotResult.NotPossible,
                 IosCamera(isThere = { true }, askRight = { true }).take(ShotKind.Video),
             )
-            assertEquals(ShotResult.NotPossible, IosCamera(isThere = { true }, askRight = { true }).take())
+            assertEquals(
+                ShotResult.NotPossible,
+                IosCamera(isThere = { true }, askRight = { true }, findScreen = { null }).take(),
+            )
         }
 }
