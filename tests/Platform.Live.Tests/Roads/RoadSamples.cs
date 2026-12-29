@@ -1,4 +1,5 @@
 using System.Net.Http.Json;
+using Platform.Dangers;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Roads;
 using Platform.Live.Domain.Dangers;

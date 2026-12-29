@@ -3,6 +3,7 @@
     <ProjectReference Include="../Platform.Evidence.Domain/Platform.Evidence.Domain.csproj" />
     <ProjectReference Include="../Platform.Evidence.Contracts/Platform.Evidence.Contracts.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Application/Platform.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Dangers.Catalog/Platform.Dangers.Catalog.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Settings.Contracts/Platform.Settings.Contracts.csproj" />
   </ItemGroup>
 </Project>

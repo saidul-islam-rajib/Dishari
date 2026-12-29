@@ -248,6 +248,9 @@ playwright-report/
 .DS_Store
 xcuserdata/
 *.xcodeproj/
+src/Services/Vision/vision/models/yolo*
+src/Services/Vision/vision/models/open-nsfw*
+*.part
 *.whl
 .venv/
 .mypy_cache/

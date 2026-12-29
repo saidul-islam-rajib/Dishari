@@ -247,3 +247,22 @@ describe("the distance between two places", () => {
     expect(metresBetween(from, to)).toBeCloseTo(metres, 0);
   });
 });
+
+describe("a danger that is opened again", () => {
+  it("waits for its newest version before it offers any step", async () => {
+    const first = danger("a");
+    const server = startWithDangers([first], ["dangers.view", "dangers.change"]);
+    const user = await open("/map");
+    const details = await screen.findByRole("button", { name: /^Details of/ });
+    await user.click(details);
+    await user.click(await screen.findByRole("button", { name: "Close" }));
+    let answer: (value: unknown) => void = () => {};
+    server.on("GET /admin/dangers/a", () => new Promise((resolve) => (answer = resolve)));
+
+    await user.click(details);
+
+    expect(screen.queryByRole("button", { name: "Split" })).toBeNull();
+    answer({ ...first, version: 2 });
+    expect(await screen.findByRole("button", { name: "Split" })).toBeVisible();
+  });
+});

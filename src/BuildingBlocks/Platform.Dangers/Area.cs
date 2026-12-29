@@ -1,0 +1,60 @@
+namespace Platform.Dangers;
+
+public sealed class Area
+{
+    private const int FewestCorners = 3;
+
+    private readonly Place[] _corners;
+
+    public Area(IReadOnlyList<Place> corners)
+    {
+        ArgumentNullException.ThrowIfNull(corners);
+        _corners = corners.Count >= FewestCorners && corners.All(corner => corner.IsReal)
+            ? [.. corners]
+            : throw new ArgumentException("An area needs three real corners.", nameof(corners));
+    }
+
+    public IReadOnlyList<Place> Corners => _corners;
+
+    public bool Holds(Place place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        var inside = false;
+
+        for (var index = 0; index < _corners.Length; index++)
+        {
+            var from = _corners[index];
+            var to = _corners[(index + 1) % _corners.Length];
+
+            if (IsOnLine(place, from, to))
+            {
+                return true;
+            }
+
+            if (from.Latitude > place.Latitude != to.Latitude > place.Latitude
+                && place.Longitude < CrossingOf(place.Latitude, from, to))
+            {
+                inside = !inside;
+            }
+        }
+
+        return inside;
+    }
+
+    private static double CrossingOf(double latitude, Place from, Place to) =>
+        from.Longitude
+        + ((latitude - from.Latitude) / (to.Latitude - from.Latitude) * (to.Longitude - from.Longitude));
+
+    private static bool IsOnLine(Place place, Place from, Place to)
+    {
+        const double Tolerance = 1e-12;
+        var cross = ((place.Latitude - from.Latitude) * (to.Longitude - from.Longitude))
+            - ((place.Longitude - from.Longitude) * (to.Latitude - from.Latitude));
+
+        return Math.Abs(cross) <= Tolerance
+            && place.Latitude >= Math.Min(from.Latitude, to.Latitude)
+            && place.Latitude <= Math.Max(from.Latitude, to.Latitude)
+            && place.Longitude >= Math.Min(from.Longitude, to.Longitude)
+            && place.Longitude <= Math.Max(from.Longitude, to.Longitude);
+    }
+}

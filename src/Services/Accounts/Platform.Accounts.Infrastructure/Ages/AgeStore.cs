@@ -1,4 +1,3 @@
-using System.ComponentModel.DataAnnotations;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,29 +13,11 @@ using Platform.ServiceDefaults.Configuration;
 
 namespace Platform.Accounts.Infrastructure.Ages;
 
-public sealed class CalendarOptions : IValidatableObject
-{
-    public const string Section = "Calendar";
-
-    [Required]
-    public string? TimeZone { get; set; }
-
-    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
-    {
-        if (!TimeZoneInfo.TryFindSystemTimeZoneById(TimeZone!, out _))
-        {
-            yield return new ValidationResult($"The time zone {TimeZone} doesn't exist.", [nameof(TimeZone)]);
-        }
-    }
-}
-
 internal static class AgeRegistration
 {
     public static void AddAges(this IHostApplicationBuilder builder)
     {
-        builder.Services.AddValidated<CalendarOptions>(builder.Configuration, CalendarOptions.Section);
-        builder.Services.AddSingleton(services => new LocalCalendar(
-            TimeZoneInfo.FindSystemTimeZoneById(services.GetRequiredService<CalendarOptions>().TimeZone!)));
+        builder.AddCalendar();
         builder.Services.AddScoped<IAgeStore, AgeStore>();
         builder.Services.AddScoped<ICleaner, AgeCleaner>();
     }

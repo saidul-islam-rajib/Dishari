@@ -40,6 +40,12 @@ groups:
           summary: "The backup doesn't report its state."
   - name: safety
     rules:
+      - alert: UnusualViewingStopped
+        expr: increase(platform_file_viewers_stopped_total[5m]) > 0
+        labels:
+          severity: urgent
+        annotations:
+          summary: "A team member opened unusually many pictures of riders and was stopped. The record of actions names the person."
       - alert: LargeCopyStopped
         expr: increase(platform_people_copies_stopped_total[5m]) > 0
         labels:
@@ -107,3 +113,9 @@ groups:
           severity: soon
         annotations:
           summary: "{{ $value }} pictures or videos have waited too long for their check. Look at the vision service."
+      - alert: FileLocked
+        expr: max(platform_files_locked) - min(min_over_time(platform_files_locked[1h])) > 0
+        labels:
+          severity: urgent
+        annotations:
+          summary: "{{ $value }} new pictures or videos were locked, because they may be indecent. Follow the steps agreed with the lawyer. Nobody may open or share them."

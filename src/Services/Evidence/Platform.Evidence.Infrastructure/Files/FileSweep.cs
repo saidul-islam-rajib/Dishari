@@ -23,6 +23,7 @@ public sealed partial class FileSweep(
             goesOn = await RemoveAllAsync(due, cancellationToken) && due.Count == AtOnce;
         }
 
+        await ForgetViewsAsync(cancellationToken);
         meter.Note(await UseAsync(remover => remover.CountWaitingAsync(options.CheckedWithin!.Value, cancellationToken)));
     }
 
@@ -65,6 +66,12 @@ public sealed partial class FileSweep(
         }
 
         return failures == 0;
+    }
+
+    private async Task ForgetViewsAsync(CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        await scope.ServiceProvider.GetRequiredService<ViewWatch>().ForgetOldAsync(cancellationToken);
     }
 
     private async Task<T> UseAsync<T>(Func<FileRemover, Task<T>> work)

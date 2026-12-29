@@ -29,10 +29,12 @@ internal sealed class RemovalList(EvidenceContext context) : IRemovalList
         FileAges ages, DateTimeOffset receivedBefore, CancellationToken cancellationToken) => new(
         await context.Uploads.CountAsync(IsDue(ages), cancellationToken),
         await context.Uploads.CountAsync(
-            upload => upload.State == UploadState.Received && upload.ReceivedAt <= receivedBefore, cancellationToken));
+            upload => upload.State == UploadState.Received && upload.ReceivedAt <= receivedBefore, cancellationToken),
+        await context.Uploads.CountAsync(upload => upload.State == UploadState.Locked, cancellationToken));
 
     private static Expression<Func<Upload, bool>> IsDue(FileAges ages) => upload =>
         upload.State == UploadState.Leaving
+        || (upload.State == UploadState.Locked && upload.PutAwayAt == null)
         || (upload.State == UploadState.Checked
             && upload.FirstCopyGoneAt == null
             && upload.ReceivedAt <= ages.FirstCopiesBefore);

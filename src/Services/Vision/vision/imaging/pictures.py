@@ -1,10 +1,13 @@
 from io import BytesIO
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageCms, ImageOps
 from pillow_heif import register_heif_opener
 
 from vision.domain.files import Refusal
+from vision.imaging.decency import Guard
+from vision.imaging.hiding import Hider
 from vision.imaging.limits import PictureSettings, RefusedError
 
 CONTENT_TYPE = "image/jpeg"
@@ -14,16 +17,17 @@ WITH_GAPS = "RGBA"
 BACKGROUND = "white"
 
 
-def remake(source: Path, target: Path, settings: PictureSettings) -> str:
+def remake(source: Path, target: Path, settings: PictureSettings, guard: Guard, hider: Hider) -> str:
     picture = _read(source, settings)
     size = settings.fit(*picture.size)
 
     if size != picture.size:
         picture = picture.resize(size, Image.Resampling.LANCZOS)
 
-    clean = Image.new(COLOURS, picture.size)
-    clean.paste(picture)
-    clean.save(target, "JPEG", quality=settings.quality)
+    pixels = np.array(picture)
+    guard.check(pixels)
+    hider.hide(pixels)
+    Image.fromarray(pixels).save(target, "JPEG", quality=settings.quality)
     return CONTENT_TYPE
 
 

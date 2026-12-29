@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Application/Platform.Application.csproj" />
+    <ProjectReference Include="../Platform.Dangers/Platform.Dangers.csproj" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/hole-map.json" LogicalName="hole-map.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/danger-types.json" LogicalName="danger-types.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/warning-wording.json" LogicalName="warning-wording.json" />
+  </ItemGroup>
+</Project>

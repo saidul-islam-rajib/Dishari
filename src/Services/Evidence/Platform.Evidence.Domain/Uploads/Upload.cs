@@ -18,6 +18,7 @@ public enum UploadState
     Open,
     Received,
     Checked,
+    Locked,
     Leaving,
     Deleted,
 }
@@ -77,6 +78,14 @@ public sealed class Upload : AggregateRoot<UploadId>
 
     public string? Refusal { get; private set; }
 
+    public double? LockScore { get; private set; }
+
+    public DateTimeOffset? LockedAt { get; private set; }
+
+    public DateTimeOffset? PutAwayAt { get; private set; }
+
+    public DateTimeOffset? HiddenAt { get; private set; }
+
     public Guid? ProvesHoleId { get; private set; }
 
     public DateTimeOffset? FirstCopyGoneAt { get; private set; }
@@ -125,7 +134,7 @@ public sealed class Upload : AggregateRoot<UploadId>
     {
         ArgumentNullException.ThrowIfNull(copy);
 
-        if (State == UploadState.Checked)
+        if (State is UploadState.Checked or UploadState.Locked)
         {
             return;
         }
@@ -155,26 +164,64 @@ public sealed class Upload : AggregateRoot<UploadId>
         }
     }
 
+    public void Lock(double score, string checkedBy, DateTimeOffset now)
+    {
+        if (State is UploadState.Received or UploadState.Leaving)
+        {
+            State = UploadState.Locked;
+            Refusal = UploadErrorCodes.Locked;
+            CheckedBy = checkedBy;
+            LockScore = score;
+            LockedAt = now;
+        }
+    }
+
+    public void PutAway(DateTimeOffset now) => PutAwayAt = now;
+
+    public void Hide(DateTimeOffset now) => HiddenAt ??= now;
+
+    public void ShowAgain() => HiddenAt = null;
+
+    public Result<Unit> CheckView() => this switch
+    {
+        { HiddenAt: not null } => new Error(UploadErrorCodes.Hidden, ErrorKind.NotFound),
+        { State: UploadState.Received } => new Error(UploadErrorCodes.NotChecked, ErrorKind.Conflict),
+        { State: UploadState.Checked } => Unit.Value,
+        _ => new Error(UploadErrorCodes.Unknown, ErrorKind.NotFound),
+    };
+
     public void Prove(Guid holeId) => ProvesHoleId = holeId;
 
     public void LetGo(DateTimeOffset now)
     {
-        ProvesHoleId = null;
-        KeptSince = now;
+        if (ProvesHoleId is not null)
+        {
+            ProvesHoleId = null;
+            KeptSince = now;
+        }
     }
 
-    public void AskToDelete()
+    public Result<Unit> AskToDelete()
     {
+        if (State == UploadState.Locked)
+        {
+            return new Error(UploadErrorCodes.Locked, ErrorKind.Conflict);
+        }
+
         if (State != UploadState.Deleted)
         {
             State = UploadState.Leaving;
         }
+
+        return Unit.Value;
     }
 
     public void ForgetOwner()
     {
-        OwnerId = null;
-        AskToDelete();
+        if (AskToDelete().Succeeded)
+        {
+            OwnerId = null;
+        }
     }
 
     public void LoseFirstCopy(DateTimeOffset now)

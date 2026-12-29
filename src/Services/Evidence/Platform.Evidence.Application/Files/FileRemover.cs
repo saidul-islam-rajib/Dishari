@@ -8,7 +8,7 @@ namespace Platform.Evidence.Application.Files;
 public sealed record FileAges(
     DateTimeOffset OpenBefore, DateTimeOffset PicturesBefore, DateTimeOffset VideosBefore, DateTimeOffset FirstCopiesBefore);
 
-public sealed record WaitingFiles(int Late, int Unchecked);
+public sealed record WaitingFiles(int Late, int Unchecked, int Locked);
 
 public interface IRemovalList
 {
@@ -38,6 +38,14 @@ public sealed class FileRemover(
             if (await uploads.FindAsync(id, token) is not { } upload)
             {
                 return new Error(UploadErrorCodes.Unknown, ErrorKind.NotFound);
+            }
+
+            if (upload.State == UploadState.Locked)
+            {
+                await files.LockAsync(FilePlace.Incoming, upload.FileKey, token);
+                await files.DeleteAsync(FilePlace.Checked, upload.FileKey, token);
+                upload.PutAway(clock.GetUtcNow());
+                return Unit.Value;
             }
 
             await files.DeleteAsync(FilePlace.Incoming, upload.FileKey, token);

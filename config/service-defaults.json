@@ -1,4 +1,7 @@
 {
+  "Calendar": {
+    "TimeZone": "Asia/Dhaka"
+  },
   "Logging": {
     "LogLevel": {
       "Default": "Information",

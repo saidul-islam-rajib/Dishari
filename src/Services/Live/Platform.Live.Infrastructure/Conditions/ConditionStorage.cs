@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Platform.Dangers.Catalog;
 using Platform.Live.Application.Conditions;
 using Platform.Live.Domain.Conditions;
 using Platform.Live.Infrastructure.Persistence;
@@ -27,7 +28,7 @@ public sealed class ConditionFile : IConditionCatalog
     private const string Resource = "conditions.json";
 
     public ConditionFile()
-        : this(HoleMapFiles.Read<ConditionDefinition[]>(Resource))
+        : this(CatalogFiles.Read<ConditionDefinition[]>(typeof(ConditionFile).Assembly, Resource))
     {
     }
 

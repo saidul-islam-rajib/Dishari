@@ -1,8 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Evidence.Domain;
+using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Domain.Uploads;
+using Platform.Evidence.Domain.Viewing;
 using Platform.Persistence;
 using Platform.Settings;
 
@@ -11,6 +13,16 @@ namespace Platform.Evidence.Infrastructure.Persistence;
 public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     : ServiceContext(options, EvidenceDomain.Assembly, typeof(EvidenceContext).Assembly)
 {
+    internal DbSet<Report> Reports => Set<Report>();
+
+    internal DbSet<ReviewDecision> ReviewDecisions => Set<ReviewDecision>();
+
+    internal DbSet<KnownHole> KnownHoles => Set<KnownHole>();
+
+    internal DbSet<StaffViewer> StaffViewers => Set<StaffViewer>();
+
+    internal DbSet<ViewedFile> ViewedFiles => Set<ViewedFile>();
+
     internal DbSet<Upload> Uploads => Set<Upload>();
 
     internal DbSet<Sender> Senders => Set<Sender>();

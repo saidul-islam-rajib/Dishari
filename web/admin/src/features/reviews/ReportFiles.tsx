@@ -1,0 +1,115 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { callEvidence, readEvidenceFile } from "@/shared/session.ts";
+import { hasText, type TextKey, useTexts } from "@/shared/texts.ts";
+import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
+import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import type { ReportFile } from "./reviews.ts";
+
+export function ReportFiles({ files }: { files: ReportFile[] }) {
+  const { write } = useTexts();
+
+  if (files.length === 0) {
+    return <p className="help">{write("dashboard.no_files")}</p>;
+  }
+
+  return (
+    <ul className="files" aria-label={write("dashboard.files")}>
+      {files.map((file, index) => (
+        <li key={file.id}>
+          <OneFile file={file} number={index + 1} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function explainFile({ hidden, refusal, state }: ReportFile): TextKey | undefined {
+  if (hidden) {
+    return "uploads.hidden";
+  }
+
+  if (state === "Checked") {
+    return undefined;
+  }
+
+  if (refusal && hasText(refusal)) {
+    return refusal;
+  }
+
+  return state === "Received" ? "uploads.not_checked" : "dashboard.file_missing";
+}
+
+function OneFile({ file, number }: { file: ReportFile; number: number }) {
+  const { write } = useTexts();
+  const [isHidden, setIsHidden] = useState(false);
+  const problem = isHidden ? "uploads.hidden" : explainFile(file);
+
+  return problem ? (
+    <p className="help">{write(problem)}</p>
+  ) : (
+    <ShownFile file={file} number={number} onHidden={() => setIsHidden(true)} />
+  );
+}
+
+function ShownFile({ file, number, onHidden }: { file: ReportFile; number: number; onHidden: () => void }) {
+  const { write } = useTexts();
+  const queries = useQueryClient();
+  const [isHiding, setIsHiding] = useState(false);
+  const queryKey = ["evidence", "file", file.id];
+  const content = useQuery({
+    queryKey,
+    queryFn: () => readEvidenceFile(`/admin/uploads/${file.id}/file`),
+    gcTime: 0,
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const isVideo = file.kind === "Video";
+  const name = write(isVideo ? "dashboard.video_number" : "dashboard.picture_number", { number });
+
+  async function hide({ reason }: FormValues) {
+    await callEvidence("POST", "/admin/uploads/hide", { id: file.id, hidden: true, reason });
+    queries.removeQueries({ queryKey });
+    onHidden();
+  }
+
+  return (
+    <Loaded query={content}>
+      {(blob) => (
+        <>
+          <Media blob={blob} isVideo={isVideo} name={name} />
+          <Button look="plain" onClick={() => setIsHiding(true)}>
+            {write("dashboard.hide_file", { name })}
+          </Button>
+          {isHiding && (
+            <Dialog title={write("dashboard.hide_file", { name })} onClose={() => setIsHiding(false)}>
+              <Form action="dashboard.hide" send={hide} isDangerous onCancel={() => setIsHiding(false)}>
+                <p>{write("dashboard.hide_file_help")}</p>
+                <ReasonField />
+              </Form>
+            </Dialog>
+          )}
+        </>
+      )}
+    </Loaded>
+  );
+}
+
+function Media({ blob, isVideo, name }: { blob: Blob; isVideo: boolean; name: string }) {
+  const [address, setAddress] = useState<string>();
+
+  useEffect(() => {
+    const created = URL.createObjectURL(blob);
+    setAddress(created);
+    return () => URL.revokeObjectURL(created);
+  }, [blob]);
+
+  if (!address) {
+    return null;
+  }
+
+  return isVideo ? (
+    <video src={address} aria-label={name} controls muted loop playsInline />
+  ) : (
+    <img src={address} alt={name} />
+  );
+}

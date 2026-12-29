@@ -20,9 +20,6 @@ public sealed class CheckTests(Containers containers)
 {
     private const string CheckedBy = "vision 1";
 
-    private static readonly TimeSpan _arrives = TimeSpan.FromSeconds(30);
-    private static readonly TimeSpan _quiet = TimeSpan.FromSeconds(3);
-
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -34,7 +31,7 @@ public sealed class CheckTests(Containers containers)
         await file.SendAsync(phone);
         await file.FinishAsync(phone);
 
-        ReadAbout(app, file.Id.ToString()).ShouldBe([("Platform.Evidence.Contracts.Events.FileReceived",
+        app.ReadAbout(file.Id).ShouldBe([("Platform.Evidence.Contracts.Events.FileReceived",
                 $$"""{"uploadId":"{{file.Id}}","kind":"Picture","contentType":"image/jpeg"}""")]);
     }
 
@@ -50,19 +47,25 @@ public sealed class CheckTests(Containers containers)
         var brokenBody = JsonSerializer.Serialize(
             new { uploadId = broken.Id, checkedBy = CheckedBy, reason = UploadErrorCodes.Unreadable });
 
+        var bad = await new SampleFile().SendAsync(phone);
+        var badBody = JsonSerializer.Serialize(new { uploadId = bad.Id, checkedBy = CheckedBy, score = 0.93 });
+
         await AnswerAsync(app, "FileChecked", good.Id, goodBody);
         await AnswerAsync(app, "FileChecked", good.Id, goodBody);
         await AnswerAsync(app, "FileRefused", broken.Id, brokenBody);
+        await AnswerAsync(app, "FileLocked", bad.Id, badBody);
 
         (await Eventually.IsTrueAsync(
             async () => (await FindAsync(app, broken.Id)).State == UploadState.Leaving, Token)).ShouldBeTrue();
+        (await Eventually.IsTrueAsync(
+            async () => (await FindAsync(app, bad.Id)).LockScore == 0.93, Token)).ShouldBeTrue();
         var checkedUpload = await FindAsync(app, good.Id);
         (checkedUpload.State, checkedUpload.CheckedType, checkedUpload.CheckedBytes, checkedUpload.KeptBytes, checkedUpload.CheckedBy)
             .ShouldBe((UploadState.Checked, "image/jpeg", 40, 140, CheckedBy));
         var shown = await (await phone.GetAsync($"/uploads/{broken.Id}", Token)).ReadAsync<UploadView>();
         shown.Refusal.ShouldBe(UploadErrorCodes.Unreadable);
         (await (await phone.GetAsync("/uploads", Token)).ReadAsync<Page<OwnUpload>>())
-            .Items.Select(upload => upload.Refusal).ShouldBe([null, UploadErrorCodes.Unreadable]);
+            .Items.Select(upload => upload.Refusal).ShouldBe([null, UploadErrorCodes.Unreadable, UploadErrorCodes.Locked]);
     }
 
     [Fact]
@@ -97,13 +100,13 @@ public sealed class CheckTests(Containers containers)
         await AcceptAsync(app, done.Id);
 
         app.Clock.Move(TimeSpan.FromMinutes(30));
-        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 1));
+        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 1, 0));
         app.Clock.Move(TimeSpan.FromDays(2));
         await SweepAsync(app);
 
         (await FindAsync(app, waiting.Id)).State.ShouldBe(UploadState.Deleted);
         (await FindAsync(app, done.Id)).State.ShouldBe(UploadState.Checked);
-        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 0));
+        (await CountAsync(app)).ShouldBe(new WaitingFiles(0, 0, 0));
     }
 
     private static Task<WaitingFiles> CountAsync(EvidenceApp app) => app.UseAsync(services =>
@@ -147,27 +150,5 @@ public sealed class CheckTests(Containers containers)
         };
         await producer.ProduceAsync(
             "vision.events", new Message<string, string> { Key = upload.ToString(), Value = body, Headers = headers }, Token);
-    }
-
-    private static List<(string Name, string Body)> ReadAbout(EvidenceApp app, string text)
-    {
-        using var consumer = new ConsumerBuilder<string, string>(new ConsumerConfig
-        {
-            BootstrapServers = app.Kafka,
-            GroupId = Guid.NewGuid().ToString(),
-            AutoOffsetReset = AutoOffsetReset.Earliest,
-        }).Build();
-        consumer.Subscribe("evidence.events");
-        var found = new List<(string Name, string Body)>();
-
-        while (consumer.Consume(found.Count == 0 ? _arrives : _quiet) is { Message: var message })
-        {
-            if (message.Value.Contains(text, StringComparison.Ordinal))
-            {
-                found.Add((Encoding.UTF8.GetString(message.Headers.GetLastBytes("message-type")), message.Value));
-            }
-        }
-
-        return found;
     }
 }

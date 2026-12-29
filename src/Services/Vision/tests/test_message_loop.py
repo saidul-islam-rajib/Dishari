@@ -7,9 +7,10 @@ import pytest
 
 from tests.containers import Kafka, Storage, find_free_port
 from tests.running import CHECKED_BY, Evidence, eventually, running
-from vision.domain.files import ReceivedFile, Refusal
+from vision.domain.files import Lock, ReceivedFile, Refusal
 from vision.infrastructure.sandbox import SetupError, StoppedError
 from vision.infrastructure.settings import Settings
+from vision.infrastructure.storage import S3FileStore
 
 
 class CopyChecker:
@@ -19,7 +20,7 @@ class CopyChecker:
         self.gate = Event()
         self.gate.set()
 
-    def check(self, file: ReceivedFile, source: Path, target: Path) -> str | Refusal:
+    def check(self, file: ReceivedFile, source: Path, target: Path) -> str | Refusal | Lock:
         self.checked.append(file)
         self.gate.wait(30)
 
@@ -28,6 +29,9 @@ class CopyChecker:
 
         if source.read_bytes() == b"broken":
             return Refusal.UNREADABLE
+
+        if source.read_bytes() == b"indecent":
+            return Lock(0.9)
 
         shutil.copyfile(source, target)
         return file.content_type
@@ -55,6 +59,16 @@ def test_a_broken_file_is_refused(settings: Settings, evidence: Evidence, stop: 
     assert message.value() == (
         f'{{"uploadId": "{upload}", "checkedBy": "{CHECKED_BY}", "reason": "uploads.unreadable"}}'.encode()
     )
+
+
+def test_an_indecent_file_is_locked_without_a_copy(settings: Settings, evidence: Evidence, stop: Event) -> None:
+    with running(settings, CopyChecker(), stop):
+        upload = evidence.upload(b"indecent")
+        message = evidence.receive()
+
+    assert dict(message.headers() or [])["message-type"] == b"Platform.Vision.Contracts.Events.FileLocked"
+    assert message.value() == f'{{"uploadId": "{upload}", "checkedBy": "{CHECKED_BY}", "score": 0.9}}'.encode()
+    assert S3FileStore(settings.storage).find_checked(str(upload), CHECKED_BY) is None
 
 
 def test_the_same_message_twice_gives_the_same_answer_with_one_check(

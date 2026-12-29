@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Platform.Application;
+using Platform.Dangers;
+using Platform.Dangers.Catalog;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Tests.Running;

@@ -62,6 +62,167 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Decisions")
+                        .HasColumnType("integer")
+                        .HasColumnName("decisions");
+
+                    b.PrimitiveCollection<Guid[]>("Files")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("files");
+
+                    b.Property<DateTimeOffset?>("HeldUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("held_until");
+
+                    b.Property<Guid?>("HolderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("holder_id");
+
+                    b.Property<string>("Hole")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hole");
+
+                    b.Property<bool>("NeedsSecondLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_second_look");
+
+                    b.Property<Guid?>("ReporterId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reporter_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<int>("UnsureReviewers")
+                        .HasColumnType("integer")
+                        .HasColumnName("unsure_reviewers");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Sighting", "Platform.Evidence.Domain.Reports.Report.Sighting#Sighting", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double?>("AccuracyMetres")
+                                .HasColumnType("double precision")
+                                .HasColumnName("accuracy_metres");
+
+                            b1.Property<int?>("Direction")
+                                .HasColumnType("integer")
+                                .HasColumnName("direction");
+
+                            b1.Property<string>("Height")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("height");
+
+                            b1.Property<double>("Latitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("latitude");
+
+                            b1.Property<double>("Longitude")
+                                .HasColumnType("double precision")
+                                .HasColumnName("longitude");
+
+                            b1.Property<string>("Note")
+                                .HasColumnType("text")
+                                .HasColumnName("note");
+
+                            b1.Property<DateTimeOffset>("SeenAt")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("seen_at");
+
+                            b1.Property<string>("Type")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("type");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_reports");
+
+                    b.HasIndex("Files")
+                        .HasDatabaseName("ix_reports_files");
+
+                    NpgsqlIndexBuilderExtensions.HasMethod(b.HasIndex("Files"), "gin");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_reports_sent_at")
+                        .HasFilter("state = 'Waiting' OR needs_second_look");
+
+                    b.HasIndex("ReporterId", "SentAt")
+                        .HasDatabaseName("ix_reports_reporter_id_sent_at");
+
+                    b.ToTable("reports");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.ReviewDecision", b =>
+                {
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Hole")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hole");
+
+                    b.Property<bool>("IsSecondLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_second_look");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewer_id");
+
+                    b.Property<DateTimeOffset?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("undone_at");
+
+                    b.Property<Guid?>("UndoneBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("undone_by");
+
+                    b.HasKey("ReportId", "Number")
+                        .HasName("pk_review_decisions");
+
+                    b.ToTable("review_decisions");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Senders.Sender", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -91,6 +252,23 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("senders");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Uploads.KnownHole", b =>
+                {
+                    b.Property<Guid>("HoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hole_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("HoleId")
+                        .HasName("pk_known_holes");
+
+                    b.ToTable("known_holes");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.Upload", b =>
                 {
                     b.Property<Guid>("Id")
@@ -117,6 +295,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("first_copy_gone_at");
 
+                    b.Property<DateTimeOffset?>("HiddenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hidden_at");
+
                     b.Property<long>("KeptBytes")
                         .HasColumnType("bigint")
                         .HasColumnName("kept_bytes");
@@ -125,6 +307,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("kept_since");
 
+                    b.Property<double?>("LockScore")
+                        .HasColumnType("double precision")
+                        .HasColumnName("lock_score");
+
+                    b.Property<DateTimeOffset?>("LockedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("locked_at");
+
                     b.Property<Guid?>("OwnerId")
                         .HasColumnType("uuid")
                         .HasColumnName("owner_id");
@@ -132,6 +322,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("ProvesHoleId")
                         .HasColumnType("uuid")
                         .HasColumnName("proves_hole_id");
+
+                    b.Property<DateTimeOffset?>("PutAwayAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("put_away_at");
 
                     b.Property<DateTimeOffset?>("ReceivedAt")
                         .HasColumnType("timestamp with time zone")
@@ -233,6 +427,48 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("upload_parts");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Viewing.StaffViewer", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("StoppedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stopped_at");
+
+                    b.HasKey("AccountId")
+                        .HasName("pk_staff_viewers");
+
+                    b.ToTable("staff_viewers");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Viewing.ViewedFile", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid>("UploadId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("upload_id");
+
+                    b.Property<DateTimeOffset>("ViewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("viewed_at");
+
+                    b.HasKey("AccountId", "UploadId")
+                        .HasName("pk_viewed_files");
+
+                    b.HasIndex("ViewedAt")
+                        .HasDatabaseName("ix_viewed_files_viewed_at");
+
+                    b.HasIndex("AccountId", "ViewedAt")
+                        .HasDatabaseName("ix_viewed_files_account_id_viewed_at");
+
+                    b.ToTable("viewed_files");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -253,6 +489,16 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.ReviewDecision", b =>
+                {
+                    b.HasOne("Platform.Evidence.Domain.Reports.Report", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_decisions_reports_report_id");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.UploadPart", b =>

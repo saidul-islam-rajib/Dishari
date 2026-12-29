@@ -22,8 +22,8 @@ export const pinOf = ({ place, direction }: DangerDetails): Pin => ({
 
 export const numberOf = (text: string | undefined) => (text?.trim() ? Number(text) : null);
 
-export function usePins() {
-  const [pins, setPins] = useState<Pin[]>([]);
+export function usePins(first: Pin[] = []) {
+  const [pins, setPins] = useState(first);
   const [active, setActive] = useState(0);
 
   const change = (index: number, changes: Partial<Pin>) =>

@@ -4,7 +4,9 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Contracts.Events;
+using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Contracts;
 using Platform.Evidence.Infrastructure.Senders;
 using Platform.Settings;
@@ -51,6 +53,16 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
     {
         await new AgeConsumer(services.GetRequiredService<ISenderStore>())
             .HandleAsync(change, TestContext.Current.CancellationToken);
+        return true;
+    });
+
+    public Task LeaveAsync(Guid account) => UseAsync(async services =>
+    {
+        await new LeavingConsumer(
+            services.GetRequiredService<ISenderStore>(),
+            services.GetRequiredService<IUploadStore>(),
+            services.GetRequiredService<IReportStore>())
+            .HandleAsync(new AccountDeleted(account, Clock.GetUtcNow()), TestContext.Current.CancellationToken);
         return true;
     });
 

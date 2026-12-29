@@ -83,6 +83,8 @@ export interface DangerType {
   version: number;
 }
 
+export type KnownType = Pick<DangerType, "type">;
+
 export interface Condition {
   key: string;
   on: boolean;
@@ -107,6 +109,13 @@ const circle = 360;
 export const useDangerTypes = () =>
   useQuery({ queryKey: dangerTypesKey, queryFn: () => readLive<DangerType[]>(dangerTypesPath) });
 
+export const useKnownTypes = () =>
+  useQuery({
+    queryKey: [...dangerTypesKey, "known"],
+    queryFn: async (): Promise<KnownType[]> =>
+      (await readLive<DangerType["type"][]>("/danger-types")).map((type) => ({ type })),
+  });
+
 export const useConditions = () =>
   useQuery({
     queryKey: conditionsKey,
@@ -126,6 +135,7 @@ export const useDanger = (id: string) =>
     queryKey: [...dangersKey, "one", id],
     queryFn: () => readLive<Danger>(`${dangersPath}/${id}`),
     staleTime: 0,
+    gcTime: 0,
   });
 
 const earthRadius = 6_371_000;
@@ -140,7 +150,7 @@ export function metresBetween(from: MapPlace, to: MapPlace) {
   return 2 * earthRadius * Math.asin(Math.sqrt(chord));
 }
 
-export function useDangerTexts(types: DangerType[] = []) {
+export function useDangerTexts(types: KnownType[] = []) {
   const { write, language } = useTexts();
   const nameType = useCallback(
     (key: string) => {

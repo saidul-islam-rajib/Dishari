@@ -12,6 +12,62 @@
     }
   },
   {
+    "key": "review.hold_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes a report is kept for one reviewer",
+        "help": "When a reviewer leaves or loses the connection, the report goes to the next person after this time."
+      }
+    }
+  },
+  {
+    "key": "review.file_wait_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 0,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes a report waits for its pictures",
+        "help": "A report comes to the reviewers when its pictures are checked, or after this time without them."
+      }
+    }
+  },
+  {
+    "key": "review.unsure_reviewers",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "People who look at an unclear report",
+        "help": "When this many reviewers can't tell, the report is closed as unclear and warns nobody."
+      }
+    }
+  },
+  {
+    "key": "review.second_look_percent",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Percent of decisions that a second person checks",
+        "help": "A different reviewer looks again without seeing the first decision. The second decision counts."
+      }
+    }
+  },
+  {
     "key": "uploads.picture_mb",
     "kind": "WholeNumber",
     "default": "20",
@@ -96,6 +152,20 @@
     }
   },
   {
+    "key": "reports.a_day",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Reports a person can send in 24 hours",
+        "help": "More reports are refused until the time is over. Warnings on the ride go on."
+      }
+    }
+  },
+  {
     "key": "files.open_hours",
     "kind": "WholeNumber",
     "default": "72",
@@ -148,6 +218,104 @@
       "en": {
         "name": "Days to keep a video",
         "help": "A shorter time also counts for videos that are already there."
+      }
+    }
+  },
+  {
+    "key": "files.piece_mb",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 64,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Largest piece of a video to send at once, in MB",
+        "help": "A hidden video stops at the end of the piece. Smaller pieces stop it sooner."
+      }
+    }
+  },
+  {
+    "key": "files.views_an_hour",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 1,
+    "maximum": 5000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Pictures and videos one team member may open in an hour",
+        "help": "Someone who opens more is stopped, and an alert goes out. Opening the same file again doesn't count."
+      }
+    }
+  },
+  {
+    "key": "files.night_views_an_hour",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 1,
+    "maximum": 5000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Pictures and videos one team member may open in an hour at night",
+        "help": "Counted from the start of the night."
+      }
+    }
+  },
+  {
+    "key": "files.night_from_hour",
+    "kind": "WholeNumber",
+    "default": "23",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hour at which the night starts",
+        "help": "The local hour, from 0 to 23. If the night starts and ends at the same hour, there is no night."
+      }
+    }
+  },
+  {
+    "key": "files.night_to_hour",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hour at which the night ends",
+        "help": "The local hour, from 0 to 23."
+      }
+    }
+  },
+  {
+    "key": "files.view_stop_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours a stopped team member can't open pictures",
+        "help": "A shorter time also counts for people who are already stopped."
+      }
+    }
+  },
+  {
+    "key": "files.view_record_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to keep the list of who opened which picture",
+        "help": "The list helps to look into misuse."
       }
     }
   },

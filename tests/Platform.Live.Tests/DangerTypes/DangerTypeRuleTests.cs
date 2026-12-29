@@ -1,4 +1,6 @@
 using System.Reflection;
+using Platform.Dangers;
+using Platform.Dangers.Catalog;
 using Platform.Live.Domain;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Live.Infrastructure.DangerTypes;

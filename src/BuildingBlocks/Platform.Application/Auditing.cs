@@ -10,6 +10,8 @@ public interface IAudited
     AuditSubject Audit { get; }
 }
 
+public interface IReservesWork;
+
 public interface IAuditedResult
 {
     string AuditTarget { get; }

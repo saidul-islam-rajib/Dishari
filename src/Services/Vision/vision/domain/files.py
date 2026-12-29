@@ -27,7 +27,12 @@ class CheckedCopy:
 
 
 @dataclass(frozen=True, slots=True)
+class Lock:
+    score: float
+
+
+@dataclass(frozen=True, slots=True)
 class CheckResult:
     upload_id: UUID
     checked_by: str
-    outcome: CheckedCopy | Refusal
+    outcome: CheckedCopy | Refusal | Lock

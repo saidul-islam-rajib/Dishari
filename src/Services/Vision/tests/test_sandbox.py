@@ -1,32 +1,32 @@
 import textwrap
 import time
-import tomllib
 from pathlib import Path
 from threading import Event, Timer
 from uuid import uuid4
 
 import pytest
 
-from tests.samples import film, picture
-from vision.domain.files import FileKind, ReceivedFile, Refusal
-from vision.imaging.limits import ImagingSettings
+from tests.samples import IMAGING, film, picture
+from vision.domain.files import FileKind, Lock, ReceivedFile, Refusal
+from vision.imaging.settings import ImagingSettings
 from vision.infrastructure.sandbox import Sandbox, SetupError, StoppedError
-from vision.infrastructure.settings import ROOT, SandboxSettings
+from vision.infrastructure.settings import SandboxSettings
 
-IMAGING = ImagingSettings.model_validate(tomllib.loads((ROOT / "settings.toml").read_text(encoding="utf-8"))["imaging"])
 FILE = ReceivedFile(uuid4(), FileKind.PICTURE, "image/jpeg")
 
 
-def create(stop: Event, seconds: float = 20, memory_mb: int = 512, module: str = "work") -> Sandbox:
+def create(
+    stop: Event, seconds: float = 20, memory_mb: int = 512, module: str = "work", imaging: ImagingSettings = IMAGING
+) -> Sandbox:
     return Sandbox(
         SandboxSettings(seconds=seconds, seconds_per_mb=1, memory_mb=memory_mb, file_mb=1, tries=2),
-        IMAGING,
+        imaging,
         stop,
         module,
     )
 
 
-def run(sandbox: Sandbox, folder: Path, code: str, content: bytes = b"content") -> str | Refusal:
+def run(sandbox: Sandbox, folder: Path, code: str, content: bytes = b"content") -> str | Refusal | Lock:
     start = "from vision import work\nimport json, sys, os, time\njob = json.loads(sys.argv[1])\n"
     limits = "work.limit(job['memory_bytes'], job['file_bytes'])\n"
     Path(folder, "work.py").write_text(start + limits + textwrap.dedent(code), encoding="utf-8")
@@ -37,6 +37,7 @@ def run(sandbox: Sandbox, folder: Path, code: str, content: bytes = b"content") 
 
 def test_the_answer_of_the_work_is_given(tmp_path: Path, stop: Event) -> None:
     assert run(create(stop), tmp_path, "print(json.dumps({'contentType': 'image/png'}))") == "image/png"
+    assert run(create(stop), tmp_path, "print(json.dumps({'score': 0.9}))") == Lock(0.9)
     assert run(create(stop), tmp_path, "print(json.dumps({'refusal': 'uploads.unreadable'}))") == Refusal.UNREADABLE
 
 
@@ -107,3 +108,13 @@ def test_a_larger_file_gets_more_time(tmp_path: Path, stop: Event) -> None:
     assert run(create(stop, seconds=0.2), tmp_path, code) == Refusal.UNREADABLE
     large = b"0" * 5 * 1024 * 1024
     assert run(create(stop, seconds=0.2), tmp_path, code, large) == "a/b"
+
+
+@pytest.mark.parametrize("name", ["faces", "plates", "decency"])
+def test_a_missing_model_is_a_fault_of_the_setup(tmp_path: Path, stop: Event, name: str) -> None:
+    part = getattr(IMAGING, name).model_copy(update={"model": "other.onnx"})
+    imaging = IMAGING.model_copy(update={name: part})
+    source = Path(tmp_path, "source")
+    source.write_bytes(picture())
+    with pytest.raises(SetupError, match=r"other\.onnx"):
+        create(stop, memory_mb=4096, module="vision.work", imaging=imaging).check(FILE, source, tmp_path / "target")

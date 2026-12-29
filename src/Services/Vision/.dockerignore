@@ -2,5 +2,6 @@
 !pyproject.toml
 !uv.lock
 !settings.toml
+!models.toml
 !vision
 **/__pycache__

@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import { expectAccessible, join, type Person, signIn } from "./people.ts";
+import { firstCheck, sendPicture, sendReport, signUpRider } from "./riders.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -160,6 +161,41 @@ test("a hole is put on the map, moved, undone and split", async () => {
   await expect(page.getByText("2 on the map")).toBeVisible();
 });
 
+test("a rider's report is approved and then warns riders", async ({ request }) => {
+  test.setTimeout(2 * firstCheck.timeout);
+  const rider = await signUpRider(request, "+8801700000003", "Rafi");
+  const picture = await sendPicture(request, rider, "../../tests/pictures/road.jpg");
+  await sendReport(request, rider, {
+    type: "pothole",
+    place: { latitude: 23.79, longitude: 90.41 },
+    accuracyMetres: 5,
+    direction: 90,
+    note: "Behind the bus stop",
+    seenAt: new Date().toISOString(),
+    files: [picture],
+  });
+
+  await page.getByRole("navigation").getByRole("link", { name: "Check reports" }).click();
+  await page.getByRole("button", { name: "Take the next report" }).click();
+  await expect(page.getByText("Behind the bus stop")).toBeVisible();
+  const shown = page.getByRole("img", { name: "Picture 1" });
+  await expect(shown).toBeVisible();
+  expect(
+    await shown.evaluate((image: HTMLImageElement) => image.decode().then(() => image.naturalWidth)),
+  ).toBeGreaterThan(0);
+  await expectAccessible(page);
+  await page.getByLabel("Depth in centimetres").fill("9");
+  await page.getByRole("button", { name: "Approve and warn riders" }).press("Enter");
+  await expect(page.getByText(/^Approved: Pothole/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: /No report is waiting/ })).toBeFocused();
+  await expectAccessible(page);
+
+  await expect(async () => {
+    await page.goto("/map");
+    await expect(page.getByText("3 on the map")).toBeVisible({ timeout: 3_000 });
+  }).toPass();
+});
+
 test("rain is switched on for the whole city", async () => {
   await page.getByRole("navigation").getByRole("link", { name: "Warnings and weather" }).click();
   await page.getByRole("button", { name: "Switch on: Rain" }).click();
@@ -206,6 +242,7 @@ test("the record of actions is read by keyboard alone, with the largest text on 
   for (const path of [
     "/",
     "/map",
+    "/reviews",
     "/rechecks",
     "/warnings",
     "/staff",

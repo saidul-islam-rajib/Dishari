@@ -6,6 +6,7 @@ import { Button, Loaded, Notice } from "../ui/basics.tsx";
 import {
   type MapActions,
   type MapAdapter,
+  type MapPlace,
   type MapPoint,
   MapProblem,
   type MapSetUp,
@@ -29,11 +30,20 @@ interface MapViewProps {
   onPlace?: MapActions["onPlace"] | undefined;
   points: MapPoint[];
   adapters?: MapAdapters;
+  start?: MapPlace;
 }
+
+const closeZoom = 17;
 
 const ignore = () => {};
 
-export function MapView({ points, onChoose = ignore, onPlace = ignore, adapters = builtIn }: MapViewProps) {
+export function MapView({
+  points,
+  onChoose = ignore,
+  onPlace = ignore,
+  adapters = builtIn,
+  start,
+}: MapViewProps) {
   const [tries, setTries] = useState(0);
   const settings = useQuery({
     queryKey: ["public-settings"],
@@ -52,9 +62,9 @@ export function MapView({ points, onChoose = ignore, onPlace = ignore, adapters 
           onPlace={onPlace}
           showMap={adapters[values["maps.provider"] ?? ""] ?? showUnknownMap}
           mapKey={values["maps.google_browser_key"] ?? ""}
-          latitude={Number(values["maps.start_latitude"])}
-          longitude={Number(values["maps.start_longitude"])}
-          zoom={Number(values["maps.start_zoom"])}
+          latitude={start?.latitude ?? Number(values["maps.start_latitude"])}
+          longitude={start?.longitude ?? Number(values["maps.start_longitude"])}
+          zoom={start ? closeZoom : Number(values["maps.start_zoom"])}
         />
       )}
     </Loaded>

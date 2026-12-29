@@ -26,7 +26,7 @@ export class Refusal {
   }
 }
 
-const prefix = /^\/api\/(accounts|live)/;
+const prefix = /^\/api\/(accounts|live|evidence)/;
 
 export class FakeServer {
   readonly calls: Call[] = [];

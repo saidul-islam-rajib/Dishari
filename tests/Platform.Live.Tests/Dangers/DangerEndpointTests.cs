@@ -2,6 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Dangers;
+using Platform.Dangers.Catalog;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Dangers;

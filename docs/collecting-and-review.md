@@ -12,7 +12,8 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Where files wait | Three separate places: new files that no person can open, checked and blurred files, and locked files. A file moves only after a check. |
 | Finding holes in video | The model comes in step 4. Until then, bumps and a tap by the reviewer mark the place in a staff video, so the whole path already works. |
 | Faces | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet), MIT licence. |
-| Number plates | A ready plate model is compared on our own pictures before launch, because Bangla plates differ from the ones it learned from. The licence of its weights is checked first. If the check of a picture is unsure, the picture waits for a person with the right to open unblurred files. |
+| Hiding | A found place is replaced by a few flat colours, so nothing can be recovered. In a video the three frames before and after are covered too. When the model is unsure, it hides. Real pictures from Dhaka measure this before launch. |
+| Number plates | A small [YOLOv9 model](https://github.com/ankandrew/open-image-models) looks at overlapping parts of the picture, because plates are small. It finds drawn Bangla plates of about 20 pixels. When it is unsure, it hides. Before launch it is measured on real pictures from Dhaka, and the licence of its weights is cleared, because the project names only the licence of its code. |
 | Indecent pictures | A ready model with an open licence gives a score. Over the limit, the file is locked and the account is flagged. |
 | Checked copies | Every picture becomes a new JPEG and every video a new MP4. Only the pixels and the moment of each frame are kept. Sound is left out, because it can hold private talk. |
 | Rider clips | 10 seconds or a few pictures, sent on Wi-Fi unless the rider chooses otherwise (REQ-129). |
@@ -21,6 +22,9 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |
+| Second look | A second person checks 5 in 100 decisions without seeing the first one, as a setting (REQ-106). |
+| Can't tell | After two reviewers can't tell, the report leaves the queue. |
+| Unusual viewing | A team member who opens more than 300 files in an hour, or 60 at night, can't open files for 24 hours. The owner gets an alert. All numbers are settings (REQ-183). |
 | Real places and pictures | None are kept in the repository. Tests use drawn pictures and invented places. |
 
 ## The path of a file

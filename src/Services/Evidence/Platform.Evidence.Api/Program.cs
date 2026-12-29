@@ -1,3 +1,4 @@
+using Platform.Evidence.Api.Reports;
 using Platform.Evidence.Api.Uploads;
 using Platform.Evidence.Infrastructure;
 using Platform.ServiceDefaults;
@@ -12,6 +13,9 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapUploads();
+app.MapFiles();
 app.MapStorage();
+app.MapReports();
+app.MapReviews();
 
 await app.RunAsync();

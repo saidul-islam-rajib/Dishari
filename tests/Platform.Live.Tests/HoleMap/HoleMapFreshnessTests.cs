@@ -3,6 +3,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Platform.Application;
+using Platform.Dangers.Catalog;
 using Platform.Domain;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;

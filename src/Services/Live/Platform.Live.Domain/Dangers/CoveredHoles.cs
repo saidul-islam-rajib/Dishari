@@ -1,3 +1,4 @@
+using Platform.Dangers;
 using Platform.Live.Domain.DangerTypes;
 
 namespace Platform.Live.Domain.Dangers;

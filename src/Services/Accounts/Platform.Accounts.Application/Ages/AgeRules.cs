@@ -5,8 +5,6 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Ages;
 
-public sealed record LocalCalendar(TimeZoneInfo Zone);
-
 public interface IAgeStore
 {
     Task<AccountAge?> FindAsync(AccountId id, CancellationToken cancellationToken);

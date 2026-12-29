@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
 
@@ -12,9 +14,15 @@ public static class EvidenceApplication
         services
             .AddUseCases(typeof(EvidenceApplication).Assembly)
             .AddSingleton<StorageMeter>()
+            .AddSingleton<ViewMeter>()
             .AddScoped<FileRemover>()
+            .AddScoped<FileViewer>()
+            .AddScoped<HoleProof>()
+            .AddScoped<ReportRules>()
+            .AddScoped<ReviewDesk>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
             .AddScoped<UploadLimits>()
-            .AddScoped<UploadReader>();
+            .AddScoped<UploadReader>()
+            .AddScoped<ViewWatch>();
 }

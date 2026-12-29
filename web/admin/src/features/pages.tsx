@@ -6,6 +6,7 @@ import { RidesPage } from "@/features/map/RidesPage.tsx";
 import { WarningsPage } from "@/features/map/WarningsPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
+import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
@@ -27,6 +28,13 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.map_help",
     permission: "dangers.view",
     content: <HoleMapPage />,
+  },
+  {
+    path: "/reviews",
+    title: "dashboard.reviews",
+    help: "dashboard.reviews_help",
+    permission: "reports.review",
+    content: <ReviewsPage />,
   },
   {
     path: "/rechecks",

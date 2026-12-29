@@ -1,5 +1,6 @@
 using FluentValidation;
 using Platform.Application;
+using Platform.Dangers;
 using Platform.Domain;
 using Platform.Live.Application.Access;
 using Platform.Live.Domain.Dangers;

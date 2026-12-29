@@ -4,9 +4,11 @@ from pathlib import Path
 import av
 import pytest
 
-from tests.samples import MARK, TICKS, corners, film, picture, read_film, silence, turn_film
+from tests.samples import IMAGING, MARK, TICKS, CalmJudge, corners, film, picture, read_film, silence, turn_film
 from vision.domain.files import Refusal
 from vision.imaging import videos
+from vision.imaging.decency import Guard
+from vision.imaging.hiding import Hider
 from vision.imaging.limits import RefusedError, VideoSettings
 
 SETTINGS = VideoSettings(
@@ -25,7 +27,7 @@ UPRIGHT = ["red", "green", "blue", "grey"]
 def remake(folder: Path, content: bytes) -> Path:
     source, target = Path(folder, "source"), Path(folder, "target")
     source.write_bytes(content)
-    assert videos.remake(source, target, SETTINGS) == "video/mp4"
+    assert videos.remake(source, target, SETTINGS, Guard(CalmJudge(), 1), Hider([], IMAGING.hiding)) == "video/mp4"
     return target
 
 

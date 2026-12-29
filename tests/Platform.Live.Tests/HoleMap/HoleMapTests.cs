@@ -1,5 +1,6 @@
 using System.Net;
 using Platform.Application;
+using Platform.Dangers;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.HoleMap;
 using Platform.Live.Domain.Dangers;

@@ -21,11 +21,13 @@ The gateway and the charts answer only on this computer. Put a web server with h
 | A check gives no answer for three minutes | Urgent |
 | A backup fails, or the last one is over a day old | Urgent |
 | Someone reads too many records of people and is stopped | Urgent, within a minute |
+| A team member opens unusually many pictures and is stopped | Urgent, within a minute |
 | More than 5 of 100 requests fail for two minutes | Urgent |
 | The room for pictures and videos is used up, so uploads are paused | Urgent |
 | The room for pictures and videos is over 80 percent full | Soon |
 | Pictures or videos are still there an hour after they should be deleted | Urgent |
 | Pictures or videos wait over half an hour for their check | Soon |
+| A picture or video is locked, because it may be indecent | Urgent |
 | One in twenty answers takes over two seconds for ten minutes | Soon |
 
 Alerts go to `ALERT_ADDRESS` as a web request, once when they start and once when they end. A blip under a minute sends nothing. The rules are in [alerts.yml](../deploy/monitoring/alerts.yml), and the receivers in [alerting.yml](../deploy/monitoring/alerting.yml). The charts are at `127.0.0.1:3000`, with the user `admin` and `CHARTS_PASSWORD` from the secrets file.
@@ -41,6 +43,8 @@ The database accepts 200 connections, and each copy of a service keeps at most 4
 Pictures and videos are in the file storage, which no address outside the server can reach. It has three places: new files, checked files and locked files. The contents are encrypted, but the keys are in the list of files on the same disk, so encrypt the whole disk as well. The service may put a file into the locked place, but no part of the system can open it there.
 
 The vision service checks each new file and writes the checked copy. It opens files in a separate process without any key, with limits on time and memory, so a harmful file can't reach more. When it is off, new files wait and nothing is lost.
+
+A file that may be indecent goes to the locked place, where no service and no role can read it. It is never deleted by the app, not even with the account. Before launch the owner agrees with a lawyer what happens next, and who may open the storage itself for it.
 
 Files leave by themselves. The settings under `files.` say how long an unfinished upload, a first copy, a picture and a video stay. A picture that proves a hole on the map stays as long as the hole. If files stay after their time, an urgent alert comes after an hour.
 

@@ -9,13 +9,14 @@ from confluent_kafka.admin import AdminClient
 from confluent_kafka.cimpl import NewTopic
 
 from vision.application.check_file import CheckFile
-from vision.domain.files import CheckedCopy
+from vision.domain.files import CheckedCopy, Lock, Refusal
 from vision.infrastructure import envelopes
 from vision.infrastructure.sandbox import StoppedError
 from vision.infrastructure.settings import MessageSettings
 from vision.infrastructure.telemetry import Meters
 
 logger = logging.getLogger(__name__)
+OUTCOMES = {CheckedCopy: "checked", Lock: "locked", Refusal: "refused"}
 
 
 class NotSentError(Exception):
@@ -71,7 +72,7 @@ class MessageLoop:
 
             self._send(envelopes.write(result, self._settings.service))
 
-        self._meters.count("checked" if isinstance(result.outcome, CheckedCopy) else "refused")
+        self._meters.count(OUTCOMES[type(result.outcome)])
 
     def _listen(self, work: ThreadPoolExecutor) -> None:
         while not self._stop.is_set():

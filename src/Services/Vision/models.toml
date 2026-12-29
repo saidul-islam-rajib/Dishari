@@ -1,0 +1,10 @@
+[plates]
+file = "yolo-v9-t-640-license-plates-end2end.onnx"
+address = "https://github.com/ankandrew/open-image-models/releases/download/assets/yolo-v9-t-640-license-plates-end2end.onnx"
+sha256 = "c3c1026ca7d0585dd88084d68182dd897113712fa734ae1557ca70174440c076"
+
+[decency]
+file = "open-nsfw.onnx"
+address = "https://files.pythonhosted.org/packages/fb/9e/a9b10a114931f52afff1e4b6af162b4f7cad59b01e02e54bd3e9ac67e6be/opennsfw_standalone-0.0.6-py3-none-any.whl"
+inside = "opennsfw_standalone/open-nsfw.onnx"
+sha256 = "864bb37bf8863564b87eb330ab8c785a79a773f4e7c43cb96db52ed8611305fa"

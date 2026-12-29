@@ -53,6 +53,9 @@ The map is chosen by the `maps.provider` setting. Google is first and gets its k
 | --- | --- | --- | --- |
 | Language and packages | Python 3.13 with uv | Every picture tool and model has a Python version, and uv locks all of them. | It meets the other services only through Kafka and the file storage. |
 | Opening and writing files | [Pillow](https://python-pillow.github.io) with pillow-heif for pictures and [PyAV](https://pyav.basswood-io.com) for videos | They read every form a phone makes. Permissive licences; the PyAV package brings FFmpeg with x264, which is under the GPL. That is fine on our own server, and needs a look before the image is given to others. | Two files in `vision/imaging`. The video encoder is a setting. |
+| Finding faces | [YuNet](https://github.com/opencv/opencv_zoo/tree/main/models/face_detection_yunet) with OpenCV | It finds a face of about 15 pixels in some 50 ms, without a graphics card. The model has the MIT licence and OpenCV the Apache 2.0 licence. | One class in `vision/imaging/finding.py`. The model file and its limits are settings. |
+| Finding number plates | YOLOv9 weights of [open-image-models](https://github.com/ankandrew/open-image-models) with ONNX Runtime | A ready model that also finds Bangla plates. The code has the MIT licence; the licence of the weights has to be cleared before launch, so the repository holds only their address and checksum in `models.toml`. | One class in `vision/imaging/plates.py`. |
+| Judging indecent pictures | [OpenNSFW](https://github.com/yahoo/open_nsfw) weights with ONNX Runtime | It gives one score in about 12 ms, so every frame of a video is judged. BSD licence. | One class in `vision/imaging/decency.py`. The limit is a setting. |
 | Rules, format and types | Ruff and mypy | Fast, strict and open. MIT licences. | They only read the code. |
 
 ## Tests

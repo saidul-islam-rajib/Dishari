@@ -1,3 +1,4 @@
+using Platform.Dangers;
 using Platform.Live.Domain.Dangers;
 
 namespace Platform.Live.Domain.Roads;

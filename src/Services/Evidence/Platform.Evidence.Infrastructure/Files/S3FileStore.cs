@@ -84,15 +84,23 @@ internal sealed class S3FileStore(IAmazonS3 storage, StorageOptions options) : I
 
     public async Task LockAsync(FilePlace from, string key, CancellationToken cancellationToken)
     {
-        await storage.CopyObjectAsync(
-            new CopyObjectRequest
-            {
-                SourceBucket = options.Places[from],
-                SourceKey = key,
-                DestinationBucket = options.Places[FilePlace.Locked],
-                DestinationKey = key,
-            },
-            cancellationToken);
+        var request = new CopyObjectRequest
+        {
+            SourceBucket = options.Places[from],
+            SourceKey = key,
+            DestinationBucket = options.Places[FilePlace.Locked],
+            DestinationKey = key,
+        };
+
+        try
+        {
+            await storage.CopyObjectAsync(request, cancellationToken);
+        }
+        catch (AmazonS3Exception missing) when (missing.StatusCode == HttpStatusCode.NotFound)
+        {
+            return;
+        }
+
         await DeleteAsync(from, key, cancellationToken);
     }
 

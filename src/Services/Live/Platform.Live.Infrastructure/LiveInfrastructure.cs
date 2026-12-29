@@ -3,6 +3,8 @@ using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
 using Platform.Application;
+using Platform.Dangers.Catalog;
+using Platform.Evidence.Contracts;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Conditions;
@@ -38,7 +40,7 @@ public static class LiveInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<LiveContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<LiveContext>();
         builder.AddMessaging<LiveContext>(
-            [typeof(LiveContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
+            [typeof(LiveContracts).Assembly, typeof(EvidenceContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(LiveInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddSingleton<IDangerTypeCatalog>(new DangerTypeFile());
         var times = builder.Services.AddValidated<HoleMapTimes>(builder.Configuration, HoleMapTimes.Section);
@@ -47,6 +49,7 @@ public static class LiveInfrastructure
         builder.Services.AddSingleton<IConditionCatalog>(new ConditionFile());
         builder.Services.AddScoped<IConditionStore, ConditionStore>();
         builder.Services.AddScoped<IDangerStore, DangerStore>();
+        builder.Services.AddScoped<IJudgedHoleStore, JudgedHoleStore>();
         builder.Services.AddScoped<IRoadStore, RoadStore>();
         builder.Services.AddScoped<IRideReportStore, RideReportStore>();
         builder.Services.AddScoped<IDangerTypeStore, DangerTypeStore>();
