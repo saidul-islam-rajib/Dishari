@@ -1,7 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Platform.Application;
 using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Infrastructure.Persistence;
+using Platform.Persistence;
 
 namespace Platform.Evidence.Infrastructure.Reports;
 
@@ -13,6 +16,10 @@ internal sealed class ReviewStore(EvidenceContext context) : IReviewStore
         FROM reports AS report
         WHERE report.state = 'Waiting'
             AND report.reporter_id IS DISTINCT FROM {0}
+            AND NOT EXISTS (
+                SELECT 1
+                FROM review_decisions AS decision
+                WHERE decision.report_id = report.id AND decision.reviewer_id = {0} AND decision.undone_at IS NULL)
             AND (report.held_until IS NULL OR report.held_until <= {1})
             AND (report.sent_at <= {2} OR NOT EXISTS (
                 SELECT 1
@@ -39,6 +46,30 @@ internal sealed class ReviewStore(EvidenceContext context) : IReviewStore
     public Task<int> CountAsync(ReviewNeed need, CancellationToken cancellationToken) =>
         Read(Waiting, need).CountAsync(cancellationToken);
 
+    public Task<ReviewDecision?> FindDecisionAsync(ReportId id, int number, CancellationToken cancellationToken) =>
+        context.ReviewDecisions.SingleOrDefaultAsync(
+            decision => decision.ReportId == id && decision.Number == number, cancellationToken);
+
+    public async Task<IReadOnlyList<ReviewDecision>> ListDecisionsAsync(ReportId id, CancellationToken cancellationToken) =>
+        await context.ReviewDecisions.AsNoTracking()
+            .Where(decision => decision.ReportId == id)
+            .OrderBy(decision => decision.Number)
+            .ToListAsync(cancellationToken);
+
+    public void Add(ReviewDecision decision) => context.ReviewDecisions.Add(decision);
+
     private IQueryable<Guid> Read(string query, ReviewNeed need) =>
         context.Database.SqlQueryRaw<Guid>(query, need.ReviewerId, need.Now, need.FilesNeededAfter);
+}
+
+internal sealed class ReviewDecisionMapping : IEntityTypeConfiguration<ReviewDecision>
+{
+    public void Configure(EntityTypeBuilder<ReviewDecision> builder)
+    {
+        builder.HasKey(decision => new { decision.ReportId, decision.Number });
+        builder.HasOne<Report>().WithMany().HasForeignKey(decision => decision.ReportId);
+        builder.Property(decision => decision.Kind).HasConversion<string>();
+        builder.Property(decision => decision.Hole!).HasJson().IsRequired(false);
+        builder.Property(decision => decision.Reason).HasMaxLength(AuditSubject.MaximumReasonLength);
+    }
 }

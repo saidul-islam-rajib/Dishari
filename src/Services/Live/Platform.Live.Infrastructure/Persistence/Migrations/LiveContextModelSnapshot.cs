@@ -270,6 +270,23 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("danger_changes");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.Dangers.JudgedHole", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Number")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.HasKey("Id")
+                        .HasName("pk_judged_holes");
+
+                    b.ToTable("judged_holes");
+                });
+
             modelBuilder.Entity("Platform.Live.Domain.Rides.RideReport", b =>
                 {
                     b.Property<Guid>("Id")

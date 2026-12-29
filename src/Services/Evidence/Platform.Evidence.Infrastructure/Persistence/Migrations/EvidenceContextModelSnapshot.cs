@@ -68,6 +68,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<int>("Decisions")
+                        .HasColumnType("integer")
+                        .HasColumnName("decisions");
+
                     b.PrimitiveCollection<Guid[]>("Files")
                         .IsRequired()
                         .HasColumnType("uuid[]")
@@ -99,6 +103,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("state");
+
+                    b.Property<int>("UnsureReviewers")
+                        .HasColumnType("integer")
+                        .HasColumnName("unsure_reviewers");
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Sighting", "Platform.Evidence.Domain.Reports.Report.Sighting#Sighting", b1 =>
                         {
@@ -157,6 +165,52 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("reports");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.ReviewDecision", b =>
+                {
+                    b.Property<Guid>("ReportId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("report_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<string>("Hole")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hole");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("ReviewerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reviewer_id");
+
+                    b.Property<DateTimeOffset?>("UndoneAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("undone_at");
+
+                    b.Property<Guid?>("UndoneBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("undone_by");
+
+                    b.HasKey("ReportId", "Number")
+                        .HasName("pk_review_decisions");
+
+                    b.ToTable("review_decisions");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Senders.Sender", b =>
                 {
                     b.Property<Guid>("AccountId")
@@ -184,6 +238,23 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasName("pk_senders");
 
                     b.ToTable("senders");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Uploads.KnownHole", b =>
+                {
+                    b.Property<Guid>("HoleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("hole_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("HoleId")
+                        .HasName("pk_known_holes");
+
+                    b.ToTable("known_holes");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.Upload", b =>
@@ -364,6 +435,16 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Reports.ReviewDecision", b =>
+                {
+                    b.HasOne("Platform.Evidence.Domain.Reports.Report", null)
+                        .WithMany()
+                        .HasForeignKey("ReportId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_review_decisions_reports_report_id");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.UploadPart", b =>

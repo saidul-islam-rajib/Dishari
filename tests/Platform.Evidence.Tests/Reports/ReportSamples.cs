@@ -1,7 +1,9 @@
 using System.Net.Http.Json;
+using Platform.Dangers;
 using Platform.Dangers.Catalog;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Reviews;
+using Platform.Evidence.Domain.Reports;
 using Platform.Testing;
 
 namespace Platform.Evidence.Tests.Reports;
@@ -30,6 +32,24 @@ internal static class ReportSamples
 
     public static Task<HttpResponseMessage> GiveBackAsync(this HttpClient staff, Guid report) =>
         staff.PostAsJsonAsync("/admin/reviews/give-back", new GiveReviewBack(report), Token);
+
+    public static DangerInput Hole { get; } = new()
+    {
+        Type = "pothole",
+        Place = new PlaceInput(23.80012, 90.40012),
+        Direction = 90,
+        Size = new DangerSize(12, 60, null, false),
+    };
+
+    public static Task<HttpResponseMessage> DecideAsync(
+        this HttpClient staff, Guid report, ReviewKind kind, DangerInput? hole = null, string? reason = "Test") =>
+        staff.PostAsJsonAsync("/admin/reviews/decide", new DecideReview(report, kind, hole, reason), Responses.Format, Token);
+
+    public static Task<HttpResponseMessage> UndoAsync(this HttpClient staff, Guid report, int number, string? reason = "Test") =>
+        staff.PostAsJsonAsync("/admin/reviews/undo", new UndoReview(report, number, reason), Token);
+
+    public static async Task<ReviewedReport> ReadReportAsync(this HttpClient staff, Guid report) =>
+        await (await staff.GetAsync($"/admin/reports/{report}", Token)).ReadAsync<ReviewedReport>();
 
     public static Task<HttpResponseMessage> SendAsync(this HttpClient phone, SendReport report) =>
         phone.PostAsJsonAsync("/reports", report, Token);

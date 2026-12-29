@@ -141,6 +141,14 @@ public sealed class ReportRules(
         return errors.Length > 0 ? Result.Failure<Unit>(errors) : Unit.Value;
     }
 
+    public Result<Unit> Check(DangerDetails hole)
+    {
+        ArgumentNullException.ThrowIfNull(hole);
+        return types.All.SingleOrDefault(type => type.Key == hole.Type) is { } type
+            ? checks.Check(hole, type)
+            : new Error(DangerTypeErrorCodes.Unknown, ErrorKind.NotFound, "type");
+    }
+
     public async Task<Result<Unit>> CheckCountAsync(Guid reporterId, CancellationToken cancellationToken)
     {
         var limit = (await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.ReportsADay);

@@ -20,6 +20,7 @@ using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Evidence.Infrastructure.Reports;
 using Platform.Evidence.Infrastructure.Senders;
 using Platform.Evidence.Infrastructure.Uploads;
+using Platform.Live.Contracts;
 using Platform.Messaging;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
@@ -45,6 +46,7 @@ public static class EvidenceInfrastructure
                 typeof(EvidenceContracts).Assembly,
                 typeof(AccountsContracts).Assembly,
                 typeof(VisionContracts).Assembly,
+                typeof(LiveContracts).Assembly,
                 typeof(SettingsDeclared).Assembly,
                 typeof(RightsDeclared).Assembly,
             ],
@@ -56,6 +58,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddSingleton(ReportLimitFile.Read());
         builder.Services.AddScoped<IReportStore, ReportStore>();
         builder.Services.AddScoped<IReviewStore, ReviewStore>();
+        builder.Services.AddScoped<IHoleProofStore, HoleProofStore>();
         builder.Services.AddScoped<IUploadStore, UploadStore>();
         builder.Services.AddScoped<ICheckResults, CheckResults>();
         builder.Services.AddScoped<IRemovalList, RemovalList>();

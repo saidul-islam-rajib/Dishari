@@ -14,6 +14,13 @@ public abstract class ServiceContainers(string service) : IAsyncLifetime
 
     public string Kafka => _kafka.GetBootstrapAddress();
 
+    public static async Task<KafkaContainer> StartKafkaAsync(CancellationToken cancellationToken)
+    {
+        var kafka = new KafkaBuilder(Images.Kafka).Build();
+        await kafka.StartAsync(cancellationToken);
+        return kafka;
+    }
+
     public string NewDatabase() => new DbConnectionStringBuilder
     {
         ConnectionString = _database.GetConnectionString(),

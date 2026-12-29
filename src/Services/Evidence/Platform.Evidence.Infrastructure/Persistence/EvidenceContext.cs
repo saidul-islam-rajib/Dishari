@@ -14,6 +14,10 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
 {
     internal DbSet<Report> Reports => Set<Report>();
 
+    internal DbSet<ReviewDecision> ReviewDecisions => Set<ReviewDecision>();
+
+    internal DbSet<KnownHole> KnownHoles => Set<KnownHole>();
+
     internal DbSet<Upload> Uploads => Set<Upload>();
 
     internal DbSet<Sender> Senders => Set<Sender>();

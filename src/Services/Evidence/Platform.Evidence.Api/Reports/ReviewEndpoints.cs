@@ -11,5 +11,8 @@ internal static class ReviewEndpoints
         endpoints.MapCommand<TakeReview, ReviewTurn>(HttpMethod.Post, "/admin/reviews/take");
         endpoints.MapCommand<KeepReview, ReviewItem>(HttpMethod.Post, "/admin/reviews/keep");
         endpoints.MapCommand<GiveReviewBack, Unit>(HttpMethod.Post, "/admin/reviews/give-back");
+        endpoints.MapCommand<DecideReview, DecisionView>(HttpMethod.Post, "/admin/reviews/decide");
+        endpoints.MapCommand<UndoReview, DecisionView>(HttpMethod.Post, "/admin/reviews/undo");
+        endpoints.MapQuery<ReadReport, ReviewedReport>("/admin/reports/{id:guid}");
     }
 }

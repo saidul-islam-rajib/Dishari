@@ -22,6 +22,8 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
 
     internal DbSet<DangerChange> DangerChanges => Set<DangerChange>();
 
+    internal DbSet<JudgedHole> JudgedHoles => Set<JudgedHole>();
+
     internal DbSet<RoadLine> RoadLines => Set<RoadLine>();
 
     internal DbSet<RoadRide> RoadRides => Set<RoadRide>();

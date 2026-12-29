@@ -115,6 +115,34 @@ public sealed class Danger : AggregateRoot<DangerId>
         return danger;
     }
 
+    public static Danger Approve(DangerId id, DangerDetails details, DangerType type, DateTimeOffset seenAt, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(stamp);
+        var danger = new Danger(id, stamp);
+        danger.Apply(ApprovedFacts(details, type, seenAt), DangerChangeKind.Added, stamp);
+        return danger;
+    }
+
+    public void ApproveAgain(DangerDetails details, DangerType type, DateTimeOffset seenAt, DangerStamp stamp)
+    {
+        ArgumentNullException.ThrowIfNull(type);
+        ArgumentNullException.ThrowIfNull(stamp);
+
+        if (State == DangerState.Removed)
+        {
+            Apply(ApprovedFacts(details, type, seenAt), DangerChangeKind.Added, stamp);
+        }
+    }
+
+    public void Withdraw(DangerStamp stamp)
+    {
+        if (State == DangerState.Active)
+        {
+            Restore(null, stamp);
+        }
+    }
+
     public Result<Unit> Change(DangerDetails details, DangerType type, DangerStamp stamp)
     {
         ArgumentNullException.ThrowIfNull(details);
@@ -233,6 +261,14 @@ public sealed class Danger : AggregateRoot<DangerId>
             && !HasEnded(now)
             && Facts.Details.LevelFor(seriousDepthCm) == DangerLevel.Serious;
     }
+
+    private static DangerFacts ApprovedFacts(DangerDetails details, DangerType type, DateTimeOffset seenAt) => new()
+    {
+        Details = details,
+        Confirmation = DangerConfirmation.ApprovedFromEvidence,
+        ConfirmedAt = seenAt,
+        EndsAt = type.EndOf(seenAt),
+    };
 
     private DangerFacts FactsWith(DangerDetails details, DangerType type, DangerStamp stamp) => Facts with
     {

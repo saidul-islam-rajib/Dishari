@@ -194,8 +194,11 @@ public sealed class Upload : AggregateRoot<UploadId>
 
     public void LetGo(DateTimeOffset now)
     {
-        ProvesHoleId = null;
-        KeptSince = now;
+        if (ProvesHoleId is not null)
+        {
+            ProvesHoleId = null;
+            KeptSince = now;
+        }
     }
 
     public Result<Unit> AskToDelete()

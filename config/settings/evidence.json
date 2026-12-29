@@ -40,6 +40,20 @@
     }
   },
   {
+    "key": "review.unsure_reviewers",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "People who look at an unclear report",
+        "help": "When this many reviewers can't tell, the report is closed as unclear and warns nobody."
+      }
+    }
+  },
+  {
     "key": "uploads.picture_mb",
     "kind": "WholeNumber",
     "default": "20",

@@ -15,6 +15,12 @@ public interface IReviewStore
     Task<Report?> FindNextAsync(ReviewNeed need, CancellationToken cancellationToken);
 
     Task<int> CountAsync(ReviewNeed need, CancellationToken cancellationToken);
+
+    Task<ReviewDecision?> FindDecisionAsync(ReportId id, int number, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<ReviewDecision>> ListDecisionsAsync(ReportId id, CancellationToken cancellationToken);
+
+    void Add(ReviewDecision decision);
 }
 
 public sealed record ReviewItem(ReportView Report, DateTimeOffset HeldUntil);

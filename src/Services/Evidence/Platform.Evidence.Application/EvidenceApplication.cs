@@ -16,6 +16,7 @@ public static class EvidenceApplication
             .AddSingleton<StorageMeter>()
             .AddScoped<FileRemover>()
             .AddScoped<FileViewer>()
+            .AddScoped<HoleProof>()
             .AddScoped<ReportRules>()
             .AddScoped<ReviewDesk>()
             .AddScoped<SenderCheck>()
