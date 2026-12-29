@@ -20,7 +20,7 @@ The project began with one situation: a smooth road, a sudden small hole, and a 
 
 | Problem | How Dishari answers it | Requirements |
 | --- | --- | --- |
-| A rider sees a hole too late to slow down safely. | A warning 100 to 200 m ahead, based on speed and conditions. | REQ-001 to 003 |
+| A rider sees a hole too late to slow down safely. | A warning 200 to 400 m ahead, based on speed and conditions. | REQ-001 to 003 |
 | Looking at a phone while riding is dangerous and against the law. | Voice, sound and vibration that work from a pocket or bag. No touching while riding. | REQ-009, 015, 122 |
 | Holes disappear under rainwater. | A flooded-road warning, and a stronger one where a hole was already saved. | REQ-020, 021 |
 | Too many wrong warnings make people ignore the real ones. | No warning when the system is unsure, a false alarm limit and manual review. | REQ-016, 422, 428 |

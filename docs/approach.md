@@ -9,7 +9,7 @@ flowchart LR
     A[Collect<br/>video, movement, reports] --> B[Detect<br/>pothole model]
     B --> C[Review<br/>by a person]
     C --> D[Map<br/>place, type, history]
-    D --> E[Warn<br/>100 to 200 m ahead]
+    D --> E[Warn<br/>200 to 400 m ahead]
     E --> F[Learn<br/>wrong and missed warnings]
     F --> A
 ```
@@ -58,12 +58,13 @@ The review team decides which holes are dangerous. Only those warn riders (REQ-0
 - The phone decides when to warn, using saved holes. It doesn't wait for the server (REQ-093).
 - Voice is the default. Riders can choose voice, text, vibration or several together (REQ-009).
 - One warning for each hole, for the rider's direction only (REQ-005, 006).
+- Only for the rider's own lane, when the phone is sure of it (REQ-004). When it isn't sure, it warns for every lane on the rider's side. That last rule is a suggestion that waits for the owner (REQ-479).
 - The most serious danger is announced first (REQ-232).
 - If GPS or warnings stop, the rider is told (REQ-231).
 
 ### Warning distance
 
-The agreed defaults are 100 m at 40 km/h, 150 m at 50 km/h, and 200 m in rain, fog or at night (REQ-003). Admin can change them.
+The defaults are 200 m at 40 km/h, 300 m at 50 km/h, and 400 m at 60 km/h or in rain, fog or at night (REQ-003). Admin can change them.
 
 This formula shows why the distance must grow with speed:
 
@@ -71,7 +72,7 @@ $$d = e + v\,(t_s + t_r) + \frac{v^2 - u^2}{2a}$$
 
 Here $e$ is the GPS error, $v$ the current speed, $u$ the safe speed at the hole, $t_s$ the app's delay, $t_r$ the rider's reaction time and $a$ the slowdown.
 
-With example values of $e$ = 10 m, $t_s$ = 1 s, $t_r$ = 2 s and $u$ = 20 km/h, the defaults need a slowdown of only about 0.8 m/s² at both speeds, which is gentle. These values are assumptions. Real rides must measure them.
+With example values of $e$ = 10 m, $t_s$ = 1 s, $t_r$ = 2 s and $u$ = 20 km/h, the defaults need a slowdown of less than 0.4 m/s² at all three speeds, which is very gentle. These values are assumptions. Real rides must measure them.
 
 ## 5. Learn
 
