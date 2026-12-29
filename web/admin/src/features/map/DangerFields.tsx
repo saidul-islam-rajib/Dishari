@@ -1,7 +1,7 @@
 import { ApiError } from "@/shared/api.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Check, Field, type FormValues } from "@/shared/ui/form.tsx";
-import { type DangerDetails, heights, type KnownType, roads, useDangerTexts } from "./dangers.ts";
+import { type DangerDetails, heights, type KnownType, lanes, roads, useDangerTexts } from "./dangers.ts";
 import { emptyPin, numberOf, type Pin, type Pins } from "./pins.ts";
 
 export const placeStep = 0.00001;
@@ -36,6 +36,7 @@ export function readDanger(given: FormValues, types: KnownType[], chosen: string
     type: chosen,
     place: { latitude: numberOf(pin.latitude), longitude: numberOf(pin.longitude) },
     direction: readDirection(pin),
+    lane: (given.lane || null) as DangerDetails["lane"],
     road: given.road as DangerDetails["road"],
     height: given.height as DangerDetails["height"],
     nearOtherRoad: given.nearOtherRoad === "true",
@@ -110,6 +111,16 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
           <output className="help">
             {numberOf(pin.direction) !== null && nameDirection(numberOf(pin.direction))}
           </output>
+          <Field
+            name="lane"
+            label={write("dashboard.lane")}
+            help={write("dashboard.lane_help")}
+            value={details?.lane ?? ""}
+            choices={(["", ...lanes] as const).map((lane) => ({
+              value: lane,
+              label: write(`dashboard.lane.${lane}`),
+            }))}
+          />
         </>
       )}
       <div className="filters">
