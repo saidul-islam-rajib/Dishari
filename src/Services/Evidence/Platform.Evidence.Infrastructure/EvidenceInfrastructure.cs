@@ -51,6 +51,7 @@ public static class EvidenceInfrastructure
                 typeof(RightsDeclared).Assembly,
             ],
             [typeof(EvidenceInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.AddCalendar();
         builder.AddFileStorage();
         builder.Services.AddSingleton<IUploadKinds>(new UploadKindFile());
         builder.Services.AddSingleton<IDangerTypeCatalog>(new DangerTypeFile());
@@ -61,6 +62,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddScoped<IHoleProofStore, HoleProofStore>();
         builder.Services.AddScoped<IUploadStore, UploadStore>();
         builder.Services.AddScoped<ICheckResults, CheckResults>();
+        builder.Services.AddScoped<IViewStore, ViewStore>();
         builder.Services.AddScoped<IRemovalList, RemovalList>();
         builder.Services.AddScoped<ISenderStore, SenderStore>();
         builder.Services.AddScoped<IStorageLedger, StorageLedger>();

@@ -150,6 +150,22 @@ tests:
               severity: urgent
             exp_annotations:
               summary: Someone read too many records of people and was stopped. The gateway log names the account.
+  - name: Unusual viewing of pictures is reported at once
+    interval: 10s
+    input_series:
+      - series: platform_file_viewers_stopped_total{job="evidence"}
+        values: 0x10 1x60
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: UnusualViewingStopped
+      - eval_time: 2m
+        alertname: UnusualViewingStopped
+        exp_alerts:
+          - exp_labels:
+              job: evidence
+              severity: urgent
+            exp_annotations:
+              summary: A team member opened unusually many pictures of riders and was stopped. The record of actions names the person.
   - name: Warnings that fail on many phones are reported and a few are not
     interval: 1m
     input_series:

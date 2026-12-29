@@ -19,6 +19,12 @@ public static class EvidenceSettings
     public const string PictureDays = "files.picture_days";
     public const string VideoDays = "files.video_days";
     public const string PieceMegabytes = "files.piece_mb";
+    public const string ViewsAnHour = "files.views_an_hour";
+    public const string NightViewsAnHour = "files.night_views_an_hour";
+    public const string NightFromHour = "files.night_from_hour";
+    public const string NightToHour = "files.night_to_hour";
+    public const string ViewStopHours = "files.view_stop_hours";
+    public const string ViewRecordDays = "files.view_record_days";
     public const string CapacityGigabytes = "storage.capacity_gb";
     public const string WarnPercent = "storage.warn_percent";
     public const string PausePercent = "storage.pause_percent";

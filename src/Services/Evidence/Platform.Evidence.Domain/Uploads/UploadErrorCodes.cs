@@ -20,6 +20,7 @@ public static class UploadErrorCodes
     public const string Locked = "uploads.locked";
     public const string Hidden = "uploads.hidden";
     public const string NotChecked = "uploads.not_checked";
+    public const string ViewingStopped = "uploads.viewing_stopped";
     public const string WrongRange = "uploads.wrong_range";
     public const string Paused = "uploads.paused";
 }

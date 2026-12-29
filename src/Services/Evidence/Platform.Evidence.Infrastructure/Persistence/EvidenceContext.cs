@@ -4,6 +4,7 @@ using Platform.Evidence.Domain;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Domain.Uploads;
+using Platform.Evidence.Domain.Viewing;
 using Platform.Persistence;
 using Platform.Settings;
 
@@ -17,6 +18,10 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     internal DbSet<ReviewDecision> ReviewDecisions => Set<ReviewDecision>();
 
     internal DbSet<KnownHole> KnownHoles => Set<KnownHole>();
+
+    internal DbSet<StaffViewer> StaffViewers => Set<StaffViewer>();
+
+    internal DbSet<ViewedFile> ViewedFiles => Set<ViewedFile>();
 
     internal DbSet<Upload> Uploads => Set<Upload>();
 

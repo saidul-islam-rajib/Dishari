@@ -21,6 +21,7 @@ The gateway and the charts answer only on this computer. Put a web server with h
 | A check gives no answer for three minutes | Urgent |
 | A backup fails, or the last one is over a day old | Urgent |
 | Someone reads too many records of people and is stopped | Urgent, within a minute |
+| A team member opens unusually many pictures and is stopped | Urgent, within a minute |
 | More than 5 of 100 requests fail for two minutes | Urgent |
 | The room for pictures and videos is used up, so uploads are paused | Urgent |
 | The room for pictures and videos is over 80 percent full | Soon |

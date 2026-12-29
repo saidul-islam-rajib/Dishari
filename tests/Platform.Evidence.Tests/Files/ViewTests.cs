@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using Amazon.S3;
-using Amazon.S3.Model;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Evidence.Application;
@@ -10,7 +8,6 @@ using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Uploads;
-using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Evidence.Tests.Running;
 using Platform.Evidence.Tests.Uploads;
 using Platform.Testing;
@@ -34,7 +31,7 @@ public sealed class ViewTests(Containers containers)
         var file = new SampleFile();
         await file.SendAsync(phone);
         (await (await phone.GetAsync(Own(file), Token)).ReadCodesAsync()).ShouldBe([UploadErrorCodes.NotChecked]);
-        await CheckAsync(app, file, [1, 2, 3]);
+        await app.CheckAsync(file, [1, 2, 3]);
 
         foreach (var (client, path) in new[] { (phone, Own(file)), (staff, Shared(file)) })
         {
@@ -123,7 +120,7 @@ public sealed class ViewTests(Containers containers)
         var file = new SampleFile();
         await file.SendAsync(phone);
         await HideAsync(staff, file.Id, hidden: true);
-        await CheckAsync(app, file, [1]);
+        await app.CheckAsync(file, [1]);
 
         (await (await staff.GetAsync(Shared(file), Token)).ReadCodesAsync()).ShouldBe([UploadErrorCodes.Hidden]);
     }
@@ -176,21 +173,7 @@ public sealed class ViewTests(Containers containers)
     {
         var file = new SampleFile(contentType: "video/mp4");
         await file.SendAsync(phone);
-        await CheckAsync(app, file, copy);
+        await app.CheckAsync(file, copy);
         return file;
-    }
-
-    private static async Task CheckAsync(EvidenceApp app, SampleFile file, byte[] copy)
-    {
-        using var content = new MemoryStream(copy);
-        await app.Services.GetRequiredService<IAmazonS3>().PutObjectAsync(
-            new PutObjectRequest { BucketName = "checked", Key = file.Id.ToString(), InputStream = content, ContentType = "image/jpeg" }, Token);
-        await app.UseAsync(async services =>
-        {
-            var context = services.GetRequiredService<EvidenceContext>();
-            var upload = await services.GetRequiredService<IUploadStore>().FindAsync(new UploadId(file.Id), Token);
-            upload!.Accept(new CheckedCopy("image/jpeg", copy.Length, "test"));
-            return await context.SaveChangesAsync(Token);
-        });
     }
 }

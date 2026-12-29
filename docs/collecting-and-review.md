@@ -22,6 +22,9 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |
+| Second look | A second person checks 5 in 100 decisions without seeing the first one, as a setting (REQ-106). |
+| Can't tell | After two reviewers can't tell, the report leaves the queue. |
+| Unusual viewing | A team member who opens more than 300 files in an hour, or 60 at night, can't open files for 24 hours. The owner gets an alert. All numbers are settings (REQ-183). |
 | Real places and pictures | None are kept in the repository. Tests use drawn pictures and invented places. |
 
 ## The path of a file

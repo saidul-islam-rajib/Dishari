@@ -14,6 +14,7 @@ public static class EvidenceApplication
         services
             .AddUseCases(typeof(EvidenceApplication).Assembly)
             .AddSingleton<StorageMeter>()
+            .AddSingleton<ViewMeter>()
             .AddScoped<FileRemover>()
             .AddScoped<FileViewer>()
             .AddScoped<HoleProof>()
@@ -22,5 +23,6 @@ public static class EvidenceApplication
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
             .AddScoped<UploadLimits>()
-            .AddScoped<UploadReader>();
+            .AddScoped<UploadReader>()
+            .AddScoped<ViewWatch>();
 }

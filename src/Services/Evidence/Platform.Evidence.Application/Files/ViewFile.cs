@@ -70,13 +70,26 @@ public sealed class ViewOwnFileHandler(UploadReader reader, FileViewer viewer) :
     }
 }
 
-public sealed class ViewFileHandler(IUploadStore uploads, FileViewer viewer) : IRequestHandler<ViewFile, FileView>
+public sealed class ViewFileHandler(IUploadStore uploads, FileViewer viewer, ViewWatch watch, ICurrentUser user) : IRequestHandler<ViewFile, FileView>
 {
     public async Task<Result<FileView>> HandleAsync(ViewFile request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return await uploads.FindAsync(new UploadId(request.Id), cancellationToken) is { } upload
+
+        if (await uploads.FindAsync(new UploadId(request.Id), cancellationToken) is not { } upload)
+        {
+            return new Error(UploadErrorCodes.Unknown, ErrorKind.NotFound);
+        }
+
+        var allowed = upload.CheckView();
+
+        if (allowed.Succeeded)
+        {
+            allowed = await watch.CheckAsync(user.AccountId!.Value, upload.Id, cancellationToken);
+        }
+
+        return allowed.Succeeded
             ? await viewer.OpenAsync(upload, request.Range, cancellationToken)
-            : new Error(UploadErrorCodes.Unknown, ErrorKind.NotFound);
+            : Result.Failure<FileView>(allowed.Errors);
     }
 }

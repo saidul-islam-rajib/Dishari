@@ -427,6 +427,48 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("upload_parts");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Viewing.StaffViewer", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("StoppedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stopped_at");
+
+                    b.HasKey("AccountId")
+                        .HasName("pk_staff_viewers");
+
+                    b.ToTable("staff_viewers");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Viewing.ViewedFile", b =>
+                {
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid>("UploadId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("upload_id");
+
+                    b.Property<DateTimeOffset>("ViewedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("viewed_at");
+
+                    b.HasKey("AccountId", "UploadId")
+                        .HasName("pk_viewed_files");
+
+                    b.HasIndex("ViewedAt")
+                        .HasDatabaseName("ix_viewed_files_viewed_at");
+
+                    b.HasIndex("AccountId", "ViewedAt")
+                        .HasDatabaseName("ix_viewed_files_account_id_viewed_at");
+
+                    b.ToTable("viewed_files");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")

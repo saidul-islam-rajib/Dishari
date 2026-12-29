@@ -21,6 +21,8 @@ public sealed class PretendSignIn
         return account;
     }
 
+    public void Change(Guid account, params string[] permissions) => _allowed[account] = permissions;
+
     public void Register(IServiceCollection services)
     {
         var real = services.Last(service => service.ServiceType == typeof(IPermissionChecker));

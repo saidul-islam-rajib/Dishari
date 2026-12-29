@@ -40,6 +40,12 @@ groups:
           summary: "The backup doesn't report its state."
   - name: safety
     rules:
+      - alert: UnusualViewingStopped
+        expr: increase(platform_file_viewers_stopped_total[5m]) > 0
+        labels:
+          severity: urgent
+        annotations:
+          summary: "A team member opened unusually many pictures of riders and was stopped. The record of actions names the person."
       - alert: LargeCopyStopped
         expr: increase(platform_people_copies_stopped_total[5m]) > 0
         labels:
