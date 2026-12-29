@@ -11,7 +11,6 @@ import platform.app.riding.Warning
 import platform.app.riding.WarningKind
 import platform.app.settings.Preferences
 import platform.app.settings.SettingValues
-import platform.app.texts.DEFAULT_LANGUAGE
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -79,7 +78,7 @@ class Signals(
 
     suspend fun play(warning: Warning) {
         val type = map.value.types[warning.type] ?: return
-        val words = type.texts[findLanguage()] ?: type.texts[DEFAULT_LANGUAGE] ?: return
+        val words = type.wordsIn(findLanguage()) ?: return
         val text = words.several?.takeIf { warning.isSeveral } ?: words.warning
         val level = if (type.canBeMuted) VibrationLevel.Minor else VibrationLevel.Serious
 
@@ -94,29 +93,20 @@ class Signals(
         text: String,
         level: VibrationLevel,
     ) {
-        val ways = workingWays()
+        val ways = workingWays(preferences.value.signals, vibration)
         if (SignalWay.Text in ways) written.emit(text)
         if (SignalWay.Vibration in ways) vibrate(level)
         if (SignalWay.Voice in ways && !sayOrBeep(text) && SignalWay.Vibration !in ways) vibrate(level)
     }
 
     private fun tellShortly() {
-        val ways = workingWays()
+        val ways = workingWays(preferences.value.signals, vibration)
         val isHeard = SignalWay.Voice in ways && voice.beep()
         if (SignalWay.Vibration in ways || (SignalWay.Voice in ways && !isHeard)) vibrate(VibrationLevel.Short)
     }
 
     private suspend fun sayOrBeep(text: String): Boolean =
         (voice.canSpeak && voice.say(text, readTime("signal.longest_delay_ms"))) || voice.beep()
-
-    private fun workingWays(): Set<SignalWay> {
-        val chosen =
-            preferences.value.signals.filterTo(mutableSetOf()) {
-                it != SignalWay.Vibration ||
-                    vibration.isPossible
-            }
-        return chosen.ifEmpty { setOf(SignalWay.Voice) }
-    }
 
     private fun vibrate(level: VibrationLevel) {
         if (vibration.isPossible) vibration.vibrate(patternOf(level))
@@ -140,3 +130,11 @@ class Signals(
         const val MOST_WAITING = 4
     }
 }
+
+fun workingWays(
+    chosen: Set<SignalWay>,
+    vibration: Vibration,
+): Set<SignalWay> =
+    chosen
+        .filterTo(mutableSetOf()) { it != SignalWay.Vibration || vibration.isPossible }
+        .ifEmpty { setOf(SignalWay.Voice) }

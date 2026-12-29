@@ -30,6 +30,10 @@ import platform.app.maps.MapAdapter
 import platform.app.riding.NoBackground
 import platform.app.riding.RideBackground
 import platform.app.settings.SettingValues
+import platform.app.signals.NoVibration
+import platform.app.signals.NoVoice
+import platform.app.signals.Vibration
+import platform.app.signals.Voice
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
@@ -77,6 +81,9 @@ fun fakeDevice(
     missing: Set<PhonePart> = emptySet(),
     isNew: Boolean = false,
     background: RideBackground = NoBackground,
+    voice: Voice = NoVoice,
+    vibration: Vibration = NoVibration,
+    askForNotices: () -> Unit = {},
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -94,6 +101,9 @@ fun fakeDevice(
         random = { ByteArray(it) { 7 } },
         location = location,
         background = background,
+        voice = voice,
+        vibration = vibration,
+        askForNotices = askForNotices,
         maps = maps,
         missingParts = missing,
         files = files,

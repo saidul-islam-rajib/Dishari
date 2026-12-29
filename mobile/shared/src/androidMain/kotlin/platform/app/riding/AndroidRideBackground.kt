@@ -30,12 +30,14 @@ class AndroidRideBackground(
     private val hasRecognition: () -> Boolean = { hasGoogleServices(context) },
     private val watchRides: (PendingIntent) -> Unit = { watchVehicles(context, it) },
 ) : RideBackground {
+    private var noticeLauncher: ActivityResultLauncher<String>? = null
     private var launcher: ActivityResultLauncher<Array<String>>? = null
     private val current = MutableStateFlow(read())
 
     override val selfStart: StateFlow<SelfStart> = current.asStateFlow()
 
     fun attach(activity: ComponentActivity) {
+        noticeLauncher = activity.registerForActivityResult(ActivityResultContracts.RequestPermission()) { refresh() }
         launcher =
             activity.registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { answers ->
                 refresh()
@@ -49,6 +51,12 @@ class AndroidRideBackground(
     }
 
     override fun askSelfStart() = askNext()
+
+    fun askForNotices() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !isGiven(Manifest.permission.POST_NOTIFICATIONS)) {
+            noticeLauncher?.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+    }
 
     override fun keepReady() {
         try {

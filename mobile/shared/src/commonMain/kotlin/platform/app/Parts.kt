@@ -125,7 +125,7 @@ private suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
-    val rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed)
+    val rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed) { preferences.current.value.muted }
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
     val languages = files.nameLanguages()

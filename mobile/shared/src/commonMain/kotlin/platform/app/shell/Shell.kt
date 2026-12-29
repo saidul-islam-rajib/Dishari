@@ -33,6 +33,7 @@ import platform.app.resources.tab_account
 import platform.app.resources.tab_map
 import platform.app.resources.tab_settings
 import platform.app.settings.SettingsPage
+import platform.app.signals.WrittenWarning
 import platform.app.support.Notices
 import platform.app.texts.LocalTexts
 
@@ -72,6 +73,7 @@ fun Shell(
         val settings by parts.settings.values.collectAsState()
 
         Column(Modifier.fillMaxSize().padding(space)) {
+            WrittenWarning(parts.signals, settings)
             Notices(device, parts, settings)
 
             pages.SaveableStateProvider(tab.name) {

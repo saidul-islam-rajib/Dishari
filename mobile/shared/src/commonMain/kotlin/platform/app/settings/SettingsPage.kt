@@ -35,6 +35,8 @@ import platform.app.location.LocationChoice
 import platform.app.looks.Look
 import platform.app.looks.TextSize
 import platform.app.riding.SelfStartChoice
+import platform.app.signals.DangerChoice
+import platform.app.signals.SignalChoice
 import platform.app.support.PhonePart
 import platform.app.support.explain
 import platform.app.texts.LocalTexts
@@ -51,6 +53,7 @@ fun SettingsPage(
     val given by device.answers.given.collectAsState()
     val access by device.location.state.collectAsState()
     val preferences by store.current.collectAsState()
+    val map by parts.holeMap.copy.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
         parts.agreements.firstUse.firstOrNull { it.key == LOCATION }?.let { agreement ->
@@ -59,6 +62,8 @@ fun SettingsPage(
         if (given.isAccepted(LOCATION) && access == Access.Exact) {
             SelfStartChoice(device.background, device.system)
         }
+        SignalChoice(device)
+        DangerChoice(device, map, language)
         if (languages.size > 1) {
             Choice(
                 title = texts.write("app.language"),

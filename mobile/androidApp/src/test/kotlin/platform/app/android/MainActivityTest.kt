@@ -39,7 +39,7 @@ class MainActivityTest {
     @Test
     fun `a yes to location asks the phone and shows its answer`() {
         tab("Settings").performClick()
-        screen.onNode(isToggleable()).performClick()
+        screen.onNode(hasText("Use my location") and isToggleable()).performClick()
         val asked = shadowOf(screen.activity).lastRequestedPermission
         assertTrue(Manifest.permission.ACCESS_FINE_LOCATION in asked.requestedPermissions)
 

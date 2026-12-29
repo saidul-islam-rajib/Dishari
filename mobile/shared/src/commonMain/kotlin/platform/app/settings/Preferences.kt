@@ -15,6 +15,7 @@ data class Preferences(
     val look: Look = Look.System,
     val textSize: TextSize = TextSize.Normal,
     val signals: Set<SignalWay> = setOf(SignalWay.Voice),
+    val muted: Set<String> = emptySet(),
 )
 
 interface PreferenceStore {

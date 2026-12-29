@@ -111,7 +111,7 @@ class FirstUseTest : ScreenTest() {
             onNodeWithText("How we use your data").assertIsDisplayed()
             press("I understand")
             openTab("Settings")
-            onNode(isToggleable()).assertDoesNotExist()
+            onNode(hasText("Use my location") and isToggleable()).assertDoesNotExist()
         }
 
     @Test
@@ -121,10 +121,10 @@ class FirstUseTest : ScreenTest() {
             val device = fakeDevice(location = location)
             setContent { App(device) }
             openTab("Settings")
-            onNode(isToggleable()).assertIsOff()
+            onNode(hasText("Use my location") and isToggleable()).assertIsOff()
 
-            onNode(isToggleable()).performClick()
-            onNode(isToggleable()).assertIsOn()
+            onNode(hasText("Use my location") and isToggleable()).performClick()
+            onNode(hasText("Use my location") and isToggleable()).assertIsOn()
             assertEquals(1, location.asked)
             onNodeWithText("The phone gives only a rough location. Warnings need the exact one.").assertExists()
 
@@ -140,9 +140,9 @@ class FirstUseTest : ScreenTest() {
             waitForIdle()
             onNodeWithText("Open the phone's settings").assertDoesNotExist()
 
-            onNode(isToggleable()).performClick()
-            onNode(isToggleable()).assertIsOff()
-            onNode(isToggleable()).performClick()
+            onNode(hasText("Use my location") and isToggleable()).performClick()
+            onNode(hasText("Use my location") and isToggleable()).assertIsOff()
+            onNode(hasText("Use my location") and isToggleable()).performClick()
             assertEquals(2, location.asked)
         }
 

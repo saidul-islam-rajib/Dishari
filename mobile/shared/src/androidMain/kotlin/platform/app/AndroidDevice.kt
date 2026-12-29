@@ -39,6 +39,7 @@ fun createAndroidDevice(
         background = background,
         voice = AndroidVoice(context),
         vibration = AndroidVibration(context),
+        askForNotices = background::askForNotices,
         phoneLanguage = { Locale.getDefault().language },
         maps = mapOf("google" to GoogleMapAdapter(context)),
         missingParts = findMissingParts(context),
