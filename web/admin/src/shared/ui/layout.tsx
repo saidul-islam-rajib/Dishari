@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { Link } from "react-router";
 import { type TextKey, useTexts } from "../texts.ts";
 import { Icon, type IconName } from "./Icon.tsx";
@@ -201,4 +201,63 @@ export function ButtonLink({ to, children }: Inside & { to: string }) {
 export function OnOff({ isOn }: { isOn: boolean }) {
   const { write } = useTexts();
   return <Badge tone={isOn ? "good" : "quiet"}>{write(isOn ? "dashboard.on" : "dashboard.off")}</Badge>;
+}
+
+export function Side({ head, button, children }: Inside & { head: ReactNode; button: ReactNode }) {
+  return (
+    <div className="side">
+      <div className="side-head">
+        {head}
+        {button}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+const lettersShown = 2;
+
+const shorten = (name: string) =>
+  name
+    .split(/\s+/)
+    .flatMap((word) => [...word].slice(0, 1))
+    .slice(0, lettersShown)
+    .join("");
+
+export function Person({ name = "" }: { name?: string | undefined }) {
+  return (
+    <span className="person">
+      {name && (
+        <span className="avatar" aria-hidden="true">
+          {shorten(name)}
+        </span>
+      )}
+      <span>{name}</span>
+    </span>
+  );
+}
+
+interface TileProps {
+  to: string;
+  icon: IconName;
+  title: string;
+  help: string;
+}
+
+export function Tile({ to, icon, title, help }: TileProps) {
+  const id = useId();
+
+  return (
+    <li>
+      <Link className="tile" to={to} aria-labelledby={`${id}-title`} aria-describedby={`${id}-help`}>
+        <Icon name={icon} size="large" />
+        <span>
+          <strong id={`${id}-title`}>{title}</strong>
+          <span id={`${id}-help`} className="help">
+            {help}
+          </span>
+        </span>
+      </Link>
+    </li>
+  );
 }

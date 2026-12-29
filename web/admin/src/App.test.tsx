@@ -10,6 +10,8 @@ import { FakeServer, open, Refusal } from "@/testing/server.tsx";
 const pages: MenuPage[] = [
   {
     path: "/one",
+    group: "team",
+    icon: "users",
     title: "dashboard.join",
     help: "dashboard.join_help",
     permission: "one.read",
@@ -17,6 +19,8 @@ const pages: MenuPage[] = [
   },
   {
     path: "/two",
+    group: "team",
+    icon: "users",
     title: "dashboard.password",
     help: "dashboard.new_password_help",
     permission: "two.read",
@@ -39,6 +43,21 @@ describe("the menu", () => {
     expect(screen.getByText("first page")).toBeVisible();
     expect(within(menu).queryByRole("link", { name: "Password" })).toBeNull();
     expect(screen.getByText("Amina")).toBeVisible();
+  });
+
+  it("leaves out a group without open pages, and closes after a choice on a small screen", async () => {
+    new FakeServer(["one.read"]);
+    const user = await open("/", pages);
+    const menu = await screen.findByRole("navigation", { name: "Menu" });
+    const button = screen.getByRole("button", { name: "Menu" });
+
+    expect(await within(menu).findByRole("region", { name: "Team" })).toBeVisible();
+    expect(within(menu).queryByRole("region", { name: "Road" })).toBeNull();
+
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    await user.click(within(menu).getByRole("link", { name: "Join the team" }));
+    expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
   it("explains when there are no permissions at all", async () => {

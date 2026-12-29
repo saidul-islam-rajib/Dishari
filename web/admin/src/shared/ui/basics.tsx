@@ -1,15 +1,25 @@
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
 import { explain, findProblems } from "../api.ts";
 import { type TextKey, useTexts } from "../texts.ts";
+import { Icon, type IconName } from "./Icon.tsx";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  look?: "main" | "plain" | "danger";
+  look?: "main" | "plain" | "danger" | "menu";
+  icon?: IconName;
   isBusy?: boolean;
 };
 
-export function Button({ look = "main", isBusy = false, type = "button", children, ...rest }: ButtonProps) {
+export function Button({
+  look = "main",
+  icon,
+  isBusy = false,
+  type = "button",
+  children,
+  ...rest
+}: ButtonProps) {
   return (
     <button {...rest} type={type} className={`button ${look}`} aria-busy={isBusy} aria-disabled={isBusy}>
+      {icon && <Icon name={icon} size="small" />}
       {children}
     </button>
   );

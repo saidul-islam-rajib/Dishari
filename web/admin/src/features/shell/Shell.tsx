@@ -1,11 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { NavLink, Outlet } from "react-router";
+import { Outlet } from "react-router";
 import type { MenuPage } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { read, signOut } from "@/shared/session.ts";
 import { textSizes, useTextSize } from "@/shared/textSize.ts";
 import { chooseLanguage, listLanguages, useTexts } from "@/shared/texts.ts";
 import { Button, Loaded, Problems } from "@/shared/ui/basics.tsx";
+import { Person } from "@/shared/ui/layout.tsx";
+import { Menu } from "./Menu.tsx";
 
 interface OwnAccount {
   id: string;
@@ -27,9 +29,9 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
       <a className="skip" href="#content">
         {write("dashboard.skip")}
       </a>
+      <Menu pages={pages} />
       <header className="top">
-        <strong className="brand">{write("dashboard.title")}</strong>
-        <span className="person">{account.data?.name}</span>
+        <Person name={account.data?.name} />
         {languages.length > 1 && (
           <select
             aria-label={write("dashboard.language")}
@@ -54,26 +56,10 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
             </option>
           ))}
         </select>
-        <Button look="plain" isBusy={leaving.isPending} onClick={() => leaving.mutate()}>
+        <Button look="plain" icon="log-out" isBusy={leaving.isPending} onClick={() => leaving.mutate()}>
           {write("dashboard.sign_out")}
         </Button>
       </header>
-      <nav aria-label={write("dashboard.menu")}>
-        <ul>
-          <li>
-            <NavLink to="/" end>
-              {write("dashboard.home")}
-            </NavLink>
-          </li>
-          {pages
-            .filter((page) => permissions.data?.includes(page.permission))
-            .map((page) => (
-              <li key={page.path}>
-                <NavLink to={page.path}>{write(page.title)}</NavLink>
-              </li>
-            ))}
-        </ul>
-      </nav>
       <main id="content" tabIndex={-1}>
         <Problems error={leaving.error} />
         <Loaded query={permissions}>{() => <Outlet />}</Loaded>

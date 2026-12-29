@@ -706,8 +706,11 @@ video {
   padding-inline: var(--space-small);
 }
 
-.menu-button {
+.button.menu {
   display: none;
+  color: var(--onDeep);
+  background: transparent;
+  border-color: var(--onMainSoft);
 }
 
 .side nav {
@@ -799,7 +802,7 @@ video {
     padding: var(--space-small) var(--space-normal);
   }
 
-  .menu-button {
+  .button.menu {
     display: inline-flex;
   }
 
