@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Platform.Access.Contracts.Events;
 using Platform.Accounts.Application;
+using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Application.Audit;
@@ -12,6 +14,7 @@ using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Contracts;
+using Platform.Accounts.Infrastructure.Access;
 using Platform.Accounts.Infrastructure.Accounts;
 using Platform.Accounts.Infrastructure.Agreements;
 using Platform.Accounts.Infrastructure.Audit;
@@ -62,6 +65,12 @@ public static class AccountsInfrastructure
         builder.AddCurrentSettings(typeof(AccountsInfrastructure).Assembly);
         builder.Services.AddScoped<IRoleStore, RoleStore>();
         builder.Services.AddScoped<ISessionStore, SessionStore>();
+        builder.Services.AddScoped<IOpenSessions, SessionStore>();
+        builder.Services.AddScoped<PermissionCatalog>();
+        builder.Services.AddScoped<IPermissionCatalog, PermissionCatalog>();
+        builder.Services.AddSingleton<RightsIntake>();
+        builder.Services.AddScoped<RightsAnnouncer>();
+        builder.Services.AddScoped<IBeforeCommit, RightsAnnouncer>();
         builder.Services.AddScoped<IAnswerStore, AnswerStore>();
         builder.Services.AddSingleton<IAgreements, AgreementFiles>();
         builder.Services.AddScoped<IMembershipStore, MembershipStore>();
@@ -71,7 +80,7 @@ public static class AccountsInfrastructure
         builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(
-            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly],
+            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(AccountsInfrastructure).Assembly]);
         builder.Services.AddHostedService<OwnSettings>();
         return builder;

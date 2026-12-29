@@ -28,7 +28,7 @@ public sealed record DeleteRole(Guid RoleId, bool RemoveFromPeople, string? Reas
     public AuditSubject Audit => new("roles.delete", RoleId.ToString(), Reason);
 }
 
-public sealed class RoleDetails(IRoleStore roles, RoleAccess access)
+public sealed class RoleDetails(IRoleStore roles, IPermissionCatalog catalog, RoleAccess access)
 {
     public async Task<Result<RoleName>> CheckAsync(
         string? givenName,
@@ -37,7 +37,7 @@ public sealed class RoleDetails(IRoleStore roles, RoleAccess access)
         CancellationToken cancellationToken)
     {
         var name = RoleName.Create(givenName);
-        var unknown = (permissions ?? []).Except(PermissionCatalog.All).Any();
+        var unknown = (permissions ?? []).Except(await catalog.ReadAsync(cancellationToken)).Any();
 
         if (!name.Succeeded || unknown)
         {
@@ -75,7 +75,7 @@ public sealed class CreateRoleHandler(IRoleStore roles, RoleDetails details, IId
 
         var role = Role.Create(new RoleId(identifiers.Next()), name.Value, request.Permissions ?? []);
         roles.Add(role);
-        return RoleView.From(role);
+        return RoleView.From(role, role.Permissions);
     }
 }
 
@@ -104,7 +104,7 @@ public sealed class ChangeRoleHandler(IRoleStore roles, RoleDetails details, Rol
             ? role.Change(name.Value, request.Permissions ?? [])
             : Result.Failure<Unit>(name.Errors);
 
-        return changed.Succeeded ? RoleView.From(role) : Result.Failure<RoleView>(changed.Errors);
+        return changed.Succeeded ? RoleView.From(role, role.Permissions) : Result.Failure<RoleView>(changed.Errors);
     }
 }
 

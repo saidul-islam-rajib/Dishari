@@ -957,6 +957,41 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("staff");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Infrastructure.Access.DeclaredPermission", b =>
+                {
+                    b.Property<string>("Service")
+                        .HasColumnType("text")
+                        .HasColumnName("service");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.HasKey("Service", "Name")
+                        .HasName("pk_declared_permissions");
+
+                    b.ToTable("declared_permissions", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Infrastructure.Access.RightsStamp", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rights_stamps");
+
+                    b.ToTable("rights_stamps");
+                });
+
             modelBuilder.Entity("Platform.Application.AuditRecord", b =>
                 {
                     b.Property<Guid>("Id")

@@ -5,16 +5,17 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Application;
 
 namespace Platform.Accounts.Infrastructure.Sessions;
 
-internal sealed class SessionStore(AccountsContext context) : ISessionStore
+internal sealed class SessionStore(AccountsContext context) : ISessionStore, IOpenSessions
 {
     public Task<Session?> FindAsync(SessionId id, CancellationToken cancellationToken) =>
         context.Sessions.SingleOrDefaultAsync(session => session.Id == id, cancellationToken);
 
-    public Task<bool> IsOpenAsync(SessionId id, CancellationToken cancellationToken) =>
-        context.Sessions.AnyAsync(session => session.Id == id && session.EndedAt == null, cancellationToken);
+    public Task<bool> IsOpenAsync(Guid sessionId, CancellationToken cancellationToken) =>
+        context.Sessions.AnyAsync(session => session.Id == new SessionId(sessionId) && session.EndedAt == null, cancellationToken);
 
     public async Task<IReadOnlyList<Session>> ListOpenAsync(AccountId accountId, CancellationToken cancellationToken) =>
         await context.Sessions

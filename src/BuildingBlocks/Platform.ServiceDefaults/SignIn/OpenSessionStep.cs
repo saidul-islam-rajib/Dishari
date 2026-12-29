@@ -1,22 +1,22 @@
 using System.Security.Claims;
-using Platform.Accounts.Application.Sessions;
-using Platform.Accounts.Domain.Sessions;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 
-namespace Platform.Accounts.Api.Sessions;
+namespace Platform.ServiceDefaults.SignIn;
 
-internal static class OpenSessionCheck
+public static class OpenSessionStep
 {
     public static void UseOpenSessions(this IApplicationBuilder app)
     {
         app.UseAuthentication();
-        app.Use(async (context, next) =>
+        app.Use(async (HttpContext context, RequestDelegate next) =>
         {
             var user = context.RequestServices.GetRequiredService<ICurrentUser>();
 
             if (user.SessionId is { } session
-                && !await context.RequestServices.GetRequiredService<ISessionStore>()
-                    .IsOpenAsync(new SessionId(session), context.RequestAborted))
+                && !await context.RequestServices.GetRequiredService<IOpenSessions>().IsOpenAsync(session, context.RequestAborted))
             {
                 context.User = new ClaimsPrincipal(new ClaimsIdentity());
             }

@@ -29,6 +29,9 @@
     "Service": "accounts",
     "Path": ".well-known/jwks"
   },
+  "Access": {
+    "KeepEndedSessions": "1.00:00:00"
+  },
   "Settings": {
     "RefreshAfter": "00:00:05"
   }

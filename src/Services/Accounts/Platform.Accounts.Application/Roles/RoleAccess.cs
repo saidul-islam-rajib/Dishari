@@ -27,7 +27,7 @@ public interface IRoleStore
     void Remove(RoleGrant grant);
 }
 
-public sealed class RoleAccess(IRoleStore roles, ICurrentUser user) : IPermissionChecker
+public sealed class RoleAccess(IRoleStore roles, IPermissionCatalog catalog, ICurrentUser user) : IPermissionChecker
 {
     public async Task<bool> IsAllowedAsync(Guid accountId, string permission, CancellationToken cancellationToken) =>
         (await ReadAsync(new AccountId(accountId), cancellationToken)).Contains(permission);
@@ -35,10 +35,11 @@ public sealed class RoleAccess(IRoleStore roles, ICurrentUser user) : IPermissio
     public async Task<IReadOnlyList<string>> ReadAsync(AccountId accountId, CancellationToken cancellationToken)
     {
         var held = await roles.ListOfAsync(accountId, cancellationToken);
+        var all = await catalog.ReadAsync(cancellationToken);
 
         return held.Any(role => role.IsOwner)
-            ? PermissionCatalog.All
-            : [.. held.SelectMany(role => role.Permissions).Intersect(PermissionCatalog.All)];
+            ? all
+            : [.. held.SelectMany(role => role.Permissions).Intersect(all)];
     }
 
     public async Task<Result<Unit>> CheckReachAsync(

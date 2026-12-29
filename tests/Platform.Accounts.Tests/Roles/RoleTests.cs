@@ -180,8 +180,8 @@ public sealed class RoleTests(AccountsApp app, Containers containers) : IClassFi
     {
         var owner = await app.SignUpOwnerAsync();
 
-        (await ReadOwnAsync(owner)).ShouldBe(PermissionCatalog.All);
-        (await ReadAsync(owner)).Permissions.ShouldBe(PermissionCatalog.All);
+        PermissionNames.ReadFrom(typeof(Permissions)).Except(await ReadOwnAsync(owner)).ShouldBeEmpty();
+        PermissionNames.ReadFrom(typeof(Permissions)).Except((await ReadAsync(owner)).Permissions).ShouldBeEmpty();
     }
 
     private static async Task<RoleView> CreateAsync(Person person, string name, params string[] permissions) =>

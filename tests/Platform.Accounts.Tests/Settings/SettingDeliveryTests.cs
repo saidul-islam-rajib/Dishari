@@ -22,7 +22,7 @@ public sealed class SettingDeliveryTests(AccountsApp app, Containers containers)
         using var admin = app.SignIn(Permissions.ViewSettings, Permissions.ChangeSettings);
         var database = await HolesService.CreateDatabaseAsync(containers, Token);
 
-        await using (var holes = await HolesService.StartAsync(containers, database, "holes", Token))
+        await using (var holes = await HolesService.StartAsync(containers.Kafka, database, "holes", Token))
         {
             var first = await holes.ReadAsync(Token);
             first.WholeNumber(HolesService.WarningDistance).ShouldBe(150);
@@ -34,7 +34,7 @@ public sealed class SettingDeliveryTests(AccountsApp app, Containers containers)
 
         await ChangeAsync(admin, "250");
 
-        await using (var restarted = await HolesService.StartAsync(containers, database, "holes", Token))
+        await using (var restarted = await HolesService.StartAsync(containers.Kafka, database, "holes", Token))
         {
             (await restarted.ReadAsync(Token)).WholeNumber(HolesService.WarningDistance).ShouldBeOneOf(200, 250);
             (await ArrivesAsync(restarted, 250)).ShouldBeTrue();
@@ -50,7 +50,7 @@ public sealed class SettingDeliveryTests(AccountsApp app, Containers containers)
     public async Task An_older_update_that_arrives_late_is_ignored()
     {
         var database = await HolesService.CreateDatabaseAsync(containers, Token);
-        await using var service = await HolesService.StartAsync(containers, database, "late", Token);
+        await using var service = await HolesService.StartAsync(containers.Kafka, database, "late", Token);
         const string key = "other.number";
 
         await service.KeepAsync(new SettingValueChanged("other", key, "3", 3), Token);

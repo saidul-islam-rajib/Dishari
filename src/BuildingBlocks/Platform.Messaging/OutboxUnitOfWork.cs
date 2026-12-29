@@ -8,7 +8,8 @@ namespace Platform.Messaging;
 
 internal sealed class OutboxUnitOfWork<TContext>(
     IDbContextOutbox<TContext> outbox,
-    DomainEventDispatcher domainEvents) : IUnitOfWork
+    DomainEventDispatcher domainEvents,
+    IEnumerable<IBeforeCommit> steps) : IUnitOfWork
     where TContext : DbContext
 {
     public async Task<Result<TResponse>> ExecuteAsync<TResponse>(
@@ -28,6 +29,12 @@ internal sealed class OutboxUnitOfWork<TContext>(
         try
         {
             await domainEvents.DispatchAsync(context, cancellationToken);
+
+            foreach (var step in steps)
+            {
+                await step.PrepareAsync(cancellationToken);
+            }
+
             await outbox.SaveChangesAndFlushMessagesAsync(cancellationToken);
             return result;
         }

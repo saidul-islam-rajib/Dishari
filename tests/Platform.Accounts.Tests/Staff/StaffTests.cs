@@ -49,7 +49,8 @@ public sealed class StaffTests(AccountsApp app, Containers containers) : IClassF
         using var owner = (await (await StaffSamples.SignInAsync(client, number, empty.CreateCode(secret))).ReadTokensAsync())
             .Use(empty);
 
-        (await (await owner.GetAsync("/account/permissions", Token)).ReadAsync<string[]>()).ShouldBe(PermissionCatalog.All);
+        PermissionNames.ReadFrom(typeof(Permissions))
+            .Except(await (await owner.GetAsync("/account/permissions", Token)).ReadAsync<string[]>()).ShouldBeEmpty();
         (await owner.GetAsync("/admin/settings", Token)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await (await SetUpAsync(client, TestKeys.OwnerSetupCode, number)).ReadCodesAsync())
             .ShouldBe([StaffErrorCodes.OwnerExists]);

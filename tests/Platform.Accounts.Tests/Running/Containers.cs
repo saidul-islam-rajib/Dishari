@@ -16,6 +16,13 @@ public sealed class Containers : IAsyncLifetime
 
     public string Kafka => _kafka.GetBootstrapAddress();
 
+    public static async Task<KafkaContainer> StartKafkaAsync(CancellationToken cancellationToken)
+    {
+        var kafka = new KafkaBuilder(Images.Kafka).Build();
+        await kafka.StartAsync(cancellationToken);
+        return kafka;
+    }
+
     public string NewDatabase() => new NpgsqlConnectionStringBuilder(_database.GetConnectionString())
     {
         Database = $"accounts_{Guid.NewGuid():N}",

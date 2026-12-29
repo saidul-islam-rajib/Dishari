@@ -1,0 +1,9 @@
+namespace Platform.Access.Contracts.Events;
+
+public sealed record RightsDeclared(string Service, IReadOnlyList<string> Permissions);
+
+public sealed record HeldRole(bool HoldsAll, IReadOnlyList<string> Permissions, IReadOnlyList<Guid> Accounts);
+
+public sealed record StaffRightsChanged(long Version, IReadOnlyList<HeldRole> Roles);
+
+public sealed record SessionClosed(Guid SessionId, Guid AccountId, DateTimeOffset ClosedAt);

@@ -257,6 +257,8 @@
   "audit.memberships.refuse": "Refused a user type",
   "audit.recoveries.approve": "Moved an account to a new number",
   "audit.recoveries.decline": "Refused to move an account",
+  "permission.dangers.view": "See holes and other dangers",
+  "permission.dangers.change": "Add and change holes and other dangers",
   "permission.map.view": "See the map",
   "dashboard.map": "Map",
   "dashboard.map_help": "See the roads and what is reported on them.",

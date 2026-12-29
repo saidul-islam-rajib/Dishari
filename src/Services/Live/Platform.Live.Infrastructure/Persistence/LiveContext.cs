@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Platform.Access;
 using Platform.Live.Domain;
 using Platform.Persistence;
 using Platform.Settings;
@@ -10,7 +11,7 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasKnownSettings();
+        modelBuilder.HasKnownSettings().HasKnownRights();
         base.OnModelCreating(modelBuilder);
     }
 }

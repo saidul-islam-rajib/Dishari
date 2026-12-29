@@ -1,4 +1,4 @@
-using Platform.Accounts.Contracts.Events;
+using Platform.Access.Contracts.Events;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Sessions;
@@ -12,8 +12,6 @@ public sealed record OpenSession(Guid SessionId, Guid AccountId, bool TwoSteps);
 public interface ISessionStore
 {
     Task<Session?> FindAsync(SessionId id, CancellationToken cancellationToken);
-
-    Task<bool> IsOpenAsync(SessionId id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Session>> ListOpenAsync(AccountId accountId, CancellationToken cancellationToken);
 

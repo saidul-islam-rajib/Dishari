@@ -8,6 +8,7 @@ namespace Platform.Deploy.Checks;
 
 public sealed partial class BackupChecks(DeployedPlatform platform)
 {
+    private static readonly string[] _services = ["accounts", "live"];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(3);
 
     [Fact]
@@ -21,13 +22,21 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
             new { installId = phone, secret, system = "Android", appVersion = "0.1.0" },
             TestContext.Current.CancellationToken);
         registered.EnsureSuccessStatusCode();
-        await BackUpAsync();
+        await platform.ComposeAsync(["pause", .. _services]);
 
-        (await RestoreAsync("same_data")).ExitCode.ShouldBe(0);
+        try
+        {
+            await BackUpAsync();
+            (await RestoreAsync("same_data")).ExitCode.ShouldBe(0);
 
-        var original = await DescribeAsync("accounts");
-        original.ShouldContain(phone);
-        Hash(await DescribeAsync("same_data")).ShouldBe(Hash(original));
+            var original = await DescribeAsync("accounts");
+            original.ShouldContain(phone);
+            Hash(await DescribeAsync("same_data")).ShouldBe(Hash(original));
+        }
+        finally
+        {
+            await platform.ComposeAsync(["unpause", .. _services]);
+        }
     }
 
     [Fact]

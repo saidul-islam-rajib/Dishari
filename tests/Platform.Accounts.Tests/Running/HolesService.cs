@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Platform.Access;
+using Platform.Access.Contracts.Events;
 using Platform.Application;
 using Platform.Messaging;
 using Platform.Persistence;
@@ -16,7 +18,7 @@ public sealed class HolesContext(DbContextOptions<HolesContext> options)
 {
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        modelBuilder.HasKnownSettings();
+        modelBuilder.HasKnownSettings().HasKnownRights();
         base.OnModelCreating(modelBuilder);
     }
 }
@@ -24,6 +26,7 @@ public sealed class HolesContext(DbContextOptions<HolesContext> options)
 public sealed class HolesService : IAsyncDisposable
 {
     public const string WarningDistance = "holes.warning_metres";
+    public const string ViewHoles = "holes.view";
     public const string WarningsOn = "holes.warnings_on";
 
     private readonly IHost _host;
@@ -40,7 +43,7 @@ public sealed class HolesService : IAsyncDisposable
     }
 
     public static async Task<HolesService> StartAsync(
-        Containers containers,
+        string kafka,
         string database,
         string service,
         CancellationToken cancellationToken)
@@ -49,7 +52,7 @@ public sealed class HolesService : IAsyncDisposable
         builder.Configuration.AddInMemoryCollection(new Dictionary<string, string?>
         {
             ["ConnectionStrings:database"] = database,
-            ["ConnectionStrings:kafka"] = containers.Kafka,
+            ["ConnectionStrings:kafka"] = kafka,
             ["Messaging:Service"] = service,
             ["Messaging:Schema"] = "messaging",
             ["Messaging:Partitions"] = "6",
@@ -58,10 +61,14 @@ public sealed class HolesService : IAsyncDisposable
             ["Messaging:KeepHandledFor"] = "00:05:00",
             ["Messaging:SingleCopy"] = "true",
             ["Settings:RefreshAfter"] = "00:00:00",
+            ["Access:KeepEndedSessions"] = "1.00:00:00",
         });
         builder.Services.AddDbContextWithWolverineIntegration<HolesContext>(options => options.UseNpgsql(database));
-        builder.AddMessaging<HolesContext>([typeof(SettingsDeclared).Assembly], [typeof(SettingValueConsumer).Assembly]);
+        builder.AddMessaging<HolesContext>(
+            [typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
+            [typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.AddSettings<HolesContext>(typeof(HolesService).Assembly);
+        builder.AddAccess<HolesContext>([ViewHoles]);
         var host = builder.Build();
         await host.StartAsync(cancellationToken);
         return new HolesService(host);
@@ -69,6 +76,19 @@ public sealed class HolesService : IAsyncDisposable
 
     public Task<SettingValues> ReadAsync(CancellationToken cancellationToken) =>
         _host.Services.GetRequiredService<ISettings>().ReadAsync(cancellationToken);
+
+    public async Task<bool> AllowsAsync(Guid account, string permission, CancellationToken cancellationToken)
+    {
+        await using var scope = _host.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IPermissionChecker>()
+            .IsAllowedAsync(account, permission, cancellationToken);
+    }
+
+    public async Task<bool> IsOpenAsync(Guid session, CancellationToken cancellationToken)
+    {
+        await using var scope = _host.Services.CreateAsyncScope();
+        return await scope.ServiceProvider.GetRequiredService<IOpenSessions>().IsOpenAsync(session, cancellationToken);
+    }
 
     public async Task KeepAsync(SettingValueChanged change, CancellationToken cancellationToken)
     {

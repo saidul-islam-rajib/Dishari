@@ -9,6 +9,7 @@ using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Accounts.Domain.Settings;
 using Platform.Accounts.Domain.Staff;
+using Platform.Accounts.Infrastructure.Access;
 using Platform.Application;
 using Platform.Persistence;
 
@@ -42,6 +43,10 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Membership> Memberships => Set<Membership>();
 
     public DbSet<StaffMember> Staff => Set<StaffMember>();
+
+    public DbSet<DeclaredPermission> DeclaredPermissions => Set<DeclaredPermission>();
+
+    public DbSet<RightsStamp> RightsStamps => Set<RightsStamp>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

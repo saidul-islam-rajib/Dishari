@@ -23,6 +23,8 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
 
     public string Database { get; init; } = containers.NewDatabase();
 
+    public string Kafka { get; init; } = containers.Kafka;
+
     public ConcurrentDictionary<Guid, string[]> Allowed { get; } = new();
 
     public Action<IServiceCollection> Customise { get; init; } = _ => { };
@@ -58,7 +60,7 @@ public sealed class AccountsApp(Containers containers) : WebApplicationFactory<P
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:database", Database);
-        builder.UseSetting("ConnectionStrings:kafka", containers.Kafka);
+        builder.UseSetting("ConnectionStrings:kafka", Kafka);
         builder.UseSetting("Messaging:Service", new NpgsqlConnectionStringBuilder(Database).Database);
         builder.UseSetting("Messaging:SingleCopy", "true");
         builder.UseSetting("PersonalData:CurrentKey", "test");

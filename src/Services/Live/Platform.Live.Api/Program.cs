@@ -9,6 +9,6 @@ builder.AddLive();
 
 var app = builder.Build();
 app.UseServiceDefaults();
-app.UseAuthentication();
+app.UseOpenSessions();
 
 await app.RunAsync();
