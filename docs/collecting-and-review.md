@@ -20,6 +20,8 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Rider reports | They join within 10 m on the same road and direction, until the owner answers [open decision 2](planning.md#open-decisions). |
 | Fresh pictures | A report takes only pictures and videos made at that moment, never old ones from the phone. |
 | Reports without an account | They wait on the phone and go when the rider signs in. |
+| Order of sending | The report goes at once with any network, and its pictures follow on Wi-Fi. The rider can allow mobile data. A picture that waits longer than 14 days is dropped. |
+| App closed | Android and iPhone wake the app when there is a network, so waiting reports still go. The phone chooses the moment. |
 | Place chosen by hand | It has no accuracy, so the server and the reviewer know that GPS did not confirm it. |
 | Manual review | On from the start (REQ-428). |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |

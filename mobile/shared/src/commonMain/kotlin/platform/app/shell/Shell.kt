@@ -1,7 +1,9 @@
 package platform.app.shell
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -50,6 +52,8 @@ enum class Tab(
     Settings("app.settings", Res.drawable.tab_settings),
 }
 
+private const val MOST_ABOVE_MAP = 0.6f
+
 @Composable
 fun Shell(
     device: Device,
@@ -92,10 +96,16 @@ fun Shell(
                         if (isReporting) {
                             ReportPage(device, parts, settings, language) { isReporting = false }
                         } else {
-                            Column {
-                                RideCard(device, parts, settings, language)
-                                ReportState(parts)
-                                MapPage(device, parts, settings, language)
+                            BoxWithConstraints {
+                                val most = maxHeight * MOST_ABOVE_MAP
+
+                                Column {
+                                    Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) {
+                                        RideCard(device, parts, settings, language)
+                                        ReportState(device, parts) { tab = Tab.Account }
+                                    }
+                                    MapPage(device, parts, settings, language)
+                                }
                             }
                         }
                     }

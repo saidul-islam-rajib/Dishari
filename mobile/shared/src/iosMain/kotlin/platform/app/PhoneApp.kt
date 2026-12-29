@@ -23,6 +23,7 @@ import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIViewController
+import platform.app.connection.IosNetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.location.IosLocationAccess
 import platform.app.location.IosLocationSource
@@ -30,6 +31,8 @@ import platform.app.location.readUpTime
 import platform.app.maps.IosMapAdapter
 import platform.app.maps.IosMapMaker
 import platform.app.reporting.IosCamera
+import platform.app.reporting.IosLaterSending
+import platform.app.reporting.SendRun
 import platform.app.reporting.ShotFolder
 import platform.app.riding.IosPhoneState
 import platform.app.riding.IosRideBackground
@@ -76,6 +79,7 @@ fun createIosDevice(
     val storage = DefaultsStorage()
     val location = IosLocationAccess()
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    val laterSending = IosLaterSending(SendRun(scope) { device.open() }).also { it.prepare() }
     val run = RideRun(scope, notices::write) { device.open() }
 
     device =
@@ -94,6 +98,8 @@ fun createIosDevice(
             phone = IosPhoneState({ notices.isAllowed }, location::openPhoneSettings),
             camera = IosCamera(),
             shots = ShotFolder(Path(findSupportFolder(), "reports")),
+            network = IosNetworkWatch(),
+            laterSending = laterSending,
             askForNotices = notices::ask,
             phoneLanguage = { NSLocale.currentLocale.languageCode },
             maps = mapOf("google" to IosMapAdapter(maps)),

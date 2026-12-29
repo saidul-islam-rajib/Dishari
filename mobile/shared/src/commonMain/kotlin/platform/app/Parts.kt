@@ -7,6 +7,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.files.Path
 import platform.app.account.AnswerSender
+import platform.app.account.OwnAge
 import platform.app.account.Session
 import platform.app.account.SignUp
 import platform.app.agreements.Agreement
@@ -16,9 +17,11 @@ import platform.app.agreements.LOCATION
 import platform.app.agreements.readAgreements
 import platform.app.connection.AppDetails
 import platform.app.connection.Install
+import platform.app.connection.NetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.connection.RandomBytes
 import platform.app.connection.Server
+import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
@@ -32,9 +35,13 @@ import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
 import platform.app.reporting.Camera
+import platform.app.reporting.FileSender
+import platform.app.reporting.LaterSending
 import platform.app.reporting.NoCamera
+import platform.app.reporting.NoLaterSending
 import platform.app.reporting.ReportBox
 import platform.app.reporting.ReportGuide
+import platform.app.reporting.SendRules
 import platform.app.reporting.ShotFolder
 import platform.app.reporting.readReportGuide
 import platform.app.riding.CalmPhone
@@ -66,6 +73,8 @@ import platform.app.texts.nameLanguages
 import platform.app.texts.readTexts
 import kotlin.time.TimeSource
 
+private const val MEGABYTE = 1024 * 1024
+
 class Device(
     val system: PhoneSystem,
     val engine: HttpClientEngine,
@@ -85,6 +94,8 @@ class Device(
     missingParts: Set<PhonePart> = emptySet(),
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
+    val network: NetworkWatch = SteadyNetwork,
+    val laterSending: LaterSending = NoLaterSending,
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
 ) {
@@ -114,6 +125,7 @@ class Parts(
     val rides: RideKeeper,
     val agreements: Agreements,
     val session: Session,
+    val age: OwnAge,
     val signUp: SignUp,
     val update: Update,
     val signals: Signals,
@@ -141,7 +153,23 @@ private suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
-    val dangerReports = ReportBox(mapStorage, session, app::retrySeconds)
+    val age = OwnAge(session, server, install)
+    val guide = files.readReportGuide()
+    val dangerReports =
+        ReportBox(
+            storage = mapStorage,
+            session = session,
+            sender = FileSender(session, shots, age, app.uploadSeconds),
+            age = age,
+            shots = shots,
+            network = network,
+            preferences = preferences.current,
+            later = laterSending,
+            rules =
+                SendRules(app.retrySeconds, guide.limits.oldestDays) {
+                    settings.values.value.wholeNumber("uploads.part_mb") * MEGABYTE
+                },
+        )
     val reports = RideReports(storage, server, answers, app, system)
     val rides =
         RideKeeper(
@@ -179,11 +207,12 @@ private suspend fun Device.createParts(): Parts {
         rides = rides,
         agreements = files.readAgreements(),
         session = session,
+        age = age,
         signUp = SignUp(safeStorage, server, install, session, answers),
         update = update,
         signals = signals,
         watch = RideWatch(rides, locations, settings.values, signals),
-        guide = files.readReportGuide(),
+        guide = guide,
         reports = dangerReports,
         work =
             SharedWork {

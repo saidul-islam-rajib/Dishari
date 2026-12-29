@@ -1,16 +1,19 @@
 package platform.app.reporting
 
+import kotlinx.io.buffered
 import kotlinx.io.files.FileSystem
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readByteArray
 import kotlin.time.Duration
 import kotlin.uuid.Uuid
 
 enum class ShotKind(
     val ending: String,
+    val contentType: String,
 ) {
-    Picture("jpg"),
-    Video("mp4"),
+    Picture("jpg", "image/jpeg"),
+    Video("mp4", "video/mp4"),
 }
 
 enum class ShotResult {
@@ -51,7 +54,28 @@ class ShotFolder(
 
     fun find(name: String) = Path(folder, name)
 
-    fun has(name: String): Boolean = (files.metadataOrNull(find(name))?.size ?: 0) > 0
+    fun has(name: String): Boolean = sizeOf(name) > 0
+
+    fun sizeOf(name: String): Long = files.metadataOrNull(find(name))?.size ?: 0
+
+    fun read(
+        name: String,
+        part: Int,
+        partBytes: Int,
+    ): ByteArray =
+        files.source(find(name)).buffered().use {
+            it.skip(part.toLong() * partBytes)
+            it.readByteArray(minOf(partBytes.toLong(), sizeOf(name) - part.toLong() * partBytes).toInt())
+        }
+
+    fun keepOnly(names: Set<String>) {
+        if (!files.exists(folder)) return
+        files
+            .list(folder)
+            .map { it.name }
+            .filterNot(names::contains)
+            .forEach(::delete)
+    }
 
     fun delete(name: String) = files.delete(find(name), mustExist = false)
 }

@@ -69,6 +69,9 @@ fun SettingsPage(
                 device.answer(agreement, it, language)
             }
         }
+        SwitchRow(texts.write("app.files_on_mobile"), preferences.filesOnMobile, true) {
+            store.change(preferences.copy(filesOnMobile = it))
+        }
         SignalChoice(device)
         DangerChoice(device, map, language)
         if (languages.size > 1) {

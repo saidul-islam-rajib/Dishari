@@ -130,7 +130,7 @@ class ReportPageTest : ScreenTest() {
         runBlocking {
             device
                 .open()
-                .reports.waiting.value
+                .reports.waiting.value.all
         }
 
     @Test

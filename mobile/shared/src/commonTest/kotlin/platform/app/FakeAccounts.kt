@@ -41,6 +41,8 @@ class FakeAccounts {
             "codes", "codes/resend" -> json(describeRequest())
             "connect/token" -> exchange(body)
             "account" -> json("""{ "id": "a1", "name": "Salma", "number": "+8801700000000" }""")
+            "account/age" -> json("""{ "stated": true, "needsGuardian": false }""")
+            "account/children" -> json("[]")
             "settings" -> json("""{ "support.number": "16000" }""")
             else -> json("{}")
         }

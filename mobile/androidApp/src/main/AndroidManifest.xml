@@ -51,6 +51,10 @@
       android:name=".RideService"
       android:exported="false"
       android:foregroundServiceType="location" />
+    <service
+      android:name=".SendService"
+      android:exported="false"
+      android:permission="android.permission.BIND_JOB_SERVICE" />
     <receiver
       android:name=".RideStarter"
       android:exported="false">

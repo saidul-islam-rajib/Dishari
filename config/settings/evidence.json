@@ -96,6 +96,20 @@
     }
   },
   {
+    "key": "uploads.part_mb",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 5,
+    "maximum": 8,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Size of one part of an upload, in megabytes",
+        "help": "The phone sends a file in parts and goes on where it stopped. Small parts lose less on a weak signal."
+      }
+    }
+  },
+  {
     "key": "uploads.pictures_a_day",
     "kind": "WholeNumber",
     "default": "20",

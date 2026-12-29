@@ -45,6 +45,7 @@ import org.jetbrains.compose.resources.painterResource
 import platform.app.Device
 import platform.app.Parts
 import platform.app.agreements.LOCATION
+import platform.app.connection.Network
 import platform.app.holemap.Place
 import platform.app.location.Access
 import platform.app.maps.MapPlace
@@ -80,21 +81,53 @@ fun ReportButton(onOpen: () -> Unit) =
     }
 
 @Composable
-fun ReportState(parts: Parts) {
+fun ReportState(
+    device: Device,
+    parts: Parts,
+    onAccount: () -> Unit,
+) {
     val texts = LocalTexts.current
-    val waiting by parts.reports.waiting.collectAsState()
-    val problems by parts.reports.problems.collectAsState()
+    val box = parts.reports
+    val waiting by box.waiting.collectAsState()
+    val problems by box.problems.collectAsState()
+    val isSaved by box.isSaved.collectAsState()
+    val state by box.state.collectAsState()
     val session by parts.session.state.collectAsState()
+    val network by device.network.state.collectAsState()
+    val preferences by device.preferences.current.collectAsState()
+    val reports = waiting.all.size
+    val files = waiting.files.size
 
-    if (waiting.isEmpty() && problems.isEmpty()) return
+    if (reports + files + problems.size == 0) return
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
-        if (waiting.isNotEmpty()) {
-            val key = if (session.isSignedIn) "app.reports_waiting" else "app.reports_need_account"
-            Text(
-                texts.write(key, mapOf("count" to waiting.size)),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+        when {
+            reports > 0 && !session.isSignedIn -> {
+                Notice(texts.write("app.reports_need_account", mapOf("count" to reports)))
+            }
+
+            reports > 0 -> {
+                Notice(texts.write("app.reports_waiting", mapOf("count" to reports)))
+            }
+
+            state.needsPerson -> {
+                Notice(state.hold?.explain(texts).orEmpty())
+                TextButton(onAccount) { Text(texts.write("app.open_account")) }
+            }
+
+            files > 0 && network == Network.Paid && !preferences.filesOnMobile -> {
+                Notice(texts.write("app.files_wait_wifi", mapOf("count" to files)))
+                TextButton({ device.preferences.change(preferences.copy(filesOnMobile = true)) }) {
+                    Text(texts.write("app.files_on_mobile"))
+                }
+            }
+
+            files > 0 -> {
+                Notice(state.hold?.explain(texts) ?: texts.write("app.files_waiting", mapOf("count" to files)))
+            }
+        }
+        if (!isSaved && reports > 0) {
+            Text(texts.write("app.phone_full"), color = MaterialTheme.colorScheme.error)
         }
         problems.forEach {
             Text(it.explain(texts), color = MaterialTheme.colorScheme.error)
@@ -144,7 +177,7 @@ fun ReportPage(
         }
         TextButton(
             {
-                shots.forEach(device.shots::delete)
+                parts.reports.cleanFiles()
                 onClose()
             },
             Modifier.fillMaxWidth(),

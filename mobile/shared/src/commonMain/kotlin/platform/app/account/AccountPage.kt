@@ -54,7 +54,7 @@ fun AccountPage(
             )
         }
         when {
-            session.isSignedIn -> OwnAccount(parts.session, work)
+            session.isSignedIn -> OwnAccount(parts, language, work)
             signUp.requestId == null -> NumberForm(parts.signUp, session.wasEnded, language, work, isConnected)
             else -> CodeForm(parts, language, work, isConnected)
         }
@@ -63,10 +63,13 @@ fun AccountPage(
 
 @Composable
 private fun OwnAccount(
-    session: Session,
+    parts: Parts,
+    language: String,
     work: Work,
 ) {
     val texts = LocalTexts.current
+    val session = parts.session
+    val settings by parts.settings.values.collectAsState()
     val state by session.state.collectAsState()
 
     LaunchedEffect(Unit) { if (state.account == null) work.run { session.readAccount() } }
@@ -74,6 +77,7 @@ private fun OwnAccount(
         Text(it.name, style = MaterialTheme.typography.titleLarge)
         it.number?.let { number -> Text(number) }
     }
+    AgeCard(parts.age, language, settings.wholeNumber("accounts.adult_years"))
     Problem(work)
     OutlinedButton({ work.start { session.signOut() } }, Modifier.fillMaxWidth(), enabled = !work.isBusy) {
         Text(texts.write("app.sign_out"))
@@ -216,7 +220,7 @@ private fun Entry(
 )
 
 @Composable
-private fun Problem(work: Work) {
+internal fun Problem(work: Work) {
     val texts = LocalTexts.current
 
     work.problems.forEach {

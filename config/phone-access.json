@@ -19,6 +19,7 @@
     "NSLocationAlwaysAndWhenInUseUsageDescription",
     "NSCameraUsageDescription",
     "background location",
-    "background audio"
+    "background audio",
+    "background processing"
   ]
 }

@@ -13,6 +13,7 @@ import kotlin.time.Instant
 data class ReportLimits(
     val mostFiles: Int,
     val leastAccuracyMetres: Int,
+    val oldestDays: Int,
 )
 
 @Serializable

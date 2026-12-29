@@ -21,15 +21,19 @@ import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
 import platform.app.agreements.LOCATION
 import platform.app.connection.AppDetails
+import platform.app.connection.NetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.connection.Server
+import platform.app.connection.SteadyNetwork
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
 import platform.app.reporting.Camera
+import platform.app.reporting.LaterSending
 import platform.app.reporting.NoCamera
+import platform.app.reporting.NoLaterSending
 import platform.app.reporting.ShotFolder
 import platform.app.riding.CalmPhone
 import platform.app.riding.Elapsed
@@ -68,7 +72,7 @@ fun MockRequestHandleScope.json(
         ),
     )
 
-val sampleApp = AppDetails("1.2.3", "https://server.example", 20, 10)
+val sampleApp = AppDetails("1.2.3", "https://server.example", 20, 10, 180)
 
 private fun createEngine(answer: Answer) =
     MockEngine.create {
@@ -100,6 +104,8 @@ fun fakeDevice(
     elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
     camera: Camera = NoCamera,
     shots: ShotFolder = ShotFolder(Path("reports")),
+    network: NetworkWatch = SteadyNetwork,
+    laterSending: LaterSending = NoLaterSending,
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -127,6 +133,8 @@ fun fakeDevice(
         missingParts = missing,
         camera = camera,
         shots = shots,
+        network = network,
+        laterSending = laterSending,
         files = files,
     )
 }
