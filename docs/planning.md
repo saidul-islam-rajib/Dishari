@@ -1,6 +1,6 @@
 # Planning
 
-**Current phase: development, [step 2](hole-map.md). The code of [step 1](foundation.md) is finished and waits for the tester.** The owner approved the start on 29 December 2026 and asked for the recommended option to be used wherever something is unclear. No dates are set.
+**Current phase: development, [step 3](collecting-and-review.md). The code of [step 1](foundation.md) and [step 2](hole-map.md) is finished and waits for the tester.** The owner approved the start on 29 December 2026 and asked for the recommended option to be used wherever something is unclear. No dates are set.
 
 ## Phases
 

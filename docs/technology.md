@@ -12,6 +12,7 @@ One written choice for every tool (REQ-133). Each tool sits behind a boundary, s
 | Data | PostgreSQL with PostGIS, one database for each service | Reliable records and fast search by location. | Repositories are interfaces in the Application layer. |
 | Data access | EF Core | Migrations, optimistic locking and good PostgreSQL support. | Only Infrastructure projects refer to it. |
 | Shared fast data | Redis | Request limits and short-lived state across several copies of a service. | Used behind our own interfaces. |
+| Pictures and videos | SeaweedFS through the S3 protocol | Runs on our own computers. Apache 2.0 licence. | Behind our own file interface. Any S3 storage works with other settings. |
 | Sign in and tokens | ASP.NET Core Identity and OpenIddict | Proven tools for login and encryption. Apache 2.0 and MIT licences. | Other services only check standard OpenID Connect tokens. |
 | Checks on input | FluentValidation | Clear rules that are tested alone. Apache 2.0 licence. | The command pipeline calls our own validation step. |
 | Gateway | YARP | Runs inside ASP.NET Core and reads its routes from configuration. MIT licence. | Clients know only the gateway address. |

@@ -53,6 +53,10 @@ Each service lists its settings in [config/settings](../config/settings) with a 
 
 Every push runs three jobs: rules and format, server tests with coverage, and container images. A failing test, a broken rule, or line coverage under the number in [config/test-limits.json](../config/test-limits.json) blocks the check.
 
+## Branches
+
+Each step has its own branch, such as `feature/hole-map`. Its commits are pushed ten at a time. When every check on GitHub has passed, the branch is merged into `main` with a merge commit.
+
 ## Repository rules
 
 The rule checker reads [config/rules.json](../config/rules.json) and refuses:
