@@ -216,7 +216,7 @@ Every choice is a setting, not fixed in the code: we take a cut from each trip, 
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Riders buy a package and keep the full price of each trip. Admin creates, prices, changes and stops packages in the dashboard. Uber sells time and earnings passes in Bangladesh, and Pathao Nepal sells 24-hour, 7-day and 30-day passes. No kilometre package was found in either app, so that one is our own. Suggested way: call it a "ride package", not points, because points are the customers' rewards (REQ-257). Only kilometres with a passenger count. A price change never touches a package already bought.
+Riders buy a package and keep the full price of each trip. Admin creates, prices, changes and stops packages in the dashboard. Uber sells time and earnings passes in Bangladesh, and Pathao Nepal sells 24-hour, 7-day and 30-day passes. No kilometre package was found in either app, so that one is our own. Suggested way: call it a "ride package", not points, because points are rewards (REQ-257 and REQ-493). Only kilometres with a passenger count. A price change never touches a package already bought.
 
 **Example:** Jamal rides only on Fridays, so he buys a 1-day package. Karim rides a little every day, so he buys 100 km and uses it slowly.
 

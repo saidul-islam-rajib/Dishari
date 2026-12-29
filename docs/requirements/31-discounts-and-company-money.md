@@ -81,3 +81,13 @@ A customer can use 5,000 points for one full day (24 hours) of free rides. Our c
 **Example:** Salma has 5,200 points. On Friday at 9 am she starts her free day and visits her family. She pays nothing until 9 am on Saturday. She has 200 points left, and each rider is paid by the company.
 
 **How to check:** With 4,999 points the free day can't be started. With 5,000 it starts once, takes exactly 5,000 points and ends after 24 hours. Each rider gets the full normal price.
+
+## REQ-493: Riders earn points for kilometres and get money for them
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+A rider gets 1 point for every 50 kilometres ridden. 100,000 points give 10,000 taka or more. Every number is an admin setting. The message first says "rider" and then "customer", so we read it as the rider's reward. At these numbers a rider needs 5,000,000 km, so the numbers are being checked. Suggested way: only kilometres with a passenger count, checked by GPS. The money goes out like other rider payments, see REQ-488. Points never depend on speed or on finishing a trip quickly, see REQ-282.
+
+**Example:** Jamal carries passengers for 50 km in two days and gets 1 point. He sees his points, and how many he still needs for the money, on his earnings page.
+
+**How to check:** With test settings of 1 point for 50 km and 10 points for 100 taka, a rider with 500 km gets 10 points and 100 taka, once. Changing a number needs no new app version.

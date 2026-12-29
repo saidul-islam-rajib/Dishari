@@ -96,7 +96,7 @@ The app shows what must be finished first, and returns wallet money before closi
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-A customer gets 2 points for every 100 taka spent on rides. 5,000 points give a full day of free rides, see REQ-492. Pathao also gives points for spending and has four levels. Suggested way: admin can change the 2 points and the 100 taka. Points come after a finished trip, from the money the customer really paid, and are taken back after a refund. Never for speed or number of trips by riders.
+A customer gets 2 points for every 100 taka spent on rides. 5,000 points give a full day of free rides, see REQ-492. Pathao also gives points for spending and has four levels. Suggested way: admin can change the 2 points and the 100 taka. Points come after a finished trip, from the money the customer really paid, and are taken back after a refund. Riders have their own points, see REQ-493.
 
 **Example:** Salma pays 250 taka for a ride to her office. After the trip, 5 new points appear. Her next ride is cancelled, so it gives no points.
 

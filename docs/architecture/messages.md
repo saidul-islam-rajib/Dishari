@@ -75,6 +75,7 @@ flowchart LR
 | `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts | 6 |
 | `TripLooksUnusual` | Tracking | Support, Rides | 6 |
 | `TripCleared`, `TripRefused` | Rides | Payments | 7 |
+| `RiderRewardGiven` | Rides | Payments, Talk | 7 |
 | `CampaignChanged` | Rides | Talk | 7 |
 | `ChargeSettled`, `ChargeRefused` | Payments | Rides, Talk | 7 |
 | `RefundFinished` | Payments | Rides, Talk, Support | 7 |

@@ -122,6 +122,13 @@ flowchart LR
 - A free day works like a free campaign for one person, so the budget, the payout and the checks above are the same.
 - Suggested: points come only from money really paid, free trips give none, and admins limit the price of one trip and of the day.
 
+**Riders** have separate points: 1 point for every 50 km, and 100,000 points give Tk 10,000 or more (REQ-493). The owner is still checking these numbers, and each one is a setting.
+
+- Suggested: only kilometres with a passenger count. They come from the finished trip, so a trip counts once.
+- Kilometres below a full point are kept, so no distance is lost.
+- When points are exchanged, Rides takes them once and sends `RiderRewardGiven`. Payments books the money as owed to the rider, and it goes out with the next payout.
+- Speed and riding hours never give points (REQ-282).
+
 ## Paying the rider
 
 ```mermaid

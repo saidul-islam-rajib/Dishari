@@ -467,9 +467,10 @@ erDiagram
         string state "reserved, used, given back"
     }
     point_entries {
-        uuid subject_id PK "trip or free day"
+        uuid subject_id PK "trip, free day or reward"
         string kind PK "earned, taken back, spent"
         uuid account_id
+        string side "customer or rider"
         int points "plus or minus"
     }
     free_days {
@@ -585,7 +586,7 @@ Money is a whole number of paisa, never a number with a decimal point.
 | Owed to a rider | Company's part of free and discounted trips, digital fares and tips |
 | Owed by a rider | Our cut from cash trips |
 | Package sales, cuts | What we earned |
-| Campaign cost | What discounts and free rides cost, for each campaign |
+| Campaign cost | What discounts, free rides and rewards cost, for each campaign |
 | Company charges | What the payment company takes |
 
 | Event | Credit | Debit |
