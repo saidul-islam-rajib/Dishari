@@ -1,0 +1,68 @@
+groups:
+  - name: running
+    rules:
+      - alert: PartStopped
+        expr: probe_success == 0
+        for: 1m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "{{ $labels.part }} has stopped or can't work."
+      - alert: ChecksStopped
+        expr: up == 0
+        for: 3m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "The check {{ $labels.job }} of {{ $labels.instance }} gives no answer, so a stop could go unseen."
+  - name: backup
+    rules:
+      - alert: BackupFailing
+        expr: backup_failing == 1
+        for: 5m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "The backup of {{ $labels.database }} fails."
+      - alert: BackupMissing
+        expr: time() - backup_last_success_timestamp_seconds > 26 * 3600
+        for: 5m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "There is no backup of {{ $labels.database }} from the last day."
+      - alert: BackupUnknown
+        expr: absent(backup_last_success_timestamp_seconds)
+        for: 1h
+        labels:
+          severity: urgent
+        annotations:
+          summary: "The backup doesn't report its state."
+  - name: safety
+    rules:
+      - alert: LargeCopyStopped
+        expr: increase(platform_people_copies_stopped_total[5m]) > 0
+        labels:
+          severity: urgent
+        annotations:
+          summary: "Someone read too many records of people and was stopped. The gateway log names the account."
+  - name: working
+    rules:
+      - alert: ManyFailures
+        expr: |
+          sum by (job) (rate(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m]))
+            / sum by (job) (rate(http_server_request_duration_seconds_count[5m])) > 0.05
+          and sum by (job) (increase(http_server_request_duration_seconds_count{http_response_status_code=~"5.."}[5m])) > 5
+        for: 2m
+        labels:
+          severity: urgent
+        annotations:
+          summary: "{{ $labels.job }} fails {{ $value | humanizePercentage }} of its requests."
+      - alert: SlowAnswers
+        expr: |
+          histogram_quantile(0.95, sum by (job, le) (rate(http_server_request_duration_seconds_bucket[5m]))) > 2
+        for: 10m
+        labels:
+          severity: soon
+        annotations:
+          summary: "One in twenty requests to {{ $labels.job }} takes over {{ $value | humanizeDuration }}."

@@ -1,0 +1,41 @@
+{
+  "en": {
+    "mostWords": 10,
+    "refused": [
+      "left",
+      "right",
+      "side",
+      "swerve",
+      "swerving",
+      "brake",
+      "braking",
+      "stop",
+      "avoid",
+      "police",
+      "army",
+      "strike",
+      "strikers",
+      "protest",
+      "protesters",
+      "political",
+      "party",
+      "students",
+      "safe",
+      "clear",
+      "empty",
+      "government",
+      "mayor",
+      "vip",
+      "rally",
+      "procession",
+      "hawkers",
+      "accelerate",
+      "overtake",
+      "hurry",
+      "dodge",
+      "jump",
+      "steer",
+      "lane"
+    ]
+  }
+}

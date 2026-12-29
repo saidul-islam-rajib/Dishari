@@ -1,0 +1,59 @@
+import { QueryClientProvider } from "@tanstack/react-query";
+import { useState } from "react";
+import { Route, Routes } from "react-router";
+import { HomePage } from "@/features/home/HomePage.tsx";
+import { FirstOwnerPage } from "@/features/join/FirstOwnerPage.tsx";
+import { JoinPage } from "@/features/join/JoinPage.tsx";
+import { type MenuPage, menuPages } from "@/features/pages.tsx";
+import { Guarded, Stopped } from "@/features/shell/Guarded.tsx";
+import { Shell } from "@/features/shell/Shell.tsx";
+import { SignInPage } from "@/features/sign-in/SignInPage.tsx";
+import { createQueries } from "@/shared/queries.ts";
+import { useSession } from "@/shared/session.ts";
+import { useTexts } from "@/shared/texts.ts";
+
+export function App({ pages = menuPages }: { pages?: MenuPage[] }) {
+  const [queries] = useState(createQueries);
+
+  return (
+    <QueryClientProvider client={queries}>
+      <Routes>
+        <Route path="/first-owner" element={<FirstOwnerPage />} />
+        <Route path="/join" element={<JoinPage />} />
+        <Route path="*" element={<Inside pages={pages} />} />
+      </Routes>
+    </QueryClientProvider>
+  );
+}
+
+function Inside({ pages }: { pages: MenuPage[] }) {
+  const { write } = useTexts();
+  const { stage } = useSession();
+
+  if (stage === "starting") {
+    return <p role="status">{write("dashboard.loading")}</p>;
+  }
+
+  if (stage === "signedOut") {
+    return <SignInPage />;
+  }
+
+  return (
+    <Routes>
+      <Route element={<Shell pages={pages} />}>
+        <Route index element={<HomePage pages={pages} />} />
+        {pages.map((page) => (
+          <Route
+            key={page.path}
+            path={page.path}
+            element={<Guarded permission={page.permission}>{page.content}</Guarded>}
+          />
+        ))}
+        <Route
+          path="*"
+          element={<Stopped title="dashboard.unknown_page" help="dashboard.unknown_page_help" />}
+        />
+      </Route>
+    </Routes>
+  );
+}

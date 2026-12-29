@@ -1,0 +1,155 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { ApiError } from "@/shared/api.ts";
+import { Button, type Column, Dialog, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
+import { Field, Form } from "@/shared/ui/form.tsx";
+
+const columns: Column<string>[] = [{ title: "dashboard.name", show: (row) => row }];
+
+function WithDialog() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setIsOpen(true)}>open</Button>
+      {isOpen && (
+        <Dialog title="Sure?" onClose={() => setIsOpen(false)}>
+          <Button onClick={() => setIsOpen(false)}>close</Button>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+describe("a table", () => {
+  it("shows its rows with headings", () => {
+    render(
+      <Table
+        label="People"
+        rows={["Amina", "ক".repeat(200)]}
+        columns={columns}
+        keyOf={(row) => row}
+        empty="dashboard.no_permissions"
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Name" })).toBeVisible();
+    expect(screen.getAllByRole("row")).toHaveLength(3);
+  });
+
+  it("says when it is empty", () => {
+    render(
+      <Table
+        label="People"
+        rows={[]}
+        columns={columns}
+        keyOf={(row) => row}
+        empty="dashboard.no_permissions"
+      />,
+    );
+
+    expect(screen.queryByRole("table")).toBeNull();
+    expect(screen.getByText(/You have no roles yet/)).toBeVisible();
+  });
+});
+
+describe("a dialog", () => {
+  it("returns to the button that opened it", async () => {
+    render(<WithDialog />);
+    await userEvent.click(screen.getByRole("button", { name: "open" }));
+    expect(screen.getByRole("dialog", { name: "Sure?" })).toBeVisible();
+
+    await userEvent.click(screen.getByRole("button", { name: "close" }));
+
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "open" })).toHaveFocus();
+  });
+
+  it("closes with the escape key", async () => {
+    render(<WithDialog />);
+    await userEvent.click(screen.getByRole("button", { name: "open" }));
+
+    screen.getByRole("dialog").dispatchEvent(new Event("cancel", { cancelable: true }));
+
+    await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+});
+
+describe("loading", () => {
+  it("shows waiting, then a problem with another try", async () => {
+    const refetch = vi.fn();
+    const { rerender } = render(
+      <Loaded query={{ data: undefined, error: null, refetch }}>{() => "ready"}</Loaded>,
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("Loading");
+
+    rerender(
+      <Loaded
+        query={{ data: undefined, error: new ApiError(500, [{ code: "request.unexpected" }]), refetch }}
+      >
+        {() => "ready"}
+      </Loaded>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+
+    expect(refetch).toHaveBeenCalledOnce();
+  });
+});
+
+describe("a form", () => {
+  it("sends every kind of field once, even when pressed twice", async () => {
+    let finish = () => {};
+    const send = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    );
+    render(
+      <Form action="dashboard.continue" send={send}>
+        <Field
+          name="kind"
+          label="Kind"
+          choices={[
+            { value: "a", label: "A" },
+            { value: "b", label: "B" },
+          ]}
+        />
+        <Field name="note" label="Note" isLong />
+        <Field name="group" label="Group" suggestions={["one", "two"]} />
+      </Form>,
+    );
+    await userEvent.selectOptions(screen.getByLabelText("Kind"), "b");
+    await userEvent.type(screen.getByLabelText("Note"), "hello");
+    await userEvent.type(screen.getByLabelText("Group"), "one");
+
+    await userEvent.dblClick(screen.getByRole("button", { name: "Continue" }));
+    finish();
+
+    expect(send).toHaveBeenCalledExactlyOnceWith(
+      { kind: "b", note: "hello", group: "one" },
+      expect.any(FormData),
+    );
+  });
+
+  it("can be cancelled", async () => {
+    const cancel = vi.fn();
+    render(
+      <Form action="dashboard.continue" send={async () => {}} onCancel={cancel}>
+        <Field name="note" label="Note" />
+      </Form>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+});
+
+it("shows a moment in the person's language", () => {
+  render(<Moment at="2027-01-01T06:00:00Z" />);
+
+  expect(screen.getByText(/2027/)).toHaveAttribute("datetime", "2027-01-01T06:00:00Z");
+});

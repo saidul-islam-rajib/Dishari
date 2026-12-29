@@ -1,0 +1,58 @@
+{
+  "area": [
+    {
+      "latitude": 23.915,
+      "longitude": 90.345
+    },
+    {
+      "latitude": 23.915,
+      "longitude": 90.47
+    },
+    {
+      "latitude": 23.8,
+      "longitude": 90.52
+    },
+    {
+      "latitude": 23.68,
+      "longitude": 90.52
+    },
+    {
+      "latitude": 23.65,
+      "longitude": 90.45
+    },
+    {
+      "latitude": 23.665,
+      "longitude": 90.38
+    },
+    {
+      "latitude": 23.7,
+      "longitude": 90.32
+    },
+    {
+      "latitude": 23.8,
+      "longitude": 90.32
+    }
+  ],
+  "maximumDepthCm": 300,
+  "maximumWidthCm": 3000,
+  "maximumLengthCm": 10000,
+  "maximumNoteLength": 500,
+  "mergeWithinMetres": 50,
+  "maximumTogether": 20,
+  "coveredWithinMetres": 25,
+  "cellDegrees": 0.02,
+  "maximumCells": 50,
+  "roads": {
+    "widestMetres": 12,
+    "longestGapSeconds": 10,
+    "fastestKmh": 120,
+    "shortestMetres": 50,
+    "sameMetres": 8,
+    "sameDegrees": 35,
+    "stepMetres": 10,
+    "tidyMetres": 1.5,
+    "mostRidesCounted": 20,
+    "maximumParts": 50,
+    "maximumFixes": 8000
+  }
+}

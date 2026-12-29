@@ -1,0 +1,126 @@
+[
+  {
+    "key": "gateway.window_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds in one counting period",
+        "help": "Requests are counted in periods of this length."
+      }
+    }
+  },
+  {
+    "key": "gateway.phone_requests",
+    "kind": "WholeNumber",
+    "default": "100",
+    "minimum": 10,
+    "maximum": 10000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Requests for each signed-in phone",
+        "help": "A phone that sends more in one period is refused until the next one."
+      }
+    }
+  },
+  {
+    "key": "gateway.guest_requests",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 10,
+    "maximum": 100000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Requests for each internet address without sign in",
+        "help": "Many people can share one address, so keep this higher than the limit for a phone."
+      }
+    }
+  },
+  {
+    "key": "gateway.people_records",
+    "kind": "WholeNumber",
+    "default": "1000",
+    "minimum": 20,
+    "maximum": 100000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Records of people one person may read",
+        "help": "Reading more stops that person until the counting time ends, and alerts the owner."
+      }
+    }
+  },
+  {
+    "key": "gateway.people_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 1,
+    "maximum": 1440,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes for counting records of people",
+        "help": "Records of people are counted in periods of this length."
+      }
+    }
+  },
+  {
+    "key": "apps.lowest_android",
+    "kind": "Text",
+    "default": "0.1.0",
+    "maximumLength": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Lowest Android app version",
+        "help": "Older versions are asked to update. Write three numbers, such as 1.2.0."
+      }
+    }
+  },
+  {
+    "key": "apps.lowest_ios",
+    "kind": "Text",
+    "default": "0.1.0",
+    "maximumLength": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Lowest iPhone app version",
+        "help": "Older versions are asked to update. Write three numbers, such as 1.2.0."
+      }
+    }
+  },
+  {
+    "key": "apps.store_android",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 200,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Android app store page",
+        "help": "The update button opens this address. Leave it empty until the app is in the store."
+      }
+    }
+  },
+  {
+    "key": "apps.store_ios",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 200,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "iPhone app store page",
+        "help": "The update button opens this address. Leave it empty until the app is in the store."
+      }
+    }
+  }
+]

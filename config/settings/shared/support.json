@@ -1,0 +1,16 @@
+[
+  {
+    "key": "support.number",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 20,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Support phone number",
+        "help": "The apps show this number to people who can't sign in. Leave it empty to hide it."
+      }
+    }
+  }
+]

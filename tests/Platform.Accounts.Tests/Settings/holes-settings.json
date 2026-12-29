@@ -1,0 +1,18 @@
+[
+  {
+    "key": "holes.warning_metres",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 50,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": { "en": { "name": "Warning distance", "help": "Metres before the hole" } }
+  },
+  {
+    "key": "holes.warnings_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": { "en": { "name": "Warnings", "help": "Turns every warning on or off" } }
+  }
+]

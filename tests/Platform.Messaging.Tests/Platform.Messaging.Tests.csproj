@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../src/BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
+    <ProjectReference Include="../Platform.Testing/Platform.Testing.csproj" />
+    <ProjectReference Include="../Samples/Platform.Sample.Contracts/Platform.Sample.Contracts.csproj" />
+  </ItemGroup>
+</Project>

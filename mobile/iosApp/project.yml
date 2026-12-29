@@ -1,0 +1,50 @@
+name: iosApp
+options:
+  createIntermediateGroups: true
+packages:
+  GoogleMaps:
+    url: https://github.com/googlemaps/ios-maps-sdk
+    exactVersion: 11.2.0
+settings:
+  base:
+    MARKETING_VERSION: ${APP_VERSION}
+    CURRENT_PROJECT_VERSION: ${BUILD_NUMBER}
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+    ENABLE_USER_SCRIPT_SANDBOXING: false
+    CODE_SIGN_STYLE: Automatic
+targets:
+  iosApp:
+    type: application
+    platform: iOS
+    sources: [App]
+    dependencies:
+      - package: GoogleMaps
+        product: GoogleMaps
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: ${APP_ID}
+        TARGETED_DEVICE_FAMILY: "1"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        FRAMEWORK_SEARCH_PATHS: $(SRCROOT)/../shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)
+        OTHER_LDFLAGS: -framework Shared -ObjC
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: ${APP_NAME}
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CADisableMinimumFrameDurationOnPhone: true
+        GoogleMapsKey: ${GOOGLE_MAPS_IOS_KEY}
+        NSLocationWhenInUseUsageDescription: ${LOCATION_REASON}
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    preBuildScripts:
+      - name: Build the shared code
+        basedOnDependencyAnalysis: false
+        script: cd "$SRCROOT/.." && ./gradlew :shared:embedAndSignAppleFrameworkForXcode

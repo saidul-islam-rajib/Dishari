@@ -1,0 +1,300 @@
+[
+  {
+    "key": "apps.refresh_seconds",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 30,
+    "maximum": 86400,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between setting checks",
+        "help": "How often an open app asks for changed settings. A smaller number uses more mobile data."
+      }
+    }
+  },
+  {
+    "key": "accounts.countries",
+    "kind": "Text",
+    "default": "BD",
+    "maximumLength": 200,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Countries",
+        "help": "Two-letter country codes whose mobile numbers can sign up, with commas between them. The first is used when a number has no country code."
+      }
+    }
+  },
+  {
+    "key": "codes.digits",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 6,
+    "maximum": 8,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Digits in a code",
+        "help": "A longer code is harder to guess and harder to type."
+      }
+    }
+  },
+  {
+    "key": "codes.valid_seconds",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 60,
+    "maximum": 1800,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds a code works",
+        "help": "After this time the person asks for a new code."
+      }
+    }
+  },
+  {
+    "key": "codes.tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Tries for one code",
+        "help": "Wrong entries before the code stops working."
+      }
+    }
+  },
+  {
+    "key": "codes.per_hour",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Codes in one hour",
+        "help": "The most codes one phone or one number can ask for in an hour."
+      }
+    }
+  },
+  {
+    "key": "codes.resend_seconds",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 15,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds before a code can be sent again",
+        "help": "How long a person waits before asking for the same code again."
+      }
+    }
+  },
+  {
+    "key": "codes.sms_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by SMS",
+        "help": "Sends sign-in codes by SMS."
+      }
+    }
+  },
+  {
+    "key": "codes.call_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by phone call",
+        "help": "Reads sign-in codes aloud in a phone call."
+      }
+    }
+  },
+  {
+    "key": "codes.chat_on",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Codes by chat app",
+        "help": "Sends sign-in codes in a chat app such as WhatsApp."
+      }
+    }
+  },
+  {
+    "key": "sessions.access_seconds",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 60,
+    "maximum": 3600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds an access pass works",
+        "help": "After this the app quietly gets a new pass. A shorter time is safer."
+      }
+    }
+  },
+  {
+    "key": "sessions.days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a phone stays signed in",
+        "help": "A phone that isn't used for this long signs out."
+      }
+    }
+  },
+  {
+    "key": "accounts.one_phone",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "One phone for each account",
+        "help": "Signing in on a new phone signs the old one out."
+      }
+    }
+  },
+  {
+    "key": "recoveries.wait_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 0,
+    "maximum": 168,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours before a recovery can be approved",
+        "help": "Gives the owner time to object after the notice."
+      }
+    }
+  },
+  {
+    "key": "recoveries.days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to decide a recovery",
+        "help": "A request that isn't decided in this time ends without any change."
+      }
+    }
+  },
+  {
+    "key": "staff.invitation_hours",
+    "kind": "WholeNumber",
+    "default": "72",
+    "minimum": 1,
+    "maximum": 336,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours an invitation works",
+        "help": "After this the team member needs a new invitation."
+      }
+    }
+  },
+  {
+    "key": "staff.tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong sign-ins before a pause",
+        "help": "After this many wrong tries a team member has to wait."
+      }
+    }
+  },
+  {
+    "key": "staff.lock_minutes",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes of the pause",
+        "help": "How long a team member waits after too many wrong tries."
+      }
+    }
+  },
+  {
+    "key": "staff.session_hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 168,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours a team member stays signed in",
+        "help": "A team member who does nothing for this long signs in again."
+      }
+    }
+  },
+  {
+    "key": "accounts.open_types",
+    "kind": "Text",
+    "default": "passenger,rider",
+    "maximumLength": 200,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Ways to use the app",
+        "help": "User types people can have, with commas between them: passenger, rider, courier, restaurant and shop. Passenger is always open."
+      }
+    }
+  },
+  {
+    "key": "codes.keep_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours sign-in codes are kept",
+        "help": "Old codes are deleted after this. They are only kept to stop too many requests."
+      }
+    }
+  },
+  {
+    "key": "recoveries.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 730,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days old recovery requests are kept",
+        "help": "Finished requests to get an account back are deleted after this."
+      }
+    }
+  }
+]

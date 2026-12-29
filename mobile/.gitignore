@@ -1,0 +1,7 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+iosApp/*.xcodeproj/
+iosApp/App/Info.plist
+iosApp/DerivedData/

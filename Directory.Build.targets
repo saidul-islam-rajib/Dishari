@@ -1,0 +1,21 @@
+<Project>
+  <PropertyGroup>
+    <ReportsSource Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">true</ReportsSource>
+    <GitIndexFile>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/$(IntermediateOutputPath)source.index'))</GitIndexFile>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdkWeb)' == 'true'">
+    <ContainerFamily>noble-chiseled-extra</ContainerFamily>
+    <ContainerImageTag>$(VersionPrefix)</ContainerImageTag>
+    <ContainerVendor>Team Sober</ContainerVendor>
+  </PropertyGroup>
+  <Target Name="ReadSourceTree" BeforeTargets="GetAssemblyAttributes" Condition="'$(ReportsSource)' == 'true'">
+    <MakeDir Directories="$(IntermediateOutputPath)" />
+    <Exec Command="git add --all" WorkingDirectory="$(RepositoryRoot)" EnvironmentVariables="GIT_INDEX_FILE=$(GitIndexFile)" StandardErrorImportance="low" Condition="'$(SourceTree)' == ''" />
+    <Exec Command="git write-tree" WorkingDirectory="$(RepositoryRoot)" EnvironmentVariables="GIT_INDEX_FILE=$(GitIndexFile)" ConsoleToMSBuild="true" StandardOutputImportance="low" Condition="'$(SourceTree)' == ''">
+      <Output TaskParameter="ConsoleOutput" PropertyName="SourceTree" />
+    </Exec>
+    <ItemGroup>
+      <AssemblyMetadata Include="SourceTree" Value="$(SourceTree)" />
+    </ItemGroup>
+  </Target>
+</Project>

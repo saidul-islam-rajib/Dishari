@@ -1,0 +1,54 @@
+[
+  {
+    "key": "rain",
+    "minutes": {
+      "default": 120,
+      "minimum": 10,
+      "maximum": 1440
+    },
+    "texts": {
+      "en": {
+        "name": "Rain"
+      }
+    }
+  },
+  {
+    "key": "fog",
+    "minutes": {
+      "default": 180,
+      "minimum": 10,
+      "maximum": 1440
+    },
+    "texts": {
+      "en": {
+        "name": "Fog"
+      }
+    }
+  },
+  {
+    "key": "dust",
+    "minutes": {
+      "default": 120,
+      "minimum": 10,
+      "maximum": 1440
+    },
+    "texts": {
+      "en": {
+        "name": "Dust"
+      }
+    }
+  },
+  {
+    "key": "power_cut",
+    "minutes": {
+      "default": 60,
+      "minimum": 10,
+      "maximum": 1440
+    },
+    "texts": {
+      "en": {
+        "name": "Power cut, dark streets"
+      }
+    }
+  }
+]

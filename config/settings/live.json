@@ -1,0 +1,588 @@
+[
+  {
+    "key": "dangers.serious_depth_cm",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Depth of a serious hole, in centimetres",
+        "help": "A hole this deep or deeper warns riders. A hole with a sharp edge always does."
+      }
+    }
+  },
+  {
+    "key": "dangers.filling_recheck_hours",
+    "kind": "WholeNumber",
+    "default": "48",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours before a filled hole is checked again",
+        "help": "Rain can wash a temporary filling out, so the team is asked again after this time. The hole warns until it is repaired."
+      }
+    }
+  },
+  {
+    "key": "hole_map.refresh_seconds",
+    "kind": "WholeNumber",
+    "default": "40",
+    "minimum": 10,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between hole map checks",
+        "help": "How often an open app asks for changed holes. It stays under a minute, so a switched-off type stops in time. An unchanged map uses almost no data."
+      }
+    }
+  },
+  {
+    "key": "hole_map.areas_at_once",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Map areas in one download",
+        "help": "How many small areas an app asks for at once. Fewer are better on slow internet, more finish sooner."
+      }
+    }
+  },
+  {
+    "key": "position.widest_metres",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Widest uncertainty of a position, in metres",
+        "help": "When the phone is less sure than this about where it is, warnings pause and the app says so."
+      }
+    }
+  },
+  {
+    "key": "position.steady_count",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Good positions before warnings start",
+        "help": "How many positions must agree, one after the other, before warnings start or return."
+      }
+    }
+  },
+  {
+    "key": "position.lost_seconds",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds without a position before warnings pause",
+        "help": "For this long the app calculates where the rider is. After that it pauses warnings."
+      }
+    }
+  },
+  {
+    "key": "position.jump_limit",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far a position may jump",
+        "help": "A position further away than this many times its usual error is not believed at first."
+      }
+    }
+  },
+  {
+    "key": "position.change_of_speed",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Usual change of speed, in metres per second each second",
+        "help": "A larger value follows sudden braking and turning faster, a smaller one gives a calmer position."
+      }
+    }
+  },
+  {
+    "key": "position.still_speed_kmh",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed that counts as standing, in kilometres per hour",
+        "help": "Slower than this, the phone can't tell the direction, so the last known one stays."
+      }
+    }
+  },
+  {
+    "key": "road.turn_degrees",
+    "kind": "Number",
+    "default": "45",
+    "minimum": 10,
+    "maximum": 80,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest difference in direction, in degrees",
+        "help": "A danger warns only when the rider goes its way, give or take this much. This keeps the opposite side of the road silent."
+      }
+    }
+  },
+  {
+    "key": "road.beside_metres",
+    "kind": "Number",
+    "default": "15",
+    "minimum": 3,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far beside the rider a danger may be, in metres",
+        "help": "Used where no road line is known yet."
+      }
+    }
+  },
+  {
+    "key": "road.beside_degrees",
+    "kind": "Number",
+    "default": "8",
+    "minimum": 0,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How much wider the view gets further ahead, in degrees",
+        "help": "A larger value finds dangers after a bend sooner, and brings more false warnings from roads beside."
+      }
+    }
+  },
+  {
+    "key": "road.line_metres",
+    "kind": "Number",
+    "default": "15",
+    "minimum": 3,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far from a road line a rider still counts as on it, in metres",
+        "help": "It covers the width of the road and the usual error of a phone."
+      }
+    }
+  },
+  {
+    "key": "road.clear_metres",
+    "kind": "Number",
+    "default": "6",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How much nearer one road must be than another, in metres",
+        "help": "When two roads are closer to equal than this, the app isn't sure and stays silent about dangers on a flyover or a service lane."
+      }
+    }
+  },
+  {
+    "key": "road.path_seconds",
+    "kind": "Number",
+    "default": "8",
+    "minimum": 3,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds of riding used to find the road",
+        "help": "A longer path tells roads apart better, a shorter one notices a turn sooner."
+      }
+    }
+  },
+  {
+    "key": "road.ahead_metres",
+    "kind": "Number",
+    "default": "600",
+    "minimum": 200,
+    "maximum": 2000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far ahead the app looks, in metres",
+        "help": "It must be further than the longest warning distance."
+      }
+    }
+  },
+  {
+    "key": "warning.slower_kmh",
+    "kind": "Number",
+    "default": "40",
+    "minimum": 10,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Slower speed, in km/h",
+        "help": "The first of two speeds with their own warning distance. Between the two speeds the distance grows evenly."
+      }
+    }
+  },
+  {
+    "key": "warning.slower_metres",
+    "kind": "Number",
+    "default": "100",
+    "minimum": 50,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warning distance at the slower speed, in metres",
+        "help": "It is also used below this speed."
+      }
+    }
+  },
+  {
+    "key": "warning.faster_kmh",
+    "kind": "Number",
+    "default": "50",
+    "minimum": 20,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Faster speed, in km/h",
+        "help": "The second of two speeds with their own warning distance."
+      }
+    }
+  },
+  {
+    "key": "warning.faster_metres",
+    "kind": "Number",
+    "default": "150",
+    "minimum": 50,
+    "maximum": 400,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warning distance at the faster speed, in metres",
+        "help": "Above this speed the app warns earlier by itself when the rider needs more room to slow down gently."
+      }
+    }
+  },
+  {
+    "key": "warning.poor_sight_metres",
+    "kind": "Number",
+    "default": "200",
+    "minimum": 100,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warning distance when it is hard to see, in metres",
+        "help": "Used at night and while rain, fog, dust or a power cut is switched on."
+      }
+    }
+  },
+  {
+    "key": "warning.wanted_kmh",
+    "kind": "Number",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed to reach before the danger, in km/h",
+        "help": "The app warns early enough to come down to this speed gently."
+      }
+    }
+  },
+  {
+    "key": "warning.react_seconds",
+    "kind": "Number",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Time to hear the warning and react, in seconds",
+        "help": "A longer time warns earlier."
+      }
+    }
+  },
+  {
+    "key": "warning.slowing",
+    "kind": "Number",
+    "default": "1.5",
+    "minimum": 0.5,
+    "maximum": 3,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Gentle slowing, in metres per second, every second",
+        "help": "A smaller value is gentler and warns earlier. Hard braking on a motorcycle starts at about 4."
+      }
+    }
+  },
+  {
+    "key": "warning.night_sun_degrees",
+    "kind": "Number",
+    "default": "0",
+    "minimum": -12,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Height of the sun at which night starts, in degrees",
+        "help": "0 is about sunset. A higher value starts night earlier in the evening."
+      }
+    }
+  },
+  {
+    "key": "warning.error_times",
+    "kind": "Number",
+    "default": "2",
+    "minimum": 0,
+    "maximum": 4,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How many times the GPS error is added to the distance",
+        "help": "With 2, about 19 of 20 warnings come at the chosen distance or earlier, even when the phone's position is a little behind."
+      }
+    }
+  },
+  {
+    "key": "warning.check_seconds",
+    "kind": "Number",
+    "default": "0.25",
+    "minimum": 0.1,
+    "maximum": 2,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two checks during a ride",
+        "help": "A shorter time is more exact and uses more battery."
+      }
+    }
+  },
+  {
+    "key": "warning.times",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 1,
+    "maximum": 3,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Warnings for one danger",
+        "help": "1 is recommended. With more, the later warnings are spread over the rest of the way to the danger."
+      }
+    }
+  },
+  {
+    "key": "warning.together_metres",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Dangers that count as one place, in metres",
+        "help": "Dangers of one kind this close together give one warning, such as: Several potholes ahead."
+      }
+    }
+  },
+  {
+    "key": "warning.close_metres",
+    "kind": "Number",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Dangers close enough to compare, in metres",
+        "help": "Of two dangers this close together, the more serious one is announced first."
+      }
+    }
+  },
+  {
+    "key": "warning.speech_seconds",
+    "kind": "Number",
+    "default": "2.5",
+    "minimum": 1,
+    "maximum": 6,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Time one spoken warning takes, in seconds",
+        "help": "The next warning waits until this one is over."
+      }
+    }
+  },
+  {
+    "key": "warning.beep_seconds",
+    "kind": "Number",
+    "default": "0.8",
+    "minimum": 0.3,
+    "maximum": 3,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Shortest time between two beeps, in seconds",
+        "help": "It keeps the beeps for separate dangers apart."
+      }
+    }
+  },
+  {
+    "key": "warning.speech_gap_seconds",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Shortest time between two dangers for speech, in seconds",
+        "help": "When the next danger follows sooner than this, the rider hears a short beep instead of another sentence."
+      }
+    }
+  },
+  {
+    "key": "warning.late_seconds",
+    "kind": "Number",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 6,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Too late for speech, in seconds before the danger",
+        "help": "A sudden voice this close to a danger could startle the rider, so the app doesn't speak."
+      }
+    }
+  },
+  {
+    "key": "warning.late_metres",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 20,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Too late for speech, in metres before the danger",
+        "help": "The app doesn't speak when a danger first shows up nearer than this."
+      }
+    }
+  },
+  {
+    "key": "warning.late_vibration",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "One short vibration when it is too late for speech",
+        "help": "When this is off, the app stays silent."
+      }
+    }
+  },
+  {
+    "key": "warning.again_metres",
+    "kind": "Number",
+    "default": "50",
+    "minimum": 20,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Metres to ride away before a danger can warn again",
+        "help": "A rider who turns round and comes back is warned again. A rider who waits in a traffic jam is not."
+      }
+    }
+  },
+  {
+    "key": "ride.start_kmh",
+    "kind": "Number",
+    "default": "10",
+    "minimum": 6,
+    "maximum": 25,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed at which a ride starts by itself, in km/h",
+        "help": "It must be faster than walking."
+      }
+    }
+  },
+  {
+    "key": "ride.start_seconds",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds at that speed before a ride starts by itself",
+        "help": "A longer time avoids false starts and delays the first warnings."
+      }
+    }
+  },
+  {
+    "key": "ride.stop_minutes",
+    "kind": "Number",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes standing still before a ride ends by itself",
+        "help": "Long red lights and traffic jams should not end a ride. New settings are used after the ride ends."
+      }
+    }
+  },
+  {
+    "key": "ride.note_seconds",
+    "kind": "Number",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two notes about a running ride",
+        "help": "If the phone closes the app during a ride, the app uses the last note to carry on."
+      }
+    }
+  }
+]

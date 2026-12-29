@@ -1,0 +1,213 @@
+name: ${PROJECT_NAME:-platform}
+
+x-service: &service
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: 20m
+      max-file: "5"
+
+x-telemetry: &telemetry
+  Telemetry__Endpoint: http://telemetry:4317
+  OTEL_METRIC_EXPORT_INTERVAL: 10000
+  ASPNETCORE_ENVIRONMENT: ${ENVIRONMENT:-Production}
+
+services:
+  database:
+    <<: *service
+    image: ${IMAGE_database}
+    command: ["postgres", "-c", "max_connections=${DATABASE_LIMIT:-200}"]
+    environment:
+      POSTGRES_USER: platform
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
+      POSTGRES_DB: accounts
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: pg_isready --username platform --dbname accounts
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  kafka:
+    <<: *service
+    image: ${IMAGE_kafka}
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka:/var/lib/kafka/data
+    healthcheck:
+      test: /opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server kafka:9092
+      interval: 10s
+      timeout: 10s
+      retries: 12
+
+  redis:
+    <<: *service
+    image: ${IMAGE_redis}
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save ''"]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    healthcheck:
+      test: REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep PONG
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  accounts:
+    <<: *service
+    image: platform-accounts-api:${VERSION:-0.1.0}
+    environment:
+      <<: *telemetry
+      ConnectionStrings__database: Host=database;Database=accounts;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__kafka: kafka:9092
+      Tokens__Issuer: ${PUBLIC_ADDRESS}
+      Tokens__SigningKeys__0: ${TOKEN_SIGNING_KEY}
+      Tokens__EncryptionKeys__0: ${TOKEN_ENCRYPTION_KEY}
+      PersonalData__CurrentKey: first
+      PersonalData__Keys__first: ${PERSONAL_DATA_KEY}
+      PersonalData__IndexKey: ${PERSONAL_DATA_INDEX_KEY}
+      Staff__OwnerSetupCode: ${OWNER_SETUP_CODE}
+      Messages__Pretend: ${PRETEND_MESSAGES:-false}
+    depends_on:
+      database:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  live:
+    <<: *service
+    image: platform-live-api:${VERSION:-0.1.0}
+    environment:
+      <<: *telemetry
+      ConnectionStrings__database: Host=database;Database=live;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__kafka: kafka:9092
+      services__accounts__http__0: http://accounts:8080
+    depends_on:
+      database:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  dashboard:
+    <<: *service
+    image: dashboard:${DASHBOARD_VERSION:-latest}
+
+  gateway:
+    <<: *service
+    image: platform-gateway:${VERSION:-0.1.0}
+    environment:
+      <<: *telemetry
+      ConnectionStrings__redis: redis:6379,password=${REDIS_PASSWORD}
+      services__accounts__http__0: http://accounts:8080
+      services__live__http__0: http://live:8080
+      services__dashboard__http__0: http://dashboard:8080
+    ports:
+      - ${GATEWAY_ADDRESS:-127.0.0.1:8080}:8080
+    depends_on:
+      redis:
+        condition: service_healthy
+      accounts:
+        condition: service_started
+      live:
+        condition: service_started
+
+  backup:
+    <<: *service
+    image: ${IMAGE_database}
+    init: true
+    entrypoint: ["/opt/backup/run.sh"]
+    environment:
+      PGHOST: database
+      PGUSER: platform
+      PGPASSWORD: ${DATABASE_PASSWORD}
+      BACKUP_KEY: ${BACKUP_KEY}
+      BACKUP_DATABASES: accounts live
+      BACKUP_TIME: ${BACKUP_TIME:-19:30}
+      BACKUP_DAYS: ${BACKUP_DAYS:-30}
+    volumes:
+      - ./backup:/opt/backup:ro
+      - ${BACKUP_FOLDER:-backups}:/backups
+    depends_on:
+      database:
+        condition: service_healthy
+
+  reports:
+    <<: *service
+    image: ${IMAGE_reports}
+
+  telemetry:
+    <<: *service
+    image: ${IMAGE_telemetry}
+    command: --config=/etc/telemetry.yml
+    volumes:
+      - ./monitoring/telemetry.yml:/etc/telemetry.yml:ro
+
+  probes:
+    <<: *service
+    image: ${IMAGE_probes}
+    command: --config.file=/etc/probes.yml
+    volumes:
+      - ./monitoring/probes.yml:/etc/probes.yml:ro
+
+  metrics:
+    <<: *service
+    image: ${IMAGE_metrics}
+    command:
+      - --config.file=/etc/monitoring/metrics.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${METRICS_KEPT:-30d}
+    volumes:
+      - ./monitoring:/etc/monitoring:ro
+      - metrics:/prometheus
+
+  alerts:
+    <<: *service
+    image: ${IMAGE_alerts}
+    command:
+      - --config.file=/etc/monitoring/alerting.yml
+      - --storage.path=/alertmanager
+    volumes:
+      - ./monitoring:/etc/monitoring:ro
+      - alerts:/alertmanager
+    secrets:
+      - alert_address
+
+  charts:
+    <<: *service
+    image: ${IMAGE_charts}
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${CHARTS_PASSWORD}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - ${CHARTS_ADDRESS:-127.0.0.1:3000}:3000
+    volumes:
+      - ./monitoring/charts.yml:/etc/grafana/provisioning/datasources/charts.yml:ro
+      - ./monitoring/boards.yml:/etc/grafana/provisioning/dashboards/boards.yml:ro
+      - ./monitoring/dashboards:/var/lib/grafana/dashboards:ro
+      - charts:/var/lib/grafana
+
+secrets:
+  alert_address:
+    environment: ALERT_ADDRESS
+
+volumes:
+  database:
+  backups:
+  kafka:
+  metrics:
+  alerts:
+  charts:

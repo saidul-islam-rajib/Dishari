@@ -1,0 +1,28 @@
+using System.Reflection;
+using Platform.Application;
+
+namespace Platform.Architecture.Tests;
+
+public sealed class AuditTests
+{
+    public static TheoryData<Type> AdminCommands =>
+    [
+        .. SourceProjects.Files.Keys
+            .Select(Assembly.Load)
+            .SelectMany(assembly => assembly.GetTypes())
+            .Where(type => type is { IsClass: true, IsAbstract: false })
+            .Where(type => type.GetInterfaces().Any(IsCommand))
+            .Where(type => ReadAccess(type).Permission is not null),
+    ];
+
+    [Theory]
+    [MemberData(nameof(AdminCommands))]
+    public void Every_admin_action_leaves_a_record(Type command) =>
+        command.IsAssignableTo(typeof(IAudited)).ShouldBeTrue();
+
+    private static bool IsCommand(Type contract) =>
+        contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(ICommand<>);
+
+    private static AccessRule ReadAccess(Type command) =>
+        (AccessRule)command.GetProperty("Access", BindingFlags.Public | BindingFlags.Static)!.GetValue(null)!;
+}

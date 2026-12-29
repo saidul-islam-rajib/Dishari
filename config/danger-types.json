@@ -1,0 +1,288 @@
+[
+  {
+    "key": "pothole",
+    "serious": true,
+    "placed": true,
+    "sized": true,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Pothole",
+        "warning": "Pothole ahead, slow down",
+        "several": "Several potholes ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "water",
+    "serious": true,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "recheckAfterHours": {
+      "default": 24,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "overHole": "water_over_hole",
+    "texts": {
+      "en": {
+        "name": "Road covered with water",
+        "warning": "Road covered with water ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "water_over_hole",
+    "serious": true,
+    "placed": false,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Hole under water",
+        "warning": "Water ahead with a pothole under it, slow down now"
+      }
+    }
+  },
+  {
+    "key": "construction",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "recheckAfterHours": {
+      "default": 48,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "texts": {
+      "en": {
+        "name": "Road under construction",
+        "warning": "Construction ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "road_block",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "endsAfterMinutes": {
+      "default": 60,
+      "minimum": 30,
+      "maximum": 1440
+    },
+    "texts": {
+      "en": {
+        "name": "Temporary road block",
+        "warning": "Road blocked ahead"
+      }
+    }
+  },
+  {
+    "key": "rail_crossing",
+    "serious": true,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Rail crossing",
+        "warning": "Rail crossing ahead, look both ways"
+      }
+    }
+  },
+  {
+    "key": "speed_breaker",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Speed breaker",
+        "warning": "Speed breaker ahead, slow down",
+        "several": "Several speed breakers ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "bridge_joint",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Metal bridge joint",
+        "warning": "Metal bridge joint ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "loose_sand",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "recheckAfterHours": {
+      "default": 48,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "texts": {
+      "en": {
+        "name": "Loose sand",
+        "warning": "Loose sand ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "bricks",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "recheckAfterHours": {
+      "default": 48,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "texts": {
+      "en": {
+        "name": "Bricks on the road",
+        "warning": "Bricks on the road ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "open_manhole",
+    "serious": true,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": true,
+    "texts": {
+      "en": {
+        "name": "Missing manhole cover or open drain",
+        "warning": "Open manhole ahead, slow down",
+        "several": "Several open manholes ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "broken_edge",
+    "serious": false,
+    "placed": true,
+    "sized": true,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Broken road edge",
+        "warning": "Broken road edge ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "bad_patch",
+    "serious": false,
+    "placed": true,
+    "sized": true,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Bad patch",
+        "warning": "Rough patch ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "slippery",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "recheckAfterHours": {
+      "default": 24,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "texts": {
+      "en": {
+        "name": "Slippery road",
+        "warning": "Slippery road ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "crash_prone",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Crash-prone place",
+        "warning": "Many crashes happen ahead, slow down"
+      }
+    }
+  },
+  {
+    "key": "heavy_vehicles",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Heavy vehicle area",
+        "warning": "Heavy vehicles ahead, take care"
+      }
+    }
+  },
+  {
+    "key": "wrong_way",
+    "serious": true,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Wrong-way traffic",
+        "warning": "Oncoming traffic possible ahead, take care"
+      }
+    }
+  },
+  {
+    "key": "too_fast",
+    "serious": true,
+    "placed": false,
+    "sized": false,
+    "closedByVisit": false,
+    "texts": {
+      "en": {
+        "name": "Too fast near a danger",
+        "warning": "Slow down, danger ahead"
+      }
+    }
+  },
+  {
+    "key": "other",
+    "serious": false,
+    "placed": true,
+    "sized": false,
+    "closedByVisit": false,
+    "recheckAfterHours": {
+      "default": 48,
+      "minimum": 1,
+      "maximum": 720
+    },
+    "texts": {
+      "en": {
+        "name": "Other danger",
+        "warning": "Danger ahead, slow down"
+      }
+    }
+  }
+]

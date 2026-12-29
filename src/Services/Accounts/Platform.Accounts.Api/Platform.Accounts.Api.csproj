@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Accounts.Application/Platform.Accounts.Application.csproj" />
+    <ProjectReference Include="../Platform.Accounts.Infrastructure/Platform.Accounts.Infrastructure.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

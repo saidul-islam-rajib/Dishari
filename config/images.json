@@ -1,0 +1,11 @@
+{
+  "database": "postgis/postgis:17-3.5",
+  "kafka": "apache/kafka:4.1.1",
+  "redis": "redis:8-alpine",
+  "metrics": "prom/prometheus:v3.17.0",
+  "alerts": "prom/alertmanager:v0.35.1",
+  "probes": "prom/blackbox-exporter:v0.30.0",
+  "reports": "prom/pushgateway:v1.11.5",
+  "telemetry": "otel/opentelemetry-collector:0.167.0",
+  "charts": "grafana/grafana:13.4.1"
+}

@@ -1,0 +1,38 @@
+{
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning",
+      "Microsoft.EntityFrameworkCore": "Warning",
+      "System.Net.Http.HttpClient": "Warning"
+    }
+  },
+  "Privacy": {
+    "Replacement": "[hidden]",
+    "Patterns": [
+      "(?i)(?<=\\b(?:password|pwd|secret|token|api[_-]?key|authorization|code)[\"']?\\s*[=:]\\s*[\"']?(?:bearer\\s+)?)(?!bearer\\s)[^\\s\"',;}]+",
+      "\\beyJ[\\w-]+\\.[\\w-]+\\.[\\w-]*",
+      "(?<![\\w-])\\+?\\d{10,15}(?![\\w-])"
+    ]
+  },
+  "Telemetry": {
+    "Sources": ["Wolverine", "Npgsql"],
+    "Meters": ["Wolverine*", "Npgsql", "Platform.*"]
+  },
+  "Messaging": {
+    "Partitions": 6,
+    "ReplicationFactor": 1,
+    "RetryDelays": ["00:00:00.250", "00:00:01", "00:00:05"],
+    "KeepHandledFor": "1.00:00:00"
+  },
+  "TokenKeys": {
+    "Service": "accounts",
+    "Path": ".well-known/jwks"
+  },
+  "Access": {
+    "KeepEndedSessions": "1.00:00:00"
+  },
+  "Settings": {
+    "RefreshAfter": "00:00:05"
+  }
+}

@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <PackageReference Include="StackExchange.Redis" />
+    <PackageReference Include="Yarp.ReverseProxy" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
+    <ProjectReference Include="../BuildingBlocks/Platform.Settings.Contracts/Platform.Settings.Contracts.csproj" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/settings/shared/gateway.json" LogicalName="settings.json" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Platform.Gateway.Tests" />
+  </ItemGroup>
+</Project>

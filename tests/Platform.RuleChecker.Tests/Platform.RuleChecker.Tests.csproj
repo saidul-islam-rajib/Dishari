@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../tools/Platform.RuleChecker/Platform.RuleChecker.csproj" />
+  </ItemGroup>
+</Project>

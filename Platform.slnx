@@ -1,0 +1,52 @@
+<Solution>
+  <Folder Name="/src/AppHost/">
+    <Project Path="src/AppHost/Platform.AppHost.csproj" />
+  </Folder>
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Platform.Access.Contracts/Platform.Access.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Access/Platform.Access.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Application/Platform.Application.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Domain/Platform.Domain.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Settings.Contracts/Platform.Settings.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
+  </Folder>
+  <Folder Name="/src/Gateway/">
+    <Project Path="src/Gateway/Platform.Gateway.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Accounts/">
+    <Project Path="src/Services/Accounts/Platform.Accounts.Api/Platform.Accounts.Api.csproj" />
+    <Project Path="src/Services/Accounts/Platform.Accounts.Application/Platform.Accounts.Application.csproj" />
+    <Project Path="src/Services/Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
+    <Project Path="src/Services/Accounts/Platform.Accounts.Domain/Platform.Accounts.Domain.csproj" />
+    <Project Path="src/Services/Accounts/Platform.Accounts.Infrastructure/Platform.Accounts.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Live/">
+    <Project Path="src/Services/Live/Platform.Live.Api/Platform.Live.Api.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Application/Platform.Live.Application.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Contracts/Platform.Live.Contracts.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Domain/Platform.Live.Domain.csproj" />
+    <Project Path="src/Services/Live/Platform.Live.Infrastructure/Platform.Live.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Platform.Accounts.Tests/Platform.Accounts.Tests.csproj" />
+    <Project Path="tests/Platform.AppHost.Tests/Platform.AppHost.Tests.csproj" />
+    <Project Path="tests/Platform.Application.Tests/Platform.Application.Tests.csproj" />
+    <Project Path="tests/Platform.Architecture.Tests/Platform.Architecture.Tests.csproj" />
+    <Project Path="tests/Platform.Deploy.Checks/Platform.Deploy.Checks.csproj" />
+    <Project Path="tests/Platform.Domain.Tests/Platform.Domain.Tests.csproj" />
+    <Project Path="tests/Platform.Gateway.Tests/Platform.Gateway.Tests.csproj" />
+    <Project Path="tests/Platform.Live.Tests/Platform.Live.Tests.csproj" />
+    <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
+    <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
+    <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />
+    <Project Path="tests/Platform.ServiceDefaults.Tests/Platform.ServiceDefaults.Tests.csproj" />
+    <Project Path="tests/Platform.Testing/Platform.Testing.csproj" />
+    <Project Path="tests/Samples/Platform.Sample.Contracts/Platform.Sample.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Platform.RuleChecker/Platform.RuleChecker.csproj" />
+  </Folder>
+</Solution>
