@@ -48,6 +48,11 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Who called a warning wrong | Only the Evidence service knows. The hole map gets a random number, so one rider counts once for each danger. |
 | Wrong warnings in a day | At most 20 for each rider, as a setting. Offline ones go when the app runs again with a network. |
 | Rules for filming | Staff see them after the first tap on "Start collecting", and again when they change. Nothing is recorded before a yes. The text is a draft for the legal check before launch. |
+| Recording a ride | One tap starts the ride and the video together. The video is 1080p with up to 60 pictures a second, in pieces of 3 minutes, without sound. Place and movement are kept beside it with the same clock. All numbers are settings (REQ-059). |
+| When the video stops | A hot or full phone and a call that takes the camera stop only the video. Place, bumps and warnings go on, and the video starts again by itself. |
+| Sharp pictures at speed | An iPhone gets a longest time for each picture, 1/500 of a second. Android chooses the time itself, so the app asks for a picture one step darker, which halves that time. |
+| Recording with a locked phone | Android goes on. An iPhone lets no app film with a locked screen, so the app keeps the screen on, and only place and bumps go on when it is locked. |
+| Phone switches off during a ride | Whole pieces are kept, and only the last unfinished one is lost. |
 | Light for collecting | The app starts no recording when the sun is lower than 5 degrees, as a setting. Rain is a rule for the person, because the phone can't see it (REQ-429). |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |

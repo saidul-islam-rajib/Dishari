@@ -15,6 +15,8 @@ import android.os.Build
 import android.os.PowerManager
 import android.provider.Settings
 import androidx.core.location.LocationManagerCompat
+import kotlinx.io.files.Path
+import java.io.File
 
 class AndroidPhoneState(
     private val context: Context,
@@ -45,6 +47,16 @@ class AndroidPhoneState(
         val battery = context.getSystemService(BatteryManager::class.java)
         if (battery.isCharging) return null
         return battery.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY).takeIf { it in FULL }
+    }
+
+    override fun isTooHot(): Boolean =
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            context.getSystemService(PowerManager::class.java).currentThermalStatus >=
+            PowerManager.THERMAL_STATUS_SEVERE
+
+    override fun readFreeMegabytes(folder: Path): Long {
+        val place = generateSequence(File(folder.toString())) { it.parentFile }.first { it.exists() }
+        return place.usableSpace / BYTES_IN_MEGABYTE
     }
 
     override fun openSettings(trouble: Trouble) {
@@ -94,6 +106,7 @@ class AndroidPhoneState(
 
     private companion object {
         val FULL = 0..100
+        const val BYTES_IN_MEGABYTE = 1024 * 1024
         const val VOICE_SETTINGS = "com.android.settings.TTS_SETTINGS"
         val LISTENERS =
             setOf(

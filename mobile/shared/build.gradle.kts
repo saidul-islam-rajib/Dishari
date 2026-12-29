@@ -148,6 +148,9 @@ kotlin {
       implementation(libs.activity.compose)
       implementation(libs.play.services.maps)
       implementation(libs.play.services.location)
+      implementation(libs.camera.camera2)
+      implementation(libs.camera.lifecycle)
+      implementation(libs.camera.video)
     }
     iosMain.dependencies { implementation(libs.ktor.ios) }
     commonTest { kotlin.srcDir(phoneSamples) }
