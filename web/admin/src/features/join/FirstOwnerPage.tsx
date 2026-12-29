@@ -3,6 +3,7 @@ import { call } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Page } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
+import { Alone } from "@/shared/ui/layout.tsx";
 
 export function FirstOwnerPage() {
   const { write } = useTexts();
@@ -18,7 +19,7 @@ export function FirstOwnerPage() {
   }
 
   return (
-    <main className="alone">
+    <Alone>
       <Page title={write("dashboard.first_owner")}>
         <p>{write("dashboard.first_owner_help")}</p>
         <Form action="dashboard.continue" send={setUp}>
@@ -27,6 +28,6 @@ export function FirstOwnerPage() {
           <Field name="number" label={write("dashboard.number")} type="tel" autoComplete="tel" />
         </Form>
       </Page>
-    </main>
+    </Alone>
   );
 }

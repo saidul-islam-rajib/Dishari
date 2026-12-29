@@ -1,6 +1,7 @@
 import { ApiError } from "@/shared/api.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Check, Field, type FormValues } from "@/shared/ui/form.tsx";
+import { Aside, Fields, Help } from "@/shared/ui/layout.tsx";
 import { type DangerDetails, heights, type KnownType, lanes, roads, useDangerTexts } from "./dangers.ts";
 import { emptyPin, numberOf, type Pin, type Pins } from "./pins.ts";
 
@@ -77,8 +78,8 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
           .filter(({ type }) => type.placed)
           .map(({ type: { key } }) => ({ value: key, label: nameType(key) }))}
       />
-      <p className="help">{write("dashboard.choose_place")}</p>
-      <div className="filters">
+      <Help>{write("dashboard.choose_place")}</Help>
+      <Fields>
         {(["latitude", "longitude"] as const).map((name) => (
           <Field
             key={name}
@@ -90,7 +91,7 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
             onChange={(value) => pins.change(0, { [name]: value })}
           />
         ))}
-      </div>
+      </Fields>
       <Check
         name="isBothDirections"
         label={write("dashboard.warns_both_directions")}
@@ -108,8 +109,8 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
             value={pin.direction}
             onChange={(direction) => pins.change(0, { direction })}
           />
-          <output className="help">
-            {numberOf(pin.direction) !== null && nameDirection(numberOf(pin.direction))}
+          <output>
+            <Aside>{numberOf(pin.direction) !== null && nameDirection(numberOf(pin.direction))}</Aside>
           </output>
           <Field
             name="lane"
@@ -123,7 +124,7 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
           />
         </>
       )}
-      <div className="filters">
+      <Fields>
         <Field
           name="road"
           label={write("dashboard.road")}
@@ -136,7 +137,7 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
           value={details?.height}
           choices={heights.map((height) => ({ value: height, label: write(`dashboard.height.${height}`) }))}
         />
-      </div>
+      </Fields>
       <Check
         name="nearOtherRoad"
         label={write("dashboard.near_other_road")}
@@ -146,8 +147,8 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
       {isSizedType(types, chosen) && (
         <fieldset>
           <legend>{write("dashboard.size")}</legend>
-          <p className="help">{write("dashboard.size_help")}</p>
-          <div className="filters">
+          <Help>{write("dashboard.size_help")}</Help>
+          <Fields>
             {sizes.map((name) => (
               <Field
                 key={name}
@@ -158,7 +159,7 @@ export function DangerFields({ types, chosen, onChoose, details, pins }: DangerF
                 value={details?.size?.[name]?.toString()}
               />
             ))}
-          </div>
+          </Fields>
           <Check
             name="sharpEdge"
             label={write("dashboard.sharp_edge")}

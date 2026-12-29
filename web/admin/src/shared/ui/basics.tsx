@@ -134,7 +134,9 @@ export function Dialog({ title, onClose, isWide = false, children }: DialogProps
         onClose();
       }}
     >
-      <h2 id={id}>{title}</h2>
+      <h2 id={id} className="dialog-title">
+        {title}
+      </h2>
       {children}
     </dialog>
   );

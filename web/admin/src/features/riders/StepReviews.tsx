@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { callEvidence, readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { type Column, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
+import { Actions } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { RiderLink } from "./RiderTable.tsx";
@@ -28,7 +29,7 @@ export function StepReviews() {
       title: "dashboard.actions",
       show: ({ step, mayDecide }) =>
         mayDecide ? (
-          <div className="actions">
+          <Actions>
             <ReasonButton
               text="dashboard.keep_step"
               title={write("dashboard.keep_step_named", { id: shortId(step.accountId) })}
@@ -41,7 +42,7 @@ export function StepReviews() {
               help="dashboard.answer_help"
               send={decide(step.id, true)}
             />
-          </div>
+          </Actions>
         ) : (
           write("misuse.same_person")
         ),

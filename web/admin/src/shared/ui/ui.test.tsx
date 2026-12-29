@@ -6,6 +6,7 @@ import { ApiError } from "@/shared/api.ts";
 import { Button, type Column, Dialog, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
 import { dangerIcon, Icon, Sign } from "@/shared/ui/Icon.tsx";
+import { Help, OnOff, RowCard, TextButton } from "@/shared/ui/layout.tsx";
 
 const columns: Column<string>[] = [{ title: "dashboard.name", show: (row) => row }];
 
@@ -39,6 +40,24 @@ describe("an icon", () => {
 
   it("exists for a danger that nobody has drawn yet", () => {
     expect(dangerIcon("fallen_tree")).toBe("circle-alert");
+  });
+});
+
+describe("a card in a row", () => {
+  it("is named by its title and shows what it is given", () => {
+    render(
+      <RowCard
+        title="SMS"
+        about={<Help>Text message</Help>}
+        state={<OnOff isOn={false} />}
+        actions={<TextButton onClick={() => {}}>Change</TextButton>}
+      />,
+    );
+
+    const card = screen.getByRole("article", { name: "SMS" });
+    expect(card).toHaveTextContent("Text message");
+    expect(card).toHaveTextContent("Off");
+    expect(screen.getByRole("button", { name: "Change" })).toBeVisible();
   });
 });
 

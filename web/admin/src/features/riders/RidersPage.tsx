@@ -2,6 +2,7 @@ import { useSearchParams } from "react-router";
 import { readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Page } from "@/shared/ui/basics.tsx";
+import { Help } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { RiderDetails } from "./RiderDetails.tsx";
 import { RiderTable } from "./RiderTable.tsx";
@@ -27,7 +28,7 @@ function Riders() {
 
   return (
     <Page title={write("dashboard.riders")}>
-      <p className="help">{write("dashboard.riders_help")}</p>
+      <Help>{write("dashboard.riders_help")}</Help>
       <StepReviews />
       <StoppedViewers />
       <h2>{write("dashboard.riders_noticed")}</h2>

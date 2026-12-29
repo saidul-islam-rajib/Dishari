@@ -5,6 +5,7 @@ import { call } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Dialog, Loaded, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
 import { Checks, Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { useChange } from "@/shared/useChange.ts";
 
@@ -76,7 +77,7 @@ export function StaffPage() {
     columns.push({
       title: "dashboard.actions",
       show: (person) => (
-        <div className="actions">
+        <Actions>
           {canGive && person.state === "Active" && (
             <PersonButton
               person={person}
@@ -101,7 +102,7 @@ export function StaffPage() {
               onClick={() => setWork({ kind: "block", person })}
             />
           )}
-        </div>
+        </Actions>
       ),
     });
   }
@@ -284,12 +285,12 @@ function ShowInvitation({ invitation, onClose }: { invitation: Invitation; onClo
         {write("dashboard.works_until")} <Moment at={invitation.endsAt} />
       </p>
       {isCopied && <Notice tone="good">{write("dashboard.copied")}</Notice>}
-      <div className="actions">
+      <Actions>
         <Button onClick={copy}>{write("dashboard.copy")}</Button>
         <Button look="plain" onClick={onClose}>
           {write("dashboard.close")}
         </Button>
-      </div>
+      </Actions>
     </Dialog>
   );
 }

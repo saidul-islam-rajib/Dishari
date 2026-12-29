@@ -2,6 +2,7 @@ import { useState } from "react";
 import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Panel } from "@/shared/ui/Panel.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { DangerFields, readDanger } from "./DangerFields.tsx";
 import {
@@ -12,7 +13,6 @@ import {
   dangersPath,
   sources,
 } from "./dangers.ts";
-import { Panel } from "./Panel.tsx";
 import type { Pins } from "./pins.ts";
 
 interface DangerEditorProps {

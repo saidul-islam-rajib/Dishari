@@ -17,6 +17,7 @@ import {
   Table,
 } from "@/shared/ui/basics.tsx";
 import { Chooser, Field, FilePicker } from "@/shared/ui/form.tsx";
+import { Actions, Group, Help } from "@/shared/ui/layout.tsx";
 import { findPlace, findShiftHours, type RoutePoint, readGpx } from "./route.ts";
 import { type Mark, sendFilm } from "./sendFilm.ts";
 import { readFacts } from "./videoTime.ts";
@@ -169,18 +170,16 @@ function Film({ file, route, onSent }: { file: File; route: Route; onSent: (mark
   return (
     <>
       {isShown ? (
-        <div className="files">
-          <video
-            src={address}
-            aria-label={file.name}
-            controls
-            muted
-            playsInline
-            onLoadedMetadata={(event) => setLength(Math.round(event.currentTarget.duration * second))}
-            onTimeUpdate={(event) => setNow(Math.round(event.currentTarget.currentTime * second))}
-            onError={() => setIsShown(false)}
-          />
-        </div>
+        <video
+          src={address}
+          aria-label={file.name}
+          controls
+          muted
+          playsInline
+          onLoadedMetadata={(event) => setLength(Math.round(event.currentTarget.duration * second))}
+          onTimeUpdate={(event) => setNow(Math.round(event.currentTarget.currentTime * second))}
+          onError={() => setIsShown(false)}
+        />
       ) : (
         <Notice tone="bad">{write("dashboard.film_not_shown")}</Notice>
       )}
@@ -304,18 +303,17 @@ function FilmWork({ file, route, filmedAt, length, now, onSent }: FilmWorkProps)
       />
       {!isOnRoute && <Notice tone="bad">{write("dashboard.film_not_on_route")}</Notice>}
       <MapView points={pins} start={start} />
-      {isOnRoute && !place && <p className="help">{write("dashboard.film_no_place")}</p>}
-      <section aria-label={write("dashboard.film_marks")} className="group">
-        <h2>{write("dashboard.film_marks")}</h2>
-        <p className="help">{write("dashboard.film_marks_help")}</p>
-        <div className="actions">
+      {isOnRoute && !place && <Help>{write("dashboard.film_no_place")}</Help>}
+      <Group title={write("dashboard.film_marks")}>
+        <Help>{write("dashboard.film_marks_help")}</Help>
+        <Actions>
           <Button look="plain" disabled={!canMark} onClick={() => mark(true)}>
             {write("dashboard.film_mark_hole")}
           </Button>
           <Button look="plain" disabled={!canMark} onClick={() => mark(false)}>
             {write("dashboard.film_mark_breaker")}
           </Button>
-        </div>
+        </Actions>
         <Table
           label={write("dashboard.film_marks")}
           rows={all}
@@ -323,7 +321,7 @@ function FilmWork({ file, route, filmedAt, length, now, onSent }: FilmWorkProps)
           keyOf={(one) => one.id}
           empty="dashboard.film_no_marks"
         />
-      </section>
+      </Group>
       <Problems error={problem} />
       {progress === undefined ? (
         <Button disabled={!isOnRoute || all.length === 0 || !settings.data} onClick={send}>

@@ -3,6 +3,7 @@ import { MapView } from "@/shared/map/MapView.tsx";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
+import { Actions, Help } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
@@ -39,7 +40,7 @@ export function RoadsPage() {
 
   return (
     <Page title={write("dashboard.roads")}>
-      <p className="help">{write("dashboard.roads_help")}</p>
+      <Help>{write("dashboard.roads_help")}</Help>
       {taught && (
         <Notice tone="good">
           {write("dashboard.road_taught", { added: taught.newLines, better: taught.betterLines })}
@@ -53,9 +54,9 @@ export function RoadsPage() {
           ) : (
             <>
               {canChange && canRide && (
-                <div className="actions">
+                <Actions>
                   <Button onClick={start}>{write("dashboard.road_teach")}</Button>
-                </div>
+                </Actions>
               )}
               <LaneTotals />
               <KnownRoads lines={known} canChange={canChange} />
@@ -82,7 +83,7 @@ interface LaneSharesProps {
 function LaneShares({ title, score }: LaneSharesProps) {
   const { write } = useTexts();
   const shares = readLaneShares(score);
-  return shares && <p className="help">{`${write(title)} ${write("dashboard.lane_shares", shares)}`}</p>;
+  return shares && <Help>{`${write(title)} ${write("dashboard.lane_shares", shares)}`}</Help>;
 }
 
 function KnownRoads({ lines, canChange }: { lines: RoadLine[]; canChange: boolean }) {
@@ -103,7 +104,7 @@ function KnownRoads({ lines, canChange }: { lines: RoadLine[]; canChange: boolea
     {
       title: "dashboard.action",
       show: (line) => (
-        <div className="actions">
+        <Actions>
           <Button look="plain" aria-pressed={line.id === chosen} onClick={() => setChosen(line.id)}>
             {write("dashboard.road_show")}
           </Button>
@@ -116,7 +117,7 @@ function KnownRoads({ lines, canChange }: { lines: RoadLine[]; canChange: boolea
               send={(reason) => change(() => removeRoad(line, reason))}
             />
           )}
-        </div>
+        </Actions>
       ),
     },
   ];

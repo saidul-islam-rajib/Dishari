@@ -313,3 +313,45 @@ export function Checks({ name, label, choices, chosen = [] }: ChecksProps) {
     </fieldset>
   );
 }
+
+export function Labelled({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+    </div>
+  );
+}
+
+interface SearchProps {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+}
+
+export function Search({ label, value, onChange }: SearchProps) {
+  const id = useId();
+
+  return (
+    <Labelled id={id} label={label}>
+      <input id={id} type="search" value={value} onChange={(event) => onChange(event.target.value)} />
+    </Labelled>
+  );
+}
+
+interface TickProps {
+  label: string;
+  isChecked: boolean;
+  onChange: () => void;
+  isOne?: boolean;
+  name?: string;
+}
+
+export function Tick({ label, isChecked, onChange, isOne = false, name }: TickProps) {
+  return (
+    <label className="check">
+      <input type={isOne ? "radio" : "checkbox"} name={name} checked={isChecked} onChange={onChange} />
+      {label}
+    </label>
+  );
+}

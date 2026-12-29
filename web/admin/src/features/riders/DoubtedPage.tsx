@@ -6,6 +6,7 @@ import { useIsAllowed } from "@/shared/permissions.ts";
 import { callEvidence, readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
+import { Actions, Help } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
@@ -19,7 +20,7 @@ export function DoubtedPage() {
 
   return (
     <Page title={write("dashboard.doubted")}>
-      <p className="help">{write("dashboard.doubted_help")}</p>
+      <Help>{write("dashboard.doubted_help")}</Help>
       <Loaded query={types}>{(known) => <Doubted types={known} />}</Loaded>
     </Page>
   );
@@ -51,7 +52,7 @@ function Doubted({ types }: { types: KnownType[] }) {
       title: "dashboard.actions",
       show: (hole) =>
         hole.mayDecide ? (
-          <div className="actions">
+          <Actions>
             <ReasonButton
               text="dashboard.keep_hole"
               title={write("dashboard.keep_hole_named", { name: nameOf(hole) })}
@@ -69,7 +70,7 @@ function Doubted({ types }: { types: KnownType[] }) {
                 )
               }
             />
-          </div>
+          </Actions>
         ) : (
           write("reviews.own_report")
         ),

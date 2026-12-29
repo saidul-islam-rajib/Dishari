@@ -1,7 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DangerFields, readDanger } from "@/features/map/DangerFields.tsx";
 import { type KnownType, useDangerTexts, useKnownTypes } from "@/features/map/dangers.ts";
-import { Panel } from "@/features/map/Panel.tsx";
 import { showPins, usePins } from "@/features/map/pins.ts";
 import { Reporters } from "@/features/riders/Reporters.tsx";
 import { findProblems } from "@/shared/api.ts";
@@ -10,6 +9,8 @@ import { callEvidence } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded, Moment, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions, Facts, Help, PlainList, type ShownFact } from "@/shared/ui/layout.tsx";
+import { Panel } from "@/shared/ui/Panel.tsx";
 import { ReportFiles } from "./ReportFiles.tsx";
 import {
   type Decision,
@@ -34,7 +35,7 @@ export function ReviewsPage() {
 
   return (
     <Page title={write("dashboard.reviews")}>
-      <p className="help">{write("dashboard.reviews_help")}</p>
+      <Help>{write("dashboard.reviews_help")}</Help>
       <Loaded query={types}>{(known) => <Reviews types={known} />}</Loaded>
     </Page>
   );
@@ -141,7 +142,7 @@ function Reviews({ types }: { types: KnownType[] }) {
       <Problems error={error} />
       {turn?.item && report ? (
         <>
-          <p className="help">{write("dashboard.reviews_waiting", { count: turn.waiting })}</p>
+          <Help>{write("dashboard.reviews_waiting", { count: turn.waiting })}</Help>
           <Review
             key={report.id}
             report={report}
@@ -248,6 +249,37 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
   const [refusing, setRefusing] = useState<Exclude<ReviewKind, "Approve">>();
   const points = useMemo(() => showPins(pins.pins, write("dashboard.chosen_place")), [pins.pins, write]);
   const { type, place, accuracyMetres, note } = report;
+  const facts: ShownFact[] = [
+    { title: "dashboard.danger_type", value: nameType(type) },
+    { title: "dashboard.seen_at", value: <Moment at={report.seenAt} /> },
+    {
+      title: "dashboard.direction",
+      value: report.direction === null ? write("dashboard.fact_empty") : nameDirection(report.direction),
+    },
+    {
+      title: "dashboard.accuracy",
+      value:
+        accuracyMetres === null
+          ? write("dashboard.chosen_on_map")
+          : write("dashboard.metres", { metres: Math.round(accuracyMetres) }),
+    },
+    { title: "dashboard.reported_by", value: write("dashboard.riders_and_trips", support) },
+    ...(signs.length > 0
+      ? [
+          {
+            title: "dashboard.signs" as const,
+            value: (
+              <PlainList>
+                {signs.map((sign) => (
+                  <li key={sign}>{write(`dashboard.sign.${sign}`)}</li>
+                ))}
+              </PlainList>
+            ),
+          },
+        ]
+      : []),
+    ...(note ? [{ title: "dashboard.note" as const, value: note }] : []),
+  ];
 
   async function decide(kind: ReviewKind, reason: string | undefined, hole: unknown = null) {
     let decision: Decision;
@@ -273,54 +305,7 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
 
   return (
     <Panel title={nameDanger(type, place.latitude, place.longitude)}>
-      <dl className="facts">
-        <div>
-          <dt>{write("dashboard.danger_type")}</dt>
-          <dd>{nameType(type)}</dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.seen_at")}</dt>
-          <dd>
-            <Moment at={report.seenAt} />
-          </dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.direction")}</dt>
-          <dd>
-            {report.direction === null ? write("dashboard.fact_empty") : nameDirection(report.direction)}
-          </dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.accuracy")}</dt>
-          <dd>
-            {accuracyMetres === null
-              ? write("dashboard.chosen_on_map")
-              : write("dashboard.metres", { metres: Math.round(accuracyMetres) })}
-          </dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.reported_by")}</dt>
-          <dd>{write("dashboard.riders_and_trips", support)}</dd>
-        </div>
-        {signs.length > 0 && (
-          <div>
-            <dt>{write("dashboard.signs")}</dt>
-            <dd>
-              <ul>
-                {signs.map((sign) => (
-                  <li key={sign}>{write(`dashboard.sign.${sign}`)}</li>
-                ))}
-              </ul>
-            </dd>
-          </div>
-        )}
-        {note && (
-          <div>
-            <dt>{write("dashboard.note")}</dt>
-            <dd>{note}</dd>
-          </div>
-        )}
-      </dl>
+      <Facts facts={facts} />
       <Reporters report={report.id} />
       <ReportFiles files={report.files} />
       <JoinedReports reports={joined} />
@@ -336,7 +321,7 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
         </Form>
       ) : (
         <>
-          <div className="actions">
+          <Actions>
             <Button look="plain" onClick={() => setRefusing("Reject")}>
               {write("dashboard.reject_report")}
             </Button>
@@ -346,7 +331,7 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
             <Button look="plain" onClick={onGiveBack}>
               {write("dashboard.give_back")}
             </Button>
-          </div>
+          </Actions>
           <h3>{write("dashboard.approve_title")}</h3>
           <Form
             action="dashboard.approve_report"

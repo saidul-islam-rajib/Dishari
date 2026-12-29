@@ -3,6 +3,8 @@ import { useSearchParams } from "react-router";
 import { explain } from "@/shared/api.ts";
 import { hasText, listTexts, useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Moment, Page, Table } from "@/shared/ui/basics.tsx";
+import { Labelled } from "@/shared/ui/form.tsx";
+import { Filters, TextButton, Toolbar, Wrong } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 
 interface AuditRecord {
@@ -65,14 +67,12 @@ export function AuditPage() {
     {
       title: "dashboard.who",
       show: ({ by, byName }) => (
-        <button
-          type="button"
-          className="link"
-          aria-label={write("dashboard.only_named", { target: byName ?? by })}
+        <TextButton
+          label={write("dashboard.only_named", { target: byName ?? by })}
           onClick={() => choose("by", by)}
         >
           {byName ?? by}
-        </button>
+        </TextButton>
       ),
     },
     { title: "dashboard.action", show: ({ action }) => nameAction(action) },
@@ -80,14 +80,12 @@ export function AuditPage() {
       title: "dashboard.target",
       show: ({ target, targetName }) =>
         target && (
-          <button
-            type="button"
-            className="link"
-            aria-label={write("dashboard.only_named", { target: targetName })}
+          <TextButton
+            label={write("dashboard.only_named", { target: targetName })}
             onClick={() => choose("target", target)}
           >
             {targetName}
-          </button>
+          </TextButton>
         ),
     },
     { title: "dashboard.reason", show: ({ reason }) => reason },
@@ -97,18 +95,18 @@ export function AuditPage() {
         failures.length === 0 ? (
           write("dashboard.done")
         ) : (
-          <span className="problem">
+          <Wrong>
             {write("dashboard.stopped", {
               why: failures.map((code) => explain({ code }, write)).join(" "),
             })}
-          </span>
+          </Wrong>
         ),
     },
   ];
 
   return (
     <Page title={write("dashboard.audit")}>
-      <search className="filters">
+      <Filters>
         <Filter name="action" value={given.action} onChoose={choose}>
           <option value="">{write("dashboard.every_action")}</option>
           {listTexts(prefix).map((key) => (
@@ -120,8 +118,8 @@ export function AuditPage() {
         {moments.map((name) => (
           <Filter key={name} name={name} value={given[name]} onChoose={choose} />
         ))}
-      </search>
-      <div className="actions chosen">
+      </Filters>
+      <Toolbar>
         {chosenByRow
           .filter((name) => given[name])
           .map((name) => (
@@ -134,7 +132,7 @@ export function AuditPage() {
               {nameChosen[name]} <span aria-hidden="true">{"\u00d7"}</span>
             </Button>
           ))}
-      </div>
+      </Toolbar>
       <Paged query={records}>
         {(rows) => (
           <Table
@@ -173,9 +171,8 @@ function Filter({ name, value = "", onChoose, children }: FilterProps) {
   };
 
   return (
-    <div className="field">
-      <label htmlFor={id}>{write(filterTitles[name])}</label>
+    <Labelled id={id} label={write(filterTitles[name])}>
       {children ? <select {...shared}>{children}</select> : <input {...shared} type="datetime-local" />}
-    </div>
+    </Labelled>
   );
 }

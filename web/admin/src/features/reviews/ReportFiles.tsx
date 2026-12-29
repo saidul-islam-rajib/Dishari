@@ -4,6 +4,7 @@ import { callEvidence, readEvidenceFile } from "@/shared/session.ts";
 import { hasText, type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Gallery, Help } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import type { ReportFile } from "./reviews.ts";
 
@@ -13,17 +14,17 @@ export function ReportFiles({ files }: { files: ReportFile[] }) {
   const { write } = useTexts();
 
   if (files.length === 0) {
-    return <p className="help">{write("dashboard.no_files")}</p>;
+    return <Help>{write("dashboard.no_files")}</Help>;
   }
 
   return (
-    <ul className="files" aria-label={write("dashboard.files")}>
+    <Gallery label={write("dashboard.files")}>
       {files.map((file, index) => (
         <li key={file.id}>
           <OneFile file={file} number={index + 1} />
         </li>
       ))}
-    </ul>
+    </Gallery>
   );
 }
 
@@ -61,7 +62,7 @@ function OneFile({ file, number }: { file: ReportFile; number: number }) {
 
   return problem ? (
     <>
-      <p className="help">{write(problem)}</p>
+      <Help>{write(problem)}</Help>
       {hidden && file.state === "Checked" && (
         <ReasonButton
           text="dashboard.show_again"

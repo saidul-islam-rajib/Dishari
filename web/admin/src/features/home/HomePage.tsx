@@ -3,6 +3,7 @@ import type { MenuPage } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Page } from "@/shared/ui/basics.tsx";
+import { Tiles } from "@/shared/ui/layout.tsx";
 
 export function HomePage({ pages }: { pages: MenuPage[] }) {
   const { write } = useTexts();
@@ -14,14 +15,14 @@ export function HomePage({ pages }: { pages: MenuPage[] }) {
       {permissions.length === 0 ? (
         <p>{write("dashboard.no_permissions")}</p>
       ) : (
-        <ul className="cards">
+        <Tiles>
           {open.map((page) => (
             <li key={page.path}>
               <Link to={page.path}>{write(page.title)}</Link>
               <p>{write(page.help)}</p>
             </li>
           ))}
-        </ul>
+        </Tiles>
       )}
     </Page>
   );

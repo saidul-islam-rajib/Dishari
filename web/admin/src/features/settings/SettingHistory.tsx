@@ -4,6 +4,7 @@ import { call } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Dialog, Moment, Table } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions, Aside } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { historyKey, type Setting, settingsKey, useSettingTexts } from "./settings.ts";
@@ -45,7 +46,7 @@ export function SettingHistory({ setting, onClose }: { setting: Setting; onClose
       show: ({ reason, undoes }) => (
         <>
           {reason}
-          {undoes !== null && <span className="help"> {write("dashboard.undid", { change: undoes })}</span>}
+          {undoes !== null && <Aside> {write("dashboard.undid", { change: undoes })}</Aside>}
         </>
       ),
     },
@@ -98,11 +99,11 @@ export function SettingHistory({ setting, onClose }: { setting: Setting; onClose
           />
         )}
       </Paged>
-      <div className="more">
+      <Actions>
         <Button look="plain" onClick={onClose}>
           {write("dashboard.close")}
         </Button>
-      </div>
+      </Actions>
     </Dialog>
   );
 }

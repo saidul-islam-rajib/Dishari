@@ -4,6 +4,7 @@ import { type Setting, useSettings } from "@/features/settings/settings.ts";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { findText, type TextKey, useTexts, type Write } from "@/shared/texts.ts";
 import { Button, Loaded, Page } from "@/shared/ui/basics.tsx";
+import { Badge, Card, Group, Help, OnOff, RowCard, Steps } from "@/shared/ui/layout.tsx";
 import { contactKey, findFirst, moveWay, orderKey, readWays, ruleKeys, type Way } from "./signUp.ts";
 
 function nameWay({ name, textKey }: Way, write: Write) {
@@ -39,17 +40,16 @@ function Preview({ settings }: { settings: Setting[] }) {
   const names = ways.map((way) => nameWay(way, write));
 
   return (
-    <section className="card" aria-label={write("dashboard.people_see")}>
-      <h2>{write("dashboard.people_see")}</h2>
+    <Card title={write("dashboard.people_see")}>
       <p>
         {write(asksEmail ? "dashboard.people_type_email" : "dashboard.people_type_number", {
           first: names[0] ?? "",
         })}
       </p>
       {names.length > 1 && (
-        <p className="help">{write("dashboard.people_choose", { ways: names.slice(1).join(", ") })}</p>
+        <Help>{write("dashboard.people_choose", { ways: names.slice(1).join(", ") })}</Help>
       )}
-    </section>
+    </Card>
   );
 }
 
@@ -59,20 +59,18 @@ function Ways({ settings, onWork }: { settings: Setting[]; onWork: (work: Settin
   const first = ways.find(({ isOn }) => isOn);
 
   return (
-    <section className="group" aria-label={write("dashboard.code_ways")}>
-      <h2>{write("dashboard.code_ways")}</h2>
-      <p className="help">{write("dashboard.code_ways_help")}</p>
-      <ol className="group">
+    <Group title={write("dashboard.code_ways")} help={write("dashboard.code_ways_help")}>
+      <Steps>
         {ways.map((way) => (
           <li key={way.name}>
             <WayCard way={way} ways={ways} isFirst={way === first} onWork={onWork} />
           </li>
         ))}
-      </ol>
+      </Steps>
       <Button look="plain" onClick={() => onWork({ kind: "history", key: orderKey })}>
         {write("dashboard.order_history")}
       </Button>
-    </section>
+    </Group>
   );
 }
 
@@ -103,60 +101,64 @@ function WayCard({
   ] as const;
 
   return (
-    <article className="card setting" aria-label={target}>
-      <h3>{target}</h3>
-      <p>
-        <strong>{write(way.isOn ? "dashboard.on" : "dashboard.off")}</strong>
-        {isFirst && <span className="help"> {write("dashboard.used_first")}</span>}
-      </p>
-      <div className="actions">
-        {canChange && (
-          <>
-            <Button
-              look="plain"
-              aria-label={flip}
-              onClick={() =>
-                onWork({
-                  kind: "change",
-                  key: way.settingKey,
-                  proposal: { title: flip, value: String(!way.isOn) },
-                })
-              }
-            >
-              {write(way.isOn ? "dashboard.switch_off" : "dashboard.switch_on")}
-            </Button>
-            {moves
-              .filter(({ isPossible }) => isPossible)
-              .map(({ by, look, named }) => {
-                const title = write(named, { target });
-                return (
-                  <Button
-                    key={by}
-                    look="plain"
-                    aria-label={title}
-                    onClick={() =>
-                      onWork({
-                        kind: "change",
-                        key: orderKey,
-                        proposal: { title, value: moveWay(ways, way.name, by) },
-                      })
-                    }
-                  >
-                    {write(look)}
-                  </Button>
-                );
-              })}
-          </>
-        )}
-        <Button
-          look="plain"
-          aria-label={write("dashboard.history_named", { target })}
-          onClick={() => onWork({ kind: "history", key: way.settingKey })}
-        >
-          {write("dashboard.history")}
-        </Button>
-      </div>
-    </article>
+    <RowCard
+      title={target}
+      state={
+        <>
+          <OnOff isOn={way.isOn} />
+          {isFirst && <Badge tone="info">{write("dashboard.used_first")}</Badge>}
+        </>
+      }
+      actions={
+        <>
+          {canChange && (
+            <>
+              <Button
+                look="plain"
+                aria-label={flip}
+                onClick={() =>
+                  onWork({
+                    kind: "change",
+                    key: way.settingKey,
+                    proposal: { title: flip, value: String(!way.isOn) },
+                  })
+                }
+              >
+                {write(way.isOn ? "dashboard.switch_off" : "dashboard.switch_on")}
+              </Button>
+              {moves
+                .filter(({ isPossible }) => isPossible)
+                .map(({ by, look, named }) => {
+                  const title = write(named, { target });
+                  return (
+                    <Button
+                      key={by}
+                      look="plain"
+                      aria-label={title}
+                      onClick={() =>
+                        onWork({
+                          kind: "change",
+                          key: orderKey,
+                          proposal: { title, value: moveWay(ways, way.name, by) },
+                        })
+                      }
+                    >
+                      {write(look)}
+                    </Button>
+                  );
+                })}
+            </>
+          )}
+          <Button
+            look="plain"
+            aria-label={write("dashboard.history_named", { target })}
+            onClick={() => onWork({ kind: "history", key: way.settingKey })}
+          >
+            {write("dashboard.history")}
+          </Button>
+        </>
+      }
+    />
   );
 }
 
@@ -175,11 +177,10 @@ function Cards({
   const found = keys.flatMap((key) => settings.filter((setting) => setting.key === key));
 
   return (
-    <section className="group" aria-label={write(title)}>
-      <h2>{write(title)}</h2>
+    <Group title={write(title)}>
       {found.map((setting) => (
         <SettingCard key={setting.key} setting={setting} onWork={onWork} />
       ))}
-    </section>
+    </Group>
   );
 }

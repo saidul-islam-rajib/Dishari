@@ -2,11 +2,12 @@ import { useState } from "react";
 import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button } from "@/shared/ui/basics.tsx";
-import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Field, Form, type FormValues, ReasonField, Tick } from "@/shared/ui/form.tsx";
+import { Fields } from "@/shared/ui/layout.tsx";
+import { Panel } from "@/shared/ui/Panel.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { placeStep, sizes, sizeTitles } from "./DangerFields.tsx";
 import { type Danger, dangersKey, dangersPath } from "./dangers.ts";
-import { Panel } from "./Panel.tsx";
 import { emptyPin, numberOf, type Pins } from "./pins.ts";
 
 const fewestParts = 2;
@@ -54,16 +55,14 @@ export function SplitPanel({ danger, pins, onClose }: SplitPanelProps) {
         {pins.pins.map((pin, index) => (
           <fieldset key={keys[index]}>
             <legend>{write("dashboard.part", { number: index + 1 })}</legend>
-            <label className="check">
-              <input
-                type="radio"
-                name="active"
-                checked={pins.active === index}
-                onChange={() => pins.setActive(index)}
-              />
-              {write("dashboard.map_moves")}
-            </label>
-            <div className="filters">
+            <Tick
+              isOne
+              name="active"
+              isChecked={pins.active === index}
+              onChange={() => pins.setActive(index)}
+              label={write("dashboard.map_moves")}
+            />
+            <Fields>
               {(["latitude", "longitude"] as const).map((name) => (
                 <Field
                   key={name}
@@ -86,7 +85,7 @@ export function SplitPanel({ danger, pins, onClose }: SplitPanelProps) {
                     value={details.size?.[name]?.toString()}
                   />
                 ))}
-            </div>
+            </Fields>
             {pins.pins.length > fewestParts && (
               <Button look="plain" onClick={() => removePart(index)}>
                 {write("dashboard.remove_part", { number: index + 1 })}
