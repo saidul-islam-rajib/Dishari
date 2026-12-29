@@ -5,25 +5,21 @@ namespace Platform.Gateway.Limits;
 
 internal interface IRequestCounter
 {
-    Task<long> CountAsync(long period, TimeSpan length, string sender);
+    Task<long> CountAsync(long period, TimeSpan length, string sender, long amount = 1);
 }
 
 internal sealed class MemoryCounter : IRequestCounter
 {
-    private Period _current = new(0, new ConcurrentDictionary<string, long>());
+    private readonly ConcurrentDictionary<TimeSpan, Period> _periods = new();
 
-    public Task<long> CountAsync(long period, TimeSpan length, string sender)
+    public Task<long> CountAsync(long period, TimeSpan length, string sender, long amount = 1)
     {
-        var current = Volatile.Read(ref _current);
+        var current = _periods.AddOrUpdate(
+            length,
+            _ => new Period(period, new ConcurrentDictionary<string, long>()),
+            (_, known) => known.Number == period ? known : new Period(period, new ConcurrentDictionary<string, long>()));
 
-        if (current.Number != period)
-        {
-            var next = new Period(period, new ConcurrentDictionary<string, long>());
-            var seen = Interlocked.CompareExchange(ref _current, next, current);
-            current = seen == current ? next : seen;
-        }
-
-        return Task.FromResult(current.Senders.AddOrUpdate(sender, 1, (_, count) => count + 1));
+        return Task.FromResult(current.Senders.AddOrUpdate(sender, amount, (_, count) => count + amount));
     }
 
     private sealed record Period(long Number, ConcurrentDictionary<string, long> Senders);
@@ -39,13 +35,13 @@ internal sealed partial class SharedCounter(
 
     private int _isOff;
 
-    public async Task<long> CountAsync(long period, TimeSpan length, string sender)
+    public async Task<long> CountAsync(long period, TimeSpan length, string sender, long amount = 1)
     {
         try
         {
             var batch = redis.GetDatabase().CreateTransaction();
             RedisKey key = $"{KeyPrefix}:{length.TotalSeconds}:{period}:{sender}";
-            var count = batch.StringIncrementAsync(key);
+            var count = batch.StringIncrementAsync(key, amount);
             _ = batch.KeyExpireAsync(key, length * KeptPeriods);
             await batch.ExecuteAsync();
 
@@ -63,7 +59,7 @@ internal sealed partial class SharedCounter(
                 LogOff(exception);
             }
 
-            return await own.CountAsync(period, length, sender);
+            return await own.CountAsync(period, length, sender, amount);
         }
     }
 

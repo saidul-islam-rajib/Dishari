@@ -38,6 +38,14 @@ groups:
           severity: urgent
         annotations:
           summary: "The backup doesn't report its state."
+  - name: safety
+    rules:
+      - alert: LargeCopyStopped
+        expr: increase(platform_people_copies_stopped_total[5m]) > 0
+        labels:
+          severity: urgent
+        annotations:
+          summary: "Someone read too many records of people and was stopped. The gateway log names the account."
   - name: working
     rules:
       - alert: ManyFailures

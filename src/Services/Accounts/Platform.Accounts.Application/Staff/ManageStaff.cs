@@ -17,7 +17,7 @@ public sealed record StaffView(
     StaffState State,
     IReadOnlyList<Guid> Roles,
     DateTimeOffset JoinedAt,
-    DateTimeOffset? LastSignedInAt);
+    DateTimeOffset? LastSignedInAt) : IPersonRecord;
 
 public sealed record ListStaff(Guid? After, int? Size) : IQuery<Page<StaffView>>
 {

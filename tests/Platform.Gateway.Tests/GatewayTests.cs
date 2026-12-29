@@ -1,8 +1,12 @@
+using System.Diagnostics.Metrics;
 using System.Net;
 using System.Security.Cryptography;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Diagnostics.Metrics.Testing;
 using Microsoft.Extensions.Options;
 using Platform.Application;
 using Platform.Gateway.Limits;
+using Platform.ServiceDefaults.Http;
 using Platform.Testing;
 
 namespace Platform.Gateway.Tests;
@@ -11,6 +15,7 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
 {
     private const string Hello = "/api/accounts/hello";
     private const string PhoneLimit = "gateway.phone_requests";
+    private const string PeopleLimit = "gateway.people_records";
     private const string GuestLimit = "gateway.guest_requests";
 
     private readonly SampleService _service = new();
@@ -272,6 +277,65 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         (await pretending.GetStringAsync("/api/accounts/address", Token)).ShouldNotContain("198.51.100.7");
     }
 
+    [Fact]
+    public async Task A_large_copy_of_people_is_stopped_for_every_phone_of_that_person()
+    {
+        using var gateway = Start((PeopleLimit, "20"));
+        await WaitForSettingAsync(gateway, PeopleLimit, "20");
+        using var thief = gateway.CreateFrom(token: _service.CreateToken(_session, account: _session));
+        using var again = gateway.CreateFrom(token: _service.CreateToken($"{_session}-two", account: _session));
+        using var other = gateway.CreateFrom(token: _service.CreateToken($"{_session}-other"));
+
+        using var allowed = await thief.GetAsync("/api/accounts/people/20", Token);
+        allowed.StatusCode.ShouldBe(HttpStatusCode.OK);
+        allowed.Headers.Contains(ResultResponses.PeopleHeader).ShouldBeFalse();
+        (await thief.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        using var stopped = await thief.GetAsync("/api/accounts/people/1", Token);
+        stopped.StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        var error = await stopped.ReadErrorAsync();
+        (error.Code, error.Details["minutes"].ToString()).ShouldBe((RequestErrorCodes.TooManyPeople, "60"));
+
+        (await again.GetAsync("/api/accounts/people/1", Token)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        (await again.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+        _service.PeopleSent.ShouldBe(21);
+        (await other.GetAsync("/api/accounts/people/20", Token)).StatusCode.ShouldBe(HttpStatusCode.OK);
+
+        gateway.Clock.Move(TimeSpan.FromHours(1));
+        (await thief.GetAsync("/api/accounts/people/1", Token)).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task One_stopped_copy_is_counted_once_for_the_alert()
+    {
+        using var gateway = Start((PeopleLimit, "20"));
+        await WaitForSettingAsync(gateway, PeopleLimit, "20");
+        using var counted = new MetricCollector<long>(
+            gateway.Services.GetRequiredService<IMeterFactory>(), "Platform.Gateway", "platform.people_copies_stopped");
+        using var thief = gateway.CreateFrom(token: _service.CreateToken(_session));
+        counted.RecordObservableInstruments();
+        counted.LastMeasurement!.Value.ShouldBe(0);
+
+        for (var request = 0; request < 4; request++)
+        {
+            await thief.GetAsync("/api/accounts/people/15", Token);
+        }
+
+        counted.RecordObservableInstruments();
+        counted.LastMeasurement!.Value.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Guests_without_a_name_are_not_counted_as_readers()
+    {
+        using var gateway = Start((PeopleLimit, "20"));
+        await WaitForSettingAsync(gateway, PeopleLimit, "20");
+        using var guest = gateway.CreateFrom();
+        using var response = await guest.GetAsync("/api/accounts/people/30", Token);
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.Contains(ResultResponses.PeopleHeader).ShouldBeFalse();
+    }
+
     [Theory]
     [InlineData("203.0.113.9", "203.0.113.9")]
     [InlineData("::ffff:203.0.113.9", "203.0.113.9")]
@@ -291,6 +355,9 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         (await counter.CountAsync(1, length, "a")).ShouldBe(2);
         (await counter.CountAsync(1, length, "b")).ShouldBe(1);
         (await counter.CountAsync(2, length, "a")).ShouldBe(1);
+        (await counter.CountAsync(2, length, "a", 5)).ShouldBe(6);
+        (await counter.CountAsync(9, length * 2, "a")).ShouldBe(1);
+        (await counter.CountAsync(2, length, "a", 0)).ShouldBe(6);
     }
 
     [Fact]

@@ -9,7 +9,8 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Memberships;
 
-public sealed record MembershipView(Guid Id, Guid AccountId, string? AccountName, string Type, DateTimeOffset AskedAt);
+public sealed record MembershipView(Guid Id, Guid AccountId, string? AccountName, string Type, DateTimeOffset AskedAt)
+    : IPersonRecord;
 
 public sealed record ListWaitingMemberships(Guid? After, int? Size) : IQuery<Page<MembershipView>>
 {

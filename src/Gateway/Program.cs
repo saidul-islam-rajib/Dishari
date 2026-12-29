@@ -24,6 +24,7 @@ builder.Services.AddSingleton(addresses);
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redis));
 builder.Services.AddSingleton<MemoryCounter>();
 builder.Services.AddSingleton<IRequestCounter, SharedCounter>();
+builder.Services.AddSingleton<PeopleLimit>();
 builder.Services.AddHttpClient(nameof(GatewaySettings));
 builder.Services.AddSingleton(services => ActivatorUtilities.CreateInstance<GatewaySettings>(
     services, services.GetRequiredService<IHttpClientFactory>().CreateClient(nameof(GatewaySettings))));
@@ -59,10 +60,12 @@ app.MapReverseProxy(proxy =>
         requests.UseMiddleware<LimitStep>();
         requests.UseMiddleware<HiddenPathStep>();
         requests.UseMiddleware<AppVersionStep>();
+        requests.UseMiddleware<PeopleStep>();
     });
     proxy.UseMiddleware<ServiceOffStep>();
 });
 app.Map($"{ProxyRoutes.Prefix}/{{**rest}}", (HttpContext context) =>
     context.RefuseAsync(new Error(RequestErrorCodes.Unknown, ErrorKind.NotFound)));
 
+app.Services.GetRequiredService<PeopleLimit>();
 await app.RunAsync();

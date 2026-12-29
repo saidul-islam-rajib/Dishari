@@ -332,5 +332,6 @@
   "app.missing_location": "This phone has no exact location (GPS), so the app can't warn you about holes ahead.",
   "app.missing_motion": "This phone has no motion sensors, so it can't feel bumps. Warnings still work.",
   "app.missing_vibration": "This phone can't vibrate. Choose voice or text warnings.",
-  "app.version": "Version {version}"
+  "app.version": "Version {version}",
+  "request.too_many_people": "You opened too many people's records, so you are stopped for {minutes} minutes. The owner was told."
 }

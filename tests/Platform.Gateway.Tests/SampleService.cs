@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
+using Platform.ServiceDefaults.Http;
 
 namespace Platform.Gateway.Tests;
 
@@ -20,6 +21,8 @@ internal sealed class SampleService : IAsyncDisposable
     public string Address { get; private set; } = "http://127.0.0.1:0";
 
     public bool AreKeysOff { get; set; }
+
+    public int PeopleSent { get; private set; }
 
     public int SettingReads { get; private set; }
 
@@ -57,6 +60,12 @@ internal sealed class SampleService : IAsyncDisposable
             using var reader = new StreamReader(request.Body);
             return await reader.ReadToEndAsync();
         });
+        _app.MapGet("/people/{count:int}", (int count, HttpContext context) =>
+        {
+            PeopleSent += count;
+            context.Response.Headers[ResultResponses.PeopleHeader] = $"{count}";
+            return Results.Ok(Enumerable.Repeat("person", count));
+        });
         _app.MapGet("/hello", () => "hello");
         await _app.StartAsync(cancellationToken);
         Address = _app.Urls.Single();
@@ -72,7 +81,7 @@ internal sealed class SampleService : IAsyncDisposable
         }
     }
 
-    public string CreateToken(string session, ECDsa? key = null, TimeSpan? age = null, string type = "at+jwt")
+    public string CreateToken(string session, ECDsa? key = null, TimeSpan? age = null, string type = "at+jwt", string? account = null)
     {
         var now = DateTime.UtcNow - (age ?? TimeSpan.Zero);
         return new JsonWebTokenHandler { SetDefaultTimesOnTokenCreation = false }.CreateToken(new SecurityTokenDescriptor
@@ -80,7 +89,7 @@ internal sealed class SampleService : IAsyncDisposable
             TokenType = type,
             IssuedAt = now,
             Expires = now.AddMinutes(10),
-            Claims = new Dictionary<string, object> { ["sid"] = session },
+            Claims = new Dictionary<string, object> { ["sid"] = session, ["sub"] = account ?? session },
             SigningCredentials = new SigningCredentials(new ECDsaSecurityKey(key ?? _key), SecurityAlgorithms.EcdsaSha256),
         });
     }

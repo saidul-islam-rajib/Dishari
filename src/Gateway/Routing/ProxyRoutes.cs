@@ -1,3 +1,4 @@
+using Platform.Gateway.Limits;
 using Yarp.ReverseProxy.Configuration;
 using Yarp.ReverseProxy.Forwarder;
 using Yarp.ReverseProxy.Transforms;
@@ -33,7 +34,8 @@ internal static class ProxyRoutes
             Destinations = CreateDestinations(options.PagesService, addresses),
         });
 
-        services.AddReverseProxy().LoadFromMemory([.. routes], [.. clusters]);
+        services.AddReverseProxy().LoadFromMemory([.. routes], [.. clusters])
+            .AddTransforms(transforms => transforms.AddResponseTransform(PeopleStep.CountAnswerAsync));
     }
 
     private static Dictionary<string, DestinationConfig> CreateDestinations(string service, ServiceAddresses addresses) =>

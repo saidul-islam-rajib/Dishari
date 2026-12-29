@@ -21,7 +21,7 @@ public sealed record RecoveryView(
     DateTimeOffset RequestedAt,
     DateTimeOffset DecidableFrom,
     DateTimeOffset ExpiresAt,
-    DateTimeOffset? ObjectedAt);
+    DateTimeOffset? ObjectedAt) : IPersonRecord;
 
 public sealed record ListRecoveries(Guid? After, int? Size) : IQuery<Page<RecoveryView>>
 {

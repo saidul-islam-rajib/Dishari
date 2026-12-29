@@ -1,8 +1,17 @@
+using System.Collections;
 using FluentValidation;
 
 namespace Platform.Application;
 
-public sealed record Page<TItem>(IReadOnlyList<TItem> Items, bool HasMore);
+public interface IHoldsItems
+{
+    IEnumerable Items { get; }
+}
+
+public sealed record Page<TItem>(IReadOnlyList<TItem> Items, bool HasMore) : IHoldsItems
+{
+    IEnumerable IHoldsItems.Items => Items;
+}
 
 public static class PageSize
 {

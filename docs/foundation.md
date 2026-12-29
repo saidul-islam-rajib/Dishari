@@ -108,8 +108,8 @@ tests/                       architecture, contract, end-to-end, load
 
 ## Exit check
 
-- [ ] A role can be added and limited, and a setting can be changed and undone.
-- [ ] A backup is restored and compared.
+- [x] A role can be added and limited, and a setting can be changed and undone.
+- [x] A backup is restored and compared.
 - [ ] Both apps and the dashboard run against the latest code.
 - [ ] The tester checks each requirement and the owner approves it before it is marked Developed.
 

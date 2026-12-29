@@ -17,7 +17,7 @@
   },
   "Telemetry": {
     "Sources": ["Wolverine", "Npgsql"],
-    "Meters": ["Wolverine*", "Npgsql"]
+    "Meters": ["Wolverine*", "Npgsql", "Platform.*"]
   },
   "Messaging": {
     "Partitions": 6,

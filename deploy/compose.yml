@@ -10,6 +10,7 @@ x-service: &service
 
 x-telemetry: &telemetry
   Telemetry__Endpoint: http://telemetry:4317
+  OTEL_METRIC_EXPORT_INTERVAL: 10000
   ASPNETCORE_ENVIRONMENT: ${ENVIRONMENT:-Production}
 
 services:
@@ -68,7 +69,7 @@ services:
     image: platform-accounts-api:${VERSION:-0.1.0}
     environment:
       <<: *telemetry
-      ConnectionStrings__database: Host=database;Database=accounts;Username=platform;Password=${DATABASE_PASSWORD}
+      ConnectionStrings__database: Host=database;Database=accounts;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       Tokens__Issuer: ${PUBLIC_ADDRESS}
       Tokens__SigningKeys__0: ${TOKEN_SIGNING_KEY}

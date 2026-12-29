@@ -42,6 +42,34 @@
     }
   },
   {
+    "key": "gateway.people_records",
+    "kind": "WholeNumber",
+    "default": "1000",
+    "minimum": 20,
+    "maximum": 100000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Records of people one person may read",
+        "help": "Reading more stops that person until the counting time ends, and alerts the owner."
+      }
+    }
+  },
+  {
+    "key": "gateway.people_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 1,
+    "maximum": 1440,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes for counting records of people",
+        "help": "Records of people are counted in periods of this length."
+      }
+    }
+  },
+  {
     "key": "apps.lowest_android",
     "kind": "Text",
     "default": "0.1.0",

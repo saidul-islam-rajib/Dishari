@@ -134,3 +134,19 @@ tests:
               severity: urgent
             exp_annotations:
               summary: The backup doesn't report its state.
+  - name: A stopped copy of user data is reported at once
+    interval: 10s
+    input_series:
+      - series: platform_people_copies_stopped_total{job="gateway"}
+        values: 0x10 1x60
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: LargeCopyStopped
+      - eval_time: 2m
+        alertname: LargeCopyStopped
+        exp_alerts:
+          - exp_labels:
+              job: gateway
+              severity: urgent
+            exp_annotations:
+              summary: Someone read too many records of people and was stopped. The gateway log names the account.

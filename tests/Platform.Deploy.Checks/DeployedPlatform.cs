@@ -73,6 +73,15 @@ public sealed class DeployedPlatform : IAsyncLifetime
     public Task<string> ComposeAsync(params string[] arguments) =>
         Shell.RunAsync(Path.Combine(Root, "deploy", "platform.sh"), [_secrets, .. arguments], _environment);
 
+    public async Task<string> ReadErrorsAsync() => string.Join(
+        '\n',
+        (await ComposeAsync("logs", "--no-color", "accounts", "gateway")).Split('\n')
+            .Where(line => line.Contains("\"Error\"", StringComparison.Ordinal)));
+
+    public string ReadSecret(string name) => File.ReadLines(_secrets)
+        .Select(line => line.Split('=', 2))
+        .Single(parts => parts[0] == name)[1];
+
     public async Task<string> AskMetricsAsync(string query) => await ComposeAsync(
         "exec", "--no-TTY", "metrics", "promtool", "query", "instant", "http://localhost:9090", query);
 

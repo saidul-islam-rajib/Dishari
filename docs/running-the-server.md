@@ -20,12 +20,17 @@ The gateway and the charts answer only on this computer. Put a web server with h
 | A service, the database, Kafka or Redis stops for a minute | Urgent |
 | A check gives no answer for three minutes | Urgent |
 | A backup fails, or the last one is over a day old | Urgent |
+| Someone reads too many records of people and is stopped | Urgent, within a minute |
 | More than 5 of 100 requests fail for two minutes | Urgent |
 | One in twenty answers takes over two seconds for ten minutes | Soon |
 
 Alerts go to `ALERT_ADDRESS` as a web request, once when they start and once when they end. A blip under a minute sends nothing. The rules are in [alerts.yml](../deploy/monitoring/alerts.yml), and the receivers in [alerting.yml](../deploy/monitoring/alerting.yml). The charts are at `127.0.0.1:3000`, with the user `admin` and `CHARTS_PASSWORD` from the secrets file.
 
 These alerts run beside the server. If the whole computer stops, they stop too, so an outside check of the public address is also needed at launch (REQ-146).
+
+## Database connections
+
+The database accepts 100 connections. Each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, lower `DATABASE_CONNECTIONS` in the secrets file or raise the limit of the database.
 
 ## Backup
 
