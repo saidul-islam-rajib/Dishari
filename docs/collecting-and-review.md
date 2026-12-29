@@ -65,6 +65,7 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | What counts as a visit | A team member with the right to visit stands within 20 metres of the danger, with a position at least that exact, and takes a photo with the camera in the app. The gallery can't be used. The distance is a setting |
 | When a visit counts | Once the photo is sent and checked. Until then the danger stays as it was. A visit also works without internet and is sent later |
 | What a visit changes | "Still there" marks the danger as visited. "Repaired" ends its warning, also for an open manhole. A visit older than the latest look at the danger repairs nothing |
+| Who teaches road lines | A team member chooses one of their own recorded rides on the dashboard, cuts the route where the road changes, and says which part is on a flyover. A ride never teaches by itself, because GPS can't tell a flyover from the road below |
 | Bumps of other riders | Only staff rides record bumps for now. Riders join with the pothole model in step 4, because it needs their own yes to send places. |
 | Low battery | At 20 percent, as a setting, only the video stops, and the app says so. A phone that is charging goes on filming (REQ-079). |
 | Sharp pictures at speed | An iPhone gets a longest time for each picture, 1/500 of a second. Android chooses the time itself, so the app asks for a picture one step darker, which halves that time. |

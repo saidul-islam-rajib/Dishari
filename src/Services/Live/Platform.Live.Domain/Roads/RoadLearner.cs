@@ -3,7 +3,7 @@ using Platform.Live.Domain.Dangers;
 
 namespace Platform.Live.Domain.Roads;
 
-public sealed record RideFix(double Latitude, double Longitude, double AccuracyMetres, double Seconds)
+public sealed record RideFix(double Latitude, double Longitude, double AccuracyMetres, double Seconds, bool Pretended = false)
 {
     public Place Place => new(Latitude, Longitude);
 }
@@ -111,7 +111,8 @@ public sealed class RoadLearner(RoadLimits limits, Area area)
     }
 
     private bool IsGood(RideFix fix) =>
-        fix.Place.IsReal
+        !fix.Pretended
+        && fix.Place.IsReal
         && double.IsFinite(fix.Seconds)
         && fix.AccuracyMetres >= 0
         && fix.AccuracyMetres <= limits.WidestMetres

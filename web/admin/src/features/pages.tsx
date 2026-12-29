@@ -15,6 +15,7 @@ import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
+import { RoadsPage } from "./roads/RoadsPage.tsx";
 
 export interface MenuPage {
   path: string;
@@ -73,6 +74,13 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.rides_help",
     permission: "dangers.view",
     content: <RidesPage />,
+  },
+  {
+    path: "/roads",
+    title: "dashboard.roads",
+    help: "dashboard.roads_help",
+    permission: "dangers.view",
+    content: <RoadsPage />,
   },
   {
     path: "/films",

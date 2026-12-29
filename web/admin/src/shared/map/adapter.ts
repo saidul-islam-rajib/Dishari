@@ -9,6 +9,13 @@ export interface MapPoint {
   direction?: number | null;
 }
 
+export interface MapLine {
+  id: string;
+  points: MapPlace[];
+  title: string;
+  look: "known" | "chosen" | "quiet";
+}
+
 export interface MapPlace {
   latitude: number;
   longitude: number;
@@ -16,6 +23,7 @@ export interface MapPlace {
 
 export interface MapActions {
   onChoose: (id: string) => void;
+  onLine: (id: string) => void;
   onPlace: (place: MapPlace) => void;
 }
 
@@ -32,6 +40,7 @@ export interface MapSetUp extends MapActions {
 
 export interface ShownMap {
   showPoints: (points: MapPoint[]) => void;
+  showLines: (lines: MapLine[]) => void;
   remove: () => void;
 }
 

@@ -162,6 +162,10 @@ erDiagram
     reports }o--o{ uploads : shows
     uploads ||--o{ upload_parts : "comes in"
     known_holes ||--o{ uploads : "proved by"
+    senders ||--o{ rides : records
+    rides ||--o{ uploads : "filmed in"
+    senders ||--o{ visits : makes
+    visits ||--|| uploads : "proved by"
     staff_viewers ||--o{ viewed_files : opens
     senders {
         uuid account_id PK
@@ -177,6 +181,21 @@ erDiagram
         uuid proves_hole_id
         float lock_score
         time deleted_at
+    }
+    rides {
+        uuid id PK
+        uuid collector_id FK
+        time started_at
+        json points "place, time, speed"
+        json bumps "become reports"
+    }
+    visits {
+        uuid id PK
+        uuid visitor_id FK
+        uuid hole_id
+        string result
+        uuid file_id FK "live photo"
+        time proven_at
     }
     reports {
         uuid id PK "becomes the hole"

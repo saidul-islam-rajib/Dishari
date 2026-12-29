@@ -1,4 +1,4 @@
-import type { MapAdapter, MapPoint } from "./adapter.ts";
+import type { MapAdapter, MapPlace } from "./adapter.ts";
 
 const namespace = "http://www.w3.org/2000/svg";
 const size = 100;
@@ -24,6 +24,7 @@ export const showTestMap: MapAdapter = async ({
   zoom,
   title,
   onChoose,
+  onLine,
   onPlace,
 }) => {
   const picture = draw("svg", {
@@ -32,6 +33,7 @@ export const showTestMap: MapAdapter = async ({
     "aria-label": title,
     class: "test-map",
   });
+  const roads = draw("g", { class: "roads" });
   const layer = draw("g", { class: "points" });
 
   for (let line = 1; line < lines; line += 1) {
@@ -43,16 +45,22 @@ export const showTestMap: MapAdapter = async ({
   }
 
   const degrees = wholeWorld / 2 ** (zoom - 1);
-  const place = (point: MapPoint) => ({
+  const place = (point: MapPlace) => ({
     cx: size / 2 + ((point.longitude - longitude) / degrees) * size,
     cy: size / 2 - ((point.latitude - latitude) / degrees) * size,
   });
   picture.addEventListener("click", (event) => {
-    const chosen = (event.target as Element).closest("circle")?.dataset.id;
+    const target = event.target as Element;
+    const chosen = target.closest("circle")?.dataset.id;
+    const line = target.closest("polyline")?.dataset.id;
 
     if (chosen) {
       onChoose(chosen);
       return;
+    }
+
+    if (line) {
+      onLine(line);
     }
 
     const { left, top, width, height } = picture.getBoundingClientRect();
@@ -62,10 +70,31 @@ export const showTestMap: MapAdapter = async ({
       longitude: longitude + ((event.clientX - left - width / 2) / side) * degrees,
     });
   });
-  picture.append(layer);
+  picture.append(roads, layer);
   element.append(picture);
 
+  const addTitle = (shape: SVGElement, text: string) => {
+    const name = draw("title", {});
+    name.textContent = text;
+    shape.append(name);
+  };
+
   return {
+    showLines: (shown) =>
+      roads.replaceChildren(
+        ...shown.map(({ id, points, title: text, look }) => {
+          const shape = draw("polyline", {
+            points: points
+              .map(place)
+              .map(({ cx, cy }) => `${cx},${cy}`)
+              .join(" "),
+            class: look,
+            "data-id": id,
+          });
+          addTitle(shape, text);
+          return shape;
+        }),
+      ),
     showPoints: (points) =>
       layer.replaceChildren(
         ...points.flatMap((point) => {
@@ -75,9 +104,7 @@ export const showTestMap: MapAdapter = async ({
             class: point.look,
             "data-id": point.id,
           });
-          const name = draw("title", {});
-          name.textContent = point.title;
-          circle.append(name);
+          addTitle(circle, point.title);
 
           if (typeof point.direction !== "number") {
             return [circle];

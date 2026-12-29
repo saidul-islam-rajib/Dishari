@@ -154,6 +154,16 @@ public sealed class RoadLearnerTests
     }
 
     [Fact]
+    public void Pretended_positions_teach_nothing()
+    {
+        var ride = Ride(North());
+        var pretended = ride with { Fixes = [.. ride.Fixes.Select(fix => fix with { Pretended = true })] };
+
+        Learn(ride).New.ShouldHaveSingleItem();
+        Learn(pretended).New.ShouldBeEmpty();
+    }
+
+    [Fact]
     public void Too_short_too_unsure_or_outside_teaches_nothing()
     {
         Learn(Ride([])).New.ShouldBeEmpty();

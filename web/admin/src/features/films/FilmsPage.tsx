@@ -2,10 +2,9 @@ import cameras from "@config/other-cameras.json";
 import kinds from "@config/upload-kinds.json";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
-import type { PageOf } from "@/shared/api.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
+import { readOwnRide, useOwnRides } from "@/shared/ownRides.ts";
 import { usePublicSettings } from "@/shared/publicSettings.ts";
-import { readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import {
   Button,
@@ -26,16 +25,6 @@ const second = 1000;
 const minute = 60 * second;
 const megabyte = 1024 * 1024;
 const fromFile = "file";
-
-interface OwnRide {
-  id: string;
-  startedAt: string;
-}
-
-interface RideRoute extends OwnRide {
-  points: (Omit<RoutePoint, "at"> & { atMs: number })[];
-  bumps: Omit<Mark, "id">[];
-}
 
 interface Route {
   points: RoutePoint[];
@@ -101,10 +90,7 @@ function RoutePicker({ onChoose }: { onChoose: (route: Route | undefined) => voi
   const { write, language } = useTexts();
   const [source, setSource] = useState("");
   const [problem, setProblem] = useState<unknown>();
-  const rides = useQuery({
-    queryKey: ["evidence", "own-rides"],
-    queryFn: () => readEvidence<PageOf<OwnRide>>("/rides"),
-  });
+  const rides = useOwnRides();
 
   async function use(read: () => Promise<Route>) {
     setProblem(undefined);
@@ -118,7 +104,7 @@ function RoutePicker({ onChoose }: { onChoose: (route: Route | undefined) => voi
   }
 
   async function readRide(id: string): Promise<Route> {
-    const { startedAt, points, bumps } = await readEvidence<RideRoute>(`/rides/${id}`);
+    const { startedAt, points, bumps } = await readOwnRide(id);
     const start = Date.parse(startedAt);
     return {
       points: points.map(({ atMs, ...point }) => ({ ...point, at: start + atMs })),

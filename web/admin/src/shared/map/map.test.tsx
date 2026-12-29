@@ -5,7 +5,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createQueries } from "@/shared/queries.ts";
 import { FakeServer } from "@/testing/server.tsx";
-import type { MapActions, MapPoint } from "./adapter.ts";
+import type { MapActions, MapLine, MapPoint } from "./adapter.ts";
 import { createMapAdapters, MapView } from "./MapView.tsx";
 
 const values = {
@@ -26,10 +26,22 @@ const start = (changes = {}) => {
   return { change: (next: object) => (current = { ...current, ...next }) };
 };
 
+const lines: MapLine[] = [
+  {
+    id: "road",
+    title: "Main road",
+    look: "known",
+    points: [
+      { latitude: 23.8, longitude: 90.4 },
+      { latitude: 23.81, longitude: 90.4 },
+    ],
+  },
+];
+
 const show = (actions: Partial<MapActions> = {}) =>
   render(
     <QueryClientProvider client={createQueries()}>
-      <MapView points={points} adapters={createMapAdapters()} {...actions} />
+      <MapView points={points} lines={lines} adapters={createMapAdapters()} {...actions} />
     </QueryClientProvider>,
   );
 
@@ -55,6 +67,26 @@ function answerAsGoogle() {
     },
   };
   const created = vi.fn();
+  const roads = new Set<object>();
+  const setRoadStyle = vi.fn();
+
+  class Data {
+    setStyle = setRoadStyle;
+    addListener(name: string, hear: (event: object) => void) {
+      heard.set(`line ${name}`, hear);
+    }
+    forEach(each: (feature: object) => void) {
+      [...roads].forEach(each);
+    }
+    remove(feature: object) {
+      roads.delete(feature);
+    }
+    addGeoJson({ features: added }: { features: object[] }) {
+      for (const feature of added) {
+        roads.add(feature);
+      }
+    }
+  }
 
   class GoogleMap {
     data = data;
@@ -66,8 +98,8 @@ function answerAsGoogle() {
     }
   }
 
-  vi.stubGlobal("google", { maps: { importLibrary: async () => ({ Map: GoogleMap }) } });
-  return { created, features, heard, setStyle: data.setStyle };
+  vi.stubGlobal("google", { maps: { importLibrary: async () => ({ Map: GoogleMap, Data }) } });
+  return { created, features, heard, roads, setRoadStyle, setStyle: data.setStyle };
 }
 
 afterEach(() => {
@@ -200,7 +232,8 @@ describe("the map", () => {
     const google = answerAsGoogle();
     const onChoose = vi.fn();
     const onPlace = vi.fn();
-    show({ onChoose, onPlace });
+    const onLine = vi.fn();
+    show({ onChoose, onLine, onPlace });
     await findScript();
     act(() => window.mapIsReady?.());
     await waitFor(() => expect(google.features.size).toBe(2));
@@ -208,9 +241,42 @@ describe("the map", () => {
     google.heard.get("point click")?.({ feature: { getId: () => "2" } });
     google.heard.get("map click")?.({ latLng: { lat: () => 23.7, lng: () => 90.3 } });
     google.heard.get("map click")?.({ latLng: null });
+    google.heard.get("line click")?.({
+      feature: { getId: () => "road" },
+      latLng: { lat: () => 23.75, lng: () => 90.35 },
+    });
 
     expect(onChoose).toHaveBeenCalledExactlyOnceWith("2");
-    expect(onPlace).toHaveBeenCalledExactlyOnceWith({ latitude: 23.7, longitude: 90.3 });
+    expect(onLine).toHaveBeenCalledExactlyOnceWith("road");
+    expect(onPlace.mock.calls).toEqual([
+      [{ latitude: 23.7, longitude: 90.3 }],
+      [{ latitude: 23.75, longitude: 90.35 }],
+    ]);
+  });
+
+  it("draws road lines on Google, the chosen one on top", async () => {
+    start();
+    const google = answerAsGoogle();
+    show();
+    await findScript();
+    act(() => window.mapIsReady?.());
+    await waitFor(() => expect(google.roads.size).toBe(1));
+    expect([...google.roads][0]).toMatchObject({
+      id: "road",
+      geometry: {
+        type: "LineString",
+        coordinates: [
+          [90.4, 23.8],
+          [90.4, 23.81],
+        ],
+      },
+    });
+    const style = google.setRoadStyle.mock.calls[0]?.[0];
+    const styleOf = (look: string) =>
+      style({ getProperty: (name: string) => (name === "look" ? look : "A") });
+    expect(styleOf("chosen").zIndex).toBe(1);
+    expect(styleOf("quiet").strokeOpacity).toBeLessThan(1);
+    expect(styleOf("known").title).toBe("A");
   });
 
   it("shows points that don't warn more quietly, and the pin on top, on Google", async () => {
@@ -233,7 +299,8 @@ describe("the map", () => {
     start({ "maps.provider": "test" });
     const onChoose = vi.fn();
     const onPlace = vi.fn();
-    show({ onChoose, onPlace });
+    const onLine = vi.fn();
+    show({ onChoose, onLine, onPlace });
     const picture = await screen.findByRole("img", { name: /Test map/ });
     await waitFor(() => expect(picture.querySelectorAll("circle")).toHaveLength(2));
     vi.spyOn(picture, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 20, 400, 200));
@@ -247,5 +314,9 @@ describe("the map", () => {
     const [far] = onPlace.mock.calls[1] ?? [];
     expect(far.latitude).toBeCloseTo(23.8 + 360 / 2 ** 11 / 4);
     expect(far.longitude).toBeCloseTo(90.4 + 360 / 2 ** 11 / 2);
+
+    fireEvent.click(picture.querySelector("polyline.known") as Element, { clientX: 210, clientY: 120 });
+    expect(onLine).toHaveBeenCalledExactlyOnceWith("road");
+    expect(onPlace).toHaveBeenLastCalledWith({ latitude: 23.8, longitude: 90.4 });
   });
 });
