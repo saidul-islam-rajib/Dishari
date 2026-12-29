@@ -16,6 +16,8 @@ These ten tasks redesign every screen of the dashboard and both phone apps from 
 | Readable | Text has a contrast of at least 4.5 to 1 in the light and the dark look. The smallest text is 14, and people can make all text up to twice as large. |
 | Touch | Everything a person presses is at least 48 high on the phone and 44 on the dashboard. |
 | While riding | One very large message and nothing that needs a touch, except ending the ride. |
+| Ride screen | It opens by itself when a ride starts. While nothing is near, one button shows the map, so a passenger can still use the app. A warning always fills the screen, also over the map. |
+| Lanes on the ride screen | The road shows no own lane, because an ordinary phone can't tell the lane for sure. |
 | Only what works | A page of the prototype appears when its function exists. No empty pages and no sample numbers. |
 
 ## Tasks

@@ -109,6 +109,11 @@ fun WrittenWarning(
     }
 }
 
+fun DangerType.warningIn(
+    language: String,
+    isSeveral: Boolean,
+): String? = wordsIn(language)?.let { it.several?.takeIf { isSeveral } ?: it.warning }
+
 fun DangerType.nameIn(language: String): String = wordsIn(language)?.name ?: key
 
 @Composable

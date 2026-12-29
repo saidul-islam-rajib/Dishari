@@ -9,6 +9,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -19,9 +20,12 @@ import com.google.android.gms.common.GoogleApiAvailability
 import com.google.android.gms.maps.CameraUpdateFactory
 import com.google.android.gms.maps.GoogleMap
 import com.google.android.gms.maps.MapView
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.LatLng
 import com.google.android.gms.maps.model.MapColorScheme
 import com.google.android.gms.maps.model.MarkerOptions
+
+private const val MIDDLE = 0.5f
 
 class GoogleMapAdapter(
     private val context: Context,
@@ -111,8 +115,18 @@ private fun GoogleMap.show(
     isMyLocationEnabled = setUp.showsPerson
     mapColorScheme = if (setUp.isDark) MapColorScheme.DARK else MapColorScheme.LIGHT
     if (setUp.follows) animateCamera(CameraUpdateFactory.newLatLng(LatLng(setUp.place.latitude, setUp.place.longitude)))
-    if (view.tag == setUp.points) return
-    view.tag = setUp.points
+    val shown = setUp.points to setUp.signs
+    if (view.tag == shown) return
+    view.tag = shown
     clear()
-    setUp.points.forEach { addMarker(MarkerOptions().position(LatLng(it.latitude, it.longitude)).title(it.title)) }
+    val signs = setUp.signs.mapValues { (_, sign) -> BitmapDescriptorFactory.fromBitmap(sign.asAndroidBitmap()) }
+    setUp.points.forEach {
+        addMarker(
+            MarkerOptions()
+                .position(LatLng(it.latitude, it.longitude))
+                .title(it.title)
+                .icon(signs[it.type])
+                .anchor(MIDDLE, MIDDLE),
+        )
+    }
 }

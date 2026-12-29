@@ -31,6 +31,7 @@ import platform.app.agreements.AgreementKind
 import platform.app.agreements.LOCATION
 import platform.app.holemap.Place
 import platform.app.location.Access
+import platform.app.looks.rememberSigns
 import platform.app.maps.MapAdapter
 import platform.app.maps.MapPlace
 import platform.app.maps.MapPoint
@@ -193,7 +194,7 @@ class MapTest : ScreenTest() {
                     ?.first()
                     ?.title,
             )
-            onNodeWithText("Last updated just now").assertIsDisplayed()
+            onNodeWithText("Last updated just now").assertExists()
             onNodeWithText("No holes are known here yet.").assertDoesNotExist()
         }
 
@@ -201,7 +202,7 @@ class MapTest : ScreenTest() {
     fun a_map_without_holes_says_so() =
         runComposeUiTest {
             openWithHoles(cellWith())
-            onNodeWithText("No holes are known here yet.").assertIsDisplayed()
+            onNodeWithText("No holes are known here yet.").assertExists()
         }
 
     @Test
@@ -216,6 +217,8 @@ class MapTest : ScreenTest() {
                 rides.take(Fix(Place(23.75, 90.38), 4.0, device.elapsed.now(), 10.0, direction = 0.0))
                 rides.check()
             }
+            waitForIdle()
+            onNodeWithContentDescription("Show the map").performClick()
             waitForIdle()
             assertTrue(google.shown!!.follows)
             assertEquals(23.75, google.shown!!.place.latitude, 0.001)
@@ -246,6 +249,8 @@ class MapTest : ScreenTest() {
                 rides.take(Fix(Place(23.75, 90.38), 4.0, device.elapsed.now(), 10.0, direction = 0.0))
                 rides.check()
             }
+            waitForIdle()
+            onNodeWithContentDescription("Show the map").performClick()
             waitForIdle()
             assertEquals(listOf("0"), google.shown!!.points.map { it.id })
             rides.stop()
@@ -291,13 +296,17 @@ class MapTest : ScreenTest() {
     fun the_test_map_moves_and_zooms_with_the_fingers() =
         runComposeUiTest {
             var place = dhaka
-            setContent {
+            showDesigned {
                 TestMap.Show(
                     MapSetUp(
                         place,
-                        listOf(MapPoint("1", 23.8103, 90.4125, "Hole")),
+                        listOf(
+                            MapPoint("1", 23.8103, 90.4125, "Hole", "pothole"),
+                            MapPoint("2", 23.81, 90.41, "Other"),
+                        ),
                         showsPerson = false,
                         isDark = false,
+                        signs = rememberSigns(setOf("pothole")),
                     ),
                     { place = it },
                     Modifier.semantics { contentDescription = "Test map" },

@@ -20,6 +20,7 @@ final class GoogleMap: NSObject, @preconcurrency IosMap, @preconcurrency GMSMapV
     private let map: GMSMapView
     private let watcher: MapWatcher
     private var shownPoints: [MapPoint] = []
+    private var shownSigns: [String: UIImage] = [:]
 
     var view: UIView { map }
 
@@ -36,7 +37,7 @@ final class GoogleMap: NSObject, @preconcurrency IosMap, @preconcurrency GMSMapV
         map.delegate = self
     }
 
-    func show(setUp: MapSetUp) {
+    func show(setUp: MapSetUp, signs: [String: UIImage]) {
         map.isMyLocationEnabled = setUp.showsPerson
         map.overrideUserInterfaceStyle = setUp.isDark ? .dark : .light
 
@@ -46,14 +47,17 @@ final class GoogleMap: NSObject, @preconcurrency IosMap, @preconcurrency GMSMapV
             )
         }
 
-        if setUp.points == shownPoints { return }
+        if setUp.points == shownPoints && signs == shownSigns { return }
         shownPoints = setUp.points
+        shownSigns = signs
         map.clear()
 
         for point in setUp.points {
             let marker = GMSMarker()
             marker.position = CLLocationCoordinate2D(latitude: point.latitude, longitude: point.longitude)
             marker.title = point.title
+            marker.icon = signs[point.type]
+            marker.groundAnchor = CGPoint(x: 0.5, y: 0.5)
             marker.map = map
         }
     }

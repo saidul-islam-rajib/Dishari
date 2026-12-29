@@ -47,9 +47,14 @@ data class Letters(
 
 private val LocalDesign = staticCompositionLocalOf<Design> { error("AppTheme is missing") }
 private val LocalColors = staticCompositionLocalOf<Colors> { error("AppTheme is missing") }
+private val LocalDark = staticCompositionLocalOf { false }
 private val LocalLetters = staticCompositionLocalOf<Letters> { error("AppTheme is missing") }
 
 object Looks {
+    val isDark: Boolean
+        @Composable @ReadOnlyComposable
+        get() = LocalDark.current
+
     val colors: Colors
         @Composable @ReadOnlyComposable
         get() = LocalColors.current
@@ -164,6 +169,7 @@ fun AppTheme(
     CompositionLocalProvider(
         LocalDesign provides design,
         LocalColors provides colors,
+        LocalDark provides isDark,
         LocalLetters provides letters,
         LocalSymbols provides symbols,
         LocalDensity provides scaled,

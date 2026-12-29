@@ -30,6 +30,7 @@ enum class ButtonKind {
     Quiet,
     Plain,
     Bad,
+    Deep,
 }
 
 private val ButtonKind.back: Color
@@ -42,6 +43,7 @@ private val ButtonKind.back: Color
             ButtonKind.Quiet -> Looks.colors.card
             ButtonKind.Plain -> Color.Transparent
             ButtonKind.Bad -> Looks.colors.bad
+            ButtonKind.Deep -> Looks.colors.mainDeep
         }
 
 private val ButtonKind.ink: Color
@@ -53,11 +55,17 @@ private val ButtonKind.ink: Color
             ButtonKind.Soft, ButtonKind.Quiet -> Looks.colors.ink
             ButtonKind.Plain -> Looks.colors.main
             ButtonKind.Bad -> Looks.colors.onBad
+            ButtonKind.Deep -> Looks.colors.onDeep
         }
 
 private val ButtonKind.edge: BorderStroke?
     @Composable @ReadOnlyComposable
-    get() = if (this == ButtonKind.Quiet) BorderStroke(Looks.spaces.hair, Looks.colors.line) else null
+    get() =
+        when (this) {
+            ButtonKind.Quiet -> BorderStroke(Looks.spaces.hair, Looks.colors.line)
+            ButtonKind.Deep -> BorderStroke(Looks.spaces.hair, Looks.colors.onMainSoft)
+            else -> null
+        }
 
 @Composable
 private fun ButtonKind.toColors(): ButtonColors =

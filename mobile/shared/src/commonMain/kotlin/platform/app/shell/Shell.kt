@@ -1,15 +1,18 @@
 package platform.app.shell
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,21 +23,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
+import platform.app.looks.Looks
 import platform.app.looks.Symbol
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.Page
+import platform.app.looks.parts.Sheet
+import platform.app.looks.parts.Tone
 import platform.app.maps.MapPage
-import platform.app.reporting.ReportButton
+import platform.app.maps.MapState
 import platform.app.reporting.ReportPage
 import platform.app.reporting.ReportState
-import platform.app.riding.RideCard
+import platform.app.riding.ReadyCard
+import platform.app.riding.ReportButton
+import platform.app.riding.RideNow
+import platform.app.riding.RideScreen
 import platform.app.riding.WrongWarningList
+import platform.app.settings.SettingValues
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
 import platform.app.support.Notices
@@ -59,33 +70,25 @@ fun Shell(
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
     var isReporting by rememberSaveable { mutableStateOf(false) }
+    var hiddenRide by rememberSaveable { mutableStateOf<String?>(null) }
     val pages = rememberSaveableStateHolder()
     val texts = LocalTexts.current
+    val settings by parts.settings.values.collectAsState()
+    val ride by parts.rides.now.collectAsState()
+    val running = ride
+
+    if (running != null && (running.facing != null || running.key != hiddenRide)) {
+        RideScreen(running, parts, language) { hiddenRide = running.key }
+        return
+    }
 
     Scaffold(
-        bottomBar = {
-            NavigationBar {
-                Tab.entries.forEach { entry ->
-                    NavigationBarItem(
-                        selected = entry == tab,
-                        onClick = { tab = entry },
-                        icon = { Symbol(entry.icon) },
-                        label = { Text(texts.write(entry.title)) },
-                    )
-                }
-            }
-        },
-        floatingActionButton = {
-            if (tab == Tab.Map && !isReporting) {
-                ReportButton { isReporting = true }
-            }
-        },
+        bottomBar = { TabBar(tab) { tab = it } },
     ) { space ->
-        val settings by parts.settings.values.collectAsState()
-
         Column(Modifier.fillMaxSize().padding(space)) {
             WrittenWarning(parts.signals, settings)
             Notices(device, parts, settings)
+            running?.let { RideStrip(it, parts) { hiddenRide = null } }
 
             pages.SaveableStateProvider(tab.name) {
                 when (tab) {
@@ -93,29 +96,20 @@ fun Shell(
                         if (isReporting) {
                             ReportPage(device, parts, settings, language) { isReporting = false }
                         } else {
-                            BoxWithConstraints {
-                                val most = maxHeight * MOST_ABOVE_MAP
-
-                                Column {
-                                    Column(Modifier.heightIn(max = most).verticalScroll(rememberScrollState())) {
-                                        RideCard(device, parts, settings, language)
-                                        CollectCard(parts, settings, language)
-                                        VisitCard(device, parts, settings, language)
-                                        WrongWarningList(parts, language)
-                                        ReportState(device, parts) { tab = Tab.Account }
-                                    }
-                                    MapPage(device, parts, settings, language)
-                                }
-                            }
+                            MapTab(device, parts, settings, language, { tab = Tab.Account }) { isReporting = true }
                         }
                     }
 
                     Tab.Account -> {
-                        Page(tab.title) { AccountPage(parts, language) }
+                        Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
+                            AccountPage(parts, language)
+                        }
                     }
 
                     Tab.Settings -> {
-                        Page(tab.title) { SettingsPage(device, parts, language) }
+                        Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
+                            SettingsPage(device, parts, language)
+                        }
                     }
                 }
             }
@@ -123,19 +117,75 @@ fun Shell(
     }
 }
 
+private val RideNow.key: String get() = startedAt.toString()
+
 @Composable
-private fun Page(
-    title: String,
-    content: @Composable () -> Unit,
-) = Column(
-    Modifier
-        .fillMaxSize()
-        .verticalScroll(rememberScrollState())
-        .padding(24.dp),
+private fun TabBar(
+    chosen: Tab,
+    onChoose: (Tab) -> Unit,
+) = NavigationBar(containerColor = Looks.colors.card) {
+    Tab.entries.forEach { entry ->
+        NavigationBarItem(
+            selected = entry == chosen,
+            onClick = { onChoose(entry) },
+            icon = { Symbol(entry.icon) },
+            label = { Text(LocalTexts.current.write(entry.title), style = MaterialTheme.typography.titleSmall) },
+            colors =
+                NavigationBarItemDefaults.colors(
+                    selectedIconColor = Looks.colors.main,
+                    selectedTextColor = Looks.colors.main,
+                    indicatorColor = Looks.colors.mainSoft,
+                    unselectedIconColor = Looks.colors.soft,
+                    unselectedTextColor = Looks.colors.soft,
+                ),
+        )
+    }
+}
+
+@Composable
+private fun RideStrip(
+    ride: RideNow,
+    parts: Parts,
+    onOpen: () -> Unit,
 ) {
     val texts = LocalTexts.current
 
-    Text(texts.write(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineMedium)
-    Text(texts.write("${title}_help"), Modifier.padding(vertical = 12.dp))
-    content()
+    Notice(texts.write(ride.moment.state.text), Modifier.padding(Looks.spaces.small), icon = "bike") {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small),
+            verticalArrangement = Arrangement.spacedBy(Looks.spaces.small),
+        ) {
+            ActionButton(texts.write("app.ride_open"), onOpen)
+            ActionButton(texts.write("app.ride_end"), parts.rides::stop, kind = ButtonKind.Quiet)
+        }
+    }
+}
+
+@Composable
+private fun MapTab(
+    device: Device,
+    parts: Parts,
+    settings: SettingValues,
+    language: String,
+    onAccount: () -> Unit,
+    onReport: () -> Unit,
+) = BoxWithConstraints(Modifier.background(Looks.colors.mapLand)) {
+    val most = maxHeight * MOST_ABOVE_MAP
+    val ride by parts.rides.now.collectAsState()
+
+    Column {
+        MapPage(device, parts, settings, language, Modifier.weight(1f).fillMaxWidth())
+        Sheet(Modifier.heightIn(max = most)) {
+            if (ride == null) {
+                ReadyCard(device, parts, settings, language, onReport)
+            } else {
+                ReportButton(onReport)
+            }
+            VisitCard(device, parts, settings, language)
+            ReportState(device, parts, onAccount)
+            MapState(parts.holeMap)
+            CollectCard(parts, settings, language)
+            WrongWarningList(parts, language)
+        }
+    }
 }

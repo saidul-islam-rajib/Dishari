@@ -4,7 +4,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -12,7 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
+import platform.app.looks.Looks
 import kotlin.math.PI
 import kotlin.math.atan
 import kotlin.math.floor
@@ -68,14 +67,15 @@ object TestMap : MapAdapter {
         onMove: (MapPlace) -> Unit,
         modifier: Modifier,
     ) {
+        val road = Looks.spaces.tiny
         val latest by rememberUpdatedState(setUp.place)
-        val line = MaterialTheme.colorScheme.outlineVariant
-        val mark = MaterialTheme.colorScheme.error
+        val line = Looks.colors.mapRoad
+        val signs = setUp.signs
 
         Canvas(
             modifier
                 .fillMaxSize()
-                .background(MaterialTheme.colorScheme.surface)
+                .background(Looks.colors.mapLand)
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         val moved = Mercator.move(latest, -pan.x.toDouble() / density, -pan.y.toDouble() / density)
@@ -83,17 +83,20 @@ object TestMap : MapAdapter {
                     }
                 },
         ) {
+            val width = road.toPx()
             val place = setUp.place
             val left = Mercator.x(place.longitude, place.zoom) - size.width / density / 2
             val top = Mercator.y(place.latitude, place.zoom) - size.height / density / 2
             val step = Mercator.size(floor(place.zoom)) / 2.0.pow(floor(place.zoom)) / LINES
 
-            drawLines(left, step, size.width) { drawLine(line, Offset(it, 0f), Offset(it, size.height)) }
-            drawLines(top, step, size.height) { drawLine(line, Offset(0f, it), Offset(size.width, it)) }
+            drawLines(left, step, size.width) { drawLine(line, Offset(it, 0f), Offset(it, size.height), width) }
+            drawLines(top, step, size.height) { drawLine(line, Offset(0f, it), Offset(size.width, it), width) }
             setUp.points.forEach {
                 val x = Mercator.x(it.longitude, place.zoom) - left
                 val y = Mercator.y(it.latitude, place.zoom) - top
-                drawCircle(mark, 8.dp.toPx(), Offset(x.toFloat() * density, y.toFloat() * density))
+                val sign = signs[it.type] ?: return@forEach
+                val middle = Offset(sign.width / 2f, sign.height / 2f)
+                drawImage(sign, Offset(x.toFloat() * density, y.toFloat() * density) - middle)
             }
         }
     }

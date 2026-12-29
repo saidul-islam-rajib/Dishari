@@ -20,15 +20,20 @@ import platform.app.settings.SettingValues
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 
-enum class FilmState {
-    Off,
-    Starting,
-    Filming,
+enum class FilmState(
+    val isProblem: Boolean = true,
+) {
+    Off(false),
+    Starting(false),
+    Filming(false),
     NotAllowed,
     LowBattery,
     TooHot,
     PhoneFull,
     CameraBusy,
+    ;
+
+    val text: String get() = "app.film_${name.lowercase()}"
 }
 
 enum class FilmNews(

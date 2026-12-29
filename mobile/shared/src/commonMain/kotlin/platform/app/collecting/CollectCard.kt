@@ -36,8 +36,6 @@ import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 import kotlin.time.Duration.Companion.seconds
 
-private val PROBLEMS = FilmState.entries.toSet() - setOf(FilmState.Off, FilmState.Starting, FilmState.Filming)
-
 @Composable
 fun CollectCard(
     parts: Parts,
@@ -79,9 +77,9 @@ fun CollectCard(
             style = MaterialTheme.typography.titleMedium,
         )
 
-        if (film in PROBLEMS) {
+        if (film.isProblem) {
             Text(
-                texts.write("app.film_${film.name.lowercase()}"),
+                texts.write(film.text),
                 Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
                 color = MaterialTheme.colorScheme.error,
             )

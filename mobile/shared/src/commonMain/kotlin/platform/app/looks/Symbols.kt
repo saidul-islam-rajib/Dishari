@@ -1,6 +1,5 @@
 package platform.app.looks
 
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
@@ -10,22 +9,30 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import kotlinx.serialization.Serializable
 import platform.app.files.AppFiles
 import platform.app.files.tolerantJson
+import kotlin.math.roundToInt
+import androidx.compose.foundation.Canvas as CanvasBox
 
 private const val GRID = 24f
 private const val LINE = 2f
@@ -61,7 +68,7 @@ fun Symbol(
 ) {
     val lines = rememberLines(LocalSymbols.current.lines(name))
 
-    Canvas(modifier.size(size)) { drawLines(lines, color, LINE) }
+    CanvasBox(modifier.size(size)) { drawLines(lines, color, LINE) }
 }
 
 @Composable
@@ -76,7 +83,33 @@ fun DangerSign(
     val back = if (isQuiet) Looks.colors.card else Looks.colors.warn
     val ink = if (isQuiet) Looks.colors.soft else Looks.colors.onWarn
 
-    Canvas(modifier.size(size).semantics { contentDescription = name }) { drawSign(lines, back, ink) }
+    CanvasBox(modifier.size(size).semantics { contentDescription = name }) { drawSign(lines, back, ink) }
+}
+
+@Composable
+fun rememberSigns(
+    types: Set<String>,
+    size: Dp = Looks.spaces.huge,
+): Map<String, ImageBitmap> {
+    val symbols = LocalSymbols.current
+    val back = Looks.colors.warn
+    val ink = Looks.colors.onWarn
+    val density = LocalDensity.current.density
+
+    return remember(symbols, types, back, density) {
+        val pixels = (size.value * density).roundToInt()
+
+        types.associateWith { type ->
+            val lines = symbols.danger(type).map { PathParser().parsePathString(it).toPath() }
+            val picture = ImageBitmap(pixels, pixels)
+            val whole = Size(pixels.toFloat(), pixels.toFloat())
+
+            CanvasDrawScope().draw(Density(density), LayoutDirection.Ltr, Canvas(picture), whole) {
+                drawSign(lines, back, ink)
+            }
+            picture
+        }
+    }
 }
 
 @Composable

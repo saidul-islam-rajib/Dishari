@@ -5,16 +5,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
@@ -36,12 +33,8 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.dp
-import platform.app.files.BuiltInFiles
-import platform.app.looks.AppTheme
-import platform.app.looks.Design
 import platform.app.looks.Look
 import platform.app.looks.Symbol
-import platform.app.looks.SymbolList
 import platform.app.looks.TextSize
 import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
@@ -70,8 +63,6 @@ import platform.app.looks.parts.Wrong
 import platform.app.looks.parts.back
 import platform.app.looks.parts.ink
 import platform.app.looks.parts.shorten
-import platform.app.looks.readDesign
-import platform.app.looks.readSymbols
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -81,22 +72,11 @@ private const val LONG_WORD = "Roadconstructionequipmentcrossing"
 
 @OptIn(ExperimentalTestApi::class)
 class PartsTest : ScreenTest() {
-    private fun ComposeUiTest.show(
-        look: Look = Look.Light,
-        textSize: TextSize = TextSize.Normal,
-        content: @Composable () -> Unit,
-    ) = setContent {
-        val read by produceState<Pair<Design, SymbolList>?>(null) {
-            value = BuiltInFiles.readDesign() to BuiltInFiles.readSymbols()
-        }
-        read?.let { (design, symbols) -> AppTheme(design, look, textSize, symbols, "en", content) }
-    }
-
     @Test
     fun every_kind_of_button_can_be_pressed_only_while_it_is_enabled() =
         runComposeUiTest {
             var pressed = 0
-            show {
+            showDesigned {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     ButtonKind.entries.forEach { kind ->
                         ActionButton("On $kind", { pressed++ }, kind = kind, icon = "check")
@@ -116,7 +96,7 @@ class PartsTest : ScreenTest() {
     fun a_button_with_only_an_icon_says_its_name() =
         runComposeUiTest {
             var pressed = 0
-            show { RoundButton("arrow-left", "Back", { pressed++ }) }
+            showDesigned { RoundButton("arrow-left", "Back", { pressed++ }) }
 
             onNodeWithContentDescription("Back").assertIsEnabled().assertHeightIsAtLeast(48.dp).performClick()
             assertEquals(1, pressed)
@@ -125,7 +105,7 @@ class PartsTest : ScreenTest() {
     @Test
     fun one_chip_and_one_tile_are_chosen_at_a_time() =
         runComposeUiTest {
-            show {
+            showDesigned {
                 var chip by remember { mutableStateOf("SMS") }
                 var tile by remember { mutableStateOf("Light") }
                 Column {
@@ -147,7 +127,7 @@ class PartsTest : ScreenTest() {
             var rows = 0
             runComposeUiTest {
                 val names = listOf("One", "Two", "Three", "Four", "Five", "Six")
-                show(textSize = textSize) {
+                showDesigned(textSize = textSize) {
                     Tiles(names, "One", { it }, { Symbol("sun") }, Modifier.width(300.dp)) {}
                 }
                 rows = names.map { onNodeWithText(it).getUnclippedBoundsInRoot().top }.distinct().size
@@ -163,7 +143,7 @@ class PartsTest : ScreenTest() {
     fun a_row_is_pressed_as_a_whole_and_a_switch_changes() =
         runComposeUiTest {
             var opened = 0
-            show {
+            showDesigned {
                 var isOn by remember { mutableStateOf(false) }
                 Column {
                     RowList(listOf("Family", "Contacts")) { name ->
@@ -189,7 +169,7 @@ class PartsTest : ScreenTest() {
         fun measure(count: Int) =
             runComposeUiTest {
                 var isBack = false
-                show {
+                showDesigned {
                     Page(
                         Modifier.width(300.dp).height(400.dp),
                         title = "Your account",
@@ -219,7 +199,7 @@ class PartsTest : ScreenTest() {
     @Test
     fun a_page_without_a_title_shows_only_its_content() =
         runComposeUiTest {
-            show { Page(tone = Tone.Deep) { Headline("Watch the road.") } }
+            showDesigned { Page(tone = Tone.Deep) { Headline("Watch the road.") } }
 
             onNodeWithText("Watch the road.").assertIsDisplayed()
             onNodeWithContentDescription("Back").assertDoesNotExist()
@@ -229,7 +209,7 @@ class PartsTest : ScreenTest() {
     fun a_question_gives_the_answer_that_was_pressed() =
         runComposeUiTest {
             val answers = mutableListOf<String>()
-            show {
+            showDesigned {
                 Column {
                     Question(
                         "Record video?",
@@ -249,7 +229,7 @@ class PartsTest : ScreenTest() {
     fun a_question_can_have_one_answer() =
         runComposeUiTest {
             var isClosed = false
-            show { Question("The rules", Action("Close") { isClosed = true }) { Words("Drive with care") } }
+            showDesigned { Question("The rules", Action("Close") { isClosed = true }) { Words("Drive with care") } }
 
             onNodeWithText("Close").performClick()
             assertTrue(isClosed)
@@ -259,7 +239,7 @@ class PartsTest : ScreenTest() {
     fun an_entry_takes_text_and_the_done_key_goes_on() =
         runComposeUiTest {
             var isDone = false
-            show {
+            showDesigned {
                 var name by remember { mutableStateOf("") }
                 Column {
                     Entry("Name", name, help = "As on your papers", onDone = { isDone = true }) { name = it }
@@ -277,7 +257,7 @@ class PartsTest : ScreenTest() {
     @Test
     fun everything_can_be_reached_with_the_largest_text_and_long_words() =
         runComposeUiTest {
-            show(Look.Dark, TextSize.Largest) {
+            showDesigned(Look.Dark, TextSize.Largest) {
                 Sheet(Modifier.width(320.dp).height(480.dp)) {
                     Group(LONG_WORD, help = "Help") {
                         Notice(LONG_WORD, tone = Tone.Warn, icon = "triangle-alert") { ActionButton(LONG_WORD, {}) }
@@ -297,7 +277,7 @@ class PartsTest : ScreenTest() {
         listOf(Look.Light, Look.Dark).forEach { look ->
             runComposeUiTest {
                 var pairs = emptyList<Triple<Tone, Color, Color>>()
-                show(look) { pairs = Tone.entries.map { Triple(it, it.back, it.ink) } }
+                showDesigned(look) { pairs = Tone.entries.map { Triple(it, it.back, it.ink) } }
                 waitForIdle()
 
                 assertEquals(Tone.entries.size, pairs.size)

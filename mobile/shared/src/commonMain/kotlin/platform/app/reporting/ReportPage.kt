@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -31,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -60,7 +58,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-private const val DARK_BELOW = 0.5f
 private const val CLOSE_ZOOM = 18.0
 private const val HAND_METRES = 2.0
 private const val LONGEST_NOTE = 500
@@ -71,12 +68,6 @@ private data class Spot(
     val place: Place,
     val standing: Whereabouts.Standing?,
 )
-
-@Composable
-fun ReportButton(onOpen: () -> Unit) =
-    ExtendedFloatingActionButton(onOpen, Modifier.heightIn(min = 64.dp)) {
-        Text(LocalTexts.current.write("app.report"), style = MaterialTheme.typography.titleLarge)
-    }
 
 @Composable
 fun ReportState(
@@ -293,7 +284,7 @@ private fun PlaceMap(
                     place = seen,
                     points = emptyList(),
                     showsPerson = spot.standing != null,
-                    isDark = MaterialTheme.colorScheme.background.luminance() < DARK_BELOW,
+                    isDark = Looks.isDark,
                 ),
                 {
                     seen = it

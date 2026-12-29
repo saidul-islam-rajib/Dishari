@@ -302,7 +302,7 @@ class WrongWarningsTest : ScreenTest() {
             ).start()
             show(count = 1, isSignedIn = true)
             onNodeWithText("Warnings on your last ride").assertDoesNotExist()
-            onNodeWithText("End ride").performScrollTo().performClick()
+            onNodeWithText("End ride").performClick()
             waitForIdle()
             onNodeWithText("Warnings on your last ride").assertExists()
         }
