@@ -25,7 +25,7 @@ internal sealed class DangerTypeMapping : IEntityTypeConfiguration<DangerType>
 public sealed class DangerTypeFile : IDangerTypeCatalog
 {
     private const string TypesResource = "danger-types.json";
-    private const string WordsResource = "refused-warning-words.json";
+    private const string WordsResource = "warning-wording.json";
 
     public DangerTypeFile()
         : this(HoleMapFiles.Read<DangerTypeDefinition[]>(TypesResource), ReadWords())
@@ -52,5 +52,5 @@ public sealed class DangerTypeFile : IDangerTypeCatalog
 
     public IReadOnlyList<DangerTypeDefinition> All { get; }
 
-    public static WarningWords ReadWords() => new(HoleMapFiles.Read<Dictionary<string, IReadOnlyList<string>>>(WordsResource));
+    public static WarningWords ReadWords() => new(HoleMapFiles.Read<Dictionary<string, WordingRules>>(WordsResource));
 }

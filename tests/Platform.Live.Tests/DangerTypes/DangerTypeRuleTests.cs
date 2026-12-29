@@ -1,3 +1,4 @@
+using System.Reflection;
 using Platform.Live.Domain;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Live.Infrastructure.DangerTypes;
@@ -30,6 +31,31 @@ public sealed class DangerTypeRuleTests
     [InlineData("Pothole", " ")]
     public void A_type_needs_a_name_and_a_warning(string name, string warning) =>
         CodeOf(Create(name, warning)).ShouldBe(DangerTypeErrorCodes.NoText);
+
+    [Fact]
+    public void A_warning_is_short_enough_to_say_and_its_name_follows_the_same_rules()
+    {
+        CodeOf(Create(warning: string.Join(' ', Enumerable.Repeat("slow", 11)))).ShouldBe(DangerTypeErrorCodes.TooManyWords);
+        Create(warning: string.Join(' ', Enumerable.Repeat("slow", 10))).Check(_words).Succeeded.ShouldBeTrue();
+        CodeOf(Create(name: "Police check")).ShouldBe(DangerTypeErrorCodes.RefusedWord);
+    }
+
+    [Fact]
+    public void Every_real_warning_exists_in_every_language_and_says_what_was_agreed()
+    {
+        var types = new DangerTypeFile().All;
+        var root = typeof(DangerTypeRuleTests).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
+            .Single(attribute => attribute.Key == "RepositoryRoot").Value!;
+        var languages = Directory.GetFiles(Path.Combine(root, "config", "languages"), "*.json")
+            .Select(Path.GetFileNameWithoutExtension)
+            .ToArray();
+
+        languages.ShouldNotBeEmpty();
+        types.ShouldAllBe(type => languages.All(language => type.Texts.ContainsKey(language!)));
+        types.ShouldAllBe(type => type.Texts["en"].Warning.Contains("ahead"));
+        types.Single(type => type.Key == "rail_crossing").Texts["en"].Warning.ShouldContain("look both ways");
+        types.Single(type => type.Key == "road_block").Texts["en"].Warning.ShouldBe("Road blocked ahead");
+    }
 
     [Theory]
     [InlineData("Several potholes on the left", DangerTypeErrorCodes.RefusedWord)]

@@ -49,7 +49,7 @@ public sealed record DangerTypeDefinition
             return new Error(DangerTypeErrorCodes.NoText, ErrorKind.Invalid, "texts");
         }
 
-        return Texts.SelectMany(text => text.Value.Spoken.Select(spoken => words.Check(text.Key, spoken)))
+        return Texts.SelectMany(text => text.Value.Spoken.Prepend(text.Value.Name).Select(spoken => words.Check(text.Key, spoken)))
             .FirstOrDefault(checkedText => !checkedText.Succeeded) ?? Unit.Value;
     }
 }

@@ -278,6 +278,7 @@
   "danger_types.wrong_key": "The name of this danger type in the files is wrong.",
   "danger_types.wrong_over_hole": "The stronger warning over a hole must be a type that isn't put on the map.",
   "danger_types.no_text": "This danger type has no text in every language.",
+  "danger_types.too_many_words": "This warning is too long to say in time: {word}",
   "danger_types.refused_word": "A warning can't use the word \"{word}\".",
   "danger_types.wrong_limits": "The time limits of this danger type are wrong.",
   "danger_types.wrong_time": "Choose a time between {minimum} and {maximum}.",
