@@ -40,6 +40,7 @@ class RideWatch(
                 launch {
                     launch { asked.collect { source.fixes(readEvery()).collect(rides::take) } }
                     launch { rides.warnings.collect(signals::play) }
+                    launch { rides.news.collect(signals::tellNews) }
                     launch { signals.keepReady() }
                     launch { rides.run() }
                 }

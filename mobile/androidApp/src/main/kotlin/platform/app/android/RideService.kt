@@ -69,7 +69,7 @@ class RideService : Service() {
                 launch { ready.signals.texts.collect { write(texts, it, ready) } }
                 launch {
                     ready.rides.now
-                        .map { it?.describe() ?: "app.ride_waiting" }
+                        .map { it?.moment?.state?.text ?: "app.ride_waiting" }
                         .distinctUntilChanged()
                         .collect { show(texts, it) }
                 }

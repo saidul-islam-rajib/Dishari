@@ -31,9 +31,7 @@ data class RideNote(
 data class RideNow(
     val startedAt: Instant,
     val moment: RideMoment,
-) {
-    fun describe(): String = if (moment.isPaused) "app.ride_paused" else "app.ride_on"
-}
+)
 
 fun interface Elapsed {
     fun now(): Duration
@@ -53,6 +51,7 @@ class RideKeeper(
         var movedAt: Duration,
     ) {
         val ride = Ride(RideRules.from(settings))
+        val teller = RideTeller(ride.rules.news)
         val stopAfter = settings.number("ride.stop_minutes").minutes
         val noteEvery = settings.number("ride.note_seconds").seconds
         var notedAt: Instant? = null
@@ -61,6 +60,7 @@ class RideKeeper(
     private val saved = Saved(storage, "ride", RideNote.serializer())
     private val current = MutableStateFlow<RideNow?>(null)
     private val said = MutableSharedFlow<Warning>(extraBufferCapacity = MOST_WAITING)
+    private val told = MutableSharedFlow<RideNews>(extraBufferCapacity = MOST_WAITING)
     private val stoppedBefore = MutableStateFlow(storage.read(STOPPED) != null)
     private var running: Running? = null
     private var watcher: PositionFilter? = null
@@ -69,6 +69,8 @@ class RideKeeper(
     val now: StateFlow<RideNow?> = current.asStateFlow()
 
     val warnings: SharedFlow<Warning> = said.asSharedFlow()
+
+    val news: SharedFlow<RideNews> = told.asSharedFlow()
 
     val wasStopped: StateFlow<Boolean> = stoppedBefore.asStateFlow()
 
@@ -121,6 +123,7 @@ class RideKeeper(
 
         note(active)
         current.value = RideNow(active.startedAt, moment)
+        active.teller.take(moment.state, at, moment.warning != null)?.let(told::tryEmit)
         return moment.warning
     }
 

@@ -58,7 +58,7 @@ fun RideCard(
         if (now == null) {
             BeforeRide(device, parts, settings, language)
         } else {
-            State(texts.write(now.describe()))
+            State(texts.write(now.moment.state.text))
             OutlinedButton(parts.rides::stop) { Text(texts.write("app.ride_end")) }
         }
     }

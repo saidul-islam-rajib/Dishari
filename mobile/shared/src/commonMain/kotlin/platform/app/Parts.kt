@@ -55,6 +55,7 @@ import platform.app.support.Update
 import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
 import platform.app.texts.nameLanguages
+import platform.app.texts.readTexts
 import kotlin.time.TimeSource
 
 class Device(
@@ -132,8 +133,17 @@ private suspend fun Device.createParts(): Parts {
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
     val languages = files.nameLanguages()
+    val findLanguage = { chooseLanguage(languages.keys) }
     val signals =
-        Signals(voice, vibration, settings.values, preferences.current, holeMap.copy) { chooseLanguage(languages.keys) }
+        Signals(
+            voice = voice,
+            vibration = vibration,
+            settings = settings.values,
+            preferences = preferences.current,
+            map = holeMap.copy,
+            findText = { files.readTexts(findLanguage()).write(it) },
+            findLanguage = findLanguage,
+        )
 
     return Parts(
         app = app,

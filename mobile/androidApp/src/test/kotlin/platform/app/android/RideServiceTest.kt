@@ -102,7 +102,7 @@ class RideServiceTest {
 
         repeat(12, ::move)
 
-        waitFor { noticeText(service.get()) == "Warnings are on" }
+        waitFor { noticeText(service.get()) == "No warnings available here" }
         assertFalse(shadowOf(service.get()).isStoppedBySelf)
         service.destroy()
         looper.idle()
@@ -115,7 +115,7 @@ class RideServiceTest {
         val service = Robolectric.buildService(RideService::class.java).create().startCommand(0, 1)
         waitFor { noticeText(service.get()) != null }
         repeat(12, ::move)
-        waitFor { noticeText(service.get()) == "Warnings are on" }
+        waitFor { noticeText(service.get()) == "No warnings available here" }
 
         service.get().onStartCommand(Intent(RideService.END), 0, 2)
 

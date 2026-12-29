@@ -10,6 +10,7 @@ import platform.app.holemap.DangerType
 import platform.app.holemap.DangerWords
 import platform.app.holemap.MapCopy
 import platform.app.holemap.SavedMap
+import platform.app.riding.RideNews
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
 import platform.app.settings.Preferences
@@ -83,6 +84,7 @@ fun fakeSignals(
     MutableStateFlow(builtInSettings()),
     preferences,
     MutableStateFlow(MapCopy(SavedMap(types = spokenTypes))),
+    { "text of $it" },
 ) { preferences.value.language ?: "en" }
 
 private val spokenTypes =
@@ -251,6 +253,15 @@ class SignalsTest : ScreenTest() {
             backgroundScope.launch { signals.keepReady() }
             advanceUntilIdle()
             assertFalse("off" in voice.heard)
+        }
+
+    @Test
+    fun news_of_the_ride_uses_the_chosen_way() =
+        runTest {
+            fakeSignals(voice, vibration).tellNews(RideNews.Paused)
+            fakeSignals(voice, vibration, setOf(SignalWay.Vibration)).tellNews(RideNews.Back)
+            assertEquals(listOf("text of app.news_paused"), voice.heard)
+            assertEquals(listOf(listOf(short)), vibration.felt)
         }
 
     @Test

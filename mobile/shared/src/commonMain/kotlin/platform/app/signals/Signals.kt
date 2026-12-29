@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withTimeoutOrNull
 import platform.app.holemap.MapCopy
+import platform.app.riding.RideNews
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
 import platform.app.settings.Preferences
@@ -73,6 +74,7 @@ class Signals(
     private val settings: StateFlow<SettingValues>,
     private val preferences: StateFlow<Preferences>,
     private val map: StateFlow<MapCopy>,
+    private val findText: suspend (String) -> String,
     private val findLanguage: () -> String,
 ) {
     private var isKept = false
@@ -119,6 +121,8 @@ class Signals(
             WarningKind.Late -> vibrate(VibrationLevel.Short)
         }
     }
+
+    suspend fun tellNews(news: RideNews) = tell(findText(news.text), VibrationLevel.Short)
 
     suspend fun tell(
         text: String,
