@@ -104,6 +104,122 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("danger_types");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.Dangers.Danger", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<Guid>("AddedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("added_by");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<string>("Facts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("facts");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<long>("Order")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("order");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("Order"));
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("type");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_dangers");
+
+                    b.HasIndex("Latitude", "Longitude")
+                        .HasDatabaseName("ix_dangers_latitude_longitude");
+
+                    b.HasIndex("State", "Order")
+                        .HasDatabaseName("ix_dangers_state_order");
+
+                    b.ToTable("dangers");
+                });
+
+            modelBuilder.Entity("Platform.Live.Domain.Dangers.DangerChange", b =>
+                {
+                    b.Property<Guid>("DangerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("danger_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("ChangedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("changed_by");
+
+                    b.Property<string>("Facts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("facts");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("Operation")
+                        .HasColumnType("uuid")
+                        .HasColumnName("operation");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("reason");
+
+                    b.HasKey("DangerId", "Version")
+                        .HasName("pk_danger_changes");
+
+                    b.HasIndex("Operation")
+                        .HasDatabaseName("ix_danger_changes_operation");
+
+                    b.ToTable("danger_changes");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -124,6 +240,16 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Live.Domain.Dangers.DangerChange", b =>
+                {
+                    b.HasOne("Platform.Live.Domain.Dangers.Danger", null)
+                        .WithMany()
+                        .HasForeignKey("DangerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_danger_changes_dangers_danger_id");
                 });
         }
     }

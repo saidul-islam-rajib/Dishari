@@ -4,8 +4,12 @@ public sealed record Place(double Latitude, double Longitude)
 {
     private const double MaximumLatitude = 90;
     private const double MaximumLongitude = 180;
+    private const int KeptDecimals = 6;
 
     public bool IsReal => Math.Abs(Latitude) <= MaximumLatitude && Math.Abs(Longitude) <= MaximumLongitude;
+
+    public static Place Create(double latitude, double longitude) =>
+        new(Math.Round(latitude, KeptDecimals), Math.Round(longitude, KeptDecimals));
 }
 
 public sealed class Area

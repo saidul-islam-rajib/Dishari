@@ -2,6 +2,10 @@ namespace Platform.Live.Domain.Dangers;
 
 public static class DangerErrorCodes
 {
+    public const string Unknown = "dangers.unknown";
+    public const string AlreadyThere = "dangers.already_there";
+    public const string Unchanged = "dangers.unchanged";
+    public const string Closed = "dangers.closed";
     public const string WrongPlace = "dangers.wrong_place";
     public const string OutsideArea = "dangers.outside_area";
     public const string WrongDirection = "dangers.wrong_direction";

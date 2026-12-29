@@ -9,6 +9,8 @@ namespace Platform.Live.Tests.Running;
 
 public sealed class LiveApp(Containers containers) : WebApplicationFactory<Program>
 {
+    public Containers Containers => containers;
+
     public string Database { get; init; } = containers.NewDatabase();
 
     public string Kafka { get; init; } = containers.Kafka;

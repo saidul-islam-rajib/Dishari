@@ -5,6 +5,7 @@ using Platform.Access.Contracts.Events;
 using Platform.Application;
 using Platform.Live.Application;
 using Platform.Live.Application.Access;
+using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Contracts;
 using Platform.Live.Infrastructure.Dangers;
@@ -34,6 +35,7 @@ public static class LiveInfrastructure
             [typeof(LiveInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddSingleton<IDangerTypeCatalog>(new DangerTypeFile());
         builder.Services.AddSingleton(DangerRuleFile.Read());
+        builder.Services.AddScoped<IDangerStore, DangerStore>();
         builder.Services.AddScoped<IDangerTypeStore, DangerTypeStore>();
         builder.AddSettings<LiveContext>(typeof(LiveInfrastructure).Assembly);
         builder.AddAccess<LiveContext>(PermissionNames.ReadFrom(typeof(Permissions)));

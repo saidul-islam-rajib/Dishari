@@ -40,6 +40,9 @@ public sealed class DangerType : AggregateRoot<DangerTypeId>
         return new DangerType(id, definition);
     }
 
+    public DateTimeOffset? EndOf(DateTimeOffset start) =>
+        EndsAfterMinutes is { } minutes ? start.AddMinutes(minutes) : null;
+
     public Result<Unit> Change(DangerTypeDefinition definition, DangerTypeChoice choice)
     {
         ArgumentNullException.ThrowIfNull(definition);
