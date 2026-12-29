@@ -15,6 +15,7 @@ Step 2 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Rain, fog, dust and power cuts | The team switches them on for Dhaka in the dashboard, with an end time. No weather company is used yet. |
 | Visits | Dashboard entries always show "not visited". Proof of a visit needs a live photo, so REQ-046 is finished with uploads in step 3. |
 | Starting by itself | On Android, when the phone notices a vehicle ride and the rider allowed location all the time. On iPhone, when the phone reports a large move. An iPhone app closed by the user's swipe isn't started again by the system, and the app says so. |
+| Android version | The app is built for Android 16 rules (level 36) and runs on Android 17. Built for level 37, a ride that started by itself could not speak, because Android 17 [silences](https://developer.android.com/about/versions/17/changes/bg-audio) apps that nobody opened. Google Play will ask for level 37 later. Before then, a spoken warning needs another way for such rides. |
 | Test places | Real places of the test route stay out of the repository. Tests use invented places. |
 
 ## How the warning is decided

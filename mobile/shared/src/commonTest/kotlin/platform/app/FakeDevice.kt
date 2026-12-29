@@ -1,5 +1,10 @@
 package platform.app
 
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
@@ -22,6 +27,8 @@ import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.location.LocationAccess
 import platform.app.maps.MapAdapter
+import platform.app.riding.NoBackground
+import platform.app.riding.RideBackground
 import platform.app.settings.SettingValues
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
@@ -69,6 +76,7 @@ fun fakeDevice(
     maps: Map<String, MapAdapter> = emptyMap(),
     missing: Set<PhonePart> = emptySet(),
     isNew: Boolean = false,
+    background: RideBackground = NoBackground,
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -78,17 +86,24 @@ fun fakeDevice(
     }
 
     return Device(
-        PhoneSystem.Android,
-        createEngine(answer),
-        storage,
-        safeStorage,
-        mapStorage,
-        { ByteArray(it) { 7 } },
-        location,
-        maps,
-        missing,
-        files,
+        system = PhoneSystem.Android,
+        engine = createEngine(answer),
+        storage = storage,
+        safeStorage = safeStorage,
+        mapStorage = mapStorage,
+        random = { ByteArray(it) { 7 } },
+        location = location,
+        background = background,
+        maps = maps,
+        missingParts = missing,
+        files = files,
     )
+}
+
+@OptIn(ExperimentalTestApi::class)
+fun ComposeUiTest.openSettings() {
+    onNode(hasText("Settings") and hasClickAction()).performClick()
+    waitForIdle()
 }
 
 fun builtInSettings(changes: Map<String, String> = emptyMap()): SettingValues {

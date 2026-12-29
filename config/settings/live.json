@@ -584,5 +584,33 @@
         "help": "If the phone closes the app during a ride, the app uses the last note to carry on."
       }
     }
+  },
+  {
+    "key": "position.every_seconds",
+    "kind": "Number",
+    "default": "1",
+    "minimum": 0.5,
+    "maximum": 5,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two positions from the phone",
+        "help": "A shorter time is more exact and uses more battery."
+      }
+    }
+  },
+  {
+    "key": "ride.wait_minutes",
+    "kind": "Number",
+    "default": "15",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes the app waits for a ride to start",
+        "help": "After this time without a ride the app stops using the location, to save battery."
+      }
+    }
   }
 ]

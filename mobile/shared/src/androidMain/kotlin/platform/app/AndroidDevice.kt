@@ -1,20 +1,25 @@
 package platform.app
 
 import android.content.Context
+import android.os.SystemClock
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.io.files.Path
 import platform.app.connection.PhoneSystem
 import platform.app.location.AndroidLocationAccess
+import platform.app.location.AndroidLocationSource
 import platform.app.maps.GoogleMapAdapter
+import platform.app.riding.AndroidRideBackground
 import platform.app.storage.EncryptedStorage
 import platform.app.storage.FileStorage
 import platform.app.storage.PhoneKey
 import java.io.File
 import java.security.SecureRandom
 import javax.crypto.SecretKey
+import kotlin.time.Duration.Companion.nanoseconds
 
 fun createAndroidDevice(
     context: Context,
+    background: AndroidRideBackground,
     readKey: () -> SecretKey = PhoneKey::read,
 ): Device {
     val random = SecureRandom()
@@ -27,8 +32,11 @@ fun createAndroidDevice(
         mapStorage = filesIn(context.noBackupFilesDir, "map"),
         random = { count -> ByteArray(count).also(random::nextBytes) },
         location = AndroidLocationAccess(context),
+        locations = AndroidLocationSource(context),
+        background = background,
         maps = mapOf("google" to GoogleMapAdapter(context)),
         missingParts = findMissingParts(context),
+        elapsed = { SystemClock.elapsedRealtimeNanos().nanoseconds },
     )
 }
 

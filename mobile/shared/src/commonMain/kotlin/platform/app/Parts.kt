@@ -1,6 +1,10 @@
 package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import platform.app.account.AnswerSender
 import platform.app.account.Session
 import platform.app.account.SignUp
@@ -27,15 +31,25 @@ import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
 import platform.app.riding.Elapsed
+import platform.app.riding.LocationSource
+import platform.app.riding.NoBackground
+import platform.app.riding.NoLocations
+import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
+import platform.app.riding.RideWatch
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
+import platform.app.support.SharedWork
 import platform.app.support.Update
+import platform.app.texts.Texts
+import platform.app.texts.chooseLanguage
+import platform.app.texts.listLanguages
 import platform.app.texts.nameLanguages
+import platform.app.texts.readTexts
 import kotlin.time.TimeSource
 
 class Device(
@@ -46,6 +60,8 @@ class Device(
     val mapStorage: Storage,
     val random: RandomBytes,
     val location: LocationAccess,
+    val locations: LocationSource = NoLocations,
+    val background: RideBackground = NoBackground,
     maps: Map<String, MapAdapter> = emptyMap(),
     missingParts: Set<PhonePart> = emptySet(),
     val files: AppFiles = BuiltInFiles,
@@ -55,6 +71,15 @@ class Device(
     val answers = Answers(storage)
     val parts = PhoneParts(storage, missingParts)
     val maps = maps + (TEST_MAP to TestMap)
+    private val opening = Mutex()
+    private var opened: Parts? = null
+
+    suspend fun open(): Parts = opening.withLock { opened ?: createParts().also { opened = it } }
+
+    fun prepareRide() {
+        val isAllowed = answers.given.value.isAccepted(LOCATION) && location.state.value == Access.Exact
+        if (isAllowed) background.keepReady() else background.rest()
+    }
 }
 
 class Parts(
@@ -69,11 +94,12 @@ class Parts(
     val agreements: Agreements,
     val session: Session,
     val signUp: SignUp,
-    val answerSender: AnswerSender,
     val update: Update,
+    val watch: RideWatch,
+    val work: SharedWork,
 )
 
-suspend fun Device.createParts(): Parts {
+private suspend fun Device.createParts(): Parts {
     val app = files.readApp()
     val update = Update(storage, app.version)
     val server = Server(engine, app, system, update)
@@ -91,6 +117,9 @@ suspend fun Device.createParts(): Parts {
 
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
+    val rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed)
+    val answerSender = AnswerSender(answers, session, app::retrySeconds)
+
     return Parts(
         app = app,
         theme = files.readTheme(),
@@ -99,12 +128,20 @@ suspend fun Device.createParts(): Parts {
         install = install,
         settings = settings,
         holeMap = holeMap,
-        rides = RideKeeper(settings.values, holeMap.copy, storage, elapsed),
+        rides = rides,
         agreements = files.readAgreements(),
         session = session,
         signUp = SignUp(safeStorage, server, install, session, answers),
-        answerSender = AnswerSender(answers, session, app::retrySeconds),
         update = update,
+        watch = RideWatch(rides, locations, settings.values),
+        work =
+            SharedWork {
+                coroutineScope {
+                    launch { settings.keepFresh() }
+                    launch { holeMap.keepFresh { rides.lastPlace } }
+                    launch { answerSender.keepSent() }
+                }
+            },
     )
 }
 
@@ -118,4 +155,9 @@ fun Device.answer(
     if (accepted && agreement.key == LOCATION && location.state.value == Access.NotAsked) {
         location.ask()
     }
+}
+
+suspend fun Device.readTexts(phoneLanguage: String): Texts {
+    val chosen = preferences.current.value.language
+    return files.readTexts(chooseLanguage(listOf(chosen, phoneLanguage), files.listLanguages()))
 }

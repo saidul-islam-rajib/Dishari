@@ -1,10 +1,13 @@
 package platform.app
 
+import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.pm.PackageManager
 import android.os.Vibrator
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import platform.app.connection.PhoneSystem
+import platform.app.riding.AndroidRideBackground
 import platform.app.storage.EncryptedStorage
 import platform.app.storage.MemoryStorage
 import platform.app.support.PhonePart
@@ -70,7 +73,11 @@ class AndroidStorageTest : ScreenTest() {
     fun the_phone_keeps_secrets_out_of_its_copies() {
         val context = RuntimeEnvironment.getApplication()
         val key = key()
-        val device = createAndroidDevice(context) { key }
+        val device =
+            createAndroidDevice(
+                context,
+                AndroidRideBackground(context, Service::class.java, BroadcastReceiver::class.java),
+            ) { key }
 
         device.safeStorage.write("install", "secret")
 

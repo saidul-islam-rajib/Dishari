@@ -19,15 +19,17 @@ import platform.app.texts.readTexts
 @Composable
 fun App(device: Device) {
     val preferences by device.preferences.current.collectAsState()
-    val parts by produceState<Parts?>(null, device) { value = device.createParts() }
+    val parts by produceState<Parts?>(null, device) { value = device.open() }
 
     parts?.let { ready ->
         val language = chooseLanguage(preferences.language, ready.languages.keys)
         val texts by produceState<Texts?>(null, device, language) { value = device.files.readTexts(language) }
 
-        LaunchedEffect(ready) { ready.settings.keepFresh() }
-        LaunchedEffect(ready) { ready.holeMap.keepFresh { ready.rides.lastPlace } }
-        LaunchedEffect(ready) { ready.answerSender.keepSent() }
+        val given by device.answers.given.collectAsState()
+        val access by device.location.state.collectAsState()
+
+        LaunchedEffect(ready) { ready.work.run() }
+        LaunchedEffect(given, access) { device.prepareRide() }
         AppTheme(ready.theme, preferences.look, preferences.textSize) {
             Surface {
                 texts?.let { CompositionLocalProvider(LocalTexts provides it) { Opening(device, ready, language) } }

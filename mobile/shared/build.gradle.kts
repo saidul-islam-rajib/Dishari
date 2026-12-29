@@ -123,6 +123,7 @@ kotlin {
       implementation(libs.ktor.android)
       implementation(libs.activity.compose)
       implementation(libs.play.services.maps)
+      implementation(libs.play.services.location)
     }
     iosMain.dependencies { implementation(libs.ktor.ios) }
     commonTest.dependencies {
