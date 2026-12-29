@@ -38,6 +38,17 @@ public sealed class ListRoadLinesHandler(IRoadStore roads) : IRequestHandler<Lis
             [.. (await roads.ListAsync(cancellationToken)).Select(RoadLineView.From)]);
 }
 
+public sealed record ReadLaneScore : IQuery<LaneScore>
+{
+    public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ViewDangers);
+}
+
+public sealed class ReadLaneScoreHandler(IRoadStore roads) : IRequestHandler<ReadLaneScore, LaneScore>
+{
+    public async Task<Result<LaneScore>> HandleAsync(ReadLaneScore request, CancellationToken cancellationToken) =>
+        await roads.SumLanesAsync(cancellationToken);
+}
+
 public sealed record RemoveRoadLine(Guid Id, int Version, string? Reason) : ICommand<RoadLineView>, IAudited
 {
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ChangeRoads);

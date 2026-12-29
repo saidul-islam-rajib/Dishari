@@ -18,7 +18,7 @@ These ten tasks change the warning rules of [step 2](hole-map.md), as the owner 
 
 ## How a lane is found
 
-The line lies in the middle of the road's lanes. The rider's distance to the right of the line is `x`, and its error is `e = √(phone error² + line error² ÷ rides)`. The middle of lane `i` of `n`, counted from the left, is `(i − (n − 1) ÷ 2) × width`. The chance of a lane is the part of a normal curve with middle `x` and spread `e` that lies inside that lane, compared with all lanes of the road.
+The line lies in the middle of the road's lanes. The rider's distance to the right of the line is `x`, and its error is `e = √(phone error² + line error² ÷ rides)`. The middle of lane `i` of `n`, counted from the left, is `(i − (n − 1) ÷ 2) × width`. The chance of a lane is the part of a normal curve with middle `x` and spread `e` that lies inside that lane, compared with all lanes of the road. If less than half of the curve lies on the road, the lane is unknown.
 
 ## Tasks
 
@@ -37,7 +37,21 @@ The line lies in the middle of the road's lanes. The rider's distance to the rig
 
 ## Exit check
 
-- [ ] Replayed rides at 40, 50 and 60 km/h, by day and by night, are warned at the set distance.
-- [ ] With an unclear lane, no hole on the rider's side is missed.
-- [ ] With a clear lane, a hole in another lane is silent until the rider moves there.
-- [ ] The share of right lanes is shown after a recorded ride.
+- [x] Replayed rides at 40, 50 and 60 km/h, by day and by night, are warned at the set distance.
+- [x] With an unclear lane, no hole on the rider's side is missed.
+- [x] With a clear lane, a hole in another lane is silent until the rider moves there.
+- [x] The share of right lanes is shown after a recorded ride.
+
+All of this was checked with invented rides, never on a real phone or road.
+
+## What the replays show
+
+| Position error of the phone | Holes in another lane | Holes missed in the rider's lane |
+| --- | --- | --- |
+| 3, 5 and 10 m, as usual on phones | All of them still warn | None |
+| 0.4 m, in the left or right of three lanes | 38 or 39 of 40 stay silent | None |
+| 0.4 m, in the middle lane | All of them still warn, because both neighbours are too near | None |
+
+If the most likely lane is trusted instead, a position that is shifted by 4 m for a long time made the app miss 5 of 20 holes in the rider's own lane. That is why the switch for it starts in the safe position.
+
+After a moment of doubt a phone keeps the lane it was sure of for 3 seconds, unless another lane becomes likely. The road page shows, for every recorded ride that told its lane, how often a phone would have been sure and right.

@@ -87,13 +87,15 @@ public readonly record struct RoadRideId(Guid Value) : IEntityId<RoadRideId>
 
 public sealed class RoadRide : AggregateRoot<RoadRideId>
 {
-    public RoadRide(RoadRideId id, Guid addedBy, DateTimeOffset addedAt, int newLines, int betterLines)
+    public RoadRide(RoadRideId id, Guid addedBy, DateTimeOffset addedAt, LearnedRoads learned, LaneScore lane)
         : base(id)
     {
+        ArgumentNullException.ThrowIfNull(learned);
         AddedBy = addedBy;
         AddedAt = addedAt;
-        NewLines = newLines;
-        BetterLines = betterLines;
+        NewLines = learned.New.Count;
+        BetterLines = learned.Better.Count;
+        Lane = lane;
     }
 
     private RoadRide()
@@ -107,4 +109,6 @@ public sealed class RoadRide : AggregateRoot<RoadRideId>
     public int NewLines { get; private set; }
 
     public int BetterLines { get; private set; }
+
+    public LaneScore Lane { get; private set; } = LaneScore.Nothing;
 }

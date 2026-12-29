@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { TrackPoint } from "@/shared/ownRides.ts";
 import { danger, startWithDangers } from "@/testing/dangers.ts";
 import { open, Refusal } from "@/testing/server.tsx";
-import type { RoadLine } from "./roads.ts";
+import { type RoadLine, readLaneShares } from "./roads.ts";
 import { cutAt, joinWithBefore, type RoadPart, type Stretch, toLessons, wholeRide } from "./stretches.ts";
 
 const metre = 1 / 111_195;
@@ -30,6 +30,8 @@ const line = (id: string, more: Partial<RoadLine> = {}): RoadLine => ({
   ...more,
 });
 
+const noScore = { sureRight: 0, sureWrong: 0, unsureRight: 0, unsureWrong: 0 };
+
 const everyRight = ["dangers.view", "roads.change", "rides.record"];
 
 const start = (
@@ -39,6 +41,7 @@ const start = (
 ) =>
   startWithDangers([danger("a")], permissions)
     .on("GET /admin/road-lines", () => lines)
+    .on("GET /admin/road-lines/lane-score", () => noScore)
     .on("GET /rides", () => ({ items: rides, hasMore: false }))
     .on("GET /rides/r", () => ({ id: "r", startedAt: "2027-01-01T00:00:00Z", points, bumps: [] }));
 
@@ -112,6 +115,23 @@ describe("the road lines", () => {
     );
   });
 
+  it("show how often phones would have known the lane", async () => {
+    start([]).on("GET /admin/road-lines/lane-score", () => ({
+      sureRight: 19,
+      sureWrong: 1,
+      unsureRight: 41,
+      unsureWrong: 39,
+    }));
+    await open("/roads");
+    expect(
+      await screen.findByText(
+        "Lane on all rides that told it: 100 positions checked. The phone would have been sure in 20% of them, and then right in 95%. Its best guess was right in 60%.",
+      ),
+    ).toBeVisible();
+    expect(readLaneShares(noScore)).toBeNull();
+    expect(readLaneShares({ ...noScore, unsureWrong: 4 })).toEqual({ all: 4, sure: 0, right: 0, guess: 0 });
+  });
+
   it("can only be seen without the right to change them", async () => {
     start([], ["dangers.view"]);
     await open("/roads");
@@ -155,6 +175,7 @@ describe("teaching roads", () => {
       id: "x",
       newLines: 2,
       betterLines: 0,
+      lane: noScore,
     }));
     const user = await chooseRide();
     const second = within(await cutInTheMiddle());
@@ -181,6 +202,7 @@ describe("teaching roads", () => {
       id: "x",
       newLines: 1,
       betterLines: 0,
+      lane: noScore,
     }));
     const user = await chooseRide();
     const lanes = screen.getByLabelText("Lanes in this direction");
@@ -194,6 +216,7 @@ describe("teaching roads", () => {
     await user.type(screen.getByLabelText("Reason"), "Lanes");
     await user.click(screen.getByRole("button", { name: "Teach these roads" }));
     await screen.findByText(/New road lines: 1/);
+    expect(screen.queryByText(/^Lane on/)).toBeNull();
 
     await user.click(screen.getByRole("button", { name: "Teach from one of your rides" }));
     await user.selectOptions(await screen.findByLabelText("Ride"), "r");

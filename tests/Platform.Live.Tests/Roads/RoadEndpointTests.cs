@@ -56,6 +56,26 @@ public sealed class RoadEndpointTests(Containers containers)
     }
 
     [Fact]
+    public async Task The_lane_is_measured_before_a_ride_teaches_and_all_rides_are_added_up()
+    {
+        await using var app = new LiveApp(containers);
+        using var team = app.SignInRoadTeam();
+        var ride = Ride(North(), accuracy: 0.5) with { Kept = new KeptLane(3, 2) };
+        (await ReadScoreAsync(team)).ShouldBe(LaneScore.Nothing);
+
+        (await team.LearnAsync(ride)).Lane.ShouldBe(LaneScore.Nothing);
+        var second = await team.LearnAsync(ride);
+        var third = await team.LearnAsync(ride);
+
+        second.Lane.ShouldBe(new LaneScore(0, 0, 51, 0));
+        third.Lane.UnsureRight.ShouldBe(51);
+        (await ReadScoreAsync(team)).ShouldBe(new LaneScore(0, 0, 102, 0));
+    }
+
+    private static async Task<LaneScore> ReadScoreAsync(HttpClient team) =>
+        await (await team.GetAsync($"{Lines}/lane-score", Token)).ReadAsync<LaneScore>();
+
+    [Fact]
     public async Task Wrong_rides_are_refused_with_a_reason()
     {
         await using var app = new LiveApp(containers);

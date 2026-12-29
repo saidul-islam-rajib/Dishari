@@ -6,11 +6,14 @@ import { Button, type Column, Loaded, Moment, Notice, Page, Table } from "@/shar
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
+  type LaneScore,
   type RoadLine,
+  readLaneShares,
   removeRoad,
   roadsKey,
   type Taught,
   useKnownLines,
+  useLaneScore,
   useRoadLines,
   useRoadNames,
 } from "./roads.ts";
@@ -40,6 +43,7 @@ export function RoadsPage() {
       {taught && (
         <Notice tone="good">
           {write("dashboard.road_taught", { added: taught.newLines, better: taught.betterLines })}
+          <LaneShares title="dashboard.lane_this_ride" score={taught.lane} />
         </Notice>
       )}
       <Loaded query={lines}>
@@ -53,6 +57,7 @@ export function RoadsPage() {
                   <Button onClick={start}>{write("dashboard.road_teach")}</Button>
                 </div>
               )}
+              <LaneTotals />
               <KnownRoads lines={known} canChange={canChange} />
             </>
           )
@@ -60,6 +65,24 @@ export function RoadsPage() {
       </Loaded>
     </Page>
   );
+}
+
+function LaneTotals() {
+  const score = useLaneScore();
+  return (
+    <Loaded query={score}>{(all) => <LaneShares title="dashboard.lane_all_rides" score={all} />}</Loaded>
+  );
+}
+
+interface LaneSharesProps {
+  title: "dashboard.lane_this_ride" | "dashboard.lane_all_rides";
+  score: LaneScore;
+}
+
+function LaneShares({ title, score }: LaneSharesProps) {
+  const { write } = useTexts();
+  const shares = readLaneShares(score);
+  return shares && <p className="help">{`${write(title)} ${write("dashboard.lane_shares", shares)}`}</p>;
 }
 
 function KnownRoads({ lines, canChange }: { lines: RoadLine[]; canChange: boolean }) {

@@ -21,6 +21,23 @@ internal sealed class RoadStore(LiveContext context) : IRoadStore
     public Task<RoadRide?> FindRideAsync(RoadRideId id, CancellationToken cancellationToken) =>
         context.RoadRides.AsNoTracking().SingleOrDefaultAsync(ride => ride.Id == id, cancellationToken);
 
+    public async Task<LaneScore> SumLanesAsync(CancellationToken cancellationToken)
+    {
+        var sums = await context.RoadRides
+            .GroupBy(_ => 1)
+            .Select(rides => new
+            {
+                SureRight = rides.Sum(ride => ride.Lane.SureRight),
+                SureWrong = rides.Sum(ride => ride.Lane.SureWrong),
+                UnsureRight = rides.Sum(ride => ride.Lane.UnsureRight),
+                UnsureWrong = rides.Sum(ride => ride.Lane.UnsureWrong),
+            })
+            .SingleOrDefaultAsync(cancellationToken);
+        return sums is null
+            ? LaneScore.Nothing
+            : new LaneScore(sums.SureRight, sums.SureWrong, sums.UnsureRight, sums.UnsureWrong);
+    }
+
     public void Add(RoadLine line) => context.RoadLines.Add(line);
 
     public void Add(RoadRide ride) => context.RoadRides.Add(ride);
@@ -37,4 +54,9 @@ internal sealed class RoadLineMapping : IEntityTypeConfiguration<RoadLine>
         builder.Property(line => line.Points).HasJson();
         builder.Property(line => line.Lanes!).HasJson().IsRequired(false);
     }
+}
+
+internal sealed class RoadRideMapping : IEntityTypeConfiguration<RoadRide>
+{
+    public void Configure(EntityTypeBuilder<RoadRide> builder) => builder.ComplexProperty(ride => ride.Lane);
 }
