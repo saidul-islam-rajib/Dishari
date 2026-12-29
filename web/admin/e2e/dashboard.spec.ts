@@ -100,7 +100,7 @@ test("a setting is changed and undone", async () => {
 });
 
 test("the map follows the setting without new code", async () => {
-  await page.getByRole("navigation").getByRole("link", { name: "Map" }).click();
+  await page.getByRole("navigation").getByRole("link", { name: "Hole map" }).click();
   await expect(page.getByText(/Google Maps has no key yet/)).toBeVisible();
   await expect(page.getByRole("img", { name: /Test map/ })).toBeVisible();
 
@@ -113,6 +113,61 @@ test("the map follows the setting without new code", async () => {
   await page.goto("/map");
   await expect(page.getByRole("img", { name: /Test map/ })).toBeVisible();
   await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
+test("a hole is put on the map, moved, undone and split", async () => {
+  await page.goto("/map");
+  const map = page.getByRole("img", { name: /Test map/ });
+  const list = page.getByRole("region", { name: "Holes and other dangers" });
+  await expect(page.getByText("Nothing found.")).toBeVisible();
+  await page.getByRole("button", { name: "Add a danger" }).click();
+  await map.click();
+  await page.getByLabel("Direction of travel").fill("90");
+  await page.getByLabel("Depth in centimetres").fill("9");
+  await page.getByLabel("Reason").fill("Seen today");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(list.getByRole("cell", { name: "Warns riders" })).toBeVisible();
+  await expect(map.locator("circle.loud")).toHaveCount(1);
+
+  await map.locator("circle.loud").click();
+  const dialog = page.getByRole("dialog");
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Change" }).click();
+  await page.getByLabel("Depth in centimetres").fill("2");
+  await page.getByLabel("Reason").fill("Measured");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(list.getByRole("cell", { name: "Doesn't warn" })).toBeVisible();
+
+  await list.getByRole("button", { name: /^Details of/ }).click();
+  await dialog.getByRole("button", { name: "History" }).click();
+  await expect(dialog.getByRole("listitem")).toHaveText(["Depth in centimetres 2"]);
+  await dialog.getByRole("button", { name: "Undo the last change" }).click();
+  await dialog.getByLabel("Reason").fill("Wrong hole");
+  await expectAccessible(page);
+  await dialog.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(dialog.getByText("Undid the change before")).toBeVisible();
+  await dialog.getByRole("button", { name: "Close" }).click();
+  await expect(list.getByRole("cell", { name: "Warns riders" })).toBeVisible();
+
+  await list.getByRole("button", { name: /^Details of/ }).click();
+  await dialog.getByRole("button", { name: "Split" }).click();
+  const shown = await map.boundingBox();
+  await map.click({ position: { x: (shown?.width ?? 0) / 2 + 40, y: (shown?.height ?? 0) / 2 } });
+  await page.getByLabel("Reason").fill("Two holes");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Split" }).click();
+  await expect(page.getByText("2 on the map")).toBeVisible();
+});
+
+test("rain is switched on for the whole city", async () => {
+  await page.getByRole("navigation").getByRole("link", { name: "Warnings and weather" }).click();
+  await page.getByRole("button", { name: "Switch on: Rain" }).click();
+  await page.getByLabel("Reason").fill("It rains");
+  await expectAccessible(page);
+  await page.getByRole("button", { name: "Switch on", exact: true }).click();
+  await expect(page.getByRole("article", { name: "Rain", exact: true })).toContainText("On until");
+  await expectAccessible(page);
 });
 
 test("the record of actions is read by keyboard alone, with the largest text on a small screen", async () => {
@@ -151,6 +206,8 @@ test("the record of actions is read by keyboard alone, with the largest text on 
   for (const path of [
     "/",
     "/map",
+    "/rechecks",
+    "/warnings",
     "/staff",
     "/roles",
     "/settings",

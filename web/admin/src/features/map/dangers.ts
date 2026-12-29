@@ -99,7 +99,7 @@ export const dangersKey = ["dangers"];
 export const dangerTypesKey = ["dangers", "types"];
 export const dangersPath = "/admin/dangers";
 
-const refreshEvery = 30_000;
+export const refreshEvery = 30_000;
 const shownDecimals = 5;
 const quarter = 45;
 const circle = 360;

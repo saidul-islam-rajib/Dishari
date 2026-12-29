@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Platform.Live.Domain.Dangers;
 
 public enum RoadKind
@@ -30,6 +32,7 @@ public enum DangerLevel
 
 public sealed record DangerSize(int? DepthCm, int? WidthCm, int? LengthCm, bool SharpEdge)
 {
+    [JsonIgnore]
     public bool TellsLevel => SharpEdge || DepthCm is not null;
 
     public DangerLevel LevelFor(int seriousDepthCm) =>
@@ -71,8 +74,10 @@ public sealed record DangerDetails
 
     public string? Note { get; init; }
 
+    [JsonIgnore]
     public bool AffectsBothDirections => Direction is null;
 
+    [JsonIgnore]
     public bool NeedsRoadMatch => NearOtherRoad || Height != RoadHeight.Ground;
 
     public bool CoversDirectionOf(DangerDetails other)

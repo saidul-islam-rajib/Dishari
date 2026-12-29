@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Platform.Application;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Domain.Dangers;
@@ -110,6 +112,22 @@ public sealed class DangerHistoryTests(LiveApp app) : IClassFixture<LiveApp>
 
         async Task<string[]> CodesAsync(DangerView kept, params DangerView[] others) =>
             await (await team.MergeAsync(kept, others)).ReadCodesAsync();
+    }
+
+    [Fact]
+    public async Task The_details_of_an_answer_can_be_sent_back_as_they_are()
+    {
+        using var team = app.SignInTeam();
+        var hole = await team.AddAsync(DangerSamples.Hole());
+        var answer = await team.GetFromJsonAsync<JsonElement>($"{DangerSamples.Path}/{hole.Id}", Token);
+        var details = answer.GetProperty("details");
+
+        var parts = await (await team.PostAsJsonAsync(
+            $"{DangerSamples.Path}/split",
+            new { hole.Id, hole.Version, parts = new[] { details, details }, reason = "Two holes" },
+            Token)).ReadAsync<DangerView[]>();
+
+        parts.Select(part => part.Details).ShouldBe([hole.Details, hole.Details]);
     }
 
     [Fact]

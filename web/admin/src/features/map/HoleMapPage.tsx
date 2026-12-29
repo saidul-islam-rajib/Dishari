@@ -48,7 +48,8 @@ function HoleMap({ types }: { types: DangerType[] }) {
   const { nameType, nameDanger, nameDirection } = useDangerTexts(types);
   const [address, setAddress] = useSearchParams();
   const canChange = useIsAllowed("dangers.change");
-  const [work, setWork] = useState<Work>();
+  const asked = address.get("danger");
+  const [work, setWork] = useState<Work | undefined>(asked ? { kind: "details", id: asked } : undefined);
   const pins = usePins();
   const isEditing = work?.kind === "edit" || work?.kind === "split" || work?.kind === "merge";
   const edited = isEditing ? work.danger : undefined;
@@ -93,6 +94,10 @@ function HoleMap({ types }: { types: DangerType[] }) {
   function close() {
     setWork(undefined);
     pins.start([]);
+
+    if (asked) {
+      choose("danger", "");
+    }
   }
 
   function add() {

@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace Platform.Live.Domain.Dangers;
 
 public sealed record Place(double Latitude, double Longitude)
@@ -8,6 +10,7 @@ public sealed record Place(double Latitude, double Longitude)
 
     private const double EarthRadiusMetres = 6_371_008.8;
 
+    [JsonIgnore]
     public bool IsReal => Math.Abs(Latitude) <= MaximumLatitude && Math.Abs(Longitude) <= MaximumLongitude;
 
     public static Place Create(double latitude, double longitude) =>
