@@ -56,6 +56,28 @@ class PassNotes(
         tryTo { running.write(next) }
     }
 
+    fun judge(
+        dangers: Set<String>,
+        verdict: Verdict,
+    ) {
+        val ride = current.value.lastOrNull() ?: return
+        val next =
+            ride.copy(
+                passes =
+                    ride.passes.map {
+                        if (it.dangerId in
+                            dangers
+                        ) {
+                            it.copy(verdict = verdict)
+                        } else {
+                            it
+                        }
+                    },
+            )
+        current.value = current.value.dropLast(1) + next
+        tryTo { running.write(next) }
+    }
+
     private fun tryTo(write: () -> Unit) {
         try {
             write()

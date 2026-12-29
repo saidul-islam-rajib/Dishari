@@ -3,7 +3,7 @@ package platform.app
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
-import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -22,17 +22,23 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.IOException
 import platform.app.account.Session
+import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.holemap.Danger
 import platform.app.holemap.Place
 import platform.app.riding.Fix
+import platform.app.riding.Pass
+import platform.app.riding.PassNotes
+import platform.app.riding.PassResult
 import platform.app.riding.RideKeeper
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
 import platform.app.riding.WrongWarning
 import platform.app.riding.WrongWarnings
+import platform.app.riding.writeAgo
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
+import platform.app.texts.readTexts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -281,11 +287,11 @@ class WrongWarningsTest : ScreenTest() {
     fun many_warnings_are_opened_when_asked_and_a_guest_is_told_what_is_missing() =
         runComposeUiTest {
             show(count = 5, isSignedIn = false, ago = 3.hours)
-            onAllNodesWithText("Pothole, 3 hours ago").assertCountEquals(3)
+            onAllNodesWithContentDescription("Wrong warning: Pothole, 3 hours ago").assertCountEquals(3)
             onNodeWithText("Show all 5").performScrollTo().performClick()
             waitForIdle()
-            onAllNodesWithText("Pothole, 3 hours ago").assertCountEquals(5)
-            onAllNodesWithText("Wrong warning")[0].performScrollTo().performClick()
+            onAllNodesWithContentDescription("Wrong warning: Pothole, 3 hours ago").assertCountEquals(5)
+            onAllNodesWithContentDescription("Wrong warning: Pothole, 3 hours ago")[0].performScrollTo().performClick()
             waitForIdle()
             onNodeWithText("Sign up on the Account page, so that the team gets it", substring = true).assertExists()
             assertTrue(received.isEmpty())
@@ -305,6 +311,60 @@ class WrongWarningsTest : ScreenTest() {
             onNodeWithText("End ride").performClick()
             waitForIdle()
             onNodeWithText("Warnings on your last ride").assertExists()
+        }
+
+    @Test
+    fun a_right_warning_is_counted_on_the_phone_and_sent_to_nobody() =
+        runComposeUiTest {
+            PassNotes(storage, MutableStateFlow(builtInSettings())).run {
+                begin()
+                note(
+                    listOf(
+                        Pass("hole 0", "pothole", Clock.System.now(), PassResult.Warned),
+                        Pass("hole 1", "pothole", Clock.System.now(), PassResult.WarnedLate),
+                        Pass("hole 2", "pothole", Clock.System.now(), PassResult.OppositeSide),
+                    ),
+                )
+            }
+            show(count = 2, isSignedIn = true)
+            onAllNodesWithContentDescription(
+                "Right warning: Pothole, 5 minutes ago",
+            )[1].performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithText("Thank you. You said it was right.", substring = true).assertExists()
+            assertTrue(received.isEmpty())
+
+            onNodeWithText("What the app noted").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithText("You said: 1 right, 0 wrong. Not checked: 1.").assertExists()
+            onNodeWithText("On the other side of the road: 1").assertExists()
+            onNodeWithContentDescription("Back").performClick()
+            waitForIdle()
+            onNodeWithText("Warnings on your last ride").assertExists()
+        }
+
+    @Test
+    fun a_ride_with_only_silent_passes_still_has_notes() =
+        runComposeUiTest {
+            PassNotes(storage, MutableStateFlow(builtInSettings())).run {
+                begin()
+                note(listOf(Pass("hole 2", "pothole", Clock.System.now(), PassResult.OtherLane)))
+            }
+            show(count = 0, isSignedIn = false)
+            onNodeWithText("Warnings on your last ride").assertDoesNotExist()
+            onNodeWithText("What the app noted").performScrollTo().performClick()
+            waitForIdle()
+            onNodeWithText("In another lane: 1").assertExists()
+        }
+
+    @Test
+    fun time_is_told_in_minutes_then_hours_then_days() =
+        runTest {
+            val texts = BuiltInFiles.readTexts("en")
+            assertEquals("just now", texts.writeAgo((-3).minutes))
+            assertEquals("90 minutes ago", texts.writeAgo(90.minutes))
+            assertEquals("2 hours ago", texts.writeAgo(2.hours))
+            assertEquals("3 days ago", texts.writeAgo(72.hours))
         }
 
     @Test

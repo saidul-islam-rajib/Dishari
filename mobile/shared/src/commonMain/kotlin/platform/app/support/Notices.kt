@@ -1,27 +1,24 @@
 package platform.app.support
 
-import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import platform.app.Device
 import platform.app.Parts
+import platform.app.looks.Looks
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.Tone
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 
@@ -30,6 +27,7 @@ fun Notices(
     device: Device,
     parts: Parts,
     settings: SettingValues,
+    modifier: Modifier = Modifier,
 ) {
     val texts = LocalTexts.current
     val links = LocalUriHandler.current
@@ -39,26 +37,34 @@ fun Notices(
     val hasNews by device.parts.isNews.collectAsState()
     val store = settings.text("apps.store_${device.system.header}")
 
-    Column(Modifier.heightIn(max = 280.dp).verticalScroll(rememberScrollState())) {
+    val isLate = update != null && ride == null
+    val showsNews = hasNews && ride == null
+
+    if (isConnected && !isLate && !showsNews) return
+
+    Column(
+        modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Looks.spaces.small),
+        verticalArrangement = Arrangement.spacedBy(Looks.spaces.small),
+    ) {
         update?.takeIf { ride == null }?.let { lowest ->
             Notice(texts.write("app.update_needed", mapOf("version" to parts.app.version, "lowest" to lowest))) {
                 if (store.isNotBlank()) {
-                    OutlinedButton({ links.tryOpen(store) }) { Text(texts.write("app.update")) }
+                    ActionButton(texts.write("app.update"), { links.tryOpen(store) }, icon = "download")
                 }
             }
         }
 
         if (!isConnected) {
-            Notice(texts.write("app.offline"))
+            Notice(texts.write("app.offline"), tone = Tone.Warn, icon = "wifi-off")
         }
 
-        if (hasNews && ride == null) {
+        if (showsNews) {
             Notice(
                 device.parts.missing
                     .map { texts.write(it.explain()) }
                     .joinToString("\n"),
             ) {
-                OutlinedButton(device.parts::markSeen) { Text(texts.write("app.understood")) }
+                ActionButton(texts.write("app.understood"), device.parts::markSeen, kind = ButtonKind.Quiet)
             }
         }
     }
@@ -73,21 +79,3 @@ private fun UriHandler.tryOpen(address: String) {
 }
 
 fun PhonePart.explain(): String = "app.missing_${name.lowercase()}"
-
-@Composable
-private fun Notice(
-    text: String,
-    action: @Composable () -> Unit = {},
-) = Column(
-    Modifier
-        .fillMaxWidth()
-        .background(MaterialTheme.colorScheme.secondaryContainer)
-        .padding(16.dp),
-) {
-    Text(
-        text,
-        Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
-    )
-    action()
-}

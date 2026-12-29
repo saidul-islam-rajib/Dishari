@@ -1,17 +1,5 @@
 package platform.app.collecting
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -24,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import platform.app.Parts
@@ -32,6 +19,15 @@ import platform.app.agreements.Agreement
 import platform.app.agreements.Agreements
 import platform.app.agreements.DocumentText
 import platform.app.agreements.rememberDocument
+import platform.app.looks.parts.Action
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.GroupTitle
+import platform.app.looks.parts.News
+import platform.app.looks.parts.Panel
+import platform.app.looks.parts.Question
+import platform.app.looks.parts.Tone
+import platform.app.looks.parts.Wrong
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 import kotlin.time.Duration.Companion.seconds
@@ -67,40 +63,30 @@ fun CollectCard(
         }
     }
 
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Text(
+    Panel(tone = Tone.Sunk) {
+        GroupTitle(
             texts.write("app.collect_${state.name.lowercase()}"),
             Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            style = MaterialTheme.typography.titleMedium,
         )
 
-        if (film.isProblem) {
-            Text(
-                texts.write(film.text),
-                Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
+        if (film.isProblem) Wrong(texts.write(film.text))
 
         if (state != CollectState.Recording) WaitingRides(parts.rideBox)
 
         when (state) {
             CollectState.Recording -> {
-                OutlinedButton({
+                ActionButton(texts.write("app.collect_stop"), {
                     collecting.stop()
                     state = collecting.findState()
-                }) { Text(texts.write("app.collect_stop")) }
+                }, kind = ButtonKind.Warn)
             }
 
             CollectState.TooDark, CollectState.NoLocation -> {
-                return@Column
+                return@Panel
             }
 
             else -> {
-                Button(::begin) { Text(texts.write("app.collect_start")) }
+                ActionButton(texts.write("app.collect_start"), ::begin, icon = "video")
             }
         }
     }
@@ -121,9 +107,9 @@ private fun WaitingRides(box: RideBox) {
     val state by box.state.collectAsState()
 
     if (waiting.isNotEmpty()) {
-        Text(state.hold?.explain(texts) ?: texts.write("app.rides_waiting", mapOf("count" to waiting.size)))
+        News(state.hold?.explain(texts) ?: texts.write("app.rides_waiting", mapOf("count" to waiting.size)))
     }
-    problems.forEach { Text(it.explain(texts), color = MaterialTheme.colorScheme.error) }
+    problems.forEach { Wrong(it.explain(texts)) }
 }
 
 @Composable
@@ -137,11 +123,9 @@ private fun Rules(
     val texts = LocalTexts.current
     val document = rememberDocument(agreements, rule.key, language) ?: return
 
-    AlertDialog(
-        onDismissRequest = onNo,
-        confirmButton = { Button(onYes) { Text(texts.write("app.yes")) } },
-        dismissButton = { TextButton(onNo) { Text(texts.write("app.not_now")) } },
-        title = { Text(document.title) },
-        text = { Column(Modifier.verticalScroll(rememberScrollState())) { DocumentText(document) } },
-    )
+    Question(
+        document.title,
+        yes = Action(texts.write("app.yes"), onYes),
+        no = Action(texts.write("app.not_now"), onNo),
+    ) { DocumentText(document) }
 }

@@ -13,6 +13,7 @@ data class Pass(
     val type: String,
     val at: Instant,
     val result: PassResult,
+    val verdict: Verdict? = null,
 )
 
 class PassWatch(

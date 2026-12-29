@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -207,7 +208,7 @@ class ReportPageTest : ScreenTest() {
             stand()
             map.move(MapPlace(23.7905, 90.41, 18.0))
             waitForIdle()
-            press("Tap to change")
+            press("Show all")
             press("Loose sand")
             onNodeWithText("Note, if you want").performScrollTo().performTextInput(" After the bridge ")
             press("Send the report")
@@ -270,7 +271,8 @@ class ReportPageTest : ScreenTest() {
             open(camera = FakeCamera())
             stand()
             press("Add a picture")
-            press("Cancel")
+            onNodeWithContentDescription("Cancel").performScrollTo().performClick()
+            waitForIdle()
             onNodeWithText("Report a danger").assertExists()
             assertTrue(reports().isEmpty())
             assertFalse(SystemFileSystem.list(folder).isNotEmpty())

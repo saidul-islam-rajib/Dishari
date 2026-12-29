@@ -35,16 +35,16 @@ import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
 import platform.app.looks.parts.Sheet
-import platform.app.looks.parts.Tone
 import platform.app.maps.MapPage
 import platform.app.maps.MapState
 import platform.app.reporting.ReportPage
 import platform.app.reporting.ReportState
+import platform.app.riding.LastRide
 import platform.app.riding.ReadyCard
 import platform.app.riding.ReportButton
+import platform.app.riding.RideNotesPage
 import platform.app.riding.RideNow
 import platform.app.riding.RideScreen
-import platform.app.riding.WrongWarningList
 import platform.app.settings.SettingValues
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
@@ -60,7 +60,10 @@ enum class Tab(
     Settings("app.settings", "settings"),
 }
 
+enum class MapStep { Map, Report, RideNotes }
+
 private const val MOST_ABOVE_MAP = 0.6f
+private const val MOST_NOTICES = 0.4f
 
 @Composable
 fun Shell(
@@ -69,7 +72,7 @@ fun Shell(
     language: String,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
-    var isReporting by rememberSaveable { mutableStateOf(false) }
+    var step by rememberSaveable { mutableStateOf(MapStep.Map) }
     var hiddenRide by rememberSaveable { mutableStateOf<String?>(null) }
     val pages = rememberSaveableStateHolder()
     val texts = LocalTexts.current
@@ -86,30 +89,42 @@ fun Shell(
     Scaffold(
         bottomBar = { TabBar(tab) { tab = it } },
     ) { space ->
-        Column(Modifier.fillMaxSize().padding(space)) {
-            WrittenWarning(parts.signals, settings)
-            Notices(device, parts, settings)
-            running?.let { RideStrip(it, parts) { hiddenRide = null } }
+        BoxWithConstraints(Modifier.padding(space)) {
+            val most = maxHeight * MOST_NOTICES
 
-            pages.SaveableStateProvider(tab.name) {
-                when (tab) {
-                    Tab.Map -> {
-                        if (isReporting) {
-                            ReportPage(device, parts, settings, language) { isReporting = false }
-                        } else {
-                            MapTab(device, parts, settings, language, { tab = Tab.Account }) { isReporting = true }
+            Column(Modifier.fillMaxSize()) {
+                WrittenWarning(parts.signals, settings)
+                Notices(device, parts, settings, Modifier.heightIn(max = most))
+                running?.let { RideStrip(it, parts) { hiddenRide = null } }
+
+                pages.SaveableStateProvider(tab.name) {
+                    when (tab) {
+                        Tab.Map -> {
+                            when (step) {
+                                MapStep.Map -> {
+                                    MapTab(device, parts, settings, language, { tab = Tab.Account }) { step = it }
+                                }
+
+                                MapStep.Report -> {
+                                    ReportPage(device, parts, settings, language) { step = MapStep.Map }
+                                }
+
+                                MapStep.RideNotes -> {
+                                    RideNotesPage(parts) { step = MapStep.Map }
+                                }
+                            }
                         }
-                    }
 
-                    Tab.Account -> {
-                        Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
-                            AccountPage(parts, language)
+                        Tab.Account -> {
+                            Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
+                                AccountPage(parts, language)
+                            }
                         }
-                    }
 
-                    Tab.Settings -> {
-                        Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
-                            SettingsPage(device, parts, language)
+                        Tab.Settings -> {
+                            Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
+                                SettingsPage(device, parts, language)
+                            }
                         }
                     }
                 }
@@ -169,7 +184,7 @@ private fun MapTab(
     settings: SettingValues,
     language: String,
     onAccount: () -> Unit,
-    onReport: () -> Unit,
+    onStep: (MapStep) -> Unit,
 ) = BoxWithConstraints(Modifier.background(Looks.colors.mapLand)) {
     val most = maxHeight * MOST_ABOVE_MAP
     val ride by parts.rides.now.collectAsState()
@@ -178,15 +193,15 @@ private fun MapTab(
         MapPage(device, parts, settings, language, Modifier.weight(1f).fillMaxWidth())
         Sheet(Modifier.heightIn(max = most)) {
             if (ride == null) {
-                ReadyCard(device, parts, settings, language, onReport)
+                ReadyCard(device, parts, settings, language) { onStep(MapStep.Report) }
             } else {
-                ReportButton(onReport)
+                ReportButton { onStep(MapStep.Report) }
             }
             VisitCard(device, parts, settings, language)
             ReportState(device, parts, onAccount)
             MapState(parts.holeMap)
             CollectCard(parts, settings, language)
-            WrongWarningList(parts, language)
+            LastRide(parts, language) { onStep(MapStep.RideNotes) }
         }
     }
 }
