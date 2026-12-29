@@ -268,9 +268,9 @@
   {
     "key": "warning.slower_metres",
     "kind": "Number",
-    "default": "100",
+    "default": "200",
     "minimum": 50,
-    "maximum": 300,
+    "maximum": 400,
     "audience": "Everyone",
     "texts": {
       "en": {
@@ -282,7 +282,7 @@
   {
     "key": "warning.faster_kmh",
     "kind": "Number",
-    "default": "50",
+    "default": "60",
     "minimum": 20,
     "maximum": 120,
     "audience": "Everyone",
@@ -296,9 +296,9 @@
   {
     "key": "warning.faster_metres",
     "kind": "Number",
-    "default": "150",
+    "default": "400",
     "minimum": 50,
-    "maximum": 400,
+    "maximum": 600,
     "audience": "Everyone",
     "texts": {
       "en": {
@@ -310,9 +310,9 @@
   {
     "key": "warning.poor_sight_metres",
     "kind": "Number",
-    "default": "200",
+    "default": "400",
     "minimum": 100,
-    "maximum": 500,
+    "maximum": 600,
     "audience": "Everyone",
     "texts": {
       "en": {

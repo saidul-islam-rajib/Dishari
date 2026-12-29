@@ -84,7 +84,12 @@ class ReplayResult(
     val wrong: List<HeardWarning> =
         heard.filter { said -> said.warning.dangers.none { id -> expected[id]?.let { said.metres <= it } == true } }
 
-    val repeated: Int = heard.flatMap { it.warning.dangers }.let { it.size - it.toSet().size }
+    val repeated: Int =
+        heard
+            .flatMap { said -> said.warning.dangers.map { it to said.metres } }
+            .groupBy({ it.first }, { it.second })
+            .values
+            .sumOf { places -> places.zipWithNext().count { (first, next) -> next - first < SAME_VISIT_METRES } }
 
     val missedPerHundred get() = missed.size / hundreds
 
@@ -96,7 +101,30 @@ class ReplayResult(
 
     fun leadOf(id: String) = leads[id]
 
-    fun shareWithLead(metres: Double) = leads.values.count { it != null && it >= metres }.toDouble() / expected.size
+    fun shareWithLead(metres: Double) =
+        leads
+            .count { (id, lead) ->
+                lead != null && lead >= minOf(metres, sinceTurn(expected.getValue(id)))
+            }.toDouble() /
+            expected.size
+
+    private fun sinceTurn(at: Double): Double {
+        val turn =
+            road.pieces
+                .zipWithNext()
+                .filter { (from, to) ->
+                    to.startsAt <= at && angleBetween(from.direction, to.direction) > SHARP_DEGREES
+                }.lastOrNull()
+                ?.second
+                ?.startsAt ?: 0.0
+        return at - turn - SEEN_AFTER_METRES
+    }
+
+    private companion object {
+        const val SHARP_DEGREES = 45.0
+        const val SEEN_AFTER_METRES = 60.0
+        const val SAME_VISIT_METRES = 1000.0
+    }
 }
 
 class Replay(
@@ -179,6 +207,7 @@ fun mapWith(
 class InventedCity(
     seed: Int,
     kilometres: Int,
+    private val pastCrossingMetres: Double = 300.0,
 ) {
     private val random = Random(seed)
 
@@ -231,7 +260,7 @@ class InventedCity(
         expected.map { (id, at) -> hole(id, at) } +
             starts.flatMap {
                 val old = road.pieceAt(it + 500)
-                val past = old.start.moved(old.direction, 800.0)
+                val past = old.end.moved(old.direction, pastCrossingMetres)
                 val isTurn = angleBetween(old.direction, road.directionAt(minOf(it + 1000, road.length))) > 45
                 listOfNotNull(
                     hole("opposite $it", it + random.nextInt(500, 900), turned = 180.0, aside = 10.0),

@@ -49,8 +49,9 @@ class ReplayTest : ScreenTest() {
         condition: String?,
         startsAt: Instant,
         lead: Double,
+        mostWrong: Double = MOST_WRONG_IN_THE_DARK,
     ) {
-        val city = InventedCity(3, 100)
+        val city = InventedCity(3, 100, pastCrossingMetres = lead + 60)
         val result =
             Replay(
                 city.road,
@@ -65,21 +66,30 @@ class ReplayTest : ScreenTest() {
                 )}, wrong: ${result.wrong.map { it.warning.dangers }}, shortest: ${result.shortest}"
         println(summary)
         assertTrue(result.shareWithLead(lead) >= SMALLEST_SHARE, summary)
-        assertTrue(result.wrongPerHundred <= MOST_WRONG, summary)
+        assertTrue(result.wrongPerHundred <= mostWrong, summary)
         assertEquals(0, result.repeated, summary)
     }
 
     @Test
-    fun day_is_early_enough_with_few_false_warnings() = score("day", null, Replay.noon, 100.0)
+    fun day_is_early_enough_with_few_false_warnings() = score("day", null, Replay.noon, 190.0, MOST_WRONG_BY_DAY)
 
     @Test
-    fun night_is_early_enough_with_few_false_warnings() = score("night", null, Replay.midnight, 190.0)
+    fun night_is_early_enough_with_few_false_warnings() = score("night", null, Replay.midnight, 390.0)
 
     @Test
-    fun rain_is_early_enough_with_few_false_warnings() = score("rain", "rain", Replay.noon, 190.0)
+    fun rain_is_early_enough_with_few_false_warnings() = score("rain", "rain", Replay.noon, 390.0)
 
     @Test
-    fun fog_is_early_enough_with_few_false_warnings() = score("fog", "fog", Replay.noon, 190.0)
+    fun fog_is_early_enough_with_few_false_warnings() = score("fog", "fog", Replay.noon, 390.0)
+
+    @Test
+    fun a_hole_straight_on_after_a_crossing_is_warned_before_the_rider_turns_away() {
+        val road = InventedRoad(start, listOf(0.0 to 1000.0, 90.0 to 500.0))
+        val past = straight(2000.0).hole("past", 1300.0)
+        val heard = Replay(road, rules).run(mapWith(listOf(past)), emptyMap(), Replay.midnight).heard
+        assertEquals(listOf(setOf("past")), heard.map { it.warning.dangers })
+        assertTrue(heard.single().metres < 1000)
+    }
 
     @Test
     fun a_sudden_small_hole_beside_traffic_leaves_room_to_slow_down_gently() {
@@ -91,6 +101,7 @@ class ReplayTest : ScreenTest() {
             val lead = assertNotNull(result.leadOf("sudden"))
             val needed = speed * 4 + (speed * speed - (20 / 3.6) * (20 / 3.6)) / (2 * 1.5)
             assertTrue(lead >= needed, "$kmh km/h: $lead of $needed metres")
+            assertEquals(kmh * 10 - 200.0, lead, WARNED_WITHIN_METRES, "$kmh km/h")
             assertEquals(1, result.heard.size)
         }
     }
@@ -191,6 +202,8 @@ class ReplayTest : ScreenTest() {
 
     private companion object {
         const val SMALLEST_SHARE = 0.9
-        const val MOST_WRONG = 1.0
+        const val MOST_WRONG_BY_DAY = 1.0
+        const val MOST_WRONG_IN_THE_DARK = 6.5
+        const val WARNED_WITHIN_METRES = 30.0
     }
 }

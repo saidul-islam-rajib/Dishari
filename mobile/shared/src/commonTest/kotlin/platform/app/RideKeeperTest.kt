@@ -115,12 +115,12 @@ class RideKeeperTest : ScreenTest() {
     fun a_changed_setting_waits_until_the_ride_ends() {
         val keeper = open(600.0, 1200.0, 2000.0)
         keeper.ride(40.0, 10.seconds)
-        settings.value = builtInSettings(mapOf("warning.slower_metres" to "300"))
+        settings.value = builtInSettings(mapOf("warning.slower_metres" to "350"))
         val during = keeper.ride(40.0, 90.seconds)
-        assertEquals(listOf(true, true), during.zip(listOf(600.0, 1200.0)).map { (said, at) -> at - said.second < 130 })
+        assertEquals(listOf(true, true), during.zip(listOf(600.0, 1200.0)).map { (said, at) -> at - said.second < 230 })
         keeper.stop()
         val after = keeper.ride(40.0, 60.seconds).first()
-        assertTrue(2000.0 - after.second > 290)
+        assertTrue(2000.0 - after.second > 340)
     }
 
     @Test
@@ -136,13 +136,13 @@ class RideKeeperTest : ScreenTest() {
     @Test
     fun a_ride_goes_on_with_its_settings_after_the_phone_closed_the_app() {
         open().ride(40.0, 20.seconds)
-        settings.value = builtInSettings(mapOf("warning.slower_metres" to "300"))
+        settings.value = builtInSettings(mapOf("warning.slower_metres" to "350"))
         away = 5.minutes
 
         val again = open(700.0)
         assertNotNull(again.now.value)
         val (_, at) = again.ride(40.0, 60.seconds).single()
-        assertTrue(700 - at < 130)
+        assertTrue(700 - at < 230)
     }
 
     @Test
