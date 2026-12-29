@@ -91,7 +91,7 @@ class ReportBoxTest : ScreenTest() {
             "pothole",
             Place(23.8, 90.4),
             5.0,
-            90,
+            direction = 90,
             seenAt = seenAt,
             files = files.toList(),
         )

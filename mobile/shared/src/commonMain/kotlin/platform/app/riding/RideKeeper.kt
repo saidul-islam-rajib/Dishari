@@ -47,6 +47,7 @@ class RideKeeper(
     private val findMuted: () -> Set<String> = { emptySet() },
     private val readBattery: () -> Int? = { null },
     private val onEnd: (RideCounts) -> Unit = {},
+    private val onFix: (Fix) -> Unit = {},
 ) {
     private class Running(
         val startedAt: Instant,
@@ -110,6 +111,7 @@ class RideKeeper(
     fun take(fix: Fix) {
         if (!fix.isReal) return
         lastPlace = fix.place
+        onFix(fix)
         val active = running
 
         if (active != null) {

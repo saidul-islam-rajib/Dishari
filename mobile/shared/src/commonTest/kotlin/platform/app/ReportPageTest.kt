@@ -142,7 +142,7 @@ class ReportPageTest : ScreenTest() {
             press("Send the report")
 
             val sent = reports().single()
-            assertEquals(DangerReport(sent.id, "pothole", start, 6.0, seenAt = sent.seenAt), sent)
+            assertEquals(DangerReport(sent.id, "pothole", start, 6.0, phoneMetres = 0.0, seenAt = sent.seenAt), sent)
             onNodeWithText("Sign up on the Account page", substring = true).assertExists()
         }
 
@@ -178,6 +178,17 @@ class ReportPageTest : ScreenTest() {
             val sent = reports().single()
             assertEquals(23.8, sent.place.latitude)
             assertNull(sent.accuracyMetres)
+            assertNull(sent.phoneMetres)
+        }
+
+    @Test
+    fun a_pretended_place_is_told() =
+        runComposeUiTest {
+            open()
+            fixes.tryEmit(Fix(start, 6.0, elapsed, 0.0, isPretended = true))
+            pass(3.seconds)
+            press("Send the report")
+            assertTrue(reports().single().pretended)
         }
 
     @Test
@@ -205,6 +216,7 @@ class ReportPageTest : ScreenTest() {
             assertEquals(listOf("loose_sand", "After the bridge"), listOf(sent.type, sent.note))
             assertEquals(Place(23.7905, 90.41), sent.place)
             assertNull(sent.accuracyMetres)
+            assertEquals(56.0, sent.phoneMetres!!, 1.0)
         }
 
     @Test

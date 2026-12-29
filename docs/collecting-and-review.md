@@ -29,6 +29,10 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | Same trip | Reports of one rider about one hole within 30 minutes count as one trip, as a setting (REQ-053). |
 | Details of such a hole | Its place is the middle of all reports, where exact ones count more. It gets the level Serious until a person measures it. |
 | Once decided by a person | A hole that a person decided, or undid, never goes live by itself again. |
+| Signs of fraud | A report with a sign never counts for a hole that goes live by itself, so a person looks at it. The signs are a pretended place, a place that the phone never came near, an impossible speed, the third report of one hole by one rider, a rider in the first 3 days, phones that report together at 3 holes, and low trust. All numbers are settings (REQ-051, 052). |
+| No GPS, such as in a tunnel | The rider chooses the place by hand. The report waits for a person, and the rider loses no trust. |
+| Where the phone was | The phone keeps its last places only in its memory. It sends how many metres it was from the danger, and never the route. |
+| Hidden trust score | It goes from 0 to 100 and starts at 50. Approved reports raise it, rejected reports and signs lower it. The rider never sees it. The points are in `config/trust-points.json`. |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |

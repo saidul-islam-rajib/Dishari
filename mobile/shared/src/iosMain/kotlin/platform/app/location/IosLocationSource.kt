@@ -68,6 +68,7 @@ internal fun CLLocation.toFix(now: Duration) =
         speedAccuracy = speedAccuracy.takeIf { it >= 0 },
         direction = course.takeIf { it >= 0 },
         directionAccuracy = courseAccuracy.takeIf { it >= 0 },
+        isPretended = sourceInformation?.isSimulatedBySoftware ?: false,
     )
 
 private const val UNKNOWN_ACCURACY = 1000.0

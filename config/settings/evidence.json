@@ -222,6 +222,118 @@
     }
   },
   {
+    "key": "reports.far_metres",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 50,
+    "maximum": 5000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between the phone and the danger",
+        "help": "A report counts as doubtful when the phone never came closer to the danger than this."
+      }
+    }
+  },
+  {
+    "key": "reports.fastest_kmh",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 60,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Fastest possible speed",
+        "help": "Two reports of one rider are doubtful when nobody could ride so fast between their places."
+      }
+    }
+  },
+  {
+    "key": "reports.repeats",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Reports of one hole by one rider",
+        "help": "From this number on, more reports of the same hole by the same rider are doubtful."
+      }
+    }
+  },
+  {
+    "key": "reports.new_rider_days",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 0,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a rider counts as new",
+        "help": "Reports of a new rider are always checked by a person. 0 turns this off."
+      }
+    }
+  },
+  {
+    "key": "reports.together_holes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Holes that show riders travel together",
+        "help": "Riders who reported this many same holes at the same time may be one person with several phones."
+      }
+    }
+  },
+  {
+    "key": "reports.together_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes that count as the same time",
+        "help": "Used to find phones that travel together."
+      }
+    }
+  },
+  {
+    "key": "reports.trust_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 7,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that count for trust",
+        "help": "Older reports no longer change how far a rider is trusted."
+      }
+    }
+  },
+  {
+    "key": "reports.low_trust",
+    "kind": "WholeNumber",
+    "default": "25",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Low trust",
+        "help": "A person checks every report of a rider whose hidden score, from 0 to 100, is below this number."
+      }
+    }
+  },
+  {
     "key": "files.open_hours",
     "kind": "WholeNumber",
     "default": "72",

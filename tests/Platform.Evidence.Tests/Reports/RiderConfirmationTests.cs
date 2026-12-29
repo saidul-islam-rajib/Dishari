@@ -135,6 +135,7 @@ public sealed class RiderConfirmationTests(Containers containers)
         await app.SetAsync(EvidenceSettings.SecondLookPercent, "0");
         await app.SetAsync(EvidenceSettings.FileWaitMinutes, "0");
         await app.SetAsync(EvidenceSettings.ReviewOn, "false");
+        await app.SetAsync(EvidenceSettings.NewRiderDays, "0");
         return app;
     }
 
@@ -153,6 +154,7 @@ public sealed class RiderConfirmationTests(Containers containers)
         {
             Place = new PlaceInput(Latitude + (north / Place.MetresPerDegree), Longitude),
             AccuracyMetres = accuracy,
+            PhoneMetres = 0,
         })).ReadAsync<ReportView>();
 }
 

@@ -18,6 +18,11 @@ public sealed record ReportLimits(int MostFiles, int LeastAccuracyMetres, int Ol
             yield return new Error(ReportErrorCodes.PlaceUnsure, ErrorKind.Invalid, "accuracyMetres");
         }
 
+        if (sighting.PhoneMetres is { } metres && !(metres >= 0 && double.IsFinite(metres)))
+        {
+            yield return new Error(ReportErrorCodes.PlaceUnsure, ErrorKind.Invalid, "phoneMetres");
+        }
+
         if (sighting.SeenAt > now.AddMinutes(ClockMinutes) || sighting.SeenAt < now.AddDays(-OldestDays))
         {
             yield return new Error(

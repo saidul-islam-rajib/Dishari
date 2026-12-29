@@ -14,6 +14,7 @@ import platform.app.riding.SelfStart
 import platform.app.storage.MemoryStorage
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -44,6 +45,7 @@ class IosRideTest {
         assertNull(fix.speed)
         assertNull(fix.direction)
         assertTrue(fix.accuracyMetres > 100)
+        assertFalse(fix.isPretended)
     }
 
     @Test

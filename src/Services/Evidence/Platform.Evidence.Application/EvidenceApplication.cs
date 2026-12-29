@@ -4,6 +4,7 @@ using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Trust;
 using Platform.Evidence.Application.Uploads;
 
 namespace Platform.Evidence.Application;
@@ -17,6 +18,7 @@ public static class EvidenceApplication
             .AddSingleton<ViewMeter>()
             .AddScoped<FileRemover>()
             .AddScoped<FileViewer>()
+            .AddScoped<FraudCheck>()
             .AddScoped<HoleProof>()
             .AddScoped<ReportRules>()
             .AddScoped<ReviewDesk>()

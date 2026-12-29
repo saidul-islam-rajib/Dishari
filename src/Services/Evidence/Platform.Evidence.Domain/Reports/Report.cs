@@ -1,5 +1,6 @@
 using Platform.Dangers;
 using Platform.Domain;
+using Platform.Evidence.Domain.Trust;
 
 namespace Platform.Evidence.Domain.Reports;
 
@@ -25,6 +26,12 @@ public sealed record Sighting
     public required double Longitude { get; init; }
 
     public double? AccuracyMetres { get; init; }
+
+    public double? PhoneMetres { get; init; }
+
+    public bool Pretended { get; init; }
+
+    public bool IsMeasured => AccuracyMetres is not null && !Pretended;
 
     public int? Direction { get; init; }
 
@@ -59,6 +66,8 @@ public sealed class Report : AggregateRoot<ReportId>
     public Sighting Sighting { get; private set; } = null!;
 
     public IReadOnlyList<Guid> Files { get; private set; } = [];
+
+    public IReadOnlyList<FraudSign> Signs { get; private set; } = [];
 
     public Place Spot { get; private set; } = null!;
 
@@ -104,6 +113,8 @@ public sealed class Report : AggregateRoot<ReportId>
         ArgumentNullException.ThrowIfNull(sighting);
         return Spot.MetresTo(new Place(sighting.Latitude, sighting.Longitude));
     }
+
+    public void Mark(IReadOnlyList<FraudSign> signs) => Signs = signs;
 
     public void JoinTo(Report lead)
     {

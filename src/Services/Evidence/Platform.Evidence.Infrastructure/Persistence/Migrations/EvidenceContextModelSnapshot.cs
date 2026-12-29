@@ -119,6 +119,11 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("sent_at");
 
+                    b.PrimitiveCollection<string[]>("Signs")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("signs");
+
                     b.Property<string>("State")
                         .IsRequired()
                         .HasColumnType("text")
@@ -156,6 +161,14 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                             b1.Property<string>("Note")
                                 .HasColumnType("text")
                                 .HasColumnName("note");
+
+                            b1.Property<double?>("PhoneMetres")
+                                .HasColumnType("double precision")
+                                .HasColumnName("phone_metres");
+
+                            b1.Property<bool>("Pretended")
+                                .HasColumnType("boolean")
+                                .HasColumnName("pretended");
 
                             b1.Property<DateTimeOffset>("SeenAt")
                                 .HasColumnType("timestamp with time zone")

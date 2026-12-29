@@ -17,6 +17,14 @@ public static class EvidenceSettings
     public const string JoinMetres = "reports.join_metres";
     public const string RidersNeeded = "reports.riders_needed";
     public const string TripMinutes = "reports.trip_minutes";
+    public const string FarMetres = "reports.far_metres";
+    public const string FastestKmh = "reports.fastest_kmh";
+    public const string Repeats = "reports.repeats";
+    public const string NewRiderDays = "reports.new_rider_days";
+    public const string TogetherHoles = "reports.together_holes";
+    public const string TogetherMinutes = "reports.together_minutes";
+    public const string TrustDays = "reports.trust_days";
+    public const string LowTrust = "reports.low_trust";
     public const string OpenHours = "files.open_hours";
     public const string FirstCopyDays = "files.first_copy_days";
     public const string PictureDays = "files.picture_days";

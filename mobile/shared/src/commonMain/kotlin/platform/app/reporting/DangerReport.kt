@@ -22,6 +22,8 @@ data class DangerReport(
     val type: String,
     val place: Place,
     val accuracyMetres: Double? = null,
+    val phoneMetres: Double? = null,
+    val pretended: Boolean = false,
     val direction: Int? = null,
     val note: String? = null,
     val seenAt: Instant,

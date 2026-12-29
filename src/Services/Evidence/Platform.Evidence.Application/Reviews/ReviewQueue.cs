@@ -3,6 +3,7 @@ using Platform.Domain;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Domain.Reports;
+using Platform.Evidence.Domain.Trust;
 
 namespace Platform.Evidence.Application.Reviews;
 
@@ -23,7 +24,7 @@ public interface IReviewStore
     void Add(ReviewDecision decision);
 }
 
-public sealed record ReviewItem(ReportView Report, IReadOnlyList<ReportView> Joined, Support Support, DateTimeOffset HeldUntil);
+public sealed record ReviewItem(ReportView Report, IReadOnlyList<ReportView> Joined, Support Support, IReadOnlyList<FraudSign> Signs, DateTimeOffset HeldUntil);
 
 public sealed record ReviewTurn(ReviewItem? Item, int Waiting);
 
@@ -49,8 +50,13 @@ public sealed class ReviewDesk(
         var trip = TimeSpan.FromMinutes((await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.TripMinutes));
         var others = await reports.ListJoinedAsync(report.Id, cancellationToken);
         var joined = await ReportView.ShowAsync(others, reports, cancellationToken);
+        Report[] all = [report, .. others];
         return new ReviewItem(
-            view with { State = ReportState.Waiting }, [.. joined.Select(other => other with { State = ReportState.Waiting })], Support.Of([report, .. others], trip), until);
+            view with { State = ReportState.Waiting },
+            [.. joined.Select(other => other with { State = ReportState.Waiting })],
+            Support.Of(all, trip),
+            [.. all.SelectMany(other => other.Signs).Distinct().Order()],
+            until);
     }
 
     public async Task<Result<Report>> FindHeldAsync(Guid id, CancellationToken cancellationToken)

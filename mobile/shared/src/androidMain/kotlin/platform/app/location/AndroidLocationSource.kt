@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.Location
 import android.location.LocationListener
 import android.location.LocationManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import kotlinx.coroutines.channels.awaitClose
@@ -67,6 +68,10 @@ internal fun Location.toFix() =
         speedAccuracy = if (hasSpeedAccuracy()) speedAccuracyMetersPerSecond.toDouble() else null,
         direction = if (hasBearing()) bearing.toDouble() else null,
         directionAccuracy = if (hasBearingAccuracy()) bearingAccuracyDegrees.toDouble() else null,
+        isPretended = isPretended(),
     )
+
+@Suppress("DEPRECATION")
+private fun Location.isPretended() = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) isMock else isFromMockProvider
 
 private const val UNKNOWN_ACCURACY = 1000.0

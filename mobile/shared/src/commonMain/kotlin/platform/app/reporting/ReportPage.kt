@@ -204,7 +204,12 @@ private fun watchPlace(
         }
 
         val until = device.elapsed.now() + settings.number("report.wait_seconds").seconds
-        launch { device.locations.fixes(FIX_EVERY).collect(watch::take) }
+        launch {
+            device.locations.fixes(FIX_EVERY).collect { fix ->
+                watch.take(fix)
+                parts.trail.take(fix)
+            }
+        }
 
         while (true) {
             val now = device.elapsed.now()
@@ -245,12 +250,16 @@ private fun ReportForm(
     )
     Button(
         {
+            val target = place ?: spot.place
+            val passed = parts.trail.nearestTo(target)
             parts.reports.add(
                 DangerReport(
                     id = Uuid.random().toString(),
                     type = type,
-                    place = place ?: spot.place,
+                    place = target,
                     accuracyMetres = spot.standing?.accuracyMetres.takeIf { chosen == null },
+                    phoneMetres = passed?.place?.metresTo(target),
+                    pretended = passed?.isPretended ?: false,
                     direction = spot.standing?.direction ?: parts.findDirection(),
                     note = note.trim().ifEmpty { null },
                     seenAt = Clock.System.now(),

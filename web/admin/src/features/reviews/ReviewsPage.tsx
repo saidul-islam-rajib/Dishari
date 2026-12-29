@@ -13,6 +13,7 @@ import { ReportFiles } from "./ReportFiles.tsx";
 import {
   type Decision,
   decided,
+  type FraudSign,
   keepEvery,
   notHeld,
   type Report,
@@ -145,6 +146,7 @@ function Reviews({ types }: { types: KnownType[] }) {
             report={report}
             joined={turn.item.joined}
             support={turn.item.support}
+            signs={turn.item.signs}
             types={types}
             onDone={finish}
             onGiveBack={giveBack}
@@ -223,13 +225,14 @@ interface ReviewProps {
   report: Report;
   joined: Report[];
   support: { riders: number; trips: number };
+  signs: FraudSign[];
   types: KnownType[];
   onDone: (done: Done) => Promise<void>;
   onGiveBack: () => void;
   onLost: (id: string, problem: unknown) => void;
 }
 
-function Review({ report, joined, support, types, onDone, onGiveBack, onLost }: ReviewProps) {
+function Review({ report, joined, support, signs, types, onDone, onGiveBack, onLost }: ReviewProps) {
   const { write } = useTexts();
   const { nameType, nameDanger, nameDirection } = useDangerTexts(types);
   const pins = usePins([
@@ -298,6 +301,18 @@ function Review({ report, joined, support, types, onDone, onGiveBack, onLost }: 
           <dt>{write("dashboard.reported_by")}</dt>
           <dd>{write("dashboard.riders_and_trips", support)}</dd>
         </div>
+        {signs.length > 0 && (
+          <div>
+            <dt>{write("dashboard.signs")}</dt>
+            <dd>
+              <ul>
+                {signs.map((sign) => (
+                  <li key={sign}>{write(`dashboard.sign.${sign}`)}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
         {note && (
           <div>
             <dt>{write("dashboard.note")}</dt>

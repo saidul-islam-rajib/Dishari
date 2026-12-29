@@ -54,6 +54,7 @@ import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
+import platform.app.riding.Trail
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
@@ -132,6 +133,7 @@ class Parts(
     val watch: RideWatch,
     val guide: ReportGuide,
     val reports: ReportBox,
+    val trail: Trail,
     val work: SharedWork,
 )
 
@@ -155,6 +157,7 @@ private suspend fun Device.createParts(): Parts {
 
     val age = OwnAge(session, server, install)
     val guide = files.readReportGuide()
+    val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
     val dangerReports =
         ReportBox(
             storage = mapStorage,
@@ -180,6 +183,7 @@ private suspend fun Device.createParts(): Parts {
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
             onEnd = reports::add,
+            onFix = trail::take,
         )
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
@@ -214,6 +218,7 @@ private suspend fun Device.createParts(): Parts {
         watch = RideWatch(rides, locations, settings.values, signals),
         guide = guide,
         reports = dangerReports,
+        trail = trail,
         work =
             SharedWork {
                 coroutineScope {
