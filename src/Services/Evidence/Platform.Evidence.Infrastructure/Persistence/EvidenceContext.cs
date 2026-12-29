@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Evidence.Domain;
+using Platform.Evidence.Domain.Uploads;
 using Platform.Persistence;
 using Platform.Settings;
 
@@ -9,6 +10,10 @@ namespace Platform.Evidence.Infrastructure.Persistence;
 public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     : ServiceContext(options, EvidenceDomain.Assembly, typeof(EvidenceContext).Assembly)
 {
+    internal DbSet<Upload> Uploads => Set<Upload>();
+
+    internal DbSet<UploadPart> UploadParts => Set<UploadPart>();
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasKnownSettings().HasKnownRights();

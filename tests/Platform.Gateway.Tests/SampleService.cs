@@ -55,11 +55,8 @@ internal sealed class SampleService : IAsyncDisposable
         _app.MapGet("/address", (HttpContext context) => context.Request.Headers["X-Forwarded-For"].ToString());
         _app.MapGet("/slow", async (CancellationToken token) => await Task.Delay(TimeSpan.FromMinutes(1), token));
         _app.MapGet("/refused", () => Results.StatusCode(StatusCodes.Status502BadGateway));
-        _app.MapPost("/echo", async (HttpRequest request) =>
-        {
-            using var reader = new StreamReader(request.Body);
-            return await reader.ReadToEndAsync();
-        });
+        _app.MapPost("/echo", RepeatAsync);
+        _app.MapPost("/uploads", RepeatAsync);
         _app.MapGet("/people/{count:int}", (int count, HttpContext context) =>
         {
             PeopleSent += count;
@@ -112,5 +109,11 @@ internal sealed class SampleService : IAsyncDisposable
             x = Base64UrlEncoder.Encode(point.X),
             y = Base64UrlEncoder.Encode(point.Y),
         };
+    }
+
+    private static async Task<string> RepeatAsync(HttpRequest request)
+    {
+        using var reader = new StreamReader(request.Body);
+        return await reader.ReadToEndAsync();
     }
 }

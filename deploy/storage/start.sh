@@ -17,6 +17,7 @@ allow() {
 
 weed server -dir="${STORAGE_FOLDER:-/data}" -ip=127.0.0.1 -ip.bind=0.0.0.0 \
   -master.volumeSizeLimitMB="${STORAGE_PART_MB:-1024}" -volume.max="${STORAGE_PARTS:-0}" \
+  -volume.preStopSeconds="${STORAGE_STOP_SECONDS:-1}" \
   -filer -filer.encryptVolumeData -filer.exposeDirectoryData=false \
   -s3 -s3.config="$access" -s3.port=8333 -s3.autoCreateBucket=false -s3.iam=false &
 server=$!

@@ -1,0 +1,13 @@
+namespace Platform.Evidence.Domain.Uploads;
+
+public static class UploadErrorCodes
+{
+    public const string Unknown = "uploads.unknown";
+    public const string AlreadyThere = "uploads.already_there";
+    public const string UnknownKind = "uploads.unknown_kind";
+    public const string Closed = "uploads.closed";
+    public const string UnknownPart = "uploads.unknown_part";
+    public const string WrongSize = "uploads.wrong_size";
+    public const string WrongFingerprint = "uploads.wrong_fingerprint";
+    public const string PartsMissing = "uploads.parts_missing";
+}

@@ -55,6 +55,7 @@ app.MapReverseProxy(proxy =>
 {
     proxy.UseWhen(context => context.Request.Path.StartsWithSegments(ProxyRoutes.Prefix), requests =>
     {
+        requests.UseMiddleware<BodySizeStep>();
         requests.UseMiddleware<LimitStep>();
         requests.UseMiddleware<HiddenPathStep>();
         requests.UseMiddleware<AppVersionStep>();

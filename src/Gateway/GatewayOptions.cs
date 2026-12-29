@@ -37,11 +37,18 @@ internal sealed class GatewayOptions : IValidatableObject
     [Range(1, long.MaxValue)]
     public long LargestBody { get; set; }
 
+    public Dictionary<string, long> LargerBodies { get; } = [];
+
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
     {
         if (TrustedProxies.Any(network => !IPNetwork.TryParse(network, out _)))
         {
             yield return new ValidationResult("A proxy is written as address/length.", [nameof(TrustedProxies)]);
+        }
+
+        if (LargerBodies.Any(body => !body.Key.StartsWith('/') || body.Value <= LargestBody))
+        {
+            yield return new ValidationResult("A larger body needs a path and more bytes than the others.", [nameof(LargerBodies)]);
         }
     }
 }

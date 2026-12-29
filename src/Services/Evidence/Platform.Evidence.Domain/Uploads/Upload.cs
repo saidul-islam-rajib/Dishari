@@ -1,0 +1,119 @@
+using Platform.Domain;
+
+namespace Platform.Evidence.Domain.Uploads;
+
+public readonly record struct UploadId(Guid Value) : IEntityId<UploadId>
+{
+    public static UploadId From(Guid value) => new(value);
+}
+
+public enum FileKind
+{
+    Picture,
+    Video,
+}
+
+public enum UploadState
+{
+    Open,
+    Received,
+}
+
+public sealed record UploadPlan(FileKind Kind, string ContentType, long Bytes, int PartBytes, string Fingerprint)
+{
+    public const int SmallestPartBytes = 5 * 1024 * 1024;
+    public const int MostParts = 10_000;
+
+    public int Parts => (int)Math.Min(int.MaxValue, ((Bytes - 1) / PartBytes) + 1);
+
+    public int BytesOf(int number) => number < Parts ? PartBytes : (int)(Bytes - ((long)PartBytes * (Parts - 1)));
+}
+
+public sealed class Upload : AggregateRoot<UploadId>
+{
+    public Upload(UploadId id, Guid ownerId, UploadPlan plan, string storageName, DateTimeOffset now)
+        : base(id)
+    {
+        OwnerId = ownerId;
+        Plan = plan;
+        StorageName = storageName;
+        StartedAt = now;
+    }
+
+    private Upload()
+    {
+    }
+
+    public Guid OwnerId { get; private set; }
+
+    public UploadPlan Plan { get; private set; } = null!;
+
+    public string StorageName { get; private set; } = string.Empty;
+
+    public UploadState State { get; private set; }
+
+    public DateTimeOffset StartedAt { get; private set; }
+
+    public DateTimeOffset? ReceivedAt { get; private set; }
+
+    public string FileKey => Id.Value.ToString();
+
+    public Result<Unit> CheckPart(int number, long bytes) => (State, number) switch
+    {
+        (not UploadState.Open, _) => new Error(UploadErrorCodes.Closed, ErrorKind.Conflict),
+        _ when number < 1 || number > Plan.Parts => new Error(UploadErrorCodes.UnknownPart, ErrorKind.Invalid),
+        _ when bytes != Plan.BytesOf(number) => new Error(UploadErrorCodes.WrongSize, ErrorKind.Invalid),
+        _ => Unit.Value,
+    };
+
+    public Result<Unit> Receive(IReadOnlyCollection<UploadPart> parts, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(parts);
+        var numbers = parts.Select(part => part.Number).ToHashSet();
+        var missing = Enumerable.Range(1, Plan.Parts).Where(number => !numbers.Contains(number)).ToArray();
+
+        if (missing.Length > 0)
+        {
+            return new Error(
+                UploadErrorCodes.PartsMissing,
+                ErrorKind.Conflict,
+                details: new Dictionary<string, object> { ["parts"] = missing.Length, ["first"] = missing[0] });
+        }
+
+        if (Fingerprint.OfParts(parts.OrderBy(part => part.Number).Select(part => part.Fingerprint)) != Plan.Fingerprint)
+        {
+            return new Error(UploadErrorCodes.WrongFingerprint, ErrorKind.Invalid);
+        }
+
+        State = UploadState.Received;
+        ReceivedAt = now;
+        return Unit.Value;
+    }
+}
+
+public sealed class UploadPart
+{
+    public UploadPart(UploadId uploadId, int number)
+    {
+        UploadId = uploadId;
+        Number = number;
+    }
+
+    private UploadPart()
+    {
+    }
+
+    public UploadId UploadId { get; private set; }
+
+    public int Number { get; private set; }
+
+    public string Mark { get; private set; } = string.Empty;
+
+    public string Fingerprint { get; private set; } = string.Empty;
+
+    public void Keep(string mark, string fingerprint)
+    {
+        Mark = mark;
+        Fingerprint = fingerprint;
+    }
+}

@@ -1,0 +1,4 @@
+{
+  "Picture": ["image/jpeg", "image/png", "image/webp", "image/heic"],
+  "Video": ["video/mp4", "video/quicktime"]
+}

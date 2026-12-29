@@ -28,16 +28,26 @@ internal sealed class S3FileStore(IAmazonS3 storage, StorageOptions options) : I
         return new StoredPart(number, (await storage.UploadPartAsync(request, cancellationToken)).ETag);
     }
 
-    public Task FinishAsync(string key, string upload, IReadOnlyCollection<StoredPart> parts, CancellationToken cancellationToken) =>
-        storage.CompleteMultipartUploadAsync(
-            new CompleteMultipartUploadRequest
-            {
-                BucketName = Incoming,
-                Key = key,
-                UploadId = upload,
-                PartETags = [.. parts.OrderBy(part => part.Number).Select(part => new PartETag(part.Number, part.Mark))],
-            },
-            cancellationToken);
+    public async Task FinishAsync(
+        string key, string upload, IReadOnlyCollection<StoredPart> parts, CancellationToken cancellationToken)
+    {
+        var request = new CompleteMultipartUploadRequest
+        {
+            BucketName = Incoming,
+            Key = key,
+            UploadId = upload,
+            PartETags = [.. parts.OrderBy(part => part.Number).Select(part => new PartETag(part.Number, part.Mark))],
+        };
+
+        try
+        {
+            await storage.CompleteMultipartUploadAsync(request, cancellationToken);
+        }
+        catch (AmazonS3Exception missing) when (missing.StatusCode == HttpStatusCode.NotFound)
+        {
+            await storage.GetObjectMetadataAsync(Incoming, key, cancellationToken);
+        }
+    }
 
     public async Task CancelAsync(string key, string upload, CancellationToken cancellationToken)
     {
