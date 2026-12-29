@@ -20,6 +20,8 @@ import kotlin.time.Instant
 
 const val AGE_NEEDED = "uploads.age_needed"
 const val GUARDIAN_NEEDED = "uploads.guardian_needed"
+const val BLOCKED = "misuse.blocked"
+const val SUSPENDED = "misuse.suspended"
 private const val PART_HEADER = "Part-Fingerprint"
 private const val UPLOADS = "uploads"
 
@@ -32,6 +34,8 @@ data class WaitingFile(
 ) {
     val id: String get() = readFileId(name)
 }
+
+fun Problem.readWait(): Duration? = readDetail("hours")?.toIntOrNull()?.hours
 
 fun readFileId(name: String): String = name.substringBeforeLast('.')
 
@@ -132,8 +136,12 @@ class FileSender(
                 FileResult.Later(null, null)
             }
 
-            refusal.has(TOO_MANY) -> {
-                FileResult.Later(problem, (problem.readDetail("hours")?.toIntOrNull() ?: 1).hours)
+            refusal.has(BLOCKED) -> {
+                FileResult.Lost(problem)
+            }
+
+            refusal.has(TOO_MANY) || refusal.has(SUSPENDED) -> {
+                FileResult.Later(problem, problem.readWait() ?: 1.hours)
             }
 
             refusal.has(PAUSED) -> {

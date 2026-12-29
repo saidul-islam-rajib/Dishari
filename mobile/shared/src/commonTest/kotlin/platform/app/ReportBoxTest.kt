@@ -341,6 +341,53 @@ class ReportBoxTest : ScreenTest() {
         }
 
     @Test
+    fun during_a_suspension_reports_wait_and_go_afterwards() =
+        runTest {
+            signIn()
+            val details = """{ "hours": 5 }"""
+            evidence.refuse("evidence/reports", "misuse.suspended", HttpStatusCode.TooManyRequests, details)
+            val box = open()
+            box.add(report())
+            send(box)
+            assertEquals(
+                "misuse.suspended",
+                box.state.value.hold
+                    ?.code,
+            )
+            advanceTimeBy(4.hours)
+            assertFalse(box.isDone)
+            advanceTimeBy(1.hours + 1.seconds)
+            assertTrue(box.isEmpty())
+            assertEquals(1, evidence.reports.size)
+        }
+
+    @Test
+    fun a_blocked_rider_sends_nothing_and_sees_why() =
+        runTest {
+            signIn()
+            evidence.refuse("evidence/reports", "misuse.blocked", HttpStatusCode.Forbidden)
+            val box = open()
+            box.add(report(shoot()))
+            send(box)
+            assertTrue(box.isEmpty())
+            assertTrue(evidence.reports.isEmpty())
+            assertEquals(listOf("misuse.blocked"), box.problems.value.map { it.code })
+        }
+
+    @Test
+    fun a_block_during_an_upload_drops_the_file() =
+        runTest {
+            signIn()
+            evidence.refuse("evidence/uploads/finish", "misuse.blocked", HttpStatusCode.Forbidden)
+            val box = open()
+            box.add(report(shoot()))
+            send(box)
+            assertTrue(box.isEmpty())
+            assertTrue(evidence.finished.isEmpty())
+            assertEquals(listOf("misuse.blocked"), box.problems.value.map { it.code })
+        }
+
+    @Test
     fun a_file_sent_before_counts_as_sent_and_a_wrong_one_is_dropped() =
         runTest {
             signIn()

@@ -155,13 +155,14 @@ class ReportBox(
                 keep(WaitingDangerReports(kept.value.all.without(report), kept.value.files + files))
                 return
             } catch (refusal: ServerRefusal) {
-                if (refusal.status in FINAL) {
+                if (refusal.status in FINAL || refusal.has(BLOCKED)) {
                     refused.value = refusal.problems
                     report.files.forEach(shots::delete)
                     keep(kept.value.copy(all = kept.value.all.without(report)))
                     return
                 }
-                rest(SendState(isResting = true), waits.next())
+                val problem = refusal.problems.first().takeIf { it.code == SUSPENDED }
+                rest(SendState(isResting = true, hold = problem), problem?.readWait() ?: waits.next())
             }
         }
     }

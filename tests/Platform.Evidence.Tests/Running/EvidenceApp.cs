@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Contracts.Events;
+using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Uploads;
@@ -61,7 +62,8 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
         await new LeavingConsumer(
             services.GetRequiredService<ISenderStore>(),
             services.GetRequiredService<IUploadStore>(),
-            services.GetRequiredService<IReportStore>())
+            services.GetRequiredService<IReportStore>(),
+            services.GetRequiredService<IMisuseStore>())
             .HandleAsync(new AccountDeleted(account, Clock.GetUtcNow()), TestContext.Current.CancellationToken);
         return true;
     });

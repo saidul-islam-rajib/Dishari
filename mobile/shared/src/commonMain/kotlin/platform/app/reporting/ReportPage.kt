@@ -107,7 +107,7 @@ fun ReportState(
             }
 
             reports > 0 -> {
-                Notice(texts.write("app.reports_waiting", mapOf("count" to reports)))
+                Notice(state.hold?.explain(texts) ?: texts.write("app.reports_waiting", mapOf("count" to reports)))
             }
 
             state.needsPerson -> {

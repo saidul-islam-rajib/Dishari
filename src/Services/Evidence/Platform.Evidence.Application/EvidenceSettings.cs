@@ -25,6 +25,12 @@ public static class EvidenceSettings
     public const string TogetherMinutes = "reports.together_minutes";
     public const string TrustDays = "reports.trust_days";
     public const string LowTrust = "reports.low_trust";
+    public const string MisuseSteps = "misuse.steps";
+    public const string MisuseDays = "misuse.remember_days";
+    public const string WarningDays = "misuse.warning_days";
+    public const string UploadLimitDays = "misuse.upload_limit_days";
+    public const string LimitedUploads = "misuse.limited_uploads_a_day";
+    public const string SuspensionDays = "misuse.suspension_days";
     public const string OpenHours = "files.open_hours";
     public const string FirstCopyDays = "files.first_copy_days";
     public const string PictureDays = "files.picture_days";

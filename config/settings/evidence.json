@@ -334,6 +334,88 @@
     }
   },
   {
+    "key": "misuse.steps",
+    "kind": "Text",
+    "default": "Warning, UploadLimit, Suspension, Block",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Steps against misuse, in order",
+        "help": "The team follows these steps one after another. Very serious misuse may skip steps. Use the words Warning, UploadLimit, Suspension and Block, with commas between them."
+      }
+    }
+  },
+  {
+    "key": "misuse.remember_days",
+    "kind": "WholeNumber",
+    "default": "180",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that a step counts",
+        "help": "After this many days, an old step no longer leads to the next one."
+      }
+    }
+  },
+  {
+    "key": "misuse.warning_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that a rider sees a warning",
+        "help": "How long the Account page of the app shows a warning."
+      }
+    }
+  },
+  {
+    "key": "misuse.upload_limit_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days of an upload limit",
+        "help": "Used when the team gives no other length."
+      }
+    }
+  },
+  {
+    "key": "misuse.limited_uploads_a_day",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Files in 24 hours with an upload limit",
+        "help": "Pictures and videos together."
+      }
+    }
+  },
+  {
+    "key": "misuse.suspension_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days of a suspension",
+        "help": "Used when the team gives no other length."
+      }
+    }
+  },
+  {
     "key": "files.open_hours",
     "kind": "WholeNumber",
     "default": "72",

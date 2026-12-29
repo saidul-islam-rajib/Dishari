@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Dangers;
 using Platform.Dangers.Catalog;
 using Platform.Domain;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Application.Trust;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Uploads;
@@ -73,6 +74,7 @@ public sealed class SendReportValidator : AbstractValidator<SendReport>
 
 public sealed class SendReportHandler(
     IReportStore reports,
+    SenderCheck senders,
     ReportRules rules,
     SameHole holes,
     FraudCheck fraud,
@@ -96,7 +98,12 @@ public sealed class SendReportHandler(
                 : new Error(ReportErrorCodes.AlreadyThere, ErrorKind.Conflict, "id");
         }
 
-        var allowed = rules.Check(sighting, files.Length);
+        var allowed = (await senders.ReadStandingAsync(reporter, cancellationToken)).CheckReports();
+
+        if (allowed.Succeeded)
+        {
+            allowed = rules.Check(sighting, files.Length);
+        }
 
         if (allowed.Succeeded)
         {

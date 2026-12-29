@@ -1,6 +1,7 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Senders;
 using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Uploads;
@@ -12,7 +13,8 @@ public sealed record KeepPart(Guid Id, int Number, string? Fingerprint, Stream C
     public static AccessRule Access { get; } = AccessRule.SignedIn;
 }
 
-public sealed class KeepPartHandler(IUploadStore uploads, UploadReader reader, IFileStore files)
+public sealed class KeepPartHandler(
+    IUploadStore uploads, UploadReader reader, SenderCheck senders, IFileStore files, ICurrentUser user)
     : IRequestHandler<KeepPart, PartKept>
 {
     public async Task<Result<PartKept>> HandleAsync(KeepPart request, CancellationToken cancellationToken)
@@ -26,7 +28,12 @@ public sealed class KeepPartHandler(IUploadStore uploads, UploadReader reader, I
         }
 
         var upload = found.Value;
-        var check = upload.CheckPart(request.Number, request.Content.Length);
+        var check = await senders.CheckAsync(user.AccountId!.Value, cancellationToken);
+
+        if (check.Succeeded)
+        {
+            check = upload.CheckPart(request.Number, request.Content.Length);
+        }
 
         if (!check.Succeeded)
         {

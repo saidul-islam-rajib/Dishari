@@ -8,6 +8,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.io.files.Path
 import platform.app.account.AnswerSender
 import platform.app.account.OwnAge
+import platform.app.account.OwnSteps
 import platform.app.account.Session
 import platform.app.account.SignUp
 import platform.app.agreements.Agreement
@@ -127,6 +128,7 @@ class Parts(
     val agreements: Agreements,
     val session: Session,
     val age: OwnAge,
+    val steps: OwnSteps,
     val signUp: SignUp,
     val update: Update,
     val signals: Signals,
@@ -212,6 +214,7 @@ private suspend fun Device.createParts(): Parts {
         agreements = files.readAgreements(),
         session = session,
         age = age,
+        steps = OwnSteps(session),
         signUp = SignUp(safeStorage, server, install, session, answers),
         update = update,
         signals = signals,

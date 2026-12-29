@@ -33,6 +33,10 @@ Step 3 is 40 tasks, one commit each, pushed in four groups of ten. It ends with 
 | No GPS, such as in a tunnel | The rider chooses the place by hand. The report waits for a person, and the rider loses no trust. |
 | Where the phone was | The phone keeps its last places only in its memory. It sends how many metres it was from the danger, and never the route. |
 | Hidden trust score | It goes from 0 to 100 and starts at 50. Approved reports raise it, rejected reports and signs lower it. The rider never sees it. The points are in `config/trust-points.json`. |
+| Steps against misuse | Warning, upload limit (2 files a day for 7 days), suspension (7 days), then block. A step counts for 180 days. Very serious misuse may skip steps. The order, lengths and numbers are settings (REQ-170, 176). |
+| What a step stops | Reports, pictures and videos, or only pictures and videos. The hole map and the warnings always go on (REQ-179). |
+| What a rider sees | The kind of step, its reason and its end, but not who gave it. |
+| Waiting reports | Reports made during a suspension wait on the phone and go afterwards. A block drops them. |
 | Video length of life | 30 days, as a setting (REQ-120). A picture that proves a live hole stays as long as the hole. |
 | Under 18 | Uploads stay closed until a guardian agreed. The guardian confirms with a code sent to their own number. |
 | Illegal content | The app only locks it. What happens next needs a lawyer, and the owner arranges that before launch (REQ-184). |

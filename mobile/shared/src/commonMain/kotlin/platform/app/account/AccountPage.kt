@@ -77,6 +77,7 @@ private fun OwnAccount(
         Text(it.name, style = MaterialTheme.typography.titleLarge)
         it.number?.let { number -> Text(number) }
     }
+    StepCards(parts.steps)
     AgeCard(parts.age, language, settings.wholeNumber("accounts.adult_years"))
     Problem(work)
     OutlinedButton({ work.start { session.signOut() } }, Modifier.fillMaxWidth(), enabled = !work.isBusy) {

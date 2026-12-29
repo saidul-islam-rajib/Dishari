@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Evidence.Domain;
+using Platform.Evidence.Domain.Misuse;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Senders;
 using Platform.Evidence.Domain.Uploads;
@@ -22,6 +23,8 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     internal DbSet<StaffViewer> StaffViewers => Set<StaffViewer>();
 
     internal DbSet<ViewedFile> ViewedFiles => Set<ViewedFile>();
+
+    internal DbSet<MisuseStep> MisuseSteps => Set<MisuseStep>();
 
     internal DbSet<Upload> Uploads => Set<Upload>();
 
