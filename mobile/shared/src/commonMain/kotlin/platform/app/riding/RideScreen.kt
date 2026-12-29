@@ -20,6 +20,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.keepScreenOn
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +46,7 @@ fun RideScreen(
     ride: RideNow,
     parts: Parts,
     language: String,
+    keepsScreenOn: Boolean,
     onHide: () -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -56,7 +58,11 @@ fun RideScreen(
 
     CompositionLocalProvider(LocalContentColor provides tone.ink) {
         RideFrame(
-            Modifier.fillMaxSize().background(tone.back).safeDrawingPadding(),
+            Modifier
+                .fillMaxSize()
+                .then(if (keepsScreenOn) Modifier.keepScreenOn() else Modifier)
+                .background(tone.back)
+                .safeDrawingPadding(),
             words = {
                 if (facing == null) {
                     Quiet(ride.moment.state, isRecording, film, onHide)

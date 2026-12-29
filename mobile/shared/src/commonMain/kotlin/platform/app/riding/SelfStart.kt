@@ -1,20 +1,16 @@
 package platform.app.riding
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import platform.app.connection.PhoneSystem
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Group
+import platform.app.looks.parts.Help
+import platform.app.looks.parts.Words
 import platform.app.texts.LocalTexts
 
 enum class SelfStart { On, NotAllowed, NotPossible }
@@ -51,20 +47,15 @@ fun SelfStartChoice(
     val texts = LocalTexts.current
     val state by background.selfStart.collectAsState()
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-            texts.write("app.self_start"),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.titleMedium,
-        )
-        Text(texts.write("app.self_start_${state.name.lowercase()}"))
+    Group(texts.write("app.self_start")) {
+        Words(texts.write("app.self_start_${state.name.lowercase()}"))
 
         if (state != SelfStart.NotPossible) {
-            Text(texts.write("app.self_start_${system.header}"))
+            Help(texts.write("app.self_start_${system.header}"))
         }
 
         if (state == SelfStart.NotAllowed) {
-            OutlinedButton(background::askSelfStart) { Text(texts.write("app.self_start_ask")) }
+            ActionButton(texts.write("app.self_start_ask"), background::askSelfStart, kind = ButtonKind.Quiet)
         }
     }
 }

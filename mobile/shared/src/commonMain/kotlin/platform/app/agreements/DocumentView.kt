@@ -3,20 +3,17 @@ package platform.app.agreements
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import platform.app.looks.Looks
+import platform.app.looks.Symbol
+import platform.app.looks.parts.Action
+import platform.app.looks.parts.Question
+import platform.app.looks.parts.Words
 import platform.app.texts.LocalTexts
-
-private const val POINT = "•"
 
 @Composable
 fun rememberDocument(
@@ -32,18 +29,18 @@ fun rememberDocument(
 
 @Composable
 fun DocumentText(document: Document) {
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Looks.spaces.medium)) {
         document.parts.forEach { part ->
             if (part.isPoint) {
                 Row(
                     Modifier.semantics(mergeDescendants = true) {},
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(Looks.spaces.medium),
                 ) {
-                    Text(POINT)
-                    Text(part.text)
+                    Symbol("check")
+                    Words(part.text)
                 }
             } else {
-                Text(part.text)
+                Words(part.text)
             }
         }
     }
@@ -53,9 +50,4 @@ fun DocumentText(document: Document) {
 fun DocumentDialog(
     document: Document,
     onClose: () -> Unit,
-) = AlertDialog(
-    onDismissRequest = onClose,
-    confirmButton = { TextButton(onClose) { Text(LocalTexts.current.write("app.close")) } },
-    title = { Text(document.title) },
-    text = { Column(Modifier.verticalScroll(rememberScrollState())) { DocumentText(document) } },
-)
+) = Question(document.title, Action(LocalTexts.current.write("app.close"), onClose)) { DocumentText(document) }

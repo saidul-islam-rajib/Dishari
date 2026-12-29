@@ -114,6 +114,36 @@ class LooksTest : ScreenTest() {
         }
 
     @Test
+    fun every_way_to_get_a_code_has_an_icon_also_one_that_comes_later() =
+        runTest {
+            val symbols = BuiltInFiles.readSymbols()
+
+            (listOf("WhatsApp", "Sms", "Email", "Call").map(symbols::way) + symbols.way("Later")).forEach {
+                assertTrue(symbols.lines(it).isNotEmpty())
+            }
+            assertEquals(symbols.unknownWay, symbols.way("Later"))
+            assertEquals(
+                4,
+                symbols.ways.values
+                    .distinct()
+                    .size,
+            )
+        }
+
+    @Test
+    fun the_screen_stays_on_during_a_ride_only_when_the_person_wants_it() =
+        runComposeUiTest {
+            val device = fakeDevice()
+            setContent { App(device) }
+            onNode(hasText("Settings") and hasClickAction()).performClick()
+            assertEquals(false, device.preferences.current.value.keepsScreenOn)
+
+            onNode(hasText("Keep the screen on while riding")).performScrollTo().performClick()
+
+            assertEquals(true, device.preferences.current.value.keepsScreenOn)
+        }
+
+    @Test
     fun a_design_is_written_the_way_it_was_read() =
         runTest {
             val design = BuiltInFiles.readDesign()

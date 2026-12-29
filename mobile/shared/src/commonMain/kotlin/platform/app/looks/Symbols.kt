@@ -47,10 +47,14 @@ private const val QUARTER_TURN = 45f
 data class SymbolList(
     val dangers: Map<String, String>,
     val unknownDanger: String,
+    val ways: Map<String, String>,
+    val unknownWay: String,
     val own: Map<String, List<String>>,
     val lucide: Map<String, List<String>>,
 ) {
     fun lines(name: String): List<String> = own[name] ?: lucide[name] ?: error("No icon is called $name")
+
+    fun way(name: String): String = ways[name] ?: unknownWay
 
     fun danger(type: String): List<String> = lines(dangers[type] ?: unknownDanger)
 }

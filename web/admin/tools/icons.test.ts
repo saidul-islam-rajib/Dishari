@@ -17,7 +17,12 @@ describe("the one icon file", () => {
   it("has an icon for every danger, and one for a danger it doesn't know", () => {
     expect(Object.keys(list.dangers)).toEqual(expect.arrayContaining(dangerTypes.map(({ key }) => key)));
     expect(Object.keys(known)).toEqual(
-      expect.arrayContaining([...Object.values(list.dangers), list.unknownDanger]),
+      expect.arrayContaining([
+        ...Object.values(list.dangers),
+        list.unknownDanger,
+        ...Object.values(list.ways),
+        list.unknownWay,
+      ]),
     );
   });
 

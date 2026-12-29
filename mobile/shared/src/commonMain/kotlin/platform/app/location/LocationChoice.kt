@@ -2,21 +2,15 @@ package platform.app.location
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.unit.dp
+import platform.app.looks.Looks
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.SwitchRow
+import platform.app.looks.parts.Tone
 import platform.app.texts.LocalTexts
 
 @Composable
@@ -28,28 +22,27 @@ fun LocationChoice(
     val texts = LocalTexts.current
     val state by access.state.collectAsState()
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(isOn, role = Role.Switch, onValueChange = onChange),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(texts.write("app.location"), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-            Switch(isOn, onCheckedChange = null)
-        }
+    Column(verticalArrangement = Arrangement.spacedBy(Looks.spaces.small)) {
+        SwitchRow(
+            texts.write("app.location"),
+            isOn,
+            help = if (isOn) null else texts.write("app.location_off"),
+            onChange = onChange,
+        )
 
-        if (!isOn) {
-            Text(texts.write("app.location_off"))
-        } else if (state != Access.Exact) {
-            Text(texts.write(if (state == Access.Rough) "app.location_rough" else "app.location_refused"))
+        if (isOn && state != Access.Exact) {
+            val problem = if (state == Access.Rough) "app.location_rough" else "app.location_refused"
 
-            if (state == Access.NotAsked) {
-                OutlinedButton(access::ask) { Text(texts.write("app.location_ask")) }
-            } else {
-                OutlinedButton(access::openPhoneSettings) { Text(texts.write("app.open_phone_settings")) }
+            Notice(texts.write(problem), tone = Tone.Warn, icon = "circle-alert") {
+                if (state == Access.NotAsked) {
+                    ActionButton(texts.write("app.location_ask"), access::ask, kind = ButtonKind.Quiet)
+                } else {
+                    ActionButton(
+                        texts.write("app.open_phone_settings"),
+                        access::openPhoneSettings,
+                        kind = ButtonKind.Quiet,
+                    )
+                }
             }
         }
     }

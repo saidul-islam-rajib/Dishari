@@ -14,6 +14,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,7 +73,18 @@ fun SwitchRow(
     name,
     Modifier.toggleable(isOn, canChange, Role.Switch, onValueChange = onChange),
     help,
-) { Switch(isOn, onCheckedChange = null, enabled = canChange) }
+) {
+    Switch(
+        isOn,
+        onCheckedChange = null,
+        enabled = canChange,
+        colors =
+            SwitchDefaults.colors(
+                disabledCheckedTrackColor = Looks.colors.onMainSoft,
+                disabledCheckedThumbColor = Looks.colors.mainDeep,
+            ),
+    )
+}
 
 @Composable
 fun <T> RowList(

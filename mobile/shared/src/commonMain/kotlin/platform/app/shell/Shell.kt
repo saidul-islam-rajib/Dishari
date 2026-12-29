@@ -75,10 +75,11 @@ fun Shell(
     val texts = LocalTexts.current
     val settings by parts.settings.values.collectAsState()
     val ride by parts.rides.now.collectAsState()
+    val preferences by device.preferences.current.collectAsState()
     val running = ride
 
     if (running != null && (running.facing != null || running.key != hiddenRide)) {
-        RideScreen(running, parts, language) { hiddenRide = running.key }
+        RideScreen(running, parts, language, preferences.keepsScreenOn) { hiddenRide = running.key }
         return
     }
 

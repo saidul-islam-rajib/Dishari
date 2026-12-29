@@ -18,6 +18,7 @@ These ten tasks redesign every screen of the dashboard and both phone apps from 
 | While riding | One very large message and nothing that needs a touch, except ending the ride. |
 | Ride screen | It opens by itself when a ride starts. While nothing is near, one button shows the map, so a passenger can still use the app. A warning always fills the screen, also over the map. |
 | Lanes on the ride screen | The road shows no own lane, because an ordinary phone can't tell the lane for sure. |
+| Screen during a ride | A person with the phone on a mount can keep the screen on. It is off at first, because a lit screen in a pocket can be pressed by accident. |
 | Only what works | A page of the prototype appears when its function exists. No empty pages and no sample numbers. |
 
 ## Tasks

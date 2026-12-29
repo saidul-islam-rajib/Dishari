@@ -21,7 +21,13 @@ import androidx.compose.ui.unit.sp
 import kotlinx.serialization.Serializable
 
 @Serializable
-enum class Look { System, Light, Dark }
+enum class Look(
+    val icon: String,
+) {
+    System("smartphone"),
+    Light("sun"),
+    Dark("moon"),
+}
 
 @Serializable
 enum class TextSize(

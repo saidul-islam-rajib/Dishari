@@ -17,6 +17,7 @@ data class Preferences(
     val signals: Set<SignalWay> = setOf(SignalWay.Voice),
     val muted: Set<String> = emptySet(),
     val filesOnMobile: Boolean = false,
+    val keepsScreenOn: Boolean = false,
 )
 
 interface PreferenceStore {

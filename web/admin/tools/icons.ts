@@ -7,6 +7,8 @@ const drawings = join(import.meta.dirname, "../node_modules/lucide-static/icons"
 export interface IconList {
   dangers: Record<string, string>;
   unknownDanger: string;
+  ways: Record<string, string>;
+  unknownWay: string;
   own: Record<string, string[]>;
   lucide: Record<string, string[]>;
 }
