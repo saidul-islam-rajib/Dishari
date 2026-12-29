@@ -52,6 +52,26 @@ public sealed class AgreementTests(AccountsApp app, Containers containers) : ICl
     }
 
     [Fact]
+    public async Task The_rules_for_filming_belong_to_a_right_and_stop_no_user_type()
+    {
+        using var client = app.CreateClient();
+        using var response = await client.GetAsync("/agreements", Token);
+        var rules = (await response.ReadAsync<AgreementView[]>()).Single(agreement => agreement.Permission is not null);
+        (rules.Key, rules.Kind, rules.Permission).ShouldBe(("filming-rules", AgreementKind.Terms, "rides.record"));
+
+        await app.UseAsync(services =>
+        {
+            var agreement = services.GetRequiredService<IAgreements>().All.Single(known => known.Key == rules.Key);
+            services.GetRequiredService<IUserTypes>().All.ShouldAllBe(type => !agreement.IsNeededFor(type.Key));
+            return Task.FromResult(true);
+        });
+
+        var staff = await app.SignUpAsync();
+        await AnswerAsync(staff, Create(rules.Key, accepted: true, _morning));
+        (await ReadAsync(staff, rules.Key)).Accepted.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Nothing_is_accepted_before_a_yes_and_a_no_stops_it()
     {
         var karim = await app.SignUpAsync();

@@ -680,5 +680,117 @@
         "help": "Riders send only a short clip around the danger."
       }
     }
+  },
+  {
+    "key": "collecting.least_sun_degrees",
+    "kind": "Number",
+    "default": "5",
+    "minimum": -6,
+    "maximum": 45,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Least height of the sun for collecting, in degrees",
+        "help": "Below it the app starts no recording, because pictures get blurred in weak light. 5 is about half an hour after sunrise."
+      }
+    }
+  },
+  {
+    "key": "collecting.part_minutes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes of one piece of ride video",
+        "help": "A ride is saved in pieces, so a phone that switches off loses only the last one."
+      }
+    }
+  },
+  {
+    "key": "collecting.video_lines",
+    "kind": "WholeNumber",
+    "default": "1080",
+    "minimum": 720,
+    "maximum": 2160,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Height of ride videos, in lines",
+        "help": "1080 is enough to see holes. A phone that can't do it uses the nearest size."
+      }
+    }
+  },
+  {
+    "key": "collecting.frames",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 24,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Pictures in one second of ride video",
+        "help": "More pictures show a hole more often as the motorcycle comes closer. A phone that can't do it uses fewer."
+      }
+    }
+  },
+  {
+    "key": "collecting.megabits",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 4,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Megabits for one second of ride video",
+        "help": "12 is about 90 MB for each minute."
+      }
+    }
+  },
+  {
+    "key": "collecting.shutter_parts",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 60,
+    "maximum": 2000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest time one picture may take, as a part of a second",
+        "help": "500 means 1/500 of a second. A shorter time gives sharper pictures at speed and needs more light."
+      }
+    }
+  },
+  {
+    "key": "collecting.least_free_mb",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 200,
+    "maximum": 20000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Free space that ride videos leave on the phone, in megabytes",
+        "help": "Below it the video stops. Places, bumps and warnings go on."
+      }
+    }
+  },
+  {
+    "key": "collecting.check_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two looks at the phone while it records",
+        "help": "The app looks at heat and free space, and tries a busy camera again."
+      }
+    }
   }
 ]

@@ -8,6 +8,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.io.files.Path
 import platform.app.account.AnswerSender
 import platform.app.account.OwnAge
+import platform.app.account.OwnRights
 import platform.app.account.OwnSteps
 import platform.app.account.Session
 import platform.app.account.SignUp
@@ -16,6 +17,13 @@ import platform.app.agreements.Agreements
 import platform.app.agreements.Answers
 import platform.app.agreements.LOCATION
 import platform.app.agreements.readAgreements
+import platform.app.collecting.Collecting
+import platform.app.collecting.FilmCamera
+import platform.app.collecting.MotionSource
+import platform.app.collecting.NoFilmCamera
+import platform.app.collecting.NoMotion
+import platform.app.collecting.RideRecorder
+import platform.app.collecting.RideShelf
 import platform.app.connection.AppDetails
 import platform.app.connection.Install
 import platform.app.connection.NetworkWatch
@@ -99,6 +107,9 @@ class Device(
     val shots: ShotFolder = ShotFolder(Path("reports")),
     val network: NetworkWatch = SteadyNetwork,
     val laterSending: LaterSending = NoLaterSending,
+    val filmCamera: FilmCamera = NoFilmCamera,
+    val motion: MotionSource = NoMotion,
+    val shelf: RideShelf = RideShelf(Path("rides")),
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
 ) {
@@ -111,9 +122,10 @@ class Device(
 
     suspend fun open(): Parts = opening.withLock { opened ?: createParts().also { opened = it } }
 
+    fun isLocated() = answers.given.value.isAccepted(LOCATION) && location.state.value == Access.Exact
+
     fun prepareRide() {
-        val isAllowed = answers.given.value.isAccepted(LOCATION) && location.state.value == Access.Exact
-        if (isAllowed) background.keepReady() else background.rest()
+        if (isLocated()) background.keepReady() else background.rest()
     }
 }
 
@@ -138,6 +150,8 @@ class Parts(
     val reports: ReportBox,
     val trail: Trail,
     val warnings: WrongWarnings,
+    val recorder: RideRecorder,
+    val collecting: Collecting,
     val work: SharedWork,
 )
 
@@ -188,9 +202,25 @@ private suspend fun Device.createParts(): Parts {
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
             onEnd = reports::add,
-            onFix = trail::take,
+            onFix = {
+                trail.take(it)
+                shelf.take(it)
+            },
             onStart = warnings::begin,
             onWarning = warnings::note,
+        )
+    val rights = OwnRights(storage, session, app.retrySeconds)
+    val agreements = files.readAgreements()
+    val recorder =
+        RideRecorder(
+            camera = filmCamera,
+            motion = motion,
+            shelf = shelf,
+            rides = rides,
+            phone = phone,
+            settings = settings.values,
+            elapsed = elapsed,
+            keepReady = background::keepReady,
         )
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
@@ -216,7 +246,7 @@ private suspend fun Device.createParts(): Parts {
         settings = settings,
         holeMap = holeMap,
         rides = rides,
-        agreements = files.readAgreements(),
+        agreements = agreements,
         session = session,
         age = age,
         steps = OwnSteps(session),
@@ -228,6 +258,17 @@ private suspend fun Device.createParts(): Parts {
         reports = dangerReports,
         trail = trail,
         warnings = warnings,
+        collecting =
+            Collecting(
+                recorder = recorder,
+                rights = rights.all,
+                answers = answers,
+                agreements = agreements,
+                settings = settings.values,
+                findPlace = rides::lastPlace,
+                isLocated = ::isLocated,
+            ),
+        recorder = recorder,
         work =
             SharedWork {
                 coroutineScope {
@@ -237,6 +278,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { reports.keepSent() }
                     launch { dangerReports.keepSent() }
                     launch { warnings.keepSent() }
+                    launch { rights.keepFresh() }
                 }
             },
     )

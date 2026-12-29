@@ -28,6 +28,7 @@ class RideRun(
                 val work =
                     launch {
                         launch { ready.work.run() }
+                        launch { ready.recorder.run() }
                         launch { alongside(ready) }
                     }
                 ready.watch.run()

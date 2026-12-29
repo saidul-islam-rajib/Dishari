@@ -20,6 +20,11 @@ import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
 import platform.app.agreements.LOCATION
+import platform.app.collecting.FilmCamera
+import platform.app.collecting.MotionSource
+import platform.app.collecting.NoFilmCamera
+import platform.app.collecting.NoMotion
+import platform.app.collecting.RideShelf
 import platform.app.connection.AppDetails
 import platform.app.connection.NetworkWatch
 import platform.app.connection.PhoneSystem
@@ -106,6 +111,9 @@ fun fakeDevice(
     shots: ShotFolder = ShotFolder(Path("reports")),
     network: NetworkWatch = SteadyNetwork,
     laterSending: LaterSending = NoLaterSending,
+    filmCamera: FilmCamera = NoFilmCamera,
+    motion: MotionSource = NoMotion,
+    shelf: RideShelf = RideShelf(Path("rides")),
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -135,6 +143,9 @@ fun fakeDevice(
         shots = shots,
         network = network,
         laterSending = laterSending,
+        filmCamera = filmCamera,
+        motion = motion,
+        shelf = shelf,
         files = files,
     )
 }

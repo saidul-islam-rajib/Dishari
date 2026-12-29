@@ -10,6 +10,7 @@ public sealed record AgreementView(
     AgreementKind Kind,
     int Version,
     IReadOnlyList<string> Types,
+    string? Permission,
     string Title,
     string Body);
 
@@ -31,7 +32,8 @@ public sealed class ReadAgreementsHandler(IAgreements agreements)
             .. from agreement in agreements.All
                let text = agreements.Read(agreement.Key, request.Language)
                select new AgreementView(
-                   agreement.Key, agreement.Kind, agreement.Version, agreement.Types, text.Title, text.Body),
+                   agreement.Key, agreement.Kind, agreement.Version, agreement.Types, agreement.Permission,
+                   text.Title, text.Body),
         ];
         return Task.FromResult(Result.Success(views));
     }

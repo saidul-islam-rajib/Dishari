@@ -1,0 +1,212 @@
+package platform.app.collecting
+
+import kotlinx.io.IOException
+import kotlinx.io.Sink
+import kotlinx.io.buffered
+import kotlinx.io.files.FileSystem
+import kotlinx.io.files.Path
+import kotlinx.io.files.SystemFileSystem
+import kotlinx.io.readString
+import kotlinx.io.writeString
+import kotlinx.serialization.Serializable
+import platform.app.files.tolerantJson
+import platform.app.riding.Fix
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+import kotlin.uuid.Uuid
+
+@Serializable
+data class FilmPart(
+    val file: String,
+    val startedMs: Long,
+    val endedMs: Long? = null,
+)
+
+@Serializable
+data class RideNotes(
+    val id: String,
+    val startedAt: Instant,
+    val endedAt: Instant? = null,
+    val parts: List<FilmPart> = emptyList(),
+)
+
+class RideBook(
+    val folder: Path,
+    started: RideNotes,
+    private val origin: Duration,
+    private val files: FileSystem = SystemFileSystem,
+) {
+    private val places = files.sink(Path(folder, PLACES)).buffered()
+    private val motions = files.sink(Path(folder, MOTIONS)).buffered()
+    private var writtenAt = origin
+
+    var notes = started
+        private set
+
+    init {
+        keep(started)
+    }
+
+    fun take(fix: Fix) {
+        if (fix.at < origin) return
+        val values =
+            listOf(
+                timeOf(fix.at),
+                fix.place.latitude,
+                fix.place.longitude,
+                fix.accuracyMetres,
+                fix.speed,
+                fix.direction,
+                if (fix.isPretended) 1 else 0,
+            )
+        places.writeLine(values)
+        flushIfDue(fix.at)
+    }
+
+    fun take(motion: Motion) {
+        if (motion.at < origin) return
+        motions.writeLine(listOf(timeOf(motion.at), motion.x.short(), motion.y.short(), motion.z.short()))
+        flushIfDue(motion.at)
+    }
+
+    fun nameNextPart(ending: String): Path = Path(folder, "video-${notes.parts.size + 1}.$ending")
+
+    fun startPart(
+        path: Path,
+        at: Duration,
+    ) = keep(notes.copy(parts = notes.parts + FilmPart(path.name, timeOf(at))))
+
+    fun endPart(
+        path: Path,
+        at: Duration,
+    ) = keep(notes.copy(parts = notes.parts.map { if (it.file == path.name) it.copy(endedMs = timeOf(at)) else it }))
+
+    fun end(at: Instant) {
+        places.close()
+        motions.close()
+        keep(notes.copy(endedAt = at))
+    }
+
+    private fun flushIfDue(at: Duration) {
+        if (at - writtenAt < WRITE_EVERY) return
+        writtenAt = at
+        places.flush()
+        motions.flush()
+    }
+
+    private fun timeOf(at: Duration) = (at - origin).inWholeMilliseconds
+
+    private fun keep(next: RideNotes) {
+        notes = next
+        writeNotes(files, folder, next)
+    }
+
+    companion object {
+        const val PLACES = "places.csv"
+        const val MOTIONS = "motions.csv"
+        private val WRITE_EVERY = 1.seconds
+    }
+}
+
+class RideShelf(
+    private val folder: Path,
+    private val files: FileSystem = SystemFileSystem,
+) {
+    private var open: RideBook? = null
+
+    val path: Path get() = folder
+
+    fun begin(
+        startedAt: Instant,
+        origin: Duration,
+    ): RideBook {
+        val id = Uuid.random().toString()
+        val own = Path(folder, id)
+        files.createDirectories(own)
+        return RideBook(own, RideNotes(id, startedAt), origin, files).also { open = it }
+    }
+
+    fun end(at: Instant) {
+        val ended = open
+        open = null
+        ended?.end(at)
+    }
+
+    fun take(fix: Fix) {
+        try {
+            open?.take(fix)
+        } catch (_: IOException) {
+        }
+    }
+
+    fun finished(): List<RideNotes> = list().filter { it.endedAt != null }
+
+    fun repair() =
+        list().filter { it.endedAt == null && it.id != open?.notes?.id }.forEach { notes ->
+            val own = Path(folder, notes.id)
+            val whole = notes.parts.filter { it.endedMs != null }
+            notes.parts.minus(whole.toSet()).forEach { files.delete(Path(own, it.file), mustExist = false) }
+            val seconds = lastTimeIn(Path(own, RideBook.PLACES))
+            writeNotes(files, own, notes.copy(parts = whole, endedAt = notes.startedAt + seconds))
+        }
+
+    fun remove(id: String) {
+        val own = Path(folder, id)
+        if (!files.exists(own)) return
+        files.list(own).forEach { files.delete(it, mustExist = false) }
+        files.delete(own, mustExist = false)
+    }
+
+    private fun list(): List<RideNotes> =
+        if (files.exists(folder)) {
+            files.list(folder).mapNotNull { readNotes(it) }.sortedBy { it.startedAt }
+        } else {
+            emptyList()
+        }
+
+    private fun readNotes(own: Path): RideNotes? =
+        try {
+            tolerantJson.decodeFromString<RideNotes>(read(Path(own, NOTES)))
+        } catch (_: IOException) {
+            null
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+
+    private fun lastTimeIn(path: Path): Duration =
+        try {
+            read(path)
+                .lineSequence()
+                .mapNotNull { it.substringBefore(SEPARATOR).toLongOrNull() }
+                .lastOrNull()
+        } catch (_: IOException) {
+            null
+        }?.milliseconds ?: Duration.ZERO
+
+    private fun read(path: Path) = files.source(path).buffered().use { it.readString() }
+}
+
+private const val NOTES = "ride.json"
+private const val SEPARATOR = ","
+private const val PRECISION = 1000
+
+private fun Double.short(): Double = kotlin.math.round(this * PRECISION) / PRECISION
+
+private fun Sink.writeLine(values: List<Any?>) =
+    writeString(
+        values.joinToString(SEPARATOR, postfix = "\n") {
+            "${it ?: ""}"
+        },
+    )
+
+private fun writeNotes(
+    files: FileSystem,
+    folder: Path,
+    notes: RideNotes,
+) {
+    val next = Path(folder, "$NOTES.next")
+    files.sink(next).buffered().use { it.writeString(tolerantJson.encodeToString(notes)) }
+    files.atomicMove(next, Path(folder, NOTES))
+}

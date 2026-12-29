@@ -1,5 +1,6 @@
 package platform.app.riding
 
+import kotlinx.io.files.Path
 import platform.app.Device
 import platform.app.Parts
 import platform.app.agreements.LOCATION
@@ -34,6 +35,10 @@ interface PhoneState {
     fun readBattery(): Int?
 
     fun openSettings(trouble: Trouble)
+
+    fun isTooHot(): Boolean = false
+
+    fun readFreeMegabytes(folder: Path): Long = Long.MAX_VALUE
 }
 
 object CalmPhone : PhoneState {
