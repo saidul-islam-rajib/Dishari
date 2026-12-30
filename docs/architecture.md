@@ -119,7 +119,7 @@ flowchart TB
 | Support | Being built | Tickets, emergency alerts, emergency contacts, checked numbers, complaints | It must work when rides or payments don't | 5 |
 | Talk | Planned | Chats, call records, message box, notifications | Chats are kept for years and places are not (REQ-365) | 5, 6 |
 | Identity | Being built | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
-| Rides | Planned | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |
+| Rides | Being built | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |
 | Tracking | Planned | Who is online and where, trip paths, nearby vehicles, bike trackers | It writes every few seconds, and deletes soon (REQ-117) | 6, 8 |
 | Payments | Planned | Money book, charges, refunds, fees owed, payouts, the company account | Money needs its own rules, records and rights (REQ-341) | 7 |
 

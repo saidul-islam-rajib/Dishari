@@ -1,0 +1,14 @@
+[
+  {
+    "key": "trips.are_open",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "People can book rides",
+        "help": "Rides also need a valid licence and an open area. When this is switched off, trips that have started go on to their end."
+      }
+    }
+  }
+]

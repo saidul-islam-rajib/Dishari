@@ -1,0 +1,17 @@
+using Platform.Rides.Api.Areas;
+using Platform.Rides.Infrastructure;
+using Platform.ServiceDefaults;
+using Platform.ServiceDefaults.Http;
+using Platform.ServiceDefaults.SignIn;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults(typeof(Program).Assembly);
+builder.AddTokenReading();
+builder.AddRides();
+
+var app = builder.Build();
+app.UseServiceDefaults();
+app.UseOpenSessions();
+app.MapAreas();
+
+await app.RunAsync();

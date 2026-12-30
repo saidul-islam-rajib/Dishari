@@ -18,6 +18,7 @@ var liveDatabase = postgres.AddDatabase("live-database");
 var evidenceDatabase = postgres.AddDatabase("evidence-database");
 var supportDatabase = postgres.AddDatabase("support-database");
 var identityDatabase = postgres.AddDatabase("identity-database");
+var ridesDatabase = postgres.AddDatabase("rides-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 var evidenceStorageKey = LocalSecrets.CreatePassword();
@@ -89,6 +90,17 @@ var identity = builder.AddDotnetProject("identity", "../Services/Identity/Platfo
     .WaitFor(kafka)
     .RequireLatestCode();
 
+var rides = builder.AddDotnetProject("rides", "../Services/Rides/Platform.Rides.Api/Platform.Rides.Api.csproj")
+    .WithHttpEndpoint()
+    .WithReference(ridesDatabase, "database")
+    .WithReference(kafka, "kafka")
+    .WithReference(accounts)
+    .WithNewDataKeys()
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WaitFor(ridesDatabase)
+    .WaitFor(kafka)
+    .RequireLatestCode();
+
 var vision = builder.AddDockerfile("vision", "../Services/Vision")
     .WithBuildArg("SOURCE", SourceCheck.ReadOwnSource())
     .WithHttpEndpoint(targetPort: 8080, name: "http")
@@ -116,6 +128,7 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithReference(evidence)
     .WithReference(support)
     .WithReference(identity)
+    .WithReference(rides)
     .WithReference(dashboard)
     .WithReference(redis)
     .WaitFor(accounts)
@@ -123,6 +136,7 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WaitFor(evidence)
     .WaitFor(support)
     .WaitFor(identity)
+    .WaitFor(rides)
     .WaitFor(dashboard)
     .WaitFor(redis)
     .RequireLatestCode();

@@ -600,17 +600,33 @@ erDiagram
 
 ## Rides and Tracking
 
-**Planned**, steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
+    ride_areas {
+        uuid id PK
+        string name
+        jsonb corners "the border"
+        jsonb kinds "which vehicles are open here"
+        jsonb hours "empty means always"
+        jsonb pause "what riders are told, and until when"
+        int version
+    }
+    known_licences {
+        uuid id PK
+        string service UK
+        bool is_open
+        date good_until
+        int version "of the last message from Identity"
+    }
     quotes ||--o| trips : becomes
     trips ||--o{ offers : "offered in"
     trips ||--|{ trip_stops : visits
     trips ||--o{ trip_changes : "history"
     trips ||--o{ ratings : "rated in"
     trips ||--o| receipts : gives
-    service_areas ||--o{ price_rules : has
+    ride_areas ||--o{ price_rules : has
     price_rules ||--o{ quotes : makes
     fee_rules ||--o{ quotes : "frozen in"
     trips {

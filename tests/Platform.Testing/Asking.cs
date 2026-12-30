@@ -1,9 +1,9 @@
 using System.Net.Http.Json;
-using Platform.Testing;
+using Xunit;
 
-namespace Platform.Identity.Tests.Running;
+namespace Platform.Testing;
 
-internal static class Asking
+public static class Asking
 {
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

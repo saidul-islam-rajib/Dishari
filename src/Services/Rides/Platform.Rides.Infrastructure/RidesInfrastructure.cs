@@ -1,0 +1,51 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Platform.Access;
+using Platform.Access.Contracts.Events;
+using Platform.Accounts.Contracts.Events;
+using Platform.Application;
+using Platform.Identity.Contracts.Events;
+using Platform.Messaging;
+using Platform.Persistence;
+using Platform.Rides.Application;
+using Platform.Rides.Application.Access;
+using Platform.Rides.Application.Areas;
+using Platform.Rides.Contracts;
+using Platform.Rides.Infrastructure.Areas;
+using Platform.Rides.Infrastructure.Persistence;
+using Platform.ServiceDefaults.Configuration;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
+using Wolverine.EntityFrameworkCore;
+
+namespace Platform.Rides.Infrastructure;
+
+public static class RidesInfrastructure
+{
+    public static IHostApplicationBuilder AddRides(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var database = builder.Configuration.ReadConnection(MessagingRegistration.DatabaseConnection);
+
+        builder.Services.AddRidesApplication();
+        builder.Services.AddDbContextWithWolverineIntegration<RidesContext>(options => options.UseServiceDatabase(database));
+        builder.Services.AddDatabaseUpkeep<RidesContext>();
+        builder.AddMessaging<RidesContext>(
+            [typeof(RidesContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(ServiceLicenceChanged).Assembly],
+            [typeof(RidesInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        var options = builder.Services.AddValidated<RideOptions>(builder.Configuration, RideOptions.Section);
+
+        if (options.Pretend && builder.Environment.IsProduction())
+        {
+            throw new InvalidOperationException("Pretend rides can't be used in production.");
+        }
+
+        builder.Services.AddSingleton(new LicenceNeed(!options.Pretend));
+        builder.Services.AddSingleton<IRideKinds, RideKindFile>();
+        builder.Services.AddScoped<IAreaStore, AreaStore>();
+        builder.AddCalendar();
+        builder.AddSettings<RidesContext>(typeof(RidesInfrastructure).Assembly);
+        builder.AddAccess<RidesContext>(PermissionNames.ReadFrom(typeof(Permissions)));
+        return builder;
+    }
+}

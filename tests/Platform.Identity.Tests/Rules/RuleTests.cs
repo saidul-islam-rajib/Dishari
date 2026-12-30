@@ -5,6 +5,7 @@ using Platform.Identity.Application.Access;
 using Platform.Identity.Application.Rules;
 using Platform.Identity.Domain.Rules;
 using Platform.Identity.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Identity.Tests.Rules;
 
