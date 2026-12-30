@@ -81,3 +81,23 @@ Some trackers can stop the engine from far away. Our app doesn't offer this, bec
 **Example:** Someone gets into Karim's account. They still can't stop his bike on the road.
 
 **How to check:** No screen and no server request can send a stop command to the engine.
+
+## REQ-544: A Bangladesh map of the districts and thanas I have visited
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+With the help of the tracker device, the rider sees how many districts and thanas they have ridden in. Each visited district and thana is coloured on a map of Bangladesh. The map also shows their most visited places. Suggested way: the count shows as "5 of 64 districts", and a tap on a district opens its thanas with the number of visits. Rides recorded by the phone count too, so it also works without a tracker, and a ride seen by both counts once. A thana counts only after a real stay or ride inside it, so a wrong GPS point at a border colours nothing. Only the rider sees this map, and can turn it off or delete it. The app keeps the visit counts after the exact old places are deleted (REQ-526).
+
+**Example:** Karim rides to Sylhet for the weekend. That evening the district and two of its thanas are coloured on his map, and it says 5 of 64 districts.
+
+**How to check:** A test ride through two districts colours both and the right thanas, and the counts go up by one. A single wrong GPS point across a border colours nothing. The same ride from the tracker and the phone counts once. After deleting, the map is empty.
+
+## REQ-545: A page that shows where I ride most
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+A separate page shows the places where the rider rides most. The more they ride there, the stronger the colour. Suggested way: one colour from light to strong, with a list of the top places beside it, and a choice of this month, this year or all time. It uses the same rides as REQ-544. Only the rider sees it, and can turn it off or delete it. The exact start and end of rides are not marked, so a picture of the page doesn't show where someone lives.
+
+**Example:** Nila opens the page and sees that the road to her office has the strongest colour. A road she used once is very light.
+
+**How to check:** After ten test rides on one road and one on another, the first road has the stronger colour and is higher in the list. Changing the time changes both. Another account can't open the page.
