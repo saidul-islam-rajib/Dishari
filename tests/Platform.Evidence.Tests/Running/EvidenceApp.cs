@@ -5,6 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Contracts.Events;
 using Platform.Evidence.Application.Misuse;
+using Platform.Evidence.Application.Moves;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
@@ -71,7 +72,8 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
             services.GetRequiredService<IWarningStore>(),
             services.GetRequiredService<IRideStore>(),
             services.GetRequiredService<IVisitStore>(),
-            services.GetRequiredService<ITrainingStore>())
+            services.GetRequiredService<ITrainingStore>(),
+            services.GetRequiredService<IMoveStore>())
             .HandleAsync(new AccountDeleted(account, Clock.GetUtcNow()), TestContext.Current.CancellationToken);
         return true;
     });

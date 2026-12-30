@@ -1,11 +1,13 @@
 using System.Diagnostics.Metrics;
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Rides;
 using Platform.Live.Domain.Rides;
+using Platform.Live.Infrastructure.Persistence;
 using Platform.Live.Tests.Running;
 using Platform.Testing;
 
@@ -52,6 +54,26 @@ public sealed class RideReportTests(Containers containers)
         (await SendAsync(phone, _good, id)).ShouldBeEmpty();
 
         (await ReadWeeksAsync(team)).ShouldHaveSingleItem().Rides.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_vehicle_and_the_seat_are_kept_and_may_be_missing()
+    {
+        await using var app = new LiveApp(containers);
+        using var phone = app.CreateClient();
+        var id = Guid.CreateVersion7();
+        var old = Guid.CreateVersion7();
+
+        (await PostAsync(phone, new SendRideReport(id, "android", "1.0.0", _good, Vehicle.Bus, Seat.Passenger))).ShouldBeEmpty();
+        (await SendAsync(phone, _good, old)).ShouldBeEmpty();
+        (await PostAsync(phone, new SendRideReport(Guid.CreateVersion7(), "android", "1.0.0", _good, (Vehicle)99, (Seat)99)))
+            .ShouldBe([RequestErrorCodes.OutOfRange, RequestErrorCodes.OutOfRange]);
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var context = scope.ServiceProvider.GetRequiredService<LiveContext>();
+        var kept = await context.Set<RideReport>().SingleAsync(report => report.Id == new RideReportId(id), Token);
+        (kept.Vehicle, kept.Seat).ShouldBe((Vehicle.Bus, Seat.Passenger));
+        (await context.Set<RideReport>().SingleAsync(report => report.Id == new RideReportId(old), Token)).Vehicle.ShouldBeNull();
     }
 
     [Fact]
@@ -131,10 +153,12 @@ public sealed class RideReportTests(Containers containers)
     private static async Task<RideWeek[]> ReadWeeksAsync(HttpClient team) =>
         await (await team.GetAsync("/admin/ride-weeks", Token)).ReadAsync<RideWeek[]>();
 
-    private static async Task<string[]> SendAsync(HttpClient phone, RideCounts? counts, Guid? id = null, string system = "android")
+    private static Task<string[]> SendAsync(HttpClient phone, RideCounts? counts, Guid? id = null, string system = "android") =>
+        PostAsync(phone, new SendRideReport(id ?? Guid.CreateVersion7(), system, "1.0.0", counts));
+
+    private static async Task<string[]> PostAsync(HttpClient phone, SendRideReport report)
     {
-        using var answer = await phone.PostAsJsonAsync(
-            "/ride-reports", new SendRideReport(id ?? Guid.CreateVersion7(), system, "1.0.0", counts), Token);
+        using var answer = await phone.PostAsJsonAsync("/ride-reports", report, Token);
         return answer.IsSuccessStatusCode ? [] : [.. await answer.ReadCodesAsync()];
     }
 }

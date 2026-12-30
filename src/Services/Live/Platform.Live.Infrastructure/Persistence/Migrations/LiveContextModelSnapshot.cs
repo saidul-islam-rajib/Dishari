@@ -444,11 +444,19 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<string>("Seat")
+                        .HasColumnType("text")
+                        .HasColumnName("seat");
+
                     b.Property<string>("System")
                         .IsRequired()
                         .HasMaxLength(32)
                         .HasColumnType("character varying(32)")
                         .HasColumnName("system");
+
+                    b.Property<string>("Vehicle")
+                        .HasColumnType("text")
+                        .HasColumnName("vehicle");
 
                     b.Property<int>("Warnings")
                         .HasColumnType("integer")
@@ -461,6 +469,42 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_ride_reports_day");
 
                     b.ToTable("ride_reports");
+                });
+
+            modelBuilder.Entity("Platform.Live.Domain.RoadLetters.RoadLetter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<Guid[]>("Holes")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("holes");
+
+                    b.Property<string>("Office")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("office");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<Guid>("SentBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sent_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_road_letters");
+
+                    b.ToTable("road_letters");
                 });
 
             modelBuilder.Entity("Platform.Live.Domain.Roads.Landmark", b =>

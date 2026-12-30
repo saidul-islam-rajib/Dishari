@@ -30,6 +30,8 @@ internal sealed class GatewayOptions : IValidatableObject
 
     public IList<AddressLimit> AddressLimits { get; } = [];
 
+    public IList<string> PathsCountedApart { get; } = [];
+
     [Required]
     public TimeSpan? OnlySecureFor { get; set; }
 

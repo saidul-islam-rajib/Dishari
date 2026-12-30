@@ -171,6 +171,14 @@ export function useDangerTexts(types: KnownType[] = []) {
       }),
     [write, nameType],
   );
+  const namePlace = useCallback(
+    (latitude: number, longitude: number) =>
+      write("dashboard.place_named", {
+        latitude: latitude.toFixed(shownDecimals),
+        longitude: longitude.toFixed(shownDecimals),
+      }),
+    [write],
+  );
 
   function nameDirection(direction: number | null) {
     if (direction === null) {
@@ -181,5 +189,5 @@ export function useDangerTexts(types: KnownType[] = []) {
     return write("dashboard.degrees", { name: hasText(key) ? write(key) : "", degrees: direction });
   }
 
-  return { nameType, nameDanger, nameDirection };
+  return { nameType, nameDanger, namePlace, nameDirection };
 }

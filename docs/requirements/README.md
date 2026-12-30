@@ -18,7 +18,7 @@ The master list is the only place where requirements are added or changed. If th
 | 8 | [Admin and team](08-admin-and-team.md) | 8 | 0 | 4 | 4 | 0 |
 | 9 | [Riders and languages](09-riders-and-languages.md) | 11 | 0 | 7 | 4 | 0 |
 | 10 | [Live vehicles](10-live-vehicles.md) | 7 | 7 | 0 | 0 | 0 |
-| 11 | [Privacy, security and law](11-privacy-security-and-law.md) | 18 | 5 | 9 | 4 | 0 |
+| 11 | [Privacy, security and law](11-privacy-security-and-law.md) | 18 | 4 | 9 | 5 | 0 |
 | 12 | [Cost, storage and dates](12-cost-storage-and-dates.md) | 8 | 5 | 2 | 1 | 0 |
 | 13 | [Crash response](13-crash-response.md) | 2 | 0 | 1 | 1 | 0 |
 | 14 | [Operations and launch](14-operations-and-launch.md) | 15 | 1 | 9 | 5 | 0 |
@@ -26,21 +26,21 @@ The master list is the only place where requirements are added or changed. If th
 | 16 | [App safety and misuse](16-app-safety-and-misuse.md) | 25 | 2 | 2 | 21 | 0 |
 | 17 | [Support and emergency](17-support-and-emergency.md) | 27 | 6 | 2 | 19 | 0 |
 | 18 | [Ride services](18-ride-services.md) | 16 | 5 | 4 | 0 | 7 |
-| 19 | [Ride booking](19-ride-booking.md) | 75 | 75 | 0 | 0 | 0 |
-| 20 | [Accounts and sign up](20-accounts-and-sign-up.md) | 29 | 21 | 6 | 2 | 0 |
-| 21 | [Drivers and couriers](21-drivers-and-couriers.md) | 31 | 27 | 0 | 0 | 4 |
+| 19 | [Ride booking](19-ride-booking.md) | 75 | 70 | 3 | 2 | 0 |
+| 20 | [Accounts and sign up](20-accounts-and-sign-up.md) | 29 | 21 | 5 | 3 | 0 |
+| 21 | [Drivers and couriers](21-drivers-and-couriers.md) | 31 | 21 | 2 | 4 | 4 |
 | 22 | [Food delivery](22-food-delivery.md) | 23 | 0 | 0 | 0 | 23 |
 | 23 | [Parcel and courier](23-parcel-and-courier.md) | 21 | 0 | 0 | 0 | 21 |
 | 24 | [Vehicle rentals](24-vehicle-rentals.md) | 6 | 0 | 0 | 0 | 6 |
 | 25 | [Online shop](25-online-shop.md) | 12 | 0 | 0 | 0 | 12 |
-| 26 | [Wallet and payments](26-wallet-and-payments.md) | 11 | 4 | 0 | 0 | 7 |
+| 26 | [Wallet and payments](26-wallet-and-payments.md) | 11 | 1 | 3 | 0 | 7 |
 | 27 | [Complaints and refunds](27-complaints-and-refunds.md) | 7 | 6 | 0 | 0 | 1 |
-| 28 | [Running the services](28-running-the-services.md) | 12 | 8 | 2 | 0 | 2 |
+| 28 | [Running the services](28-running-the-services.md) | 12 | 7 | 2 | 1 | 2 |
 | 29 | [Chat, calls and ratings](29-chat-calls-and-ratings.md) | 10 | 10 | 0 | 0 | 0 |
 | 30 | [Technology](30-technology.md) | 6 | 1 | 2 | 3 | 0 |
-| 31 | [Discounts and company money](31-discounts-and-company-money.md) | 10 | 10 | 0 | 0 | 0 |
+| 31 | [Discounts and company money](31-discounts-and-company-money.md) | 10 | 8 | 1 | 1 | 0 |
 | 32 | [Bike tracker](32-bike-tracker.md) | 10 | 10 | 0 | 0 | 0 |
-| | **All areas** | **534** | **220** | **115** | **116** | **83** |
+| | **All areas** | **534** | **202** | **123** | **126** | **83** |
 
 ## How to read a requirement
 

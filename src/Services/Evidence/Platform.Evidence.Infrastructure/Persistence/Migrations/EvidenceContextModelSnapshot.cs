@@ -239,6 +239,119 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("pothole_models");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Moves.SuddenMove", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("Hour")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("hour");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PlaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("place_id");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sudden_moves");
+
+                    b.HasIndex("PlaceId")
+                        .HasDatabaseName("ix_sudden_moves_place_id");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_sudden_moves_sent_at");
+
+                    b.HasIndex("RiderId", "SentAt")
+                        .HasDatabaseName("ix_sudden_moves_rider_id_sent_at");
+
+                    b.ToTable("sudden_moves");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Moves.SuddenPlace", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Brakes")
+                        .HasColumnType("integer")
+                        .HasColumnName("brakes");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<int?>("Direction")
+                        .HasColumnType("integer")
+                        .HasColumnName("direction");
+
+                    b.Property<DateTimeOffset>("LastHour")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_hour");
+
+                    b.Property<DateTimeOffset>("LastSentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_sent_at");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<int>("Riders")
+                        .HasColumnType("integer")
+                        .HasColumnName("riders");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<int>("Swerves")
+                        .HasColumnType("integer")
+                        .HasColumnName("swerves");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sudden_places");
+
+                    b.HasIndex("Latitude", "Longitude")
+                        .HasDatabaseName("ix_sudden_places_latitude_longitude");
+
+                    b.HasIndex("State", "Id")
+                        .HasDatabaseName("ix_sudden_places_state_id");
+
+                    b.ToTable("sudden_places");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
                 {
                     b.Property<Guid>("Id")

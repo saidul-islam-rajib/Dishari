@@ -6,5 +6,9 @@ public interface IPersonalData
 
     string Reveal(byte[] content);
 
+    byte[] ProtectBytes(ReadOnlySpan<byte> plain);
+
+    byte[] RevealBytes(byte[] content);
+
     byte[] Index(string text);
 }

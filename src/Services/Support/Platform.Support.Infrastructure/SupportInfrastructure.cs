@@ -16,11 +16,14 @@ using Platform.Support.Application.Access;
 using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
 using Platform.Support.Application.Numbers;
+using Platform.Support.Application.Offices;
 using Platform.Support.Application.Tickets;
 using Platform.Support.Contracts;
 using Platform.Support.Infrastructure.Alerts;
 using Platform.Support.Infrastructure.Contacts;
 using Platform.Support.Infrastructure.Numbers;
+using Platform.Support.Infrastructure.Offices;
+using Platform.Support.Infrastructure.OwnParts;
 using Platform.Support.Infrastructure.Persistence;
 using Platform.Support.Infrastructure.Tickets;
 using Wolverine.EntityFrameworkCore;
@@ -41,6 +44,7 @@ public static class SupportInfrastructure
             [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly],
             [typeof(SupportInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddScoped<INumberStore, NumberStore>();
+        builder.Services.AddOwnParts<SupportParts>();
         builder.Services.AddScoped<IContactStore, ContactStore>();
         builder.Services.AddScoped<IAlertStore, AlertStore>();
         builder.Services.AddScoped<IDutyStore, DutyStore>();
@@ -52,6 +56,8 @@ public static class SupportInfrastructure
         builder.Services.AddRepeatedWork<AlertWatch>();
         builder.Services.AddScoped<ICleaner, AlertCleaner>();
         builder.Services.AddScoped<ITicketStore, TicketStore>();
+        builder.Services.AddScoped<IOfficeStore, OfficeStore>();
+        builder.Services.AddScoped<ICleaner, VisitCleaner>();
         builder.Services.AddScoped<TicketRoom>();
         builder.Services.AddScoped<TicketDesk>();
         builder.Services.AddScoped<OwnTickets>();

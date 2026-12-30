@@ -43,6 +43,16 @@ class StopWatchTest {
     }
 
     @Test
+    fun a_passenger_may_report_from_a_moving_bus() {
+        val watch = StopWatch(StopRules(5 / 3.6, 2.seconds, 8.seconds, 50.0, mayMove = true))
+        assertEquals(Whereabouts.Unknown, watch.check(1.seconds))
+        watch.take(fix(1, 40.0, direction = 90.0))
+        assertEquals(Whereabouts.Standing(start, 5.0, 90), watch.check(2.seconds))
+        watch.take(fix(3, 40.0, accuracy = 80.0))
+        assertEquals(Whereabouts.Unknown, watch.check(4.seconds))
+    }
+
+    @Test
     fun a_phone_without_speed_is_judged_by_its_places() {
         watch.take(fix(1, null))
         watch.take(fix(2, null, metres = 20.0))

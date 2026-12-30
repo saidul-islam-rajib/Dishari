@@ -91,6 +91,7 @@ fun ReadyCard(
             }
         }
     }
+    TravelChoice(device.preferences, settings)
     SafetyCard(parts.safety, preferences.checksSafety)
 }
 

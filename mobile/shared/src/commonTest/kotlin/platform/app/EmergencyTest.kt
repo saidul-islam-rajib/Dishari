@@ -112,7 +112,7 @@ class EmergencyTest : ScreenTest() {
 
             assertEquals(listOf("tel:$INVENTED"), dialled)
             onNodeWithContentDescription("Back").performClick()
-            onNodeWithText("Step 1 of 4").assertIsDisplayed()
+            onNodeWithText("Step 1 of 5").assertIsDisplayed()
         }
 
     @Test

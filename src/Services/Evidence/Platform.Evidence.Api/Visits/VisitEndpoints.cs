@@ -1,4 +1,5 @@
 using Platform.Application;
+using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Visits;
 using Platform.ServiceDefaults.Http;
 
@@ -10,5 +11,6 @@ internal static class VisitEndpoints
     {
         endpoints.MapCommand<SendVisit, VisitKept>(HttpMethod.Post, "/visits");
         endpoints.MapQuery<ListVisits, Page<VisitView>>("/admin/holes/{holeId:guid}/visits");
+        endpoints.MapQuery<ListHoleFiles, IReadOnlyList<ReportFileView>>("/admin/holes/{holeId:guid}/files");
     }
 }

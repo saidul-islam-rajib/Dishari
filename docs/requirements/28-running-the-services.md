@@ -94,7 +94,7 @@ Shows which services work, what is broken and when the next news comes. It runs 
 
 ## REQ-363: Each service stays off until its licence is saved
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 REQ-209 does this for rides. This one does it for courier, wallet, restaurants and shop. The owner gets the licences.
 

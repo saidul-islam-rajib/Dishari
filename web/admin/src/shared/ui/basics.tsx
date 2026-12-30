@@ -3,6 +3,7 @@ import { explain, findProblems } from "../api.ts";
 import { type TextKey, useTexts, type Write } from "../texts.ts";
 import { Icon } from "./Icon.tsx";
 import type { IconName } from "./icons.ts";
+import { Empty } from "./layout.tsx";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   look?: "main" | "plain" | "danger" | "menu";
@@ -173,7 +174,7 @@ export function Table<T>({ label, rows, columns, keyOf, empty }: TableProps<T>) 
   const { write } = useTexts();
 
   if (rows.length === 0) {
-    return <p className="empty">{write(empty)}</p>;
+    return <Empty>{write(empty)}</Empty>;
   }
 
   return (
@@ -224,6 +225,11 @@ export function showMoment(at: string, write: Write, isExact = false) {
 export function Moment({ at, isExact = false }: { at: string; isExact?: boolean }) {
   const { write } = useTexts();
   return <time dateTime={at}>{showMoment(at, write, isExact)}</time>;
+}
+
+export function showDay(date: string, write: Write) {
+  const [year, month, day] = date.split("-").map(Number);
+  return write("dashboard.day", { day, month: write(`month.${month}` as TextKey), year });
 }
 
 const second = 1000;

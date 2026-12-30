@@ -16,6 +16,14 @@ class FakeCamera(
 ) : Camera {
     private val next = ArrayDeque(results.toList())
     val asked = mutableListOf<Pair<ShotKind, Duration>>()
+    val shrunk = mutableListOf<Int>()
+
+    override suspend fun shrink(
+        path: Path,
+        longestPixels: Int,
+    ) {
+        shrunk += longestPixels
+    }
 
     override suspend fun take(
         kind: ShotKind,

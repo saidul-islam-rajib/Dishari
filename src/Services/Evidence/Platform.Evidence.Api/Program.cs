@@ -7,6 +7,7 @@ using Platform.Evidence.Api.Uploads;
 using Platform.Evidence.Api.Visits;
 using Platform.Evidence.Infrastructure;
 using Platform.ServiceDefaults;
+using Platform.ServiceDefaults.Http;
 using Platform.ServiceDefaults.SignIn;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,5 +28,6 @@ app.MapMisuse();
 app.MapVisits();
 app.MapTraining();
 app.MapModels();
+app.MapOwnParts();
 
 await app.RunAsync();

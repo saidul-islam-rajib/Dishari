@@ -34,7 +34,7 @@ A secret PIN or fingerprint, daily limits, and a stop for unusual payments.
 
 ## REQ-325: Payment that is stuck
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Shown as "waiting", never as failed when the money has gone. Checked again by itself.
 
@@ -74,7 +74,7 @@ Dates, limits, who pays and what happens after a refund. Misuse is found.
 
 ## REQ-329: Daily check that all money matches
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Trips, orders, payments, refunds, fees and payouts. Differences go to the team.
 
@@ -94,7 +94,7 @@ Each sees orders, fees, refunds and the next payment. The 2021 rules say within 
 
 ## REQ-350: Keep orders going when a bank or bKash is down
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Show which payment ways don't work and offer another one. Hold a parcel for some days before returning it. Sellers see that their money is recorded and safe.
 

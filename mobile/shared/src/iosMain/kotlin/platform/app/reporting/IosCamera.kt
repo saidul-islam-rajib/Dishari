@@ -47,6 +47,11 @@ class IosCamera(
             }
         }
 
+    override suspend fun shrink(
+        path: Path,
+        longestPixels: Int,
+    ) = withContext(Dispatchers.Default) { shrinkPicture(path.toString(), longestPixels) }
+
     private suspend fun show(path: Path): ShotResult {
         val screen = findScreen() ?: return ShotResult.NotPossible
         val next = PickerWatcher(path)

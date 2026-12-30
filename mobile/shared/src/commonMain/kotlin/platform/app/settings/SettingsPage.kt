@@ -14,9 +14,7 @@ import platform.app.agreements.Agreements
 import platform.app.agreements.DocumentDialog
 import platform.app.agreements.LOCATION
 import platform.app.agreements.rememberDocument
-import platform.app.answer
 import platform.app.location.Access
-import platform.app.location.LocationChoice
 import platform.app.looks.Look
 import platform.app.looks.Looks
 import platform.app.looks.Symbol
@@ -30,7 +28,6 @@ import platform.app.looks.parts.RowList
 import platform.app.looks.parts.SwitchRow
 import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Words
-import platform.app.riding.RIDE_COUNTS
 import platform.app.riding.SelfStartChoice
 import platform.app.signals.DangerChoice
 import platform.app.signals.SignalChoice
@@ -53,9 +50,7 @@ fun SettingsPage(
     val map by parts.holeMap.copy.collectAsState()
 
     Column(verticalArrangement = Arrangement.spacedBy(Looks.spaces.huge)) {
-        parts.agreements.firstUse.firstOrNull { it.key == LOCATION }?.let { agreement ->
-            LocationChoice(device.location, given.isAccepted(LOCATION)) { device.answer(agreement, it, language) }
-        }
+        LocationAnswer(device, parts, language)
         SignalChoice(device)
         DangerChoice(device, map, language)
         if (given.isAccepted(LOCATION) && access == Access.Exact) {
@@ -76,11 +71,7 @@ fun SettingsPage(
             ) {
                 store.change(preferences.copy(checksSafety = it))
             }
-            parts.agreements.firstUse.firstOrNull { it.key == RIDE_COUNTS }?.let { agreement ->
-                SwitchRow(texts.write("app.ride_counts"), given.isAccepted(RIDE_COUNTS)) {
-                    device.answer(agreement, it, language)
-                }
-            }
+            RideAnswers(device, parts, language)
             SwitchRow(texts.write("app.files_on_mobile"), preferences.filesOnMobile) {
                 store.change(preferences.copy(filesOnMobile = it))
             }

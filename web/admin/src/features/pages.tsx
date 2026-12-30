@@ -10,12 +10,20 @@ import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
 import { ModelsPage } from "@/features/models/ModelsPage.tsx";
 import { SetsPage } from "@/features/models/SetsPage.tsx";
 import { NumbersPage } from "@/features/numbers/NumbersPage.tsx";
+import { OfficesPage } from "@/features/offices/OfficesPage.tsx";
+import { VisitsPage } from "@/features/offices/VisitsPage.tsx";
+import { PaperRulesPage } from "@/features/papers/PaperRulesPage.tsx";
+import { PapersPage } from "@/features/papers/PapersPage.tsx";
+import { RiderAccountsPage } from "@/features/papers/RiderAccountsPage.tsx";
+import { WorkPhotosPage } from "@/features/papers/WorkPhotosPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
 import { DoubtedPage } from "@/features/riders/DoubtedPage.tsx";
 import { RidersPage } from "@/features/riders/RidersPage.tsx";
+import { SuddenPlacesPage } from "@/features/riders/SuddenPlacesPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
+import { ServicesPage } from "@/features/services/ServicesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { SignUpPage } from "@/features/sign-up/SignUpPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
@@ -25,6 +33,7 @@ import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
 import { AlertsPage } from "./alerts/AlertsPage.tsx";
 import { CorrectionsPage } from "./corrections/CorrectionsPage.tsx";
+import { LettersPage } from "./letters/LettersPage.tsx";
 import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
@@ -71,6 +80,15 @@ export const menuPages: MenuPage[] = [
     content: <DoubtedPage />,
   },
   {
+    path: "/sudden-places",
+    group: "road",
+    icon: "octagon-alert",
+    title: "dashboard.sudden",
+    help: "dashboard.sudden_help",
+    permission: "reports.review",
+    content: <SuddenPlacesPage />,
+  },
+  {
     path: "/riders",
     group: "people",
     icon: "users",
@@ -80,6 +98,42 @@ export const menuPages: MenuPage[] = [
     content: <RidersPage />,
   },
   {
+    path: "/papers",
+    group: "people",
+    icon: "id-card",
+    title: "dashboard.papers",
+    help: "dashboard.papers_help",
+    permission: "papers.check",
+    content: <PapersPage />,
+  },
+  {
+    path: "/work-photos",
+    group: "people",
+    icon: "hard-hat",
+    title: "dashboard.work_photos",
+    help: "dashboard.work_photos_help",
+    permission: "papers.check",
+    content: <WorkPhotosPage />,
+  },
+  {
+    path: "/rider-accounts",
+    group: "people",
+    icon: "badge-check",
+    title: "dashboard.rider_accounts",
+    help: "dashboard.rider_accounts_help",
+    permission: "papers.check",
+    content: <RiderAccountsPage />,
+  },
+  {
+    path: "/paper-rules",
+    group: "people",
+    icon: "list-checks",
+    title: "dashboard.paper_rules",
+    help: "dashboard.paper_rules_help",
+    permission: "paper_rules.view",
+    content: <PaperRulesPage />,
+  },
+  {
     path: "/rechecks",
     group: "road",
     icon: "refresh-cw",
@@ -87,6 +141,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.rechecks_help",
     permission: "dangers.view",
     content: <RechecksPage />,
+  },
+  {
+    path: "/road-letters",
+    group: "road",
+    icon: "mail",
+    title: "dashboard.letters",
+    help: "dashboard.letters_help",
+    permission: "dangers.view",
+    content: <LettersPage />,
   },
   {
     path: "/warnings",
@@ -206,6 +269,24 @@ export const menuPages: MenuPage[] = [
     content: <NumbersPage />,
   },
   {
+    path: "/office-visits",
+    group: "help",
+    icon: "users",
+    title: "dashboard.office_visits",
+    help: "dashboard.office_visits_help",
+    permission: "support_visits.manage",
+    content: <VisitsPage />,
+  },
+  {
+    path: "/offices",
+    group: "help",
+    icon: "map-pin",
+    title: "dashboard.offices",
+    help: "dashboard.offices_help",
+    permission: "support_visits.manage",
+    content: <OfficesPage />,
+  },
+  {
     path: "/memberships",
     group: "people",
     icon: "user-round-plus",
@@ -249,6 +330,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.sign_up_help",
     permission: "settings.view",
     content: <SignUpPage />,
+  },
+  {
+    path: "/services",
+    group: "system",
+    icon: "briefcase",
+    title: "dashboard.services",
+    help: "dashboard.services_help",
+    permission: "services.view",
+    content: <ServicesPage />,
   },
   {
     path: "/settings",

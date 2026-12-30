@@ -43,11 +43,12 @@ Both pages draw our own simple map of Bangladesh from a small file inside the ap
 
 | Topic | Choice |
 | --- | --- |
-| Source | District and upazila borders of the Bangladesh Bureau of Statistics, published by the [UN's OCHA](https://data.humdata.org/dataset/cod-ab-bgd) |
-| Licence | Listed as [CC BY-IGO](https://eduspatia.com/knowledge-centre/data-library/administrative-boundaries/bangladesh/), which allows our use with a credit on the page. The dataset page that we read didn't state it, so it is checked in the download itself before the file goes into the app |
+| Source | [geoBoundaries](https://www.geoboundaries.org/api/current/gbOpen/BGD/ADM3/), from the Bangladesh Bureau of Statistics and the UN's OCHA: 64 districts and 544 thanas |
+| Licence | CC BY 3.0 IGO. It allows our use with a credit, which stays on the page |
 | "Thana" outside cities | The upazila, such as Kuliarchar in Kishoreganj |
-| "Thana" inside big cities | This source has each city corporation as one area. So Dhaka city is coloured as a whole at first. City thanas are added when a source with a fitting licence is found |
-| Other source | OpenStreetMap. Its licence asks that a changed copy of the data is shared under the same licence, so its borders would stay in a separate file |
+| "Thana" inside big cities | The city thana, such as Gulshan or Mirpur in Dhaka |
+| How old | The borders go back to a list of 2015, so newer upazilas and thanas are missing. A place there counts for the older thana around it |
+| Other source | OpenStreetMap. Its licence asks that a changed copy of the data is shared under the same licence, so its borders would stay in a separate file. It can help with new thanas |
 | Size | Borders are simplified for the picture. The full borders are used for counting |
 
 **New or changed thanas.** New upazilas are still being made. Every border file has a version and a first day, and an admin brings in a new one from the dashboard after a preview.

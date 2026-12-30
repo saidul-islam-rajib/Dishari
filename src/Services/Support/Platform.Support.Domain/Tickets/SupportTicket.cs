@@ -26,6 +26,7 @@ public enum TicketKind
     Danger,
     Account,
     App,
+    Fake,
     Other,
 }
 

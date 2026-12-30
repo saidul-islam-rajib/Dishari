@@ -33,6 +33,9 @@ internal sealed class RequestLimit(IRequestCounter counter, ISettings settings, 
         return false;
     }
 
+    public static PathString ReadPath(HttpContext context) =>
+        $"/{string.Join('/', context.Request.Path.Value!.Split('/', StringSplitOptions.RemoveEmptyEntries))}";
+
     public static string ReadAddress(IPAddress? address)
     {
         if (address is null)

@@ -3,6 +3,7 @@ using Platform.Access;
 using Platform.Evidence.Domain;
 using Platform.Evidence.Domain.Misuse;
 using Platform.Evidence.Domain.Models;
+using Platform.Evidence.Domain.Moves;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Rides;
 using Platform.Evidence.Domain.Senders;
@@ -32,6 +33,10 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
     internal DbSet<MisuseStep> MisuseSteps => Set<MisuseStep>();
 
     internal DbSet<WrongWarning> WrongWarnings => Set<WrongWarning>();
+
+    internal DbSet<SuddenMove> SuddenMoves => Set<SuddenMove>();
+
+    internal DbSet<SuddenPlace> SuddenPlaces => Set<SuddenPlace>();
 
     internal DbSet<Visit> Visits => Set<Visit>();
 

@@ -26,6 +26,15 @@ internal sealed class CorrectionStore(LiveContext context) : ICorrectionStore
         context.PlaceCorrections.CountAsync(
             correction => correction.AccountId == accountId && correction.SentAt > since, cancellationToken);
 
+    public Task ForgetAsync(Guid accountId, CancellationToken cancellationToken) =>
+        context.PlaceCorrections
+            .Where(correction => correction.AccountId == accountId)
+            .ExecuteUpdateAsync(
+                change => change
+                    .SetProperty(correction => correction.AccountId, (Guid?)null)
+                    .SetProperty(correction => correction.Note, (string?)null),
+                cancellationToken);
+
     public void Add(PlaceCorrection correction) => context.PlaceCorrections.Add(correction);
 }
 

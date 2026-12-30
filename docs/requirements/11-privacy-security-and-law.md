@@ -114,7 +114,7 @@ Who acts, how fast, and how riders and the government are told.
 
 ## REQ-346: Keep identity papers separate from everything else
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 National ID, licence and face pictures are in their own locked place. The rest of the app sees only "checked" or "not checked". They are deleted when the law no longer needs them. Extends REQ-144.
 

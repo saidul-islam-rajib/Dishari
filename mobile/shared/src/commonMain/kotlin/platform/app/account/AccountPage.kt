@@ -47,13 +47,14 @@ private const val SUPPORT_NUMBER = "support.number"
 fun AccountPage(
     parts: Parts,
     language: String,
+    modifier: Modifier = Modifier,
 ) {
     val session by parts.session.state.collectAsState()
     val signUp by parts.signUp.state.collectAsState()
     val work = rememberWork(session.isSignedIn, signUp.requestId, signUp.question)
     val isConnected by parts.server.isConnected.collectAsState()
 
-    Column(verticalArrangement = Arrangement.spacedBy(Looks.spaces.normal)) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Looks.spaces.normal)) {
         if (!isConnected) {
             Notice(LocalTexts.current.write("app.needs_internet"), tone = Tone.Warn, icon = "wifi-off")
         }
