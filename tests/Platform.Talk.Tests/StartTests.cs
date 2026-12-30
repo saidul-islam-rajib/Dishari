@@ -1,3 +1,4 @@
+using Platform.AccountsDecisions.Contracts.Events;
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;

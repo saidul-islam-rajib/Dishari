@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Accounts.Contracts.Events;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Moves;
 using Platform.Evidence.Application.Reports;
@@ -16,7 +17,6 @@ using Platform.Evidence.Application.Warnings;
 using Platform.Evidence.Contracts;
 using Platform.Evidence.Infrastructure.Senders;
 using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Evidence.Tests.Running;

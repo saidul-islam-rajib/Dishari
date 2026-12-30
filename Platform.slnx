@@ -1,10 +1,12 @@
 <Solution>
+  <Folder Name="/src/" />
   <Folder Name="/src/AppHost/">
     <Project Path="src/AppHost/Platform.AppHost.csproj" />
   </Folder>
   <Folder Name="/src/BuildingBlocks/">
     <Project Path="src/BuildingBlocks/Platform.Access.Contracts/Platform.Access.Contracts.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Access/Platform.Access.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.AccountsDecisions.Contracts/Platform.AccountsDecisions.Contracts.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Application/Platform.Application.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Contacts/Platform.Contacts.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Dangers.Catalog/Platform.Dangers.Catalog.csproj" />
@@ -21,6 +23,7 @@
   <Folder Name="/src/Gateway/">
     <Project Path="src/Gateway/Platform.Gateway.csproj" />
   </Folder>
+  <Folder Name="/src/Services/" />
   <Folder Name="/src/Services/Accounts/">
     <Project Path="src/Services/Accounts/Platform.Accounts.Api/Platform.Accounts.Api.csproj" />
     <Project Path="src/Services/Accounts/Platform.Accounts.Application/Platform.Accounts.Application.csproj" />

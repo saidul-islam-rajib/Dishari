@@ -1,11 +1,11 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Payments.Application;
 using Platform.Payments.Tests.Running;
 using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 
 namespace Platform.Payments.Tests;
 

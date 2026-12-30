@@ -1,9 +1,9 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Tracking.Application;
 using Platform.Tracking.Tests.Running;
 

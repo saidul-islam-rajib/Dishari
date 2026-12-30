@@ -73,6 +73,28 @@ public sealed class SecurityChecks(DeployedPlatform platform)
         }
     }
 
+    public static TheoryData<string> HiddenFromOutside { get; } =
+    [
+        PlatformClient.InTracking("inside/riders-nearby"),
+        PlatformClient.InRides("inside/anything"),
+        PlatformClient.InLive("health"),
+        PlatformClient.InTracking("version"),
+        PlatformClient.InEvidence(".well-known/openid-configuration"),
+    ];
+
+    [Theory]
+    [MemberData(nameof(HiddenFromOutside))]
+    public async Task A_hidden_path_is_never_reached_through_the_gateway(string path)
+    {
+        using var guest = platform.People.Open();
+
+        using var got = await guest.GetAsync(path, Token);
+        got.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+
+        using var sent = await guest.PostAsync(path, JsonContent.Create(new { }), Token);
+        sent.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
     [Fact]
     public async Task An_invented_token_never_opens_an_account_and_the_real_one_does()
     {
@@ -172,6 +194,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [Theory]
     [InlineData("database", 5432)]
     [InlineData("redis", 6379)]
+    [InlineData("places", 6379)]
     [InlineData("accounts", 8080)]
     [InlineData("alerts", 9093)]
     [InlineData("1.1.1.1", 443)]

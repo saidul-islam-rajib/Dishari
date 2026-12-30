@@ -1,7 +1,7 @@
-using Platform.Access.Contracts.Events;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Sessions;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Domain;
 

@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using Platform.Access.Contracts.Events;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Persistence;
 

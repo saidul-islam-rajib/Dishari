@@ -1,4 +1,5 @@
 using Microsoft.Extensions.DependencyInjection;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
@@ -10,7 +11,6 @@ using Platform.Rides.Domain.Areas;
 using Platform.Rides.Infrastructure.Areas;
 using Platform.Rides.Tests.Running;
 using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Rides.Tests.Areas;

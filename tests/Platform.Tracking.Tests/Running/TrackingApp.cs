@@ -1,3 +1,4 @@
+using Platform.AccountsDecisions.Contracts.Events;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
