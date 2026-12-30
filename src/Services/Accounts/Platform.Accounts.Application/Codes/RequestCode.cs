@@ -55,11 +55,15 @@ public sealed class RequestCodeValidator : AbstractValidator<RequestCode>
     }
 }
 
+public sealed record SentCodes(int ToOne, int ToAll);
+
 public interface ICodeStore
 {
+    Task WaitForTurnAsync(CancellationToken cancellationToken);
+
     Task<CodeRequest?> FindAsync(CodeRequestId id, CancellationToken cancellationToken);
 
-    Task<int> CountSinceAsync(
+    Task<SentCodes> CountSentAsync(
         byte[] contactIndex,
         PhoneId phoneId,
         DateTimeOffset since,
@@ -72,13 +76,12 @@ public sealed class RequestCodeHandler(
     PhoneGuard phones,
     IPhoneNumberReader numbers,
     ICodeStore codes,
+    CodeAllowance allowance,
     ISettings settings,
     IPersonalData personalData,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<RequestCode, CodeRequestView>
 {
-    private static readonly TimeSpan _countedPeriod = TimeSpan.FromHours(1);
-
     public async Task<Result<CodeRequestView>> HandleAsync(RequestCode request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -101,12 +104,11 @@ public sealed class RequestCodeHandler(
         }
 
         var now = clock.GetUtcNow();
-        var recent = await codes.CountSinceAsync(
-            contact.Value.Index, phone.Value.Id, now - _countedPeriod, cancellationToken);
+        var allowed = await allowance.CheckAsync(contact.Value.Index, phone.Value.Id, values, cancellationToken);
 
-        if (recent >= values.WholeNumber(AccountSettings.CodesPerHour))
+        if (!allowed.Succeeded)
         {
-            return new Error(CodeErrorCodes.TooManyRequests, ErrorKind.Limited);
+            return Result.Failure<CodeRequestView>(allowed.Errors);
         }
 
         var code = CodeRequest.Start(

@@ -28,6 +28,7 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     {
         [GuestLimit] = "100000",
         ["gateway.phone_requests"] = "10000",
+        ["gateway.sign_up_requests"] = "10000",
     };
 
     private static readonly TimeSpan _codePeriod = TimeSpan.FromSeconds(30);

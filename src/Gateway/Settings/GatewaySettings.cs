@@ -11,6 +11,7 @@ internal static class GatewaySettingKeys
     public const string WindowSeconds = "gateway.window_seconds";
     public const string PhoneRequests = "gateway.phone_requests";
     public const string GuestRequests = "gateway.guest_requests";
+    public const string AddressMinutes = "gateway.address_minutes";
     public const string PeopleMinutes = "gateway.people_minutes";
     public const string PeopleRecords = "gateway.people_records";
     public const string LowestAndroid = "apps.lowest_android";

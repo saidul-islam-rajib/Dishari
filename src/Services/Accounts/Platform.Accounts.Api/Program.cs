@@ -13,6 +13,7 @@ using Platform.Accounts.Api.SecondLocks;
 using Platform.Accounts.Api.Sessions;
 using Platform.Accounts.Api.Settings;
 using Platform.Accounts.Api.Staff;
+using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Infrastructure;
 using Platform.Messages;
 using Platform.ServiceDefaults;
@@ -43,4 +44,5 @@ app.MapAges();
 app.MapMemberships();
 app.MapPretendMessages();
 
+app.Services.GetRequiredService<CodeMeter>();
 await app.RunAsync();

@@ -93,12 +93,56 @@ public sealed class HttpTests
         (await ReadCodesAsync(unreadable)).ShouldBe([RequestErrorCodes.Malformed]);
     }
 
+    [Theory]
+    [InlineData("/text", """{"note":"a\u0000b"}""")]
+    [InlineData("/names", """{"a\u0000b":"note"}""")]
+    [InlineData("/text?search=a%00b", """{"note":"fine"}""")]
+    [InlineData("/text?a%00b=search", """{"note":"fine"}""")]
+    [InlineData("/text", """{"note":5}""")]
+    public async Task Text_that_no_database_can_keep_is_refused(string path, string content)
+    {
+        await using var app = await StartReaderAsync();
+        using var body = new StringContent(content, System.Text.Encoding.UTF8, "application/json");
+
+        var answer = await app.GetTestClient().PostAsync(path, body, Token);
+
+        answer.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+        (await ReadCodesAsync(answer)).ShouldBe([RequestErrorCodes.Malformed]);
+    }
+
+    [Theory]
+    [InlineData("/text?search=%E0%A6%A2", """{"note":"ঢাকা\nline"}""", "ঢাকা\nline")]
+    [InlineData("/text", """{"note":null}""", "")]
+    [InlineData("/names", """{"name":"note"}""", "name")]
+    public async Task Ordinary_text_is_read_as_it_was_written(string path, string content, string expected)
+    {
+        await using var app = await StartReaderAsync();
+        using var body = new StringContent(content, System.Text.Encoding.UTF8, "application/json");
+
+        var answer = await app.GetTestClient().PostAsync(path, body, Token);
+
+        (await answer.Content.ReadFromJsonAsync<Dictionary<string, string>>(Token)).ShouldBe(new() { [expected] = expected });
+    }
+
     [Fact]
     public void A_success_has_a_body_only_when_there_is_a_value()
     {
         Result.Success(Unit.Value).ToResponse().ShouldBeAssignableTo<IStatusCodeHttpResult>()!.StatusCode.ShouldBe(204);
         Result.Success(5).ToResponse().ShouldBeAssignableTo<IStatusCodeHttpResult>()!.StatusCode.ShouldBe(200);
     }
+
+    private static async Task<WebApplication> StartReaderAsync()
+    {
+        var app = SampleApp.Build();
+        app.MapPost("/text", (Note body) => Repeat(body.Text));
+        app.MapPost("/names", (Dictionary<string, string> body) => Repeat(body.Keys.Single()));
+        await app.StartAsync(Token);
+        return app;
+    }
+
+    private static Dictionary<string, string> Repeat(string? text) => new() { [text ?? string.Empty] = text ?? string.Empty };
+
+    private sealed record Note([property: System.Text.Json.Serialization.JsonPropertyName("note")] string? Text);
 
     private static async Task<string[]> ReadCodesAsync(HttpResponseMessage response)
     {

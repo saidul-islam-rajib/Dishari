@@ -7,13 +7,14 @@
       "Default": "Information",
       "Microsoft.AspNetCore": "Warning",
       "Microsoft.EntityFrameworkCore": "Warning",
+      "OpenIddict": "Warning",
       "System.Net.Http.HttpClient": "Warning"
     }
   },
   "Privacy": {
     "Replacement": "[hidden]",
     "Patterns": [
-      "(?i)(?<=\\b(?:password|pwd|secret|token|api[_-]?key|authorization|code)[\"']?\\s*[=:]\\s*[\"']?(?:bearer\\s+)?)(?!bearer\\s)[^\\s\"',;}]+",
+      "(?i)(?<=(?:(?:\\b|_|(?-i:(?<=[a-z])(?=[A-Z])))(?:password|pwd|secret|token|api[_-]?key)|\\b(?:authorization|code))[\"']?\\s*[=:]\\s*[\"']?(?:bearer\\s+)?)(?!bearer\\s)[^\\s\"',;}]+",
       "\\beyJ[\\w-]+\\.[\\w-]+\\.[\\w-]*",
       "(?<![\\w-])\\+?\\d{10,15}(?![\\w-])"
     ]
