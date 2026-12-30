@@ -1,6 +1,7 @@
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.Http;
 using Platform.ServiceDefaults.SignIn;
+using Platform.Talk.Api.Calls;
 using Platform.Talk.Api.Chats;
 using Platform.Talk.Infrastructure;
 
@@ -14,6 +15,7 @@ app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapChanges();
 app.MapChats();
+app.MapCalls();
 app.MapOwnParts();
 
 await app.RunAsync();

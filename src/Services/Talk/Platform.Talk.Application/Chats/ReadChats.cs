@@ -2,11 +2,15 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Talk.Application.Access;
+using Platform.Talk.Application.Calls;
+using Platform.Talk.Domain.Calls;
 using Platform.Talk.Domain.Chats;
 
 namespace Platform.Talk.Application.Chats;
 
-public sealed record ChatMessageView(Guid Id, int Number, Guid? RideId, Guid By, string? Text, string? Quick, DateTimeOffset SentAt, bool IsRead);
+public sealed record ChatMessageView(Guid Id, int Number, Guid? RideId, Guid By, string? Text, string? Quick, DateTimeOffset SentAt, bool IsRead, CallLine? Call = null);
+
+public sealed record CallLine(CallState State, int Seconds);
 
 public sealed record ChatRow(
     Guid Id,
@@ -22,9 +26,9 @@ public sealed record ChatRow(
 
 public sealed record ChatList(IReadOnlyList<ChatRow> Chats, bool StopsAll);
 
-public sealed record ChatView(ChatRow Chat, IReadOnlyList<ChatMessageView> Messages, bool HasOlder, int MostLetters, IReadOnlyList<string> QuickMessages);
+public sealed record ChatView(ChatRow Chat, IReadOnlyList<ChatMessageView> Messages, bool HasOlder, int MostLetters, IReadOnlyList<string> QuickMessages, string? WhyNoCall);
 
-public sealed class ChatReader(IChatStore chats, IPersonalData personalData, ISettings settings, ICurrentUser user)
+public sealed class ChatReader(IChatStore chats, ICallStore calls, IPersonalData personalData, ISettings settings, ICurrentUser user)
 {
     public Guid Me => user.AccountId!.Value;
 
@@ -57,22 +61,33 @@ public sealed class ChatReader(IChatStore chats, IPersonalData personalData, ISe
             chat.SideOf(Me).StoppedAt is not null,
             chat.LastNumber - chat.SideOf(Me).ReadUpTo,
             chat.LastAt,
-            last is null ? null : Write(chat, last));
+            last is null ? null : (await WriteAllAsync(chat, [last], cancellationToken))[0]);
     }
 
-    public async Task<ChatView> ShowAsync(Chat chat, int? before, CancellationToken cancellationToken)
+    public async Task<ChatView> ShowAsync(Chat chat, int? before, string? whyNoCall, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(chat);
         var values = await settings.ReadAsync(cancellationToken);
         var most = values.WholeNumber(TalkSettings.PageSize);
         var found = await chats.ListMessagesAsync(chat.Id, before ?? int.MaxValue, most + 1, cancellationToken);
-        var shown = found.Take(most).Reverse().Select(message => Write(chat, message)).ToList();
+        var shown = await WriteAllAsync(chat, [.. found.Take(most).Reverse()], cancellationToken);
         return new ChatView(
             await WriteAsync(chat, null, cancellationToken),
             shown,
             found.Count > most,
             values.WholeNumber(TalkSettings.MostLetters),
-            values.List(chat.CustomerId == Me ? TalkSettings.QuickOfCustomer : TalkSettings.QuickOfRider));
+            values.List(chat.CustomerId == Me ? TalkSettings.QuickOfCustomer : TalkSettings.QuickOfRider),
+            whyNoCall);
+    }
+
+    public async Task<IReadOnlyList<ChatMessageView>> WriteAllAsync(Chat chat, IReadOnlyList<ChatMessage> messages, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(chat);
+        var known = await calls.ListAsync(chat.Id, [.. messages.Where(message => message.IsCall).Select(message => message.Number)], cancellationToken);
+        return [.. messages.Select(message => Write(chat, message) with
+        {
+            Call = known.GetValueOrDefault(message.Number) is { } call ? new CallLine(call.State, call.Seconds()) : null,
+        })];
     }
 
     public ChatMessageView Write(Chat chat, ChatMessage message)
@@ -120,13 +135,20 @@ public sealed record ReadChat(Guid Id, int? Before) : IQuery<ChatView>
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class ReadChatHandler(ChatReader reader) : IRequestHandler<ReadChat, ChatView>
+public sealed class ReadChatHandler(ChatReader reader, SendingRules rules) : IRequestHandler<ReadChat, ChatView>
 {
     public async Task<Result<ChatView>> HandleAsync(ReadChat request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         var found = await reader.FindAsync(request.Id, cancellationToken);
-        return found.Succeeded ? await reader.ShowAsync(found.Value, request.Before, cancellationToken) : Result.Failure<ChatView>(found.Errors);
+
+        if (!found.Succeeded)
+        {
+            return Result.Failure<ChatView>(found.Errors);
+        }
+
+        var whyNoCall = await rules.WhyNoCallAsync(found.Value, cancellationToken);
+        return await reader.ShowAsync(found.Value, request.Before, whyNoCall?.Code, cancellationToken);
     }
 }
 
@@ -179,7 +201,7 @@ public sealed class OpenRideChatsHandler(IChatStore chats, ChatReader reader) : 
         {
             var chat = (await chats.FindAsync(id, cancellationToken))!;
             var messages = await chats.ListMessagesAsync(id, int.MaxValue, int.MaxValue, cancellationToken);
-            shown.Add(new TeamChat(id.Value, chat.CustomerId, chat.RiderId, [.. messages.Reverse().Select(message => reader.Write(chat, message))]));
+            shown.Add(new TeamChat(id.Value, chat.CustomerId, chat.RiderId, await reader.WriteAllAsync(chat, [.. messages.Reverse()], cancellationToken)));
         }
 
         return shown.Count == 0 ? new Error(ChatErrorCodes.Unknown, ErrorKind.NotFound, "rideId") : shown;

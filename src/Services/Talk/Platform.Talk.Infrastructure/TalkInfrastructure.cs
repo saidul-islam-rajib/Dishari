@@ -13,8 +13,10 @@ using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Talk.Application;
 using Platform.Talk.Application.Access;
+using Platform.Talk.Application.Calls;
 using Platform.Talk.Application.Chats;
 using Platform.Talk.Contracts;
+using Platform.Talk.Infrastructure.Calls;
 using Platform.Talk.Infrastructure.Chats;
 using Platform.Talk.Infrastructure.OwnParts;
 using Platform.Talk.Infrastructure.Persistence;
@@ -37,6 +39,24 @@ public static class TalkInfrastructure
             [typeof(TalkInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddOwnParts<TalkParts>();
         builder.Services.AddScoped<IChatStore, ChatStore>();
+        builder.Services.AddScoped<ICallStore, CallStore>();
+        var calls = builder.Services.AddValidated<CallOptions>(builder.Configuration, CallOptions.Section);
+
+        if (calls.Pretend && builder.Environment.IsProduction())
+        {
+            throw new InvalidOperationException("Pretend calls can't be used in production.");
+        }
+
+        if (calls.Pretend)
+        {
+            builder.Services.AddSingleton<ICallCompany, PretendCallCompany>();
+        }
+        else
+        {
+            builder.Services.AddSingleton<ICallCompany, NoCallCompany>();
+        }
+
+        builder.Services.AddHostedService<CallWatch>();
         builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
         builder.Services.AddSingleton<IPersonalData, PersonalData>();
         builder.AddChanges<TalkContext>();

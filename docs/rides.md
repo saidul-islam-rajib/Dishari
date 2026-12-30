@@ -33,7 +33,8 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Second place | After 50 m away from the pickup with good GPS. After 300 m the customer must confirm a new pickup |
 | Rest | A notice after 8 hours online in a day, and no new offers after 12 (REQ-281) |
 | Women riders | A wish of the customer, and a switch of the woman rider. Whoever hasn't shared this detail isn't offered, and nobody is asked for it (REQ-272, 504) |
-| Calls | Through the app's own server, with only time and length saved. Until a call company is chosen, a pretend one connects the call |
+| Calls | Through the app's own server, with only time and length saved. Until a call company is chosen, a pretend one connects the call and carries no sound. A call rings for 40 seconds, ends when one phone is silent for 45 seconds, and is possible until 24 hours after the ride. Whoever stopped the messages gets no calls either (REQ-366) |
+| The customer's number | Off at first. When it is on, only the rider of the ride going on can read it, and only until the ride ends. A rider's number is never shown (REQ-478) |
 | Chat | One chat for each customer and rider, with all their rides in it. During a ride it always works. After it, either side can stop messages for this person or for everyone, and the other only reads that the chat is closed. After 3 messages without an answer the sender waits (REQ-367, 368) |
 | A chat and the team | Opened only with a case number and a reason, and each time is noted (REQ-365) |
 | Unusual stop | A question to both after 10 minutes without moving, or 400 m off the road for 3 minutes. No answer from the customer in 2 minutes tells the team (REQ-392) |

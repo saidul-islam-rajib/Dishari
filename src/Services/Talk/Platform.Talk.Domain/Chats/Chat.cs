@@ -40,6 +40,8 @@ public sealed class Chat : AggregateRoot<ChatId>
 
     public DateTimeOffset OpenedAt { get; private set; }
 
+    public DateTimeOffset? RideEndedAt { get; private set; }
+
     public DateTimeOffset LastAt { get; private set; }
 
     public int LastNumber { get; private set; }
@@ -65,8 +67,10 @@ public sealed class Chat : AggregateRoot<ChatId>
         Version++;
     }
 
-    public bool End(Guid subjectId)
+    public bool End(Guid subjectId, DateTimeOffset at)
     {
+        RideEndedAt = RideEndedAt > at ? RideEndedAt : at;
+
         if (ActiveSubjectId != subjectId)
         {
             return false;
@@ -98,6 +102,8 @@ public sealed class Chat : AggregateRoot<ChatId>
         return otherStopsAll || SideOf(OtherOf(accountId)).StoppedAt is not null ? new Error(ChatErrorCodes.Closed, ErrorKind.Conflict) : null;
     }
 
+    public bool IsLate(DateTimeOffset endedBefore) => ActiveSubjectId is null && !(RideEndedAt >= endedBefore);
+
     public Error? WhyWait(Guid accountId, int mostWaiting) =>
         ActiveSubjectId is null && WaitingBy == accountId && Waiting >= mostWaiting ? new Error(ChatErrorCodes.WaitForAnswer, ErrorKind.Conflict) : null;
 
@@ -110,6 +116,18 @@ public sealed class Chat : AggregateRoot<ChatId>
         Read(accountId, LastNumber);
         Version++;
         return LastNumber;
+    }
+
+    public void Answer(Guid accountId, int number)
+    {
+        Answered();
+
+        if (SideOf(accountId).ReadUpTo == number - 1)
+        {
+            Read(accountId, number);
+        }
+
+        Version++;
     }
 
     public void Read(Guid accountId, int number)

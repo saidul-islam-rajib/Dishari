@@ -21,11 +21,9 @@ public sealed class SendMessageValidator : AbstractValidator<SendMessage>
 }
 
 public sealed class SendMessageHandler(
-    IChatStore chats, ChatReader reader, IPersonalData personalData, IChangeSignals changes, ISettings settings, TimeProvider clock)
+    IChatStore chats, ChatReader reader, IPersonalData personalData, SendingRules rules, IChangeSignals changes, ISettings settings, TimeProvider clock)
     : IRequestHandler<SendMessage, ChatMessageView>
 {
-    private static readonly TimeSpan _counted = TimeSpan.FromMinutes(1);
-
     public async Task<Result<ChatMessageView>> HandleAsync(SendMessage request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -50,7 +48,7 @@ public sealed class SendMessageHandler(
         var values = await settings.ReadAsync(cancellationToken);
         var now = clock.GetUtcNow();
 
-        if (await WhyNotAsync(request, chat, values, now, cancellationToken) is { } error)
+        if (await WhyNotAsync(request, chat, values, cancellationToken) is { } error)
         {
             return error;
         }
@@ -65,7 +63,7 @@ public sealed class SendMessageHandler(
     }
 
     private async Task<Error?> WhyNotAsync(
-        SendMessage request, Chat chat, SettingValues values, DateTimeOffset now, CancellationToken cancellationToken)
+        SendMessage request, Chat chat, SettingValues values, CancellationToken cancellationToken)
     {
         var longest = values.WholeNumber(TalkSettings.MostLetters);
 
@@ -80,19 +78,7 @@ public sealed class SendMessageHandler(
             return new Error(ChatErrorCodes.UnknownQuick, ErrorKind.Invalid, "quick");
         }
 
-        if (await reader.WhyClosedAsync(chat, cancellationToken) is { } closed)
-        {
-            return closed;
-        }
-
-        if (chat.WhyWait(reader.Me, values.WholeNumber(TalkSettings.MostWaiting)) is { } wait)
-        {
-            return wait;
-        }
-
-        return await chats.CountAsync(reader.Me, now - _counted, cancellationToken) >= values.WholeNumber(TalkSettings.MessagesAMinute)
-            ? new Error(ChatErrorCodes.TooMany, ErrorKind.Limited)
-            : null;
+        return await rules.WhyNotAsync(chat, cancellationToken);
     }
 }
 

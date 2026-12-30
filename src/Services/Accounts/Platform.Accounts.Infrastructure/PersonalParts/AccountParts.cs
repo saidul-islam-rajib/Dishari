@@ -33,6 +33,7 @@ internal sealed class AccountPart(AccountsContext context, IPersonalData persona
                 Number = account.NumberContent is { } content ? personalData.Reveal(content) : null,
                 Email = account.EmailContent is { } email ? personalData.Reveal(email) : null,
                 account.CreatedAt,
+                account.ShowsNumber,
             };
     }
 

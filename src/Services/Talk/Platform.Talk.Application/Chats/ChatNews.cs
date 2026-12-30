@@ -27,7 +27,7 @@ public sealed class ChatNews(IChatStore chats, IChangeSignals changes, IIdentifi
 
         if (!subject.IsRunning())
         {
-            chat.End(ride.Id);
+            chat.End(ride.Id, at);
         }
 
         await TellAsync(chat, cancellationToken);

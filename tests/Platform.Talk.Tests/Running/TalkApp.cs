@@ -39,6 +39,8 @@ public sealed class TalkApp(Containers containers) : WebApplicationFactory<Progr
         return await work(scope.ServiceProvider);
     }
 
+    public bool HasCalls { get; init; } = true;
+
     public Task HearAsync<TConsumer, TEvent>(TEvent message)
         where TConsumer : IEventConsumer<TEvent>
         where TEvent : class =>
@@ -65,6 +67,8 @@ public sealed class TalkApp(Containers containers) : WebApplicationFactory<Progr
         builder.UseSetting("Messaging:SingleCopy", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.UseSetting("Changes:SignEvery", "00:00:01");
+        builder.UseSetting("Calls:Pretend", HasCalls ? "true" : "false");
+        builder.UseSetting("Calls:LookEvery", "1.00:00:00");
         builder.UseSetting("PersonalData:CurrentKey", "test");
         builder.UseSetting("PersonalData:Keys:test", _key);
         builder.UseSetting("PersonalData:IndexKey", _key);

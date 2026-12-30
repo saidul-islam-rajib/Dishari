@@ -12,6 +12,7 @@ using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Application.Recoveries;
+using Platform.Accounts.Application.RideNumbers;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
@@ -30,6 +31,7 @@ using Platform.Accounts.Infrastructure.PersonalParts;
 using Platform.Accounts.Infrastructure.Phones;
 using Platform.Accounts.Infrastructure.QuickKeys;
 using Platform.Accounts.Infrastructure.Recoveries;
+using Platform.Accounts.Infrastructure.RideNumbers;
 using Platform.Accounts.Infrastructure.Roles;
 using Platform.Accounts.Infrastructure.SecondLocks;
 using Platform.Accounts.Infrastructure.Sessions;
@@ -42,6 +44,7 @@ using Platform.Identity.Contracts;
 using Platform.Messages;
 using Platform.Messaging;
 using Platform.Persistence;
+using Platform.Rides.Contracts;
 using Platform.ServiceDefaults.Configuration;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
@@ -89,13 +92,15 @@ public static class AccountsInfrastructure
         builder.Services.AddSingleton<IAgreements, AgreementFiles>();
         builder.Services.AddScoped<IMembershipStore, MembershipStore>();
         builder.Services.AddSingleton<IUserTypes, UserTypeFile>();
+        builder.Services.AddScoped<IRideMeetings, RideMeetingStore>();
+        builder.Services.AddScoped<ICleaner, RideMeetingCleaner>();
         builder.Services.AddPersonalParts();
         builder.AddAges();
         builder.AddStaff();
         builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(
-            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(EvidenceContracts).Assembly, typeof(IdentityContracts).Assembly],
+            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(EvidenceContracts).Assembly, typeof(IdentityContracts).Assembly, typeof(RidesContracts).Assembly],
             [typeof(AccountsInfrastructure).Assembly]);
         builder.Services.AddHostedService<OwnSettings>();
         return builder;

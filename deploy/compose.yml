@@ -247,6 +247,7 @@ services:
       services__accounts__http__0: http://accounts:8080
       PersonalData__CurrentKey: first
       PersonalData__Keys__first: ${TALK_DATA_KEY}
+      Calls__Pretend: ${PRETEND_CALLS:-false}
       PersonalData__IndexKey: ${TALK_DATA_INDEX_KEY}
     depends_on:
       database:

@@ -7,6 +7,7 @@ using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Application.Recoveries;
+using Platform.Accounts.Application.RideNumbers;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
@@ -48,6 +49,7 @@ public static class AccountsApplication
         services.AddScoped<OwnTypeReader>();
         services.AddScoped<RoleDetails>();
         services.AddScoped<RoleFinder>();
+        services.AddScoped<RideMeetingNews>();
         services.AddScoped<IPermissionChecker, RoleAccess>();
         return services;
     }

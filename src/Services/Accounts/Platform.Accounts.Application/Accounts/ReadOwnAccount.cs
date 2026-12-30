@@ -5,7 +5,7 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Accounts;
 
-public sealed record OwnAccount(Guid Id, string Name, string? Number, string? Email);
+public sealed record OwnAccount(Guid Id, string Name, string? Number, string? Email, bool ShowsNumber);
 
 public sealed record ReadOwnAccount : IQuery<OwnAccount>
 {
@@ -25,7 +25,8 @@ public sealed class ReadOwnAccountHandler(IAccountStore accounts, IPersonalData 
                 account.Id.Value,
                 account.Name,
                 Reveal(account.NumberContent),
-                Reveal(account.EmailContent));
+                Reveal(account.EmailContent),
+                account.ShowsNumber);
     }
 
     private string? Reveal(byte[]? content) => content is null ? null : personalData.Reveal(content);

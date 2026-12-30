@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Application;
+using Platform.Talk.Domain.Calls;
 using Platform.Talk.Domain.Chats;
 using Platform.Talk.Infrastructure.Persistence;
 
@@ -7,7 +8,7 @@ namespace Platform.Talk.Infrastructure.OwnParts;
 
 internal sealed class TalkParts(TalkContext context, IPersonalData personalData) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Chat), typeof(ChatMessage), typeof(ChatWish)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Chat), typeof(ChatMessage), typeof(ChatWish), typeof(Call)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken)
     {
@@ -29,6 +30,11 @@ internal sealed class TalkParts(TalkContext context, IPersonalData personalData)
                     message.Quick,
                     message.SentAt,
                 }),
+            ["calls"] = (await context.Calls.AsNoTracking()
+                    .Where(call => call.By == accountId || call.To == accountId)
+                    .OrderBy(call => call.StartedAt)
+                    .ToListAsync(cancellationToken))
+                .Select(call => new { call.StartedAt, ByYou = call.By == accountId, State = call.State.ToString(), Seconds = call.Seconds() }),
             ["stopsAllMessages"] = await context.ChatWishes.AnyAsync(known => known.Id == wish && known.StopsAll, cancellationToken),
         };
     }

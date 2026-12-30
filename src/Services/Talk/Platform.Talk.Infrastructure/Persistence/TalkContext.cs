@@ -3,6 +3,7 @@ using Platform.Access;
 using Platform.Persistence;
 using Platform.Settings;
 using Platform.Talk.Domain;
+using Platform.Talk.Domain.Calls;
 using Platform.Talk.Domain.Chats;
 
 namespace Platform.Talk.Infrastructure.Persistence;
@@ -15,6 +16,8 @@ public sealed class TalkContext(DbContextOptions<TalkContext> options)
     internal DbSet<ChatSubject> ChatSubjects => Set<ChatSubject>();
 
     internal DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
+
+    internal DbSet<Call> Calls => Set<Call>();
 
     internal DbSet<ChatWish> ChatWishes => Set<ChatWish>();
 

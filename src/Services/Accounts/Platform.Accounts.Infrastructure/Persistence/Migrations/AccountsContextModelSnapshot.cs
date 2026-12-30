@@ -322,6 +322,10 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<bool>("ShowsNumber")
+                        .HasColumnType("boolean")
+                        .HasColumnName("shows_number");
+
                     b.HasKey("Id")
                         .HasName("pk_accounts");
 
@@ -813,6 +817,55 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_recoveries_requested_at");
 
                     b.ToTable("recoveries");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.RideNumbers.RideMeeting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("BeganAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("began_at");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ride_meetings");
+
+                    b.HasIndex("ChangedAt")
+                        .HasDatabaseName("ix_ride_meetings_changed_at");
+
+                    b.HasIndex("TripId", "RiderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ride_meetings_trip_id_rider_id");
+
+                    b.ToTable("ride_meetings");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Roles.Role", b =>

@@ -83,6 +83,76 @@ namespace Platform.Talk.Infrastructure.Persistence.Migrations
                     b.ToTable("known_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Talk.Domain.Calls.Call", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<DateTimeOffset?>("CallerSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("caller_seen_at");
+
+                    b.Property<Guid>("ChatId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("chat_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<DateTimeOffset?>("OtherSeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("other_seen_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("To")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to");
+
+                    b.HasKey("Id")
+                        .HasName("pk_calls");
+
+                    b.HasIndex("By")
+                        .HasDatabaseName("ix_calls_by");
+
+                    b.HasIndex("StartedAt")
+                        .HasDatabaseName("ix_calls_started_at")
+                        .HasFilter("ended_at is null");
+
+                    b.HasIndex("ChatId", "Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_calls_chat_id_number");
+
+                    b.ToTable("calls");
+                });
+
             modelBuilder.Entity("Platform.Talk.Domain.Chats.Chat", b =>
                 {
                     b.Property<Guid>("Id")
@@ -113,6 +183,10 @@ namespace Platform.Talk.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("OpenedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("opened_at");
+
+                    b.Property<DateTimeOffset?>("RideEndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ride_ended_at");
 
                     b.Property<string>("Rider")
                         .IsRequired()
@@ -171,6 +245,10 @@ namespace Platform.Talk.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("ChatId")
                         .HasColumnType("uuid")
                         .HasColumnName("chat_id");
+
+                    b.Property<bool>("IsCall")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_call");
 
                     b.Property<int>("Number")
                         .HasColumnType("integer")
@@ -269,6 +347,16 @@ namespace Platform.Talk.Infrastructure.Persistence.Migrations
                         .HasName("pk_chat_wishes");
 
                     b.ToTable("chat_wishes");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Calls.Call", b =>
+                {
+                    b.HasOne("Platform.Talk.Domain.Chats.Chat", null)
+                        .WithMany()
+                        .HasForeignKey("ChatId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_calls_chats_chat_id");
                 });
 
             modelBuilder.Entity("Platform.Talk.Domain.Chats.ChatMessage", b =>

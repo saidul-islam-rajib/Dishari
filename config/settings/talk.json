@@ -80,5 +80,73 @@
         "help": "Keys with commas between them. Each key has its words in the language files."
       }
     }
+  },
+  {
+    "key": "calls.ring_seconds",
+    "kind": "WholeNumber",
+    "default": "40",
+    "minimum": 15,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How long a call rings, in seconds",
+        "help": "After this it counts as missed."
+      }
+    }
+  },
+  {
+    "key": "calls.quiet_seconds",
+    "kind": "WholeNumber",
+    "default": "45",
+    "minimum": 15,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds without a sign from a phone before a call ends",
+        "help": "For a phone that lost its internet or power during a call."
+      }
+    }
+  },
+  {
+    "key": "calls.most_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 5,
+    "maximum": 240,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Longest call, in minutes",
+        "help": "The call ends by itself after this."
+      }
+    }
+  },
+  {
+    "key": "calls.hours_after_ride",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 0,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours after a ride in which people can still call each other",
+        "help": "For something left behind. Messages stay possible for longer."
+      }
+    }
+  },
+  {
+    "key": "calls.are_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Calls in the app",
+        "help": "Lets the two people of a ride call each other without seeing a phone number."
+      }
+    }
   }
 ]

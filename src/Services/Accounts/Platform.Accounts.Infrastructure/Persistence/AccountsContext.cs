@@ -8,6 +8,7 @@ using Platform.Accounts.Domain.Messages;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.QuickKeys;
 using Platform.Accounts.Domain.Recoveries;
+using Platform.Accounts.Domain.RideNumbers;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.SecondLocks;
 using Platform.Accounts.Domain.Sessions;
@@ -37,6 +38,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<CodeRequest> CodeRequests => Set<CodeRequest>();
 
     public DbSet<SentMessage> SentMessages => Set<SentMessage>();
+
+    public DbSet<RideMeeting> RideMeetings => Set<RideMeeting>();
 
     public DbSet<Session> Sessions => Set<Session>();
 

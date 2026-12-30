@@ -448,5 +448,19 @@
         "help": "The newest come first."
       }
     }
+  },
+  {
+    "key": "rides.keep_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 168,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours to remember who met on a ride",
+        "help": "Used to show a customer's number to their rider, only during the ride and only when the customer wants it. Deleted after this."
+      }
+    }
   }
 ]

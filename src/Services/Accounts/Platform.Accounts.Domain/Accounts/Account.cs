@@ -32,6 +32,8 @@ public sealed class Account : AggregateRoot<AccountId>
 
     public DateTimeOffset CreatedAt { get; private set; }
 
+    public bool ShowsNumber { get; private set; }
+
     public static Account Open(AccountId id, PersonName name, ProtectedContact number, DateTimeOffset now) =>
         Open(id, name, ContactKind.Number, number, now);
 
@@ -62,6 +64,8 @@ public sealed class Account : AggregateRoot<AccountId>
     public bool IsReachedBy(ContactKind kind, byte[] index) =>
         (kind == ContactKind.Email ? EmailIndex : NumberIndex) is { } own && own.AsSpan().SequenceEqual(index);
 
+    public void ShowNumber(bool isShown) => ShowsNumber = isShown;
+
     public void Lose(ContactKind kind) => Set(kind, contact: null);
 
     private void Set(ContactKind kind, ProtectedContact? contact)
@@ -75,6 +79,7 @@ public sealed class Account : AggregateRoot<AccountId>
         {
             NumberContent = contact?.Content;
             NumberIndex = contact?.Index;
+            ShowsNumber = ShowsNumber && contact is not null;
         }
     }
 }

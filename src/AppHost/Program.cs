@@ -111,6 +111,7 @@ var payments = builder.AddDotnetProject("payments", "../Services/Payments/Platfo
 
 var talk = builder.AddDotnetProject("talk", "../Services/Talk/Platform.Talk.Api/Platform.Talk.Api.csproj")
     .WithHttpEndpoint()
+    .WithEnvironment("Calls__Pretend", "true")
     .WithReference(talkDatabase, "database")
     .WithReference(kafka, "kafka")
     .WithReference(accounts)

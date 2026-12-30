@@ -27,7 +27,7 @@ public sealed class EmailSignUpTests(AccountsApp app) : IClassFixture<AccountsAp
         again.Account.ShouldBe(first.Account);
         using var client = again.Use(app);
         (await (await client.GetAsync("/account", Token)).ReadAsync<OwnAccount>())
-            .ShouldBe(new OwnAccount(first.Account, "Salma", Number: null, email));
+            .ShouldBe(new OwnAccount(first.Account, "Salma", Number: null, email, false));
     }
 
     [Fact]

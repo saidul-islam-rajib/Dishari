@@ -78,9 +78,17 @@ public sealed class ChatMessage : Entity<ChatMessageId>
 
     public string? Quick { get; private set; }
 
+    public bool IsCall { get; private set; }
+
     public DateTimeOffset SentAt { get; private set; }
 
     public DateTimeOffset ReceivedAt { get; private set; }
+
+    public ChatMessage MarkCall()
+    {
+        IsCall = true;
+        return this;
+    }
 
     public ChatMessage Write(byte[]? textContent, string? quick)
     {

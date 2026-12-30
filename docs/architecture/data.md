@@ -10,6 +10,14 @@ A test fails when a built table is missing on this page.
 
 ```mermaid
 erDiagram
+    ride_meetings {
+        uuid id PK
+        uuid trip_id
+        uuid customer_id
+        uuid rider_id
+        time began_at
+        time ended_at "deleted a day later"
+    }
     accounts ||--o| account_ages : has
     accounts ||--o{ agreement_answers : gives
     accounts ||--o{ memberships : "is passenger, rider"
@@ -401,7 +409,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. In Talk: `chats`, `chat_subjects`, `chat_messages` and `chat_wishes`. The rest is planned, step 6. One customer and one rider have one chat for all their rides.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. In Talk: `chats`, `chat_subjects`, `chat_messages`, `chat_wishes` and `calls`. The rest is planned, step 6. One customer and one rider have one chat for all their rides.
 
 ```mermaid
 erDiagram
@@ -565,9 +573,15 @@ erDiagram
         bool stops_all
     }
     calls {
-        uuid id PK
+        uuid id PK "made by the phone"
+        uuid chat_id
+        int number "its place in the chat"
+        uuid by
+        uuid to
+        string state "ringing, talking, ended, missed, declined, cancelled"
         time started_at
-        int seconds
+        time answered_at
+        time ended_at
     }
     notices {
         uuid id PK
