@@ -145,6 +145,7 @@ kotlin {
       implementation(libs.compose.ui)
       implementation(libs.compose.resources)
       implementation(libs.coroutines.core)
+      implementation(libs.datetime)
       implementation(libs.serialization.json)
       implementation(libs.io.core)
       implementation(libs.ktor.core)

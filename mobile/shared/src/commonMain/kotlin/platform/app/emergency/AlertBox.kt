@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.IOException
 import kotlinx.serialization.Serializable
 import platform.app.account.Session
@@ -79,12 +80,23 @@ data class RaisedAlert(
     val isReceived: Boolean get() = reported != null
     val isRefused: Boolean get() = refusals.isNotEmpty()
     val mustSend: Boolean get() = !isRefused && reported != toldByPhone
+    val isWaiting: Boolean get() = !isReceived && !isRefused
     val mustAsk: Boolean get() = isReceived && messages.any { it.state == MessageState.Waiting }
+
+    fun untold(contacts: List<EmergencyContact>): List<EmergencyContact> {
+        val failed = messages.filter { it.state == MessageState.Failed }.map { it.contactId }.toSet()
+        return contacts.filter {
+            it.state == ContactState.Agreed && it.id !in toldByPhone && (!isReceived || it.id in failed)
+        }
+    }
 }
 
 class AlertBox(
     safeStorage: Storage,
     private val session: Session,
+    private val contacts: StateFlow<List<EmergencyContact>>,
+    private val sms: PhoneSms,
+    private val write: suspend (RaisedAlert) -> String,
     private val settings: StateFlow<SettingValues>,
     private val later: LaterSending,
     private val retrySeconds: Int,
@@ -92,6 +104,8 @@ class AlertBox(
 ) {
     private val saved = Saved(safeStorage, "emergency-alert", RaisedAlert.serializer())
     private val open = MutableStateFlow(saved.read())
+
+    val right: StateFlow<SmsRight> = sms.right
 
     val current: StateFlow<RaisedAlert?> = open.asStateFlow()
 
@@ -107,8 +121,11 @@ class AlertBox(
     fun close() = keep { null }
 
     suspend fun keepSent() =
-        combine(open, session.state) { alert, session ->
-            alert?.takeIf { session.isSignedIn && (it.mustSend || it.mustAsk) }?.id
+        combine(open, session.state, contacts, sms.right) { alert, session, contacts, right ->
+            alert
+                ?.takeIf {
+                    session.isSignedIn && (it.mustSend || it.mustAsk || it.isForPhone(contacts, right))
+                }?.id
         }.distinctUntilChanged().collectLatest { id ->
             if (id == null) later.rest() else follow(id)
         }
@@ -123,8 +140,9 @@ class AlertBox(
                 alert.isTooOld() -> close()
                 alert.mustSend -> trySend(alert)
                 alert.mustAsk -> tryAsk(alert)
-                else -> return
             }
+
+            open.value?.takeIf { it.id == id }?.let { tellByPhone(it) }
 
             delay(retrySeconds.seconds)
         }
@@ -132,6 +150,37 @@ class AlertBox(
 
     private fun RaisedAlert.isTooOld() =
         !isReceived && now() - raisedAt > settings.value.wholeNumber("emergency.alert_hours").hours
+
+    suspend fun openReady(): ReadyMessage {
+        val alert = open.value ?: return ReadyMessage.NotSent
+        val untold = alert.untold(contacts.value)
+        if (untold.isEmpty()) return ReadyMessage.NotSent
+        val result = sms.open(untold.map { it.number }, write(alert))
+        if (result == ReadyMessage.Sent) markTold(untold.map { it.id })
+        return result
+    }
+
+    fun markTold(contactIds: List<String>) {
+        val id = open.value?.id ?: return
+        change(id) { it.copy(toldByPhone = (it.toldByPhone + contactIds).distinct()) }
+    }
+
+    private fun RaisedAlert.isForPhone(
+        contacts: List<EmergencyContact>,
+        right: SmsRight,
+    ) = right == SmsRight.Given && untold(contacts).isNotEmpty()
+
+    private suspend fun tellByPhone(alert: RaisedAlert) {
+        if (!alert.isForPhone(contacts.value, sms.right.value)) return
+        if (alert.isWaiting && now() - alert.raisedAt < serverTime()) return
+        val text = write(alert)
+
+        alert.untold(contacts.value).forEach { contact ->
+            if (open.value?.id == alert.id && sms.send(contact.number, text)) markTold(listOf(contact.id))
+        }
+    }
+
+    private fun serverTime() = settings.value.wholeNumber("emergency.server_seconds").seconds
 
     private suspend fun trySend(alert: RaisedAlert) =
         attempt(alert) {
@@ -163,7 +212,7 @@ class AlertBox(
         work: suspend () -> Unit,
     ) {
         try {
-            work()
+            withTimeoutOrNull(serverTime()) { work() }
         } catch (refusal: ServerRefusal) {
             if (refusal.status in FINAL || refusal.has(TOO_MANY)) {
                 change(alert.id) { it.copy(refusals = refusal.problems) }

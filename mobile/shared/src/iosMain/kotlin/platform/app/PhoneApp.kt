@@ -28,6 +28,7 @@ import platform.app.collecting.IosMotion
 import platform.app.collecting.RideShelf
 import platform.app.connection.IosNetworkWatch
 import platform.app.connection.PhoneSystem
+import platform.app.emergency.IosSms
 import platform.app.location.IosLocationAccess
 import platform.app.location.IosLocationSource
 import platform.app.location.readUpTime
@@ -104,6 +105,7 @@ fun createIosDevice(
             filmCamera = IosFilmCamera(),
             motion = IosMotion(),
             shelf = RideShelf(Path(findSupportFolder(), "rides")),
+            sms = IosSms(),
             network = IosNetworkWatch(),
             laterSending = laterSending,
             askForNotices = notices::ask,

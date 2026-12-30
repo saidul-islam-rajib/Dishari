@@ -16,6 +16,7 @@ Step 5 is 20 tasks, one commit each, pushed in two groups of ten. It ends with a
 | Countdown | 30 seconds, loud, with one large button. Then the contacts and the team are told. The app never calls 999 by itself (REQ-197). |
 | Emergency contacts | Up to five. Each agrees with a code that we send to their phone, as a guardian does. They can stop it at any time with a link in the message (REQ-201). |
 | Telling the contacts | With internet, our server sends the messages. Without it, or when the server doesn't answer in time, the phone does it. |
+| Nobody told twice | The phone tells the server whom it has told, and the server leaves them out. One case stays: when the server got the alert but its answer was lost, a contact can get both messages. That is better than none. |
 | SMS from an Android phone | Google Play allows an app to send SMS for [emergency alerts](https://support.google.com/googleplay/android-developer/answer/10208820), after its review. Until that is approved, or when the rider refuses the permission, the app opens a ready SMS, and the rider presses Send. |
 | SMS from an iPhone | Always a ready SMS, because Apple allows no other way. The app says clearly that it wasn't sent yet. |
 | Without an account | The call, the numbers and the place in words work. Alerts to the team and to contacts need an account. |

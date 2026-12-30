@@ -47,7 +47,7 @@ The apps are in [mobile](../mobile). Android needs JDK 21 and the Android SDK, a
 
 `SERVER_ADDRESS` builds an app for another server, which must use https. `GOOGLE_MAPS_ANDROID_KEY` and `GOOGLE_MAPS_IOS_KEY` give the apps their Google Maps keys. Without a key, the apps show the test map. Never put a key in the repository.
 
-Everything the apps may ask the phone for is in [phone-access.json](../config/phone-access.json). A library that asks for more fails the check.
+Everything the apps may ask the phone for is in [phone-access.json](../config/phone-access.json). A library that asks for more fails the check. An Android app in the store asks to send SMS only when it is built with `EMERGENCY_SMS=true`, and that waits for Google's approval. Until then it opens a ready message. Test builds always ask.
 
 ## Settings
 

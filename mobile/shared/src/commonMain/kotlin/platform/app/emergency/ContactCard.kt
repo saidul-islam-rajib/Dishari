@@ -36,6 +36,7 @@ private val ContactState.tone: Tone
 @Composable
 fun ContactCard(
     book: ContactBook,
+    sms: PhoneSms,
     settings: SettingValues,
     hasNumber: Boolean,
     language: String,
@@ -48,12 +49,24 @@ fun ContactCard(
     LaunchedEffect(Unit) { reading.run { book.refresh() } }
     Group(texts.write("app.contacts")) {
         Help(texts.write("app.contacts_help", mapOf("most" to most)))
+        if (contacts.isNotEmpty()) SmsState(sms)
         contacts.forEach { ContactPanel(it, book, settings, language) }
         when {
             !hasNumber -> Help(texts.write("app.contacts_need_number"))
             contacts.size < most -> NewContactForm(book, language)
             else -> Help(texts.write("app.contacts_full"))
         }
+    }
+}
+
+@Composable
+private fun SmsState(sms: PhoneSms) {
+    val texts = LocalTexts.current
+    val right by sms.right.collectAsState()
+
+    Help(texts.write(if (right == SmsRight.Given) "app.sms_given" else "app.sms_ready"))
+    if (right == SmsRight.NotAsked) {
+        ActionButton(texts.write("app.sms_ask"), sms::ask, kind = ButtonKind.Quiet)
     }
 }
 

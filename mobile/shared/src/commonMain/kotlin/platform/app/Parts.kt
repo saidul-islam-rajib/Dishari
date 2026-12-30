@@ -36,8 +36,11 @@ import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
 import platform.app.emergency.AlertBox
+import platform.app.emergency.AlertWords
 import platform.app.emergency.ContactBook
+import platform.app.emergency.NoSms
 import platform.app.emergency.NumberBook
+import platform.app.emergency.PhoneSms
 import platform.app.emergency.Whereabouts
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
@@ -116,6 +119,7 @@ class Device(
     missingParts: Set<PhonePart> = emptySet(),
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
+    val sms: PhoneSms = NoSms,
     val network: NetworkWatch = SteadyNetwork,
     val laterSending: LaterSending = NoLaterSending,
     val filmCamera: FilmCamera = NoFilmCamera,
@@ -171,6 +175,7 @@ class Parts(
     val numbers: NumberBook,
     val contacts: ContactBook,
     val alerts: AlertBox,
+    val sms: PhoneSms,
     val whereabouts: Whereabouts,
     val work: SharedWork,
 )
@@ -242,7 +247,17 @@ private suspend fun Device.createParts(): Parts {
         )
     val numbers = NumberBook(storage, server, settings.values, app.retrySeconds)
     val contacts = ContactBook(safeStorage, session, app.retrySeconds)
-    val alerts = AlertBox(safeStorage, session, settings.values, later.share(), app.retrySeconds)
+    val alerts =
+        AlertBox(
+            safeStorage = safeStorage,
+            session = session,
+            contacts = contacts.all,
+            sms = sms,
+            write = AlertWords(files, settings.values)::write,
+            settings = settings.values,
+            later = later.share(),
+            retrySeconds = app.retrySeconds,
+        )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
@@ -316,6 +331,7 @@ private suspend fun Device.createParts(): Parts {
         numbers = numbers,
         contacts = contacts,
         alerts = alerts,
+        sms = sms,
         whereabouts = whereabouts,
         recorder = recorder,
         rideBox = rideBox,

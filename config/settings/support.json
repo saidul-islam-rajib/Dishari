@@ -196,6 +196,20 @@
     }
   },
   {
+    "key": "emergency.server_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to wait for the server in an emergency",
+        "help": "After this the phone tells the emergency contacts by itself."
+      }
+    }
+  },
+  {
     "key": "emergency.map_link",
     "kind": "Text",
     "default": "https://www.google.com/maps/search/?api=1&query={latitude},{longitude}",

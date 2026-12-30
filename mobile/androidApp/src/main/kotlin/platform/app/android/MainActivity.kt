@@ -7,6 +7,7 @@ import androidx.activity.enableEdgeToEdge
 import platform.app.App
 import platform.app.Device
 import platform.app.collecting.AndroidFilmCamera
+import platform.app.emergency.AndroidSms
 import platform.app.location.AndroidLocationAccess
 import platform.app.reporting.AndroidCamera
 
@@ -24,6 +25,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         (device.location as AndroidLocationAccess).attach(this)
+        (device.sms as AndroidSms).attach(this)
         (device.camera as AndroidCamera).attach(this)
         (device.filmCamera as AndroidFilmCamera).attach(this)
         (application as PhoneApplication).background.attach(this)

@@ -23,6 +23,7 @@ import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.parts.Wrong
 import platform.app.settings.SettingValues
+import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 
 @Composable
@@ -105,6 +106,54 @@ private fun AlertState(
                 onClick = number?.let { { onCall(it) } },
             )
         }
+        ReadyMessageState(alert, parts, contacts)
         ActionButton(texts.write("app.alert_done"), parts.alerts::close, kind = ButtonKind.Plain)
     }
+}
+
+@Composable
+private fun ReadyMessageState(
+    alert: RaisedAlert,
+    parts: Parts,
+    contacts: List<EmergencyContact>,
+) {
+    val texts = LocalTexts.current
+    val work = rememberWork(alert.id)
+    var opened by rememberSaveable(alert.id) { mutableStateOf(emptyList<String>()) }
+    var isFailed by rememberSaveable(alert.id) { mutableStateOf(false) }
+    val untold = alert.untold(contacts)
+    val right by parts.alerts.right.collectAsState()
+
+    if (untold.isEmpty()) return
+    Words(texts.write("app.untold", mapOf("names" to untold.joinToString { it.name })))
+    if (right == SmsRight.Given) {
+        Help(texts.write("app.untold_phone_sends"))
+    }
+    if (isFailed) Wrong(texts.write("app.message_not_opened"))
+    if (opened.isNotEmpty()) {
+        News(texts.write("app.message_press_send"))
+        ActionButton(
+            texts.write("app.message_was_sent"),
+            {
+                parts.alerts.markTold(opened)
+                opened = emptyList()
+            },
+            Modifier.fillMaxWidth(),
+        )
+    }
+    ActionButton(
+        texts.write("app.message_open"),
+        {
+            work.start {
+                val asked = untold.map { it.id }
+                val result = parts.alerts.openReady()
+                isFailed = result == ReadyMessage.NotSent
+                opened = if (result == ReadyMessage.Unknown) asked else emptyList()
+            }
+        },
+        Modifier.fillMaxWidth(),
+        if (opened.isEmpty()) ButtonKind.Main else ButtonKind.Quiet,
+        "message-circle",
+        !work.isBusy,
+    )
 }

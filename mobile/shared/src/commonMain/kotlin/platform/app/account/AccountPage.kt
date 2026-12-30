@@ -99,7 +99,7 @@ private fun OwnAccount(
         language,
         settings.wholeNumber("accounts.adult_years"),
     )
-    ContactCard(parts.contacts, settings, state.account?.number != null, language)
+    ContactCard(parts.contacts, parts.sms, settings, state.account?.number != null, language)
     Problem(work)
     ActionButton(
         texts.write("app.sign_out"),

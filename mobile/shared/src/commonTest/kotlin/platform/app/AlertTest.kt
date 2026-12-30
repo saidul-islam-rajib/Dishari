@@ -23,13 +23,21 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.io.IOException
 import platform.app.account.Session
 import platform.app.emergency.AlertBox
 import platform.app.emergency.AlertPlace
 import platform.app.emergency.AlertSource
+import platform.app.emergency.AlertWords
 import platform.app.emergency.ContactBook
+import platform.app.emergency.ContactState
+import platform.app.emergency.EmergencyContact
 import platform.app.emergency.MessageState
+import platform.app.emergency.RaisedAlert
+import platform.app.emergency.ReadyMessage
+import platform.app.emergency.SmsRight
+import platform.app.files.BuiltInFiles
 import platform.app.reporting.LaterSending
 import platform.app.storage.MemoryStorage
 import kotlin.test.Test
@@ -54,6 +62,16 @@ class AlertTest : ScreenTest() {
     private var hasContact = true
     private var time = Instant.parse("2027-01-01T00:00:00Z")
     private val place = AlertPlace(23.75, 90.39, 8.0, time, 90.0, "On Invented Road")
+
+    private val sms = FakeSms(SmsRight.NotPossible)
+    private val contacts =
+        MutableStateFlow(
+            listOf(
+                EmergencyContact("c1", "Tuli", "+8801800000000", ContactState.Agreed),
+                EmergencyContact("c2", "Rafi", "+8801900000000", ContactState.Agreed),
+                EmergencyContact("c3", "Mina", "+8801600000000", ContactState.Waiting),
+            ),
+        )
 
     private val later =
         object : LaterSending {
@@ -104,7 +122,16 @@ class AlertTest : ScreenTest() {
     private fun signIn() = Session(safe, fakeServer(answer = answer)).also { runBlocking { it.signIn(emptyMap()) } }
 
     private fun box(session: Session = signIn()) =
-        AlertBox(safe, session, MutableStateFlow(builtInSettings()), later, 10) { time }
+        AlertBox(
+            safe,
+            session,
+            contacts,
+            sms,
+            { "text of ${it.source}" },
+            MutableStateFlow(builtInSettings()),
+            later,
+            10,
+        ) { time }
 
     private fun TestScope.follow(box: AlertBox) {
         backgroundScope.launch { box.keepSent() }
@@ -120,7 +147,7 @@ class AlertTest : ScreenTest() {
     private fun ComposeUiTest.open() {
         setContent {
             CompositionLocalProvider(LocalUriHandler provides dialler) {
-                App(fakeDevice(safeStorage = safe, answer = answer))
+                App(fakeDevice(safeStorage = safe, sms = sms, answer = answer))
             }
         }
         waitForIdle()
@@ -297,4 +324,141 @@ class AlertTest : ScreenTest() {
             assertNull(box.current.value)
             assertNull(box(session).current.value)
         }
+
+    @Test
+    fun without_internet_the_phone_tells_each_contact_once_after_a_short_wait() =
+        runTest {
+            sms.right.value = SmsRight.Given
+            sms.unreachable += "+8801900000000"
+            val session = signIn()
+            isOnline = false
+            val box = box(session)
+            box.raise(AlertSource.Crash, place, "en")
+            follow(box)
+            assertTrue(sms.sent.isEmpty())
+
+            wait(10)
+            assertEquals(listOf("+8801800000000" to "text of Crash"), sms.sent)
+            isOnline = true
+            wait(10)
+            assertTrue(""""toldByPhone":["c1"]""" in sent.single())
+            wait(60)
+            assertEquals(1, sms.sent.size)
+            assertEquals(1, sent.size)
+        }
+
+    @Test
+    fun a_message_the_server_could_not_send_leaves_from_the_phone_and_the_server_hears_it() =
+        runTest {
+            sms.right.value = SmsRight.Given
+            state = "Failed"
+            val box = box()
+            box.raise(AlertSource.Button, place, "en")
+            follow(box)
+            assertEquals(listOf("+8801800000000"), sms.sent.map { it.first })
+            state = "ByPhone"
+            wait(10)
+            assertTrue(""""toldByPhone":["c1"]""" in sent.last())
+            wait(60)
+            assertEquals(2, sent.size)
+            assertEquals(1, sms.sent.size)
+        }
+
+    @Test
+    fun a_refused_alert_still_reaches_the_contacts_from_the_phone() =
+        runTest {
+            sms.right.value = SmsRight.Given
+            refusal = HttpStatusCode.TooManyRequests to "alerts.too_many"
+            val box = box()
+            box.raise(AlertSource.Button, place, "en")
+            follow(box)
+            assertEquals(listOf("+8801800000000", "+8801900000000"), sms.sent.map { it.first })
+            assertNull(asked.last())
+        }
+
+    @Test
+    fun a_closed_alert_tells_nobody_else() =
+        runTest {
+            sms.right.value = SmsRight.Given
+            val session = signIn()
+            isOnline = false
+            val box = box(session)
+            box.raise(AlertSource.Button, place, "en")
+            follow(box)
+            box.close()
+            wait(60)
+            assertTrue(sms.sent.isEmpty())
+        }
+
+    @Test
+    fun a_ready_message_counts_only_after_it_was_sent() =
+        runTest {
+            val box = box()
+            assertEquals(ReadyMessage.NotSent, box.openReady())
+            box.raise(AlertSource.Button, place, "en")
+            assertEquals(ReadyMessage.Unknown, box.openReady())
+            assertEquals(listOf("+8801800000000", "+8801900000000"), sms.opened.single().first)
+            assertEquals(emptyList(), box.current.value?.toldByPhone)
+
+            sms.answer = ReadyMessage.Sent
+            box.openReady()
+            assertEquals(listOf("c1", "c2"), box.current.value?.toldByPhone)
+            assertEquals(ReadyMessage.NotSent, box.openReady())
+            assertEquals(2, sms.opened.size)
+        }
+
+    @Test
+    fun the_ready_message_is_opened_with_one_tap_and_confirmed_with_another() =
+        runComposeUiTest {
+            runTest { ContactBook(safe, signIn(), 1).refresh() }
+            isOnline = false
+            open()
+            press("Tell my contacts and the team")
+            press("Send the alert")
+            onNodeWithText("Not told yet: Tuli.").assertExists()
+            pressBelow("Open a ready message")
+            assertTrue("Call me now" in sms.opened.single().second)
+            onNodeWithText("has not been sent", substring = true).assertExists()
+            pressBelow("I sent the message")
+            onNodeWithText("Not told yet: Tuli.").assertDoesNotExist()
+        }
+
+    @Test
+    fun a_phone_that_cannot_open_a_message_says_so() =
+        runComposeUiTest {
+            sms.answer = ReadyMessage.NotSent
+            runTest { ContactBook(safe, signIn(), 1).refresh() }
+            isOnline = false
+            open()
+            press("Tell my contacts and the team")
+            press("Send the alert")
+            pressBelow("Open a ready message")
+            onNodeWithText("The message was not sent.", substring = true).assertExists()
+        }
+
+    @Test
+    fun the_words_hold_the_place_the_time_and_the_map() =
+        runTest {
+            val words =
+                AlertWords(
+                    BuiltInFiles,
+                    MutableStateFlow(builtInSettings()),
+                ) { TimeZoneContext.System.get("Asia/Dhaka") }
+            val alert = RaisedAlert("1", AlertSource.Button, time, "en", place)
+            val text = words.write(alert)
+
+            assertTrue("at 06:00" in text)
+            assertTrue("On Invented Road" in text)
+            assertTrue("query=23.75000,90.39000" in text)
+            assertFalse("{" in text)
+            assertTrue("23.75000, 90.39000" in words.write(alert.copy(place = place.copy(words = null))))
+            val crash = words.write(alert.copy(source = AlertSource.Crash, place = null))
+            assertTrue("may have crashed" in crash)
+            assertTrue("Their place is not known." in crash)
+        }
+
+    private fun ComposeUiTest.pressBelow(text: String) {
+        onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
+        waitForIdle()
+    }
 }

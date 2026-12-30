@@ -35,6 +35,7 @@ class ContactTest : ScreenTest() {
     private val sent = mutableListOf<Pair<String, String>>()
     private val dialled = mutableListOf<String>()
     private val safe = MemoryStorage()
+    private val sms = FakeSms()
     private var isOnline = true
     private var isAnswerLost = false
     private var problem: String? = null
@@ -89,7 +90,7 @@ class ContactTest : ScreenTest() {
     private fun ComposeUiTest.open(tab: String = "Account") {
         setContent {
             CompositionLocalProvider(LocalUriHandler provides dialler) {
-                App(fakeDevice(safeStorage = safe, answer = answer))
+                App(fakeDevice(safeStorage = safe, sms = sms, answer = answer))
             }
         }
         waitForIdle()
@@ -242,5 +243,17 @@ class ContactTest : ScreenTest() {
             isOnline = true
             session.signOut()
             assertTrue(ContactBook(safe, session, 1).all.value.isEmpty())
+        }
+
+    @Test
+    fun the_phone_is_allowed_to_send_messages_once_there_is_a_contact() =
+        runComposeUiTest {
+            listed = "[${describe("Agreed")}]"
+            signIn()
+            open()
+            onNodeWithText("the app opens a ready message", substring = true).assertExists()
+            press("Let this phone send the message")
+            onNodeWithText("this phone sends the message to your contacts by SMS", substring = true).assertExists()
+            onNodeWithText("Let this phone send the message").assertDoesNotExist()
         }
 }

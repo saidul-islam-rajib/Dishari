@@ -9,6 +9,7 @@ import platform.app.collecting.AndroidMotion
 import platform.app.collecting.RideShelf
 import platform.app.connection.AndroidNetworkWatch
 import platform.app.connection.PhoneSystem
+import platform.app.emergency.AndroidSms
 import platform.app.location.AndroidLocationAccess
 import platform.app.location.AndroidLocationSource
 import platform.app.maps.GoogleMapAdapter
@@ -55,6 +56,7 @@ fun createAndroidDevice(
         filmCamera = AndroidFilmCamera(context),
         motion = AndroidMotion(context),
         shelf = RideShelf(Path(File(context.noBackupFilesDir, "rides").path)),
+        sms = AndroidSms(context),
         network = AndroidNetworkWatch(context),
         laterSending = laterSending,
         askForNotices = background::askForNotices,
