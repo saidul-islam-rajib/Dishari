@@ -747,6 +747,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
 | Newest place of each [bike with a tracker](bike-tracker.md) | PostgreSQL, in `trackers` | When the tracker is removed |
+| Visits and counts for [visited places](visited-places.md) | PostgreSQL | Visits after the set days, counts when the rider deletes them |
 
 ```mermaid
 erDiagram
@@ -798,6 +799,47 @@ erDiagram
 ```
 
 `tracker_places` are deleted after the set days, except from the time when a stolen case opened until it is closed.
+
+```mermaid
+erDiagram
+    border_versions ||--o{ areas : contains
+    areas ||--o{ areas : "district of"
+    areas ||--o{ area_visits : "visited in"
+    areas ||--o{ area_counts : "counted in"
+    border_versions {
+        uuid id PK
+        date starts_on
+        string source_and_licence
+    }
+    areas {
+        uuid id PK
+        uuid version_id FK
+        string official_code
+        string name "Bangla and English"
+        string kind "district, thana, city"
+        geometry border
+    }
+    area_visits {
+        uuid id PK
+        uuid account_id
+        uuid area_id FK
+        string ride_key "the same ride counts once"
+        time started_at
+        time ended_at
+    }
+    area_counts {
+        uuid account_id PK
+        uuid area_id PK
+        date month PK
+        int visits
+    }
+    square_counts {
+        uuid account_id PK
+        long square PK
+        date month PK
+        int rides
+    }
+```
 
 ## Payments
 
