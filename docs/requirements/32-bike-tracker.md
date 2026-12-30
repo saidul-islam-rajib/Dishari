@@ -32,15 +32,15 @@ People use one app for rides, warnings and their bike. Suggested way: the open-s
 
 **How to check:** The bike's place comes through our own server. Replacing Traccar changes only the part that receives signals. With the switch off, users don't see the feature.
 
-## REQ-524: Alert when the parked bike moves
+## REQ-524: High alert at once when the parked bike moves
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Undeveloped · **Agreed:** Decided
 
-The bike's owner turns on "Parked". If the bike then leaves a small circle or is shaken hard, an alert comes at once. The size of the circle is a setting. Small GPS mistakes must not start an alert.
+When the parked bike moves, even by one foot, the app shows a high alert at once. Suggested way: the owner turns on "Parked". The tracker's own motion sensor notices the first small movement, because GPS can be wrong by several metres. GPS then shows where the bike goes. A bump also sets it off, so the alert says "Your bike was moved or touched". How sensitive it is stays a setting. A GPS mistake alone never starts an alert.
 
-**Example:** At 2 in the night someone pushes Jamal's bike away. His phone rings and shows where the bike is going.
+**Example:** At 2 in the night someone pushes Jamal's bike one foot. His phone shows a high alert at once: "Your bike was moved or touched". The map then shows where the bike goes.
 
-**How to check:** Moving the bike past the limit alerts the bike's owner. A whole night standing still gives no alert.
+**How to check:** Moving a parked test bike by one foot (30 cm) shows the high alert at once, and the time it takes is measured. A whole night standing still gives no alert.
 
 ## REQ-525: Notice for a low bike battery or a lost signal
 
