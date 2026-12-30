@@ -860,18 +860,26 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
-                    b.Property<bool>("ByHand")
-                        .HasColumnType("boolean")
-                        .HasColumnName("by_hand");
+                    b.Property<Guid?>("AskedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("asked_by");
 
                     b.Property<string>("Cause")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("cause");
 
-                    b.Property<Guid>("ChargeId")
+                    b.Property<Guid?>("ChargeId")
                         .HasColumnType("uuid")
                         .HasColumnName("charge_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
 
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
@@ -882,9 +890,18 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("from");
 
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
                     b.Property<DateTimeOffset>("MadeAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("made_at");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
 
                     b.Property<long>("Paisa")
                         .HasColumnType("bigint")
@@ -893,6 +910,15 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("PersonId")
                         .HasColumnType("uuid")
                         .HasColumnName("person_id");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Route")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("route");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
@@ -905,7 +931,7 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("state");
 
-                    b.Property<Guid>("TryId")
+                    b.Property<Guid?>("TryId")
                         .HasColumnType("uuid")
                         .HasColumnName("try_id");
 
@@ -914,6 +940,12 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("ChargeId")
                         .HasDatabaseName("ix_refunds_charge_id");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("ix_refunds_order_id");
+
+                    b.HasIndex("PersonId", "MadeAt")
+                        .HasDatabaseName("ix_refunds_person_id_made_at");
 
                     b.HasIndex("State", "MadeAt")
                         .HasDatabaseName("ix_refunds_state_made_at");

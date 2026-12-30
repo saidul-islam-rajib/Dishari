@@ -943,12 +943,16 @@ erDiagram
     }
     refunds {
         uuid id PK
-        uuid charge_id
-        uuid try_id
+        string kind
+        uuid order_id
+        uuid person_id
+        uuid charge_id "empty when it was paid in cash"
         long paisa
-        string cause "paid twice, paid late, wrong amount, withdrawn"
-        bool by_hand "a person sends it from the bank"
-        string state "sending, sent, refused"
+        string cause "paid twice, late, too much, wrong amount, withdrawn, not real, decided"
+        string route "company, by hand from the bank, to the place for payouts"
+        string state "approval, sending, sent, moved to payouts, stopped"
+        uuid asked_by
+        uuid decided_by "somebody else"
     }
     payouts {
         uuid id PK
@@ -1052,6 +1056,7 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Package sales, cuts | What we earned |
 | Fines | Fines that were taken, until their share is passed on |
 | Campaign cost | What discounts, free rides and rewards cost, for each campaign |
+| Goodwill | Refunds that the company pays, because the rider keeps the money |
 | Company charges | What the payment company takes |
 
 | Event | Credit | Debit |

@@ -23,6 +23,7 @@ public static class PaymentsApplication
             .AddScoped<TransferRound>()
             .AddScoped<CompanyDesk>()
             .AddScoped<RefundDesk>()
+            .AddScoped<RefundTaker>()
             .AddScoped<ChargeDesk>()
             .AddScoped<ChargeAsker>()
             .AddScoped<ChargeOpener>()

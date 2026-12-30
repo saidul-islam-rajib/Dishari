@@ -19,6 +19,7 @@ public enum Purpose
     Cuts,
     Fines,
     CampaignCost,
+    Goodwill,
     CompanyCharges,
 }
 

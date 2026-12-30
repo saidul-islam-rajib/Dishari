@@ -5,6 +5,7 @@ using Platform.Payments.Api.Company;
 using Platform.Payments.Api.Debts;
 using Platform.Payments.Api.Payouts;
 using Platform.Payments.Api.Pretend;
+using Platform.Payments.Api.Refunds;
 using Platform.Payments.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.Http;
@@ -24,6 +25,7 @@ app.MapBankLines();
 app.MapCards();
 app.MapDebts();
 app.MapPayouts();
+app.MapRefunds();
 app.MapPretend();
 app.MapOwnParts();
 

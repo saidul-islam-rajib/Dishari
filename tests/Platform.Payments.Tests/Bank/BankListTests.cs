@@ -268,7 +268,7 @@ public sealed class BankListTests(Containers containers)
 
     private static Task<(RefundCause, RefundState, long, bool)[]> RefundsAsync(PaymentsApp app) => app.UseAsync(async services =>
         (await services.GetRequiredService<PaymentsContext>().Set<Refund>().AsNoTracking().ToListAsync(Token))
-            .Select(refund => (refund.Cause, refund.State, refund.Paisa, refund.ByHand)).ToArray());
+            .Select(refund => (refund.Cause, refund.State, refund.Paisa, refund.Route == RefundRoute.ByHand)).ToArray());
 
     private static async Task<(HttpClient Customer, Guid Order)> WantAsync(PaymentsApp app, string kind = "pass")
     {

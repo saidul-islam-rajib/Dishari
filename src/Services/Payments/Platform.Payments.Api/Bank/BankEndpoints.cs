@@ -13,6 +13,7 @@ internal static class BankEndpoints
         endpoints.MapQuery<ListBankLines, Page<BankLineRow>>(Path);
         endpoints.MapCommand<AddBankList, BankListAnswer>(HttpMethod.Post, Path);
         endpoints.MapCommand<MatchBankLine, BankLineRow>(HttpMethod.Post, $"{Path}/match");
+        endpoints.MapCommand<MatchRefund, BankLineRow>(HttpMethod.Post, $"{Path}/match-refund");
         endpoints.MapCommand<SetBankLineAside, BankLineRow>(HttpMethod.Post, $"{Path}/set-aside");
     }
 }

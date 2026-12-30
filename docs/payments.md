@@ -20,7 +20,7 @@ Rides decides what a trip costs. This part builds the service Payments, which bo
 | One payout at a time | While one is on its way or waits for approval, the next one waits too. If the number refuses the money, or a second person stops the payout, the money goes back and the person has to add another number. |
 | Where to get money | The rider adds bKash, Nagad or a bank account when there is money to get, and not before. The number is locked with a key of its own. A new number waits 24 hours before money goes there, and the owner is told, so a stolen phone can't empty an account. |
 | Two people | From Tk 5,000 a refund or a payout needs a second person. Nobody approves what they asked for (REQ-339). |
-| Refund | Goes back the way it was paid. For cash it goes to the place where the person gets money (REQ-332). |
+| Refund | Goes back the way it was paid. For cash, or if the payment company refuses, it goes to the place where the person gets money (REQ-332). A rider keeps what a finished trip earned, and the company pays the refund. A bank transfer is sent back by hand, and its line in the bank list proves it. |
 | Fines | Rides decides who is fined and which trip takes a fine. A customer pays it with the next trip, on its own line. If that trip is paid in cash, the rider who took the money owes it to us, and the person who lost time gets the share. A rider's fine is taken off the next payout, after fees owed, the oldest first and only as a whole. If a trip names a fine that was taken before, the customer gets that money back. Each fine is booked once by its number (REQ-287). |
 | Order not paid yet | `OrderFinished` counts only when the money is there. Until then it waits. What was paid above the final price goes back by itself, also when a trip ended in cash after all. |
 | Unusual trip | Its money stays "being checked" until the team has decided. The rider sees the reason (REQ-489). |
@@ -42,7 +42,6 @@ Every number is a setting.
 | `OrderCleared`, `OrderRefused` | orders.events | Rides, later others | Kind and number, decision |
 | `RewardGiven` | orders.events | Rides, later others | Number, who gets it, amount |
 | `EarnerFined`, `EarnerFineRemoved` | orders.events | Rides, later others | Number of the fine, who earns, amount |
-| `RefundDecided` | support.events | Support | Case, order, amount, who decided |
 | `ChargeSettled`, `ChargeRefused` | payments.events | Payments | Order, charge, amount, way |
 | `RefundFinished` | payments.events | Payments | Order, amount |
 | `CompanyAccountChanged` | payments.events | Payments | Ready or not, a version |

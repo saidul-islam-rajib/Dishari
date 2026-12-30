@@ -43,7 +43,7 @@ public sealed class AuditTests
                     "TakeAlert", "NoteAlertCall", "CloseAlert", "StartPractice",
                     "AnswerTicket", "NoteTicketCall", "GiveTicket", "CloseTicket", "ChangeSupportName",
                     "FinishVisit",
-                    "ApproveCompanyAccount", "AddBankList", "ApprovePayout", "OpenPapers", "OpenPaperPicture", "AcceptPaper", "RefusePaper", "ApproveRider", "MarkWoman",
+                    "ApproveCompanyAccount", "AddBankList", "ApprovePayout", "ApproveRefund", "MatchRefund", "OpenPapers", "OpenPaperPicture", "AcceptPaper", "RefusePaper", "ApproveRider", "MarkWoman",
                     "AcceptWorkPhoto", "RefuseWorkPhoto",
                 ],
                 ignoreOrder: true);

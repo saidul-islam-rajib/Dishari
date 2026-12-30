@@ -23,6 +23,7 @@ public static class BankErrorCodes
     public const string ChangedRow = "bank_list.changed_row";
     public const string AlreadyUsed = "bank_list.already_used";
     public const string UnknownReference = "bank_list.unknown_reference";
+    public const string OtherAmount = "bank_list.other_amount";
     public const string NotMoneyIn = "bank_list.not_money_in";
 }
 

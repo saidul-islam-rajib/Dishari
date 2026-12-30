@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Platform.Payments.Application.Charges;
 using Platform.Payments.Domain.Charges;
+using Platform.Payments.Domain.Refunds;
 using Platform.Payments.Infrastructure.Persistence;
 using Platform.Payments.Infrastructure.Transfers;
 using Platform.Persistence;
@@ -27,10 +28,10 @@ internal sealed class ChargeStore(PaymentsContext context) : IChargeStore
         Charge[] paid = [.. context.Charges.Local.Where(
             charge => charge.Kind == kind && charge.OrderId == orderId && charge.State == ChargeState.Paid)];
         Guid[] ids = [.. paid.Select(charge => charge.Id.Value)];
-        await context.Refunds.Where(refund => ids.Contains(refund.ChargeId)).LoadAsync(cancellationToken);
+        await context.Refunds.Where(refund => refund.ChargeId != null && ids.Contains(refund.ChargeId.Value)).LoadAsync(cancellationToken);
         return [.. paid.Select(charge => new PaidCharge(
             charge,
-            charge.Paisa - context.Refunds.Local.Where(refund => refund.TryId == charge.PaidBy).Sum(refund => refund.Paisa)))];
+            charge.Paisa - context.Refunds.Local.Where(refund => refund.TryId == charge.PaidBy && refund.State != RefundState.Stopped).Sum(refund => refund.Paisa)))];
     }
 
     public async Task<Charge?> TakeAsync(ChargeId id, CancellationToken cancellationToken)
