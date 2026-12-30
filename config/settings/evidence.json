@@ -582,6 +582,34 @@
     }
   },
   {
+    "key": "training.second_marks_percent",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Share of pictures marked by two people, in percent",
+        "help": "The second person does not see the first marks."
+      }
+    }
+  },
+  {
+    "key": "training.agreed_percent",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 95,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How much two boxes must cover each other, in percent",
+        "help": "Two people agree when every box has a partner of the same type that covers at least this share of both together."
+      }
+    }
+  },
+  {
     "key": "training.hidden_percent",
     "kind": "WholeNumber",
     "default": "20",

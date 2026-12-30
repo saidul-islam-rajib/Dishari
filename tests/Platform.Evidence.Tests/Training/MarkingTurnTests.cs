@@ -1,6 +1,7 @@
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Dangers;
+using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Training;
 using Platform.Evidence.Application.Uploads;
@@ -62,6 +63,7 @@ public sealed class MarkingTurnTests(Containers containers)
     public async Task Marks_sent_twice_count_once_and_free_the_next_picture()
     {
         await using var app = new EvidenceApp(containers);
+        await app.SetAsync(EvidenceSettings.SecondMarksPercent, "0");
         using var staff = app.SignIn(out var sender, Permissions.MarkPictures);
         var first = await app.AddPictureAsync(sender);
         var second = await app.AddPictureAsync(sender);

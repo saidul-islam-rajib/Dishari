@@ -7,4 +7,5 @@ public static class Permissions
     public const string RecordRides = "rides.record";
     public const string VisitHoles = "holes.visit";
     public const string MarkPictures = "pictures.mark";
+    public const string SettleMarks = "pictures.settle";
 }

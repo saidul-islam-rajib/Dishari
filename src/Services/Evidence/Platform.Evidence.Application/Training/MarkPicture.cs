@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
@@ -16,12 +17,8 @@ public sealed record TrainingPictureView(
     }
 }
 
-public sealed record MarkPicture : ICommand<TrainingPictureView>, IAudited
+public abstract record MarksInput
 {
-    public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.MarkPictures);
-
-    public AuditSubject Audit => new("training.mark", Id.ToString(), null) { NeedsReason = false };
-
     public Guid Id { get; init; }
 
     public MarkingAnswer Answer { get; init; }
@@ -42,9 +39,21 @@ public sealed record MarkPicture : ICommand<TrainingPictureView>, IAudited
         [.. (Hindrances ?? []).Distinct().Order(StringComparer.Ordinal)]);
 }
 
+public sealed record MarkPicture : MarksInput, ICommand<TrainingPictureView>, IAudited
+{
+    public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.MarkPictures);
+
+    public AuditSubject Audit => new("training.mark", Id.ToString(), null) { NeedsReason = false };
+}
+
 public sealed class MarkPictureValidator : AbstractValidator<MarkPicture>
 {
-    public MarkPictureValidator()
+    public MarkPictureValidator() => Include(new MarksInputValidator());
+}
+
+public sealed class MarksInputValidator : AbstractValidator<MarksInput>
+{
+    public MarksInputValidator()
     {
         RuleFor(request => request.Id).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
         RuleFor(request => request.Answer).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
@@ -53,9 +62,11 @@ public sealed class MarkPictureValidator : AbstractValidator<MarkPicture>
     }
 }
 
-public sealed class MarkPictureHandler(ITrainingStore training, MarkingDesk desk, MarkRules rules, TimeProvider clock)
+public sealed class MarkPictureHandler(ITrainingStore training, MarkingDesk desk, MarkRules rules, ISettings settings, TimeProvider clock)
     : IRequestHandler<MarkPicture, TrainingPictureView>
 {
+    private const int Whole = 100;
+
     public async Task<Result<TrainingPictureView>> HandleAsync(MarkPicture request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -63,10 +74,9 @@ public sealed class MarkPictureHandler(ITrainingStore training, MarkingDesk desk
         var marking = request.ToMarking();
 
         if (await training.FindAsync(new TrainingPictureId(request.Id), cancellationToken) is { } known
-            && known.MarkerId == desk.MarkerId
-            && marking.IsSameAs(known.Marking))
+            && known.HasMarks(marking, desk.MarkerId))
         {
-            return TrainingPictureView.Of(known);
+            return Show(marking, known);
         }
 
         var found = await desk.FindHeldAsync(request.Id, cancellationToken);
@@ -83,7 +93,17 @@ public sealed class MarkPictureHandler(ITrainingStore training, MarkingDesk desk
             return Result.Failure<TrainingPictureView>(allowed.Errors);
         }
 
-        found.Value.Mark(marking, desk.MarkerId, clock.GetUtcNow());
-        return TrainingPictureView.Of(found.Value);
+        var values = await settings.ReadAsync(cancellationToken);
+        var policy = new MarkingPolicy(
+            RandomNumberGenerator.GetInt32(Whole) < values.WholeNumber(EvidenceSettings.SecondMarksPercent),
+            new Agreement((double)values.WholeNumber(EvidenceSettings.AgreedPercent) / Whole));
+        found.Value.Mark(marking, desk.MarkerId, policy, clock.GetUtcNow());
+        return Show(marking, found.Value);
     }
+
+    private static TrainingPictureView Show(Marking marking, TrainingPicture picture) => TrainingPictureView.Of(picture) with
+    {
+        State = marking.Answer == MarkingAnswer.CantTell ? TrainingState.Unusable : TrainingState.Marked,
+        Marking = marking,
+    };
 }

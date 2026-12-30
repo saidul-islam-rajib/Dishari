@@ -15,7 +15,7 @@ public sealed class TrainingStore(EvidenceContext context) : ITrainingStore
         SELECT picture.id AS "Value"
         FROM training_pictures AS picture
         JOIN uploads AS upload ON upload.id = picture.id AND upload.state = 'Checked' AND upload.hidden_at IS NULL
-        WHERE picture.state = 'Waiting'
+        WHERE (picture.state = 'Waiting' OR (picture.state = 'SecondLook' AND picture.marker_id <> {0}))
             AND picture.side <> 'Border'
             AND (picture.held_until IS NULL OR picture.held_until <= {1} OR picture.holder_id = {0})
         """;
@@ -35,6 +35,18 @@ public sealed class TrainingStore(EvidenceContext context) : ITrainingStore
 
     public Task<TrainingPicture?> FindAsync(TrainingPictureId id, CancellationToken cancellationToken) =>
         context.TrainingPictures.FirstOrDefaultAsync(picture => picture.Id == id, cancellationToken);
+
+    public async Task<IReadOnlyList<TrainingPicture>> ListDisputedAsync(
+        Guid? after, int size, CancellationToken cancellationToken)
+    {
+        var disputed = context.TrainingPictures.AsNoTracking().Where(picture => picture.State == TrainingState.Disputed);
+        var last = after is { } id ? new TrainingPictureId(id) : default;
+        return await disputed
+            .Where(picture => after == null || context.TrainingPictures.Any(other => other.Id == last && other.MarkedAt < picture.MarkedAt))
+            .OrderBy(picture => picture.MarkedAt)
+            .Take(size)
+            .ToListAsync(cancellationToken);
+    }
 
     public Task<Report?> FindReportOfAsync(Guid fileId, CancellationToken cancellationToken) =>
         context.Reports.AsNoTracking()
@@ -83,6 +95,7 @@ internal sealed class TrainingPictureMapping : IEntityTypeConfiguration<Training
         builder.Property(picture => picture.Side).HasConversion<string>();
         builder.Property(picture => picture.State).HasConversion<string>();
         builder.Property(picture => picture.Marking!).HasJson();
+        builder.Property(picture => picture.SecondMarking!).HasJson();
         builder.HasIndex(picture => picture.SenderId);
         builder.HasIndex(picture => new { picture.State, picture.AddedAt });
     }

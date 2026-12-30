@@ -41,5 +41,6 @@ public static class EvidenceApplication
             .AddScoped<UploadReader>()
             .AddScoped<ViewStop>()
             .AddScoped<ViewWatch>()
-            .AddScoped<VisitProofs>();
+            .AddScoped<VisitProofs>()
+            .AddScoped<WatchedViewer>();
 }

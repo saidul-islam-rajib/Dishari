@@ -529,9 +529,21 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<Guid?>("SecondMarkerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("second_marker_id");
+
+                    b.Property<string>("SecondMarking")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("second_marking");
+
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uuid")
                         .HasColumnName("sender_id");
+
+                    b.Property<Guid?>("SettledBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("settled_by");
 
                     b.Property<string>("Side")
                         .IsRequired()

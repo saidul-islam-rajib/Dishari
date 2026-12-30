@@ -59,6 +59,9 @@ internal static class TrainingSamples
     public static Task<HttpResponseMessage> OpenPictureAsync(this HttpClient staff, Guid id) =>
         staff.GetAsync($"/admin/training/pictures/{id}/file", Token);
 
+    public static Task<HttpResponseMessage> OpenDisputedAsync(this HttpClient staff, Guid id) =>
+        staff.GetAsync($"/admin/training/disagreements/{id}/file", Token);
+
     public static Task<HttpResponseMessage> MarkAsync(this HttpClient staff, MarkPicture marks) =>
         staff.PostAsJsonAsync("/admin/training/mark", marks, Responses.Format, Token);
 

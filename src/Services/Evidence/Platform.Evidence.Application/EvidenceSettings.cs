@@ -37,6 +37,8 @@ public static class EvidenceSettings
     public const string RideDays = "rides.keep_days";
     public const string RiderPictures = "training.rider_pictures";
     public const string MarkingMinutes = "training.marking_minutes";
+    public const string SecondMarksPercent = "training.second_marks_percent";
+    public const string AgreedPercent = "training.agreed_percent";
     public const string HiddenPercent = "training.hidden_percent";
     public const string TuningPercent = "training.tuning_percent";
     public const string OpenHours = "files.open_hours";

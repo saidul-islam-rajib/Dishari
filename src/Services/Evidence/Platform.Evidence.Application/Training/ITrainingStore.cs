@@ -15,6 +15,8 @@ public interface ITrainingStore
 
     Task<int> CountAsync(Guid markerId, DateTimeOffset now, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<TrainingPicture>> ListDisputedAsync(Guid? after, int size, CancellationToken cancellationToken);
+
     Task<Report?> FindReportOfAsync(Guid fileId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<RoadSquare>> OpenSquaresAsync(IReadOnlyCollection<RoadSquare> chosen, CancellationToken cancellationToken);

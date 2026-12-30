@@ -2,9 +2,7 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
-using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Training;
-using Platform.Evidence.Domain.Uploads;
 
 namespace Platform.Evidence.Application.Training;
 
@@ -54,7 +52,7 @@ public sealed class MarkingDesk(ITrainingStore training, ISettings settings, ICu
         var minutes = (await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.MarkingMinutes);
         var until = clock.GetUtcNow().AddMinutes(minutes);
         picture.Hold(MarkerId, until);
-        return new MarkingTurn(TrainingPictureView.Of(picture) with { Marking = null }, until, waiting);
+        return new MarkingTurn(TrainingPictureView.Of(picture) with { State = TrainingState.Waiting, Marking = null }, until, waiting);
     }
 }
 
@@ -110,27 +108,14 @@ public sealed record ViewTrainingPicture(Guid Id, WantedRange? Range) : IQuery<F
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.MarkPictures);
 }
 
-public sealed class ViewTrainingPictureHandler(MarkingDesk desk, IUploadStore uploads, FileViewer viewer, ViewWatch watch)
-    : IRequestHandler<ViewTrainingPicture, FileView>
+public sealed class ViewTrainingPictureHandler(MarkingDesk desk, WatchedViewer viewer) : IRequestHandler<ViewTrainingPicture, FileView>
 {
     public async Task<Result<FileView>> HandleAsync(ViewTrainingPicture request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         var held = await desk.FindHeldAsync(request.Id, cancellationToken);
-
-        if (!held.Succeeded)
-        {
-            return Result.Failure<FileView>(held.Errors);
-        }
-
-        if (await uploads.FindAsync(new UploadId(request.Id), cancellationToken) is not { } upload)
-        {
-            return new Error(UploadErrorCodes.Unknown, ErrorKind.NotFound);
-        }
-
-        var allowed = await watch.CheckAsync(desk.MarkerId, upload.Id, cancellationToken);
-        return allowed.Succeeded
-            ? await viewer.OpenAsync(upload, request.Range, cancellationToken)
-            : Result.Failure<FileView>(allowed.Errors);
+        return held.Succeeded
+            ? await viewer.OpenAsync(request.Id, request.Range, cancellationToken)
+            : Result.Failure<FileView>(held.Errors);
     }
 }

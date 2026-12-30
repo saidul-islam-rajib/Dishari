@@ -17,11 +17,15 @@ public enum PictureOrigin
 public enum TrainingState
 {
     Waiting,
+    SecondLook,
+    Disputed,
     Marked,
     Unusable,
 }
 
 public sealed record PictureSource(PictureOrigin Origin, Guid SenderId, Place Place, RoadSide Side, DateTimeOffset TakenAt);
+
+public sealed record MarkingPolicy(bool SecondLook, Agreement Agreement);
 
 public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
 {
@@ -64,6 +68,12 @@ public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
 
     public DateTimeOffset? MarkedAt { get; private set; }
 
+    public Marking? SecondMarking { get; private set; }
+
+    public Guid? SecondMarkerId { get; private set; }
+
+    public Guid? SettledBy { get; private set; }
+
     public Guid? HolderId { get; private set; }
 
     public DateTimeOffset? HeldUntil { get; private set; }
@@ -85,13 +95,49 @@ public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
             ? Unit.Value
             : new Error(TrainingErrorCodes.NotHeld, ErrorKind.Conflict);
 
-    public void Mark(Marking marking, Guid markerId, DateTimeOffset now)
+    public bool HasMarks(Marking marking, Guid markerId)
     {
         ArgumentNullException.ThrowIfNull(marking);
-        LetGo();
-        Marking = marking;
-        MarkerId = markerId;
-        MarkedAt = now;
-        State = marking.Answer == MarkingAnswer.CantTell ? TrainingState.Unusable : TrainingState.Marked;
+        return (MarkerId == markerId && marking.IsSameAs(Marking))
+            || (SecondMarkerId == markerId && marking.IsSameAs(SecondMarking));
     }
+
+    public void Mark(Marking marking, Guid markerId, MarkingPolicy policy, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(marking);
+        ArgumentNullException.ThrowIfNull(policy);
+        LetGo();
+        MarkedAt = now;
+
+        if (Marking is null)
+        {
+            Marking = marking;
+            MarkerId = markerId;
+            State = policy.SecondLook ? TrainingState.SecondLook : Finish(marking);
+            return;
+        }
+
+        SecondMarking = marking;
+        SecondMarkerId = markerId;
+        State = policy.Agreement.Holds(Marking, marking) ? Finish(Marking) : TrainingState.Disputed;
+    }
+
+    public Result<Unit> Settle(Marking marking, Guid by, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(marking);
+
+        if (State != TrainingState.Disputed)
+        {
+            return new Error(TrainingErrorCodes.NotDisputed, ErrorKind.Conflict);
+        }
+
+        Marking = marking;
+        SettledBy = by;
+        MarkedAt = now;
+        State = Finish(marking);
+        return Unit.Value;
+    }
+
+    private static TrainingState Finish(Marking marking) =>
+        marking.Answer == MarkingAnswer.CantTell ? TrainingState.Unusable : TrainingState.Marked;
 }

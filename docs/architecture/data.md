@@ -224,8 +224,10 @@ erDiagram
         uuid id PK "the upload"
         string origin "team, rider"
         uuid sender_id
-        string state "waiting, marked, unusable"
+        string state "waiting, second look, disputed, marked, unusable"
         json marking "boxes, light, weather"
+        json second_marking
+        uuid settled_by
         string side "learning, tuning, hidden, border"
         uuid holder_id
         time held_until
