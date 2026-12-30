@@ -1,0 +1,44 @@
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+using Platform.Access;
+using Platform.Access.Contracts.Events;
+using Platform.Accounts.Contracts.Events;
+using Platform.Application;
+using Platform.Identity.Application;
+using Platform.Identity.Application.Access;
+using Platform.Identity.Contracts;
+using Platform.Identity.Infrastructure.OwnParts;
+using Platform.Identity.Infrastructure.Persistence;
+using Platform.Messaging;
+using Platform.Persistence;
+using Platform.ServiceDefaults.Configuration;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
+using Wolverine.EntityFrameworkCore;
+
+namespace Platform.Identity.Infrastructure;
+
+public static class IdentityInfrastructure
+{
+    public static IHostApplicationBuilder AddIdentity(this IHostApplicationBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        var database = builder.Configuration.ReadConnection(MessagingRegistration.DatabaseConnection);
+
+        builder.Services.AddIdentityApplication();
+        builder.Services.AddDbContextWithWolverineIntegration<IdentityContext>(options => options.UseServiceDatabase(database));
+        builder.Services.AddDatabaseUpkeep<IdentityContext>();
+        builder.AddMessaging<IdentityContext>(
+            [typeof(IdentityContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly],
+            [typeof(IdentityInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.Services.AddOwnParts<IdentityParts>();
+        builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
+        builder.Services.AddSingleton<IPersonalData, PersonalData>();
+        builder.Services.AddValidated<CleaningOptions>(builder.Configuration, CleaningOptions.Section);
+        builder.Services.AddRepeatedWork<CleaningService>();
+        builder.AddCalendar();
+        builder.AddSettings<IdentityContext>(typeof(IdentityInfrastructure).Assembly);
+        builder.AddAccess<IdentityContext>(PermissionNames.ReadFrom(typeof(Permissions)));
+        return builder;
+    }
+}

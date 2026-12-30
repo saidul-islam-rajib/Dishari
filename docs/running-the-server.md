@@ -36,7 +36,7 @@ These alerts run beside the server. If the whole computer stops, they stop too, 
 
 ## Database connections
 
-The database accepts 200 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
+The database accepts 250 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
 
 ## Files
 

@@ -1,0 +1,16 @@
+[
+  {
+    "key": "papers.remind_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days before a paper ends that the app reminds the rider",
+        "help": "The reminder stays until a new paper is accepted or the paper has ended."
+      }
+    }
+  }
+]

@@ -1,0 +1,10 @@
+using Microsoft.Extensions.DependencyInjection;
+using Platform.Application;
+
+namespace Platform.Identity.Application;
+
+public static class IdentityApplication
+{
+    public static IServiceCollection AddIdentityApplication(this IServiceCollection services) =>
+        services.AddUseCases(typeof(IdentityApplication).Assembly);
+}

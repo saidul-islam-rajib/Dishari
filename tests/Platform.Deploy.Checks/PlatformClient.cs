@@ -13,6 +13,7 @@ internal static class Services
     public const string Live = "live";
     public const string Evidence = "evidence";
     public const string Support = "support";
+    public const string Identity = "identity";
 }
 
 internal sealed record StaffPerson(Guid Account, string Number, HttpClient Client);

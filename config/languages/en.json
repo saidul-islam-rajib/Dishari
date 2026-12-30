@@ -94,6 +94,8 @@
   "permission.support_tickets.lead": "Get late support tickets",
   "permission.support_offices.change": "Change support offices and their hours",
   "permission.support_visits.manage": "See and manage visits to support offices",
+  "permission.paper_rules.view": "See which papers riders need",
+  "permission.paper_rules.change": "Change which papers riders need",
   "permission.emergency_numbers.change": "Change and check emergency numbers",
   "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",
