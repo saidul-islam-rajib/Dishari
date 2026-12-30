@@ -1,6 +1,6 @@
 # Step 5: emergency and support
 
-Step 5 is 20 tasks, one commit each, pushed in two groups of ten. It ends with an emergency button that works without internet, a check after a hard fall, contacts who are told, and a team that answers alerts and questions.
+Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emergency button that works without internet, a check after a hard fall, contacts who are told, and a team that answers alerts and questions.
 
 ## Defaults
 
@@ -36,7 +36,7 @@ Step 5 is 20 tasks, one commit each, pushed in two groups of ten. It ends with a
 
 ## Left for later steps
 
-Sharing a trip, the safety line during a trip, the question after a trip and the trip video need trips, so they come with step 6 (REQ-202, 392, 393, 500). Suggestions that the owner hasn't approved are not built (REQ-498, 499, 501, 512, 514).
+Sharing a trip, the safety line during a trip, the question after a trip and the trip video need trips, so they come with step 6 (REQ-202, 392, 393, 500). The owner approved the waiting suggestions on 30 December 2026. The shake alert, the secret signal and the medical card are tasks 20 and 21 (REQ-498, 501, 514). The helper that answers questions comes with step 7 (REQ-512). Sound recording is not built until the law is checked (REQ-499).
 
 ## Tasks
 
@@ -61,7 +61,9 @@ Sharing a trip, the safety line during a trip, the question after a trip and the
 | 17 | Accident report | REQ-191, 205 | No picture, no place, not sent, account closed | Nothing leaves before the rider taps Send |
 | 18 | Government aid and the right road office | REQ-191, 206 | Unknown road, last day, date passed | The right office and the last date are shown |
 | 19 | Safety check before a ride and a wrong place on the map | REQ-207, 208 | Skipped, already riding, correction refused | The check takes under 10 seconds and never shows while moving |
-| 20 | Whole step in a test | REQ-190, 198, 204 | No internet, server away, nobody on duty | An alert goes from a phone to a contact and the team, and is closed |
+| 20 | Shake alert with a siren, and a secret help signal | REQ-498, 514 | Bumpy road, dropped phone, switched off, made by mistake | Recorded bumpy rides start nothing, and a secret alert shows and rings nothing on the phone |
+| 21 | Medical card | REQ-501 | Empty card, locked screen, account closed | It is saved only on the phone, and a helper can read it |
+| 22 | Whole step in a test | REQ-190, 198, 204 | No internet, server away, nobody on duty | An alert goes from a phone to a contact and the team, and is closed |
 
 ## Only the owner can bring
 
