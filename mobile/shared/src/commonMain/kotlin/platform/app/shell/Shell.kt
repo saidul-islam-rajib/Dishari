@@ -20,7 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import platform.app.Device
 import platform.app.Parts
-import platform.app.account.AccountPage
+import platform.app.account.AccountTab
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
 import platform.app.correcting.CorrectionPage
@@ -98,11 +98,7 @@ fun Shell(
                 Tab::icon,
                 BarButton(texts.write("app.emergency_short"), EMERGENCY_ICON, onEmergency),
                 BarHold(settings.wholeNumber("secret.hold_seconds").seconds) {
-                    if (it ==
-                        Tab.Map
-                    ) {
-                        parts.silentSignal.hold()
-                    }
+                    if (it == Tab.Map) parts.silentSignal.hold()
                 },
             ) { tab = it }
         },
@@ -144,9 +140,7 @@ fun Shell(
                         }
 
                         Tab.Account -> {
-                            Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
-                                AccountPage(parts, language)
-                            }
+                            AccountTab(device, parts, tab.title, language) { tab = Tab.Settings }
                         }
 
                         Tab.Settings -> {

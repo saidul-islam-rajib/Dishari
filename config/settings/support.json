@@ -887,5 +887,17 @@
         "help": "Short words are read faster by a helper."
       }
     }
+  },
+  {
+    "key": "checkup.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Safety checkup on the account page",
+        "help": "Shows how many safety steps a person has done and leads to the open ones."
+      }
+    }
   }
 ]
