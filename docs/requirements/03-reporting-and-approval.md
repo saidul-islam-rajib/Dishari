@@ -54,7 +54,7 @@ No fraud checks for the team.
 
 ## REQ-044: Quick yes or no on the picture after the trip
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 The owner confirms what the AI found on their own rides, after parking.
 

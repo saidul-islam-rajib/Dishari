@@ -42,15 +42,15 @@ It doesn't have to be 100%, but recording must be more precise than warning.
 
 **How to check:** Measured position error is reported against holes checked by hand.
 
-## REQ-061: Phones and software only
+## REQ-061: Phones and software only, except a bike tracker
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-No other hardware, except maybe a GPS unit for adding holes. Replaces the 3D camera and survey vehicle plan.
+No other hardware, except maybe a GPS unit for adding holes. Replaces the 3D camera and survey vehicle plan. From 30 December, a tracker device on the bike is also allowed, for REQ-521 to 523.
 
 **Example:** An agent suggests adding a radar to the bike. The answer is no, because riders have only their phones.
 
-**How to check:** Every feature works with phones alone.
+**How to check:** Every feature except bike tracking works with phones alone.
 
 ## REQ-062: One phone records, another phone warns
 

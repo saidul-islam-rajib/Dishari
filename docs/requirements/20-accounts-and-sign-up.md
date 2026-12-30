@@ -164,7 +164,7 @@ Money for rides or food given to another person, like Uber.
 
 ## REQ-389: Sign in with fingerprint or face
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Pathao has this. A PIN is always possible instead.
 

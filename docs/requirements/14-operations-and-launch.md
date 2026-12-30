@@ -138,7 +138,7 @@ One tap after the ride.
 
 ## REQ-151: Report serious holes to the city corporation
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 **Example:** The team sends the city corporation a serious hole with its photo, place and size, so it can be repaired.
 
