@@ -1,5 +1,6 @@
 package platform.app
 
+import androidx.compose.ui.test.ComposeTimeoutException
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasClickAction
@@ -7,8 +8,10 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.v2.runComposeUiTest
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
@@ -16,6 +19,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodedPath
 import kotlinx.coroutines.runBlocking
 import kotlinx.io.IOException
+import org.jetbrains.compose.resources.decodeToImageBitmap
 import platform.app.account.Session
 import platform.app.collecting.RECORD_RIDES
 import platform.app.storage.MemoryStorage
@@ -82,13 +86,20 @@ class FindCardTest : ScreenTest() {
     }
 
     private fun ComposeUiTest.await(text: String) =
-        waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        try {
+            waitUntil(timeoutMillis = 10_000) { onAllNodesWithText(text).fetchSemanticsNodes().isNotEmpty() }
+        } catch (late: ComposeTimeoutException) {
+            throw AssertionError("$text is missing on: ${onRoot().printToString()}", late)
+        }
 
     private fun ComposeUiTest.press(text: String) {
         await(text)
         onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
         waitForIdle()
     }
+
+    @Test
+    fun thePictureOfTheTestIsARealPicture() = assertEquals(1, DOT.hexToByteArray().decodeToImageBitmap().width)
 
     @Test
     fun eachPictureIsAnsweredAndTheNextOneFollows() =
