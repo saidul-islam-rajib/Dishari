@@ -15,6 +15,7 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Tests.Running;
+using Platform.Accounts.Application;
 using Platform.Application;
 using Platform.Persistence;
 using Platform.Testing;
@@ -221,7 +222,8 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         var owner = await app.SignUpOwnerAsync();
         var person = await app.HireAsync().AcceptAllAsync();
         await GiveRoleAsync(owner, person, $"Role {person.Number}");
-        (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("rider"))).EnsureSuccessStatusCode();
+        await app.ChangeSettingAsync(AccountSettings.OpenTypes, "courier");
+        (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("courier"))).EnsureSuccessStatusCode();
         (await person.Client.SendAsync(HttpMethod.Post, "/account/age", new StateAge(new DateOnly(1990, 1, 1)))).EnsureSuccessStatusCode();
         var other = await Guest.CreateAsync(app);
         var code = await other.RequestAsync(Guest.NewNumber());

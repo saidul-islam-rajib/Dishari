@@ -139,6 +139,7 @@
   "audit.riders.refuse": "Refused a rider",
   "audit.riders.stop": "Stopped a rider",
   "audit.riders.resume": "Let a rider work again",
+  "memberships.decided_elsewhere": "A rider is approved through the rider account and its papers.",
   "permission.emergency_numbers.change": "Change and check emergency numbers",
   "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",

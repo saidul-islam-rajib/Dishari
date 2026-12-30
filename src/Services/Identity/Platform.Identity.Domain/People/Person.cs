@@ -29,6 +29,22 @@ public sealed class Person : AggregateRoot<PersonId>
 
     public bool? IsWoman { get; private set; }
 
+    public PersonStanding Standing { get; private set; } = PersonStanding.None;
+
+    public int Version { get; private set; }
+
+    public bool Stand(PersonStanding standing)
+    {
+        if (Standing == standing)
+        {
+            return false;
+        }
+
+        Standing = standing;
+        Version++;
+        return true;
+    }
+
     public void Rename(byte[] nameContent) => NameContent = nameContent;
 
     public void Mark(bool? isWoman) => IsWoman = isWoman;

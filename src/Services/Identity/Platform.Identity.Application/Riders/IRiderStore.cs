@@ -12,6 +12,8 @@ public interface IRiderStore
 
     Task<bool> IsVehicleKnownAsync(VehicleId id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Guid>> ListDueAsync(DateTimeOffset today, int most, CancellationToken cancellationToken);
+
     void Add(RiderProfile profile);
 
     void Add(Vehicle vehicle);

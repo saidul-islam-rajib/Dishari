@@ -67,6 +67,12 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 
     public Guid? DecidedBy { get; private set; }
 
+    public RiderStanding Standing { get; private set; } = RiderStanding.None;
+
+    public DateTimeOffset? StandingAt { get; private set; }
+
+    public int Version { get; private set; }
+
     public bool IsBeingChecked => State == RiderState.Waiting;
 
     public bool WasApproved => State is RiderState.Approved or RiderState.Stopped;
@@ -117,6 +123,20 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 
     public Result Resume(Guid by, DateTimeOffset now) =>
         Decide(RiderState.Stopped, RiderState.Approved, null, by, now);
+
+    public bool Stand(RiderStanding standing, DateTimeOffset now)
+    {
+        StandingAt = now;
+
+        if (Standing == standing)
+        {
+            return false;
+        }
+
+        Standing = standing;
+        Version++;
+        return true;
+    }
 
     private Result Decide(RiderState from, RiderState to, string? reason, Guid by, DateTimeOffset now)
     {

@@ -23,12 +23,12 @@ public sealed record VehicleNeeds(string Vehicle, int Seats, bool IsOffered, IRe
 
 public sealed class VehicleRule : AggregateRoot<VehicleRuleId>
 {
-    public VehicleRule(VehicleRuleId id, VehicleNeeds needs)
+    public VehicleRule(VehicleRuleId id, VehicleNeeds needs, DateTimeOffset now)
         : base(id)
     {
         ArgumentNullException.ThrowIfNull(needs);
         Vehicle = needs.Vehicle;
-        Take(needs);
+        Take(needs, now);
     }
 
     private VehicleRule()
@@ -45,17 +45,20 @@ public sealed class VehicleRule : AggregateRoot<VehicleRuleId>
 
     public int Version { get; private set; } = 1;
 
-    public void Change(VehicleNeeds needs)
+    public DateTimeOffset ChangedAt { get; private set; }
+
+    public void Change(VehicleNeeds needs, DateTimeOffset now)
     {
-        Take(needs);
+        Take(needs, now);
         Version++;
     }
 
     public VehicleNeeds ToNeeds() => new(Vehicle, Seats, IsOffered, Papers);
 
-    private void Take(VehicleNeeds needs)
+    private void Take(VehicleNeeds needs, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(needs);
+        ChangedAt = now;
         Seats = needs.Seats;
         IsOffered = needs.IsOffered;
         Papers = [.. needs.Papers];

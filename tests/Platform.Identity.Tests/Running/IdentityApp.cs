@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using Platform.Application;
 using Platform.Testing;
 
 namespace Platform.Identity.Tests.Running;
@@ -21,6 +23,8 @@ public sealed class IdentityApp(Containers containers) : WebApplicationFactory<P
     public string Key { get; init; } = _key;
 
     public PretendSignIn SignedIn { get; } = new();
+
+    public HeardEvents? Heard { get; init; }
 
     public MovableClock Clock { get; } = new();
 
@@ -52,6 +56,11 @@ public sealed class IdentityApp(Containers containers) : WebApplicationFactory<P
         {
             services.AddSingleton<TimeProvider>(Clock);
             SignedIn.Register(services);
+
+            if (Heard is not null)
+            {
+                services.Replace(ServiceDescriptor.Scoped<IEventPublisher>(_ => Heard));
+            }
         });
     }
 }

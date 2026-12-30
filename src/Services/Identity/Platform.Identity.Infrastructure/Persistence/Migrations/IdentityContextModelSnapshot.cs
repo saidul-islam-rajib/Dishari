@@ -225,6 +225,15 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
 
+                    b.Property<string>("Standing")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("standing");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
                     b.HasKey("Id")
                         .HasName("pk_people");
 
@@ -276,6 +285,15 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("sent_at");
 
+                    b.Property<string>("Standing")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("standing");
+
+                    b.Property<DateTimeOffset?>("StandingAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("standing_at");
+
                     b.Property<string>("State")
                         .IsRequired()
                         .HasColumnType("text")
@@ -285,8 +303,15 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("vehicle_in_use");
 
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
                     b.HasKey("Id")
                         .HasName("pk_rider_profiles");
+
+                    b.HasIndex("State", "StandingAt")
+                        .HasDatabaseName("ix_rider_profiles_state_standing_at");
 
                     b.ToTable("rider_profiles");
                 });
@@ -366,6 +391,10 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
 
                     b.Property<bool>("IsOffered")
                         .HasColumnType("boolean")

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Identity.Application.Riders;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Infrastructure.Persistence;
+using Platform.Persistence;
 
 namespace Platform.Identity.Infrastructure.Riders;
 
@@ -22,6 +23,16 @@ internal sealed class RiderStore(IdentityContext context) : IRiderStore
     public Task<bool> IsVehicleKnownAsync(VehicleId id, CancellationToken cancellationToken) =>
         context.Vehicles.AnyAsync(vehicle => vehicle.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyList<Guid>> ListDueAsync(DateTimeOffset today, int most, CancellationToken cancellationToken)
+    {
+        var changed = await context.VehicleRules.MaxAsync(rule => (DateTimeOffset?)rule.ChangedAt, cancellationToken);
+        var limit = changed > today ? changed.Value : today;
+        var due = await context.RiderProfiles
+            .Where(profile => profile.State == RiderState.Approved && (profile.StandingAt == null || profile.StandingAt < limit))
+            .OrderBy(profile => profile.StandingAt).Select(profile => profile.Id).Take(most).ToListAsync(cancellationToken);
+        return [.. due.Select(id => id.Value)];
+    }
+
     public void Add(RiderProfile profile) => context.RiderProfiles.Add(profile);
 
     public void Add(Vehicle vehicle) => context.Vehicles.Add(vehicle);
@@ -34,6 +45,8 @@ internal sealed class RiderProfileMapping : IEntityTypeConfiguration<RiderProfil
     public void Configure(EntityTypeBuilder<RiderProfile> builder)
     {
         builder.Property(profile => profile.State).HasConversion<string>();
+        builder.Property(profile => profile.Standing).HasJson();
+        builder.HasIndex(profile => new { profile.State, profile.StandingAt });
         builder.Ignore(profile => profile.AccountId);
     }
 }

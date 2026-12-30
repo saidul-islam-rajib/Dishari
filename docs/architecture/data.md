@@ -500,6 +500,8 @@ erDiagram
         uuid id PK "the account"
         bytes name_content "encrypted"
         bool is_woman "from the National ID, may be empty"
+        jsonb standing "what other services were told"
+        int version
     }
     rider_profiles ||--o{ vehicles : rides
     vehicles ||--o{ papers : has
@@ -508,6 +510,9 @@ erDiagram
         string city
         string state "open, waiting, refused, approved, stopped"
         uuid vehicle_in_use
+        jsonb standing "what other services were told"
+        timestamp standing_at "when it was last looked at"
+        int version
     }
     papers ||--|{ paper_pictures : shows
     papers {

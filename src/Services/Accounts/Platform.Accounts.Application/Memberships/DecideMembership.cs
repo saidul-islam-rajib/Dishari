@@ -81,6 +81,7 @@ public sealed record RemoveMembership(Guid AccountId, string? Type, string? Reas
 }
 
 public sealed class RemoveMembershipHandler(
+    OpenTypes types,
     IMembershipStore memberships,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<RemoveMembership, Unit>
@@ -88,6 +89,11 @@ public sealed class RemoveMembershipHandler(
     public async Task<Result<Unit>> HandleAsync(RemoveMembership request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+
+        if (types.CheckDecision(request.Type) is { Succeeded: false } elsewhere)
+        {
+            return Result.Failure<Unit>(elsewhere.Errors);
+        }
 
         return await memberships.FindAsync(new AccountId(request.AccountId), request.Type ?? string.Empty, cancellationToken)
             is { } membership

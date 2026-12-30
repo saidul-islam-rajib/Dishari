@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Identity.Application.People;
 using Platform.Identity.Domain.People;
 using Platform.Identity.Infrastructure.Persistence;
+using Platform.Persistence;
 
 namespace Platform.Identity.Infrastructure.People;
 
@@ -24,5 +25,9 @@ internal sealed class PersonStore(IdentityContext context) : IPersonStore
 
 internal sealed class PersonMapping : IEntityTypeConfiguration<Person>
 {
-    public void Configure(EntityTypeBuilder<Person> builder) => builder.Ignore(person => person.AccountId);
+    public void Configure(EntityTypeBuilder<Person> builder)
+    {
+        builder.Property(person => person.Standing).HasJson();
+        builder.Ignore(person => person.AccountId);
+    }
 }

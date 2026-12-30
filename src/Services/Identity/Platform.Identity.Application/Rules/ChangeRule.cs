@@ -42,7 +42,7 @@ public sealed class ChangePaperRuleValidator : AbstractValidator<ChangePaperRule
     }
 }
 
-public sealed class ChangePaperRuleHandler(IRuleStore rules, IIdentifierSource identifiers)
+public sealed class ChangePaperRuleHandler(IRuleStore rules, IIdentifierSource identifiers, TimeProvider clock)
     : IRequestHandler<ChangePaperRule, CurrentNeeds>
 {
     public async Task<Result<CurrentNeeds>> HandleAsync(ChangePaperRule request, CancellationToken cancellationToken)
@@ -58,12 +58,12 @@ public sealed class ChangePaperRuleHandler(IRuleStore rules, IIdentifierSource i
 
         if (rule is null)
         {
-            rule = new VehicleRule(new VehicleRuleId(identifiers.Next()), needs);
+            rule = new VehicleRule(new VehicleRuleId(identifiers.Next()), needs, clock.GetUtcNow());
             rules.Add(rule);
         }
         else
         {
-            rule.Change(needs);
+            rule.Change(needs, clock.GetUtcNow());
         }
 
         return new CurrentNeeds(rule.ToNeeds(), rule.Version);

@@ -47,6 +47,9 @@ public static class IdentityInfrastructure
         builder.Services.AddSingleton<ILessonBook, LessonFile>();
         builder.Services.AddScoped<IRuleStore, RuleStore>();
         builder.Services.AddScoped<IRiderStore, RiderStore>();
+        builder.Services.AddScoped<IBeforeCommit, StandingAnnouncer>();
+        builder.Services.AddValidated<StandingOptions>(builder.Configuration, StandingOptions.Section);
+        builder.Services.AddRepeatedWork<StandingWatch>();
         builder.Services.AddScoped<IPersonStore, PersonStore>();
         builder.Services.AddScoped<ICheckStore, CheckStore>();
         builder.Services.AddScoped<IPaperStore, PaperStore>();

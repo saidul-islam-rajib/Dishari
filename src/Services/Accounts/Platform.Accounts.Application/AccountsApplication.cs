@@ -38,6 +38,7 @@ public static class AccountsApplication
         services.AddScoped<AgreementCheck>();
         services.AddScoped<GuardianNumbers>();
         services.AddScoped<OpenTypes>();
+        services.AddScoped<FollowedMemberships>();
         services.AddScoped<OwnTypeReader>();
         services.AddScoped<RoleDetails>();
         services.AddScoped<RoleFinder>();

@@ -17,6 +17,8 @@ public static class IdentityApplication
             .AddScoped<VehicleNeedsReader>()
             .AddScoped<OwnRiderRoom>()
             .AddScoped<ReadinessReader>()
+            .AddScoped<Standings>()
+            .AddScoped<StandingRound>()
             .AddScoped<PersonBook>()
             .AddScoped<CheckDesk>()
             .AddScoped<PaperDesk>()
