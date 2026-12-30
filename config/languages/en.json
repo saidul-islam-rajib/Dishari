@@ -588,6 +588,7 @@
   "dashboard.scores_by_condition": "By light, weather and view",
   "dashboard.taken_for_holes": "Wrongly taken for a danger",
   "dashboard.times": "Times",
+  "dashboard.whole_day": "{day} {month} {year}",
   "dashboard.pictures": "Pictures",
   "dashboard.compared_models": "Models that were compared",
   "dashboard.chosen_model": "Chosen",

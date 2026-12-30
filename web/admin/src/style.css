@@ -683,8 +683,9 @@ main > .field {
   border-radius: var(--corner-medium);
 }
 
-.split .map {
-  height: 20rem;
+.split .map,
+dialog .map {
+  height: min(45vh, 20rem);
 }
 
 .google-map,
@@ -752,6 +753,13 @@ main > .field {
   margin: 0;
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.cards {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+  gap: var(--space-normal);
 }
 
 .files {
@@ -1004,7 +1012,8 @@ video {
   }
 
   tr {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
     padding: var(--space-small) 0;
     border-bottom: 1px solid var(--line);
   }

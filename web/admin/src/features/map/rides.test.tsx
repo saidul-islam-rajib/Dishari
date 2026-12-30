@@ -47,7 +47,7 @@ describe("rides", () => {
     await open("/rides");
     const table = await screen.findByRole("region", { name: "Rides" });
     const [, newest, older] = within(table).getAllByRole("row");
-    expect(newest?.textContent).toBe("Jan 3, 2027403 (7.5%)1,200125421.5107.5%");
+    expect(newest?.textContent).toBe("3 January 2027403 (7.5%)1,200125421.5107.5%");
     expect(older).toHaveTextContent("Not measured");
     expect(older).toHaveTextContent("0 (0%)");
   });

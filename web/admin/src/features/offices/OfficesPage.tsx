@@ -3,7 +3,7 @@ import { shortTime } from "@/features/numbers/numbers.ts";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Page } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, Loaded, Page, showDay } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { Badge, Empty, Fields, Group, RowCard } from "@/shared/ui/layout.tsx";
@@ -69,7 +69,11 @@ function OfficeCard({ office, onChange }: { office: Office; onChange: (() => voi
               })}
             </p>
           ))}
-          {closedOn.length > 0 && <p>{write("dashboard.closed_on", { days: closedOn.join(", ") })}</p>}
+          {closedOn.length > 0 && (
+            <p>
+              {write("dashboard.closed_on", { days: closedOn.map((day) => showDay(day, write)).join(", ") })}
+            </p>
+          )}
         </>
       }
       state={hours.length === 0 && <Badge tone="warn">{write("dashboard.cannot_be_booked")}</Badge>}
