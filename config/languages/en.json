@@ -456,6 +456,7 @@
   "audit.bank_list.book": "Booked a line of the bank as our own money or a charge",
   "daily_check.unknown": "This difference isn't in the list.",
   "daily_check.already_closed": "Somebody has already closed this difference.",
+  "receipts.unknown": "There is no receipt for this order.",
   "permission.emergency_numbers.change": "Change and check emergency numbers",
   "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",
