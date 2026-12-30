@@ -18,8 +18,8 @@ public enum TryState
 
 public sealed class ChargeTry : AggregateRoot<ChargeTryId>
 {
-    public ChargeTry(ChargeTryId id, ChargeId chargeId, string way, DateTimeOffset now, DateTimeOffset? nextAt)
-        : base(id) => (ChargeId, Way, MadeAt, NextAt) = (chargeId, way, now, nextAt);
+    public ChargeTry(ChargeTryId id, ChargeId chargeId, string way, bool keepsCard, DateTimeOffset now, DateTimeOffset? nextAt)
+        : base(id) => (ChargeId, Way, KeepsCard, MadeAt, NextAt) = (chargeId, way, keepsCard, now, nextAt);
 
     public ChargeTry(ChargeTryId id, ChargeId chargeId, string way, string? reference, DateTimeOffset now, DateTimeOffset? until)
         : base(id) =>
@@ -32,6 +32,8 @@ public sealed class ChargeTry : AggregateRoot<ChargeTryId>
     public ChargeId ChargeId { get; private set; }
 
     public string Way { get; private set; } = string.Empty;
+
+    public bool KeepsCard { get; private set; }
 
     public bool ByHand { get; private set; }
 

@@ -423,6 +423,8 @@
   "bank_list.already_used": "Somebody has already dealt with this line.",
   "bank_list.unknown_reference": "No payment has this reference.",
   "bank_list.not_money_in": "This line is money that went out.",
+  "cards.unknown": "This card isn't saved any more. Choose another one.",
+  "cards.can_not_be_saved": "This way to pay can't be saved.",
   "permission.emergency_numbers.change": "Change and check emergency numbers",
   "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",

@@ -1,5 +1,6 @@
 using Platform.Application;
 using Platform.Domain;
+using Platform.Payments.Application.Cards;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Domain.Charges;
 
@@ -15,6 +16,7 @@ public interface IAskingTimes
 public sealed class ChargeAsker(
     IChargeStore charges,
     ChargeDesk desk,
+    CardDesk cards,
     IPaymentCompany company,
     IPauses pauses,
     IAskingTimes times,
@@ -87,7 +89,7 @@ public sealed class ChargeAsker(
     {
         if (await charges.ReadTryAsync(id, cancellationToken) is not { } known
             || await charges.TakeAsync(known.ChargeId, cancellationToken) is not { } charge
-            || await charges.FindTryAsync(id, cancellationToken) is not { } attempt)
+            || await charges.FindTryAsync(id, cancellationToken) is not { IsPaid: false } attempt)
         {
             return;
         }
@@ -98,6 +100,12 @@ public sealed class ChargeAsker(
         {
             case { Answer: CompanyAnswer.Paid, CompanyNumber: { } number }:
                 await desk.ArriveAsync(charge, attempt, word.Paisa, number, cancellationToken);
+
+                if (attempt.KeepsCard && word.Card is { } card)
+                {
+                    await cards.KeepAsync(charge.PayerId, attempt.Way, card, cancellationToken);
+                }
+
                 break;
             case { Answer: CompanyAnswer.Refused }:
                 attempt.End(isLeft: false, now);

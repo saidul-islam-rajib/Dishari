@@ -991,6 +991,13 @@ erDiagram
         string state "open, used, set aside"
         uuid subject_id "what it paid"
     }
+    saved_cards {
+        uuid id PK
+        uuid account_id
+        bytes code_content "the company's code, encrypted"
+        string last_digits
+        time removed_at "the row goes when the company has forgotten it too"
+    }
     daily_checks {
         date day PK
         int differences

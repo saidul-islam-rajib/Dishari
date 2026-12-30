@@ -73,7 +73,7 @@ internal sealed class PretendCompany(IServiceScopeFactory scopes, CompanyOptions
 
     public bool IsOpen => true;
 
-    public Task<Uri> StartAsync(MoneyIn money, CancellationToken cancellationToken)
+    public Task<Uri?> StartAsync(MoneyIn money, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(money);
         return UseAsync(
@@ -99,7 +99,7 @@ internal sealed class PretendCompany(IServiceScopeFactory scopes, CompanyOptions
                     await context.SaveChangesAsync(cancellationToken);
                 }
 
-                return new Uri(options.PretendPage!, money.Number.ToString());
+                return money.SavedCard is null ? new Uri(options.PretendPage!, money.Number.ToString()) : null;
             });
     }
 
@@ -139,6 +139,10 @@ internal sealed class PretendCompany(IServiceScopeFactory scopes, CompanyOptions
                 return true;
             });
     }
+
+    public Task ForgetCardAsync(string code, CancellationToken cancellationToken) => UseAsync(context =>
+        context.PretendPayments.Where(payment => payment.CardCode == code)
+            .ExecuteUpdateAsync(payment => payment.SetProperty(change => change.CardCode, (string?)null), cancellationToken));
 
     public async Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken) =>
         await FindAsync(number, cancellationToken) is { } payment
@@ -193,10 +197,13 @@ internal sealed class NoPaymentCompany : IPaymentCompany
 {
     public bool IsOpen => false;
 
-    public Task<Uri> StartAsync(MoneyIn money, CancellationToken cancellationToken) =>
+    public Task<Uri?> StartAsync(MoneyIn money, CancellationToken cancellationToken) =>
         throw new InvalidOperationException("No payment company is connected.");
 
     public Task SendAsync(MoneyOut money, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("No payment company is connected.");
+
+    public Task ForgetCardAsync(string code, CancellationToken cancellationToken) =>
         throw new InvalidOperationException("No payment company is connected.");
 
     public Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken) =>

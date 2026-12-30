@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Payments.Application.Bank;
 using Platform.Payments.Application.Book;
+using Platform.Payments.Application.Cards;
 using Platform.Payments.Application.Charges;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Refunds;
@@ -25,6 +26,8 @@ public static class PaymentsApplication
             .AddSingleton<References>()
             .AddSingleton<BankListReader>()
             .AddScoped<BankDesk>()
+            .AddScoped<CardDesk>()
+            .AddScoped<CardRound>()
             .AddScoped<OpenWays>()
             .AddScoped<OwnChargeRoom>();
 }

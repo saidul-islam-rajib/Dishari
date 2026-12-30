@@ -1,4 +1,5 @@
 using Platform.Payments.Api.Bank;
+using Platform.Payments.Api.Cards;
 using Platform.Payments.Api.Charges;
 using Platform.Payments.Api.Company;
 using Platform.Payments.Api.Pretend;
@@ -18,6 +19,7 @@ app.UseOpenSessions();
 app.MapCompany();
 app.MapCharges();
 app.MapBankLines();
+app.MapCards();
 app.MapPretend();
 app.MapOwnParts();
 

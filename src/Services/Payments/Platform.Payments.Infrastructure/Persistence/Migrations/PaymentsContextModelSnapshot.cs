@@ -208,6 +208,72 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.ToTable("booking_lines");
                 });
 
+            modelBuilder.Entity("Platform.Payments.Domain.Cards.SavedCard", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<int>("Asked")
+                        .HasColumnType("integer")
+                        .HasColumnName("asked");
+
+                    b.Property<byte[]>("CodeContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_content");
+
+                    b.Property<byte[]>("CodeIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_index");
+
+                    b.Property<string>("LastDigits")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_digits");
+
+                    b.Property<DateTimeOffset?>("NextAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("next_at");
+
+                    b.Property<DateTimeOffset?>("RemovedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("removed_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("saved_at");
+
+                    b.Property<string>("Way")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("way");
+
+                    b.HasKey("Id")
+                        .HasName("pk_saved_cards");
+
+                    b.HasIndex("NextAt")
+                        .HasDatabaseName("ix_saved_cards_next_at");
+
+                    b.HasIndex("AccountId", "CodeIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_saved_cards_account_id_code_index")
+                        .HasFilter("removed_at is null");
+
+                    b.ToTable("saved_cards");
+                });
+
             modelBuilder.Entity("Platform.Payments.Domain.Charges.Charge", b =>
                 {
                     b.Property<Guid>("Id")
@@ -307,6 +373,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
+
+                    b.Property<bool>("KeepsCard")
+                        .HasColumnType("boolean")
+                        .HasColumnName("keeps_card");
 
                     b.Property<DateTimeOffset>("MadeAt")
                         .HasColumnType("timestamp with time zone")

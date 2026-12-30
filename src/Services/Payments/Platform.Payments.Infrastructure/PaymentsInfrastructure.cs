@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
+using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Messaging;
 using Platform.Orders.Contracts.Events;
@@ -9,6 +10,7 @@ using Platform.Payments.Application;
 using Platform.Payments.Application.Access;
 using Platform.Payments.Application.Bank;
 using Platform.Payments.Application.Book;
+using Platform.Payments.Application.Cards;
 using Platform.Payments.Application.Charges;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Refunds;
@@ -17,6 +19,7 @@ using Platform.Payments.Application.Ways;
 using Platform.Payments.Contracts;
 using Platform.Payments.Infrastructure.Bank;
 using Platform.Payments.Infrastructure.Book;
+using Platform.Payments.Infrastructure.Cards;
 using Platform.Payments.Infrastructure.Charges;
 using Platform.Payments.Infrastructure.Company;
 using Platform.Payments.Infrastructure.OwnParts;
@@ -44,7 +47,7 @@ public static class PaymentsInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<PaymentsContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<PaymentsContext>();
         builder.AddMessaging<PaymentsContext>(
-            [typeof(PaymentsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(ChargeWanted).Assembly],
+            [typeof(PaymentsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(ChargeWanted).Assembly, typeof(AccountDeleted).Assembly],
             [typeof(PaymentsInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddScoped<IBookStore, BookStore>();
         builder.Services.AddSingleton<IPayWays, PayWayFile>();
@@ -57,6 +60,8 @@ public static class PaymentsInfrastructure
         builder.Services.AddScoped<IChargeStore, ChargeStore>();
         builder.Services.AddScoped<IRefundStore, RefundStore>();
         builder.Services.AddRepeatedWork<ChargeWatch>();
+        builder.Services.AddScoped<ICardStore, CardStore>();
+        builder.Services.AddRepeatedWork<CardWatch>();
         builder.Services.AddSingleton<IBankRules, BankRuleFile>();
         builder.Services.AddScoped<IBankLineStore, BankLineStore>();
         builder.AddPaymentCompany();

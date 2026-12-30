@@ -2,9 +2,11 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Payments.Application.Bank;
+using Platform.Payments.Application.Cards;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Application.Ways;
+using Platform.Payments.Domain.Cards;
 using Platform.Payments.Domain.Charges;
 
 namespace Platform.Payments.Application.Charges;
@@ -129,6 +131,10 @@ public sealed class LookAtChargeHandler(IChargeStore charges, ChargeAsker asker,
 
 public sealed record PayCharge(string? Kind, Guid OrderId, string? Way) : ICommand<ChargeView>
 {
+    public bool KeepsCard { get; init; }
+
+    public Guid? SavedCard { get; init; }
+
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
@@ -148,6 +154,7 @@ public sealed class PayChargeHandler(
     IPaymentCompany company,
     IPauses pauses,
     References references,
+    CardDesk cards,
     ISettings settings,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<PayCharge, ChargeView>
@@ -170,6 +177,20 @@ public sealed class PayChargeHandler(
         if ((await ways.ListAsync(charge.Kind, cancellationToken)).FirstOrDefault(way => way.Key == request.Way) is not { } way)
         {
             return new Error(ChargeErrorCodes.WayOff, ErrorKind.Conflict, "way");
+        }
+
+        if (!way.CanSave && (request.KeepsCard || request.SavedCard is not null))
+        {
+            return new Error(CardErrorCodes.CanNotBeSaved, ErrorKind.Invalid, "way");
+        }
+
+        var code = request.SavedCard is { } card
+            ? await cards.ReadCodeAsync(card, room.AccountId, way.Key, cancellationToken)
+            : null;
+
+        if (request.SavedCard is not null && code is null)
+        {
+            return new Error(CardErrorCodes.Unknown, ErrorKind.NotFound, "savedCard");
         }
 
         var tries = await charges.ListTriesAsync(charge.Id, cancellationToken);
@@ -204,12 +225,12 @@ public sealed class PayChargeHandler(
             return await room.ShowAsync(charge, cancellationToken) with { Bank = await room.ShowBankAsync(byHand, cancellationToken) };
         }
 
-        var started = new ChargeTry(new ChargeTryId(identifiers.Next()), charge.Id, way.Key, now, now + pauses.After(0));
+        var started = new ChargeTry(new ChargeTryId(identifiers.Next()), charge.Id, way.Key, request.KeepsCard, now, now + pauses.After(0));
 
         try
         {
             var page = await company.StartAsync(
-                new MoneyIn(started.Id.Value, charge.Paisa, way.Key, KeepsCard: false, SavedCard: null), cancellationToken);
+                new MoneyIn(started.Id.Value, charge.Paisa, way.Key, request.KeepsCard, code), cancellationToken);
             charges.Add(started);
             return await room.ShowAsync(charge, cancellationToken) with { Page = page };
         }

@@ -24,9 +24,11 @@ public interface IPaymentCompany
 {
     bool IsOpen { get; }
 
-    Task<Uri> StartAsync(MoneyIn money, CancellationToken cancellationToken);
+    Task<Uri?> StartAsync(MoneyIn money, CancellationToken cancellationToken);
 
     Task SendAsync(MoneyOut money, CancellationToken cancellationToken);
+
+    Task ForgetCardAsync(string code, CancellationToken cancellationToken);
 
     Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken);
 }
