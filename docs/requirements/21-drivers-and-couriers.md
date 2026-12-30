@@ -102,15 +102,15 @@ Set days or on request. A failed payment is shown and tried again. Pathao and Ub
 
 **How to check:** A failed test payout is visible to the rider and the team, and is never paid twice.
 
-## REQ-287: Question a cut or a penalty
+## REQ-287: Question a cut, a fine or a penalty
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Undeveloped · **Agreed:** Decided
 
-A person checks it and answers with a reason.
+Riders and passengers can both do this. A person checks it and answers with a reason. Admin or staff with permission can remove a fine score, and a wrong fine is paid back. Grab pays wrong fees back within 48 hours.
 
 **Example:** Jamal is charged for a cancelled trip that wasn't his fault. He asks, and Sadia gives the money back.
 
-**How to check:** Every question gets an answer within the set time.
+**How to check:** Every question gets an answer within the set time. A removed fine is gone from the next ride, or paid back if it was already taken.
 
 ## REQ-288: Couriers on bicycles
 

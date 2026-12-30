@@ -56,11 +56,11 @@ Pathao has this.
 
 **Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-The rider sees the pickup area, destination area and pay before accepting. Only the person who caused a cancellation can be charged.
+The rider sees the pickup area, destination area and pay before accepting. Only the person who caused a cancellation can be charged. The amounts and rules are in REQ-538 to 543.
 
 **Example:** Jamal cancels the trip, so Salma pays nothing.
 
-**How to check:** When a rider cancels, the passenger is never charged.
+**How to check:** When a rider cancels without a reason, the passenger is never charged. When the passenger doesn't come, REQ-264 decides.
 
 ## REQ-215: Payments
 
@@ -172,25 +172,25 @@ If no rider is found in time, the passenger is told early. Uber has this.
 
 **How to check:** A booking for tomorrow is offered at the set time, and a failure is reported before the pickup time.
 
-## REQ-263: Add a stop or change the destination
+## REQ-263: Add a stop, or change the pickup place or destination
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-The new price is shown, and both people must agree before it changes. Uber has this.
+The customer can change the pickup place or the destination after the rider has accepted, and can add a stop. The new kilometres and the new price are shown, and both people must agree before it changes. Uber has this. Suggested way: a change is not a cancel, so it gives no fine score. If the trip becomes much longer and the rider says no, another rider is found and nobody is fined.
 
 **Example:** On the way home Salma needs medicine. She adds a stop, sees Tk 30 more, and Jamal accepts.
 
-**How to check:** The price changes only after both accept.
+**How to check:** The price and kilometres change only after both accept. A rider who refuses a much longer trip gets no fine score, and neither does the passenger.
 
 ## REQ-264: Waiting time and a missing passenger
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Undeveloped · **Agreed:** Decided
 
-Free waiting minutes, then a shown charge. After a set time the rider can leave.
+Free waiting minutes, then a shown charge. After a set time the rider can leave. Uber and Grab have this. Suggested way: when the passenger doesn't come, it counts as the passenger's cancel and gives one fine score. The passenger is warned while the rider waits. The rider must really be at the pickup place.
 
 **Example:** Jamal waits ten minutes and calls twice. Salma doesn't come, so he can leave and is paid for his time.
 
-**How to check:** A no-show follows the set times, and the rider's place at the pickup is recorded.
+**How to check:** A no-show follows the set times, and the rider's place at the pickup is recorded. A rider who isn't at the pickup place can't report a no-show.
 
 ## REQ-265: A trip that can't be finished
 
@@ -671,3 +671,83 @@ After the rider accepts a request, the map shows the exact pickup place. If the 
 **Example:** Salma books at the station gate, then walks to a shop out of the sun. Jamal's map shows the gate and the shop. He hears that she has moved, and the app leads him to the shop.
 
 **How to check:** After accepting, a test rider sees the exact pickup place. When the test passenger walks 200 m away, both places show, and the directions can go to the new one. A passenger who stands still never gets a second place. After the trip starts or is cancelled, the rider no longer gets the passenger's place.
+
+## REQ-536: After accepting, the rider sees the kilometres and the total charge
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+The rider sees the distance from the pickup place to the destination in kilometres and the total charge for the ride. Suggested way: also the distance to the pickup place, what the rider earns, and any fine from an earlier trip as its own line. The numbers change at once when the trip changes (REQ-263).
+
+**Example:** Jamal accepts Salma's request. His screen says 7.4 km and 100 taka, so he knows the whole trip before he starts.
+
+**How to check:** For a test trip, the kilometres and the total on the rider's screen match the booking and the receipt.
+
+## REQ-537: Rider and passenger can both cancel after the accept
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Either person can cancel after the rider has accepted. Changing the pickup place or the destination is also possible (REQ-263). The other person is told at once. Suggested way: cancelling is possible until the trip starts. After that, the trip is ended early from the trip screen and the price is for the kilometres ridden. When the rider cancels, the app looks for another rider at the same price.
+
+**Example:** Jamal's tyre goes flat after he accepts. He cancels, Salma sees it at once, and the app finds her another rider.
+
+**How to check:** A test passenger and a test rider can each cancel after the accept. The other phone shows it at once, and the passenger is offered another rider.
+
+## REQ-538: Whoever cancels gets a fine score, 20 taka for each score
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+The person who cancels after the accept gets one fine score. For a customer, each score adds 20 taka to the next ride. Admin can change the 20 taka. A 100 taka ride then shows 120 taka: the fare and the fine, before booking. Uber and Grab also add it to the next ride. Suggested way for a rider: the same amount is taken from the next earnings. Suggested way for the details: the fine is its own line, so the fare stays the same. It is taken once. If the next ride is free, it waits for the next paid ride. The highest total is 100 taka, also a setting. A fine earns no points.
+
+**Example:** Salma cancels after Jamal has ridden for six minutes. Her next ride costs 100 taka, and the app shows 120 taka with the words "20 taka for your cancelled trip".
+
+**How to check:** After one cancel, a 100 taka ride shows 100 + 20 = 120 taka before booking, and the ride after that shows no fine. When admin changes 20 to 30, new fines use 30 and old ones stay 20. A rider's fine is taken once from the next earnings.
+
+## REQ-539: A short free time to cancel
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Someone who cancels very soon after the accept gets no fine score. Uber gave 5 minutes in Dhaka, and Grab in Singapore gives 3. Suggested way: 3 minutes for both people, changed by admin. The screen shows how much free time is left.
+
+**Example:** Salma chooses the wrong gate and cancels after one minute. She pays nothing.
+
+**How to check:** A cancel after 2 minutes gives no fine score, and one after 4 minutes gives one. When admin changes the time, the next trip uses the new time.
+
+## REQ-540: No fine when the other person is at fault, or for safety
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Grab takes no fee when the driver doesn't move, goes the wrong way, comes much later than promised or says "arrived" too early. Suggested way: also no fine when the rider asks the passenger to cancel, when the vehicle, number plate or person is different, and for an accident, an emergency or feeling unsafe. The person at fault gets the score instead, but a rider who is late because of the road or weather doesn't (REQ-282). The app checks the places and times by itself where it can.
+
+**Example:** Jamal accepts but doesn't move for ten minutes. Salma cancels and pays nothing.
+
+**How to check:** For each reason in the list, a test cancel gives no fine to the person who isn't at fault. A rider who doesn't move for the set time gets the score, not the passenger.
+
+## REQ-541: See the fine before you cancel, and choose a reason
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Uber shows the exact fee before the person confirms. Suggested way: the screen shows the fine, asks for a reason with one tap, and offers other choices first, such as changing the pickup place or asking for another rider.
+
+**Example:** Salma taps "Cancel". The app says "This costs 20 taka on your next ride", so she changes the pickup place instead.
+
+**How to check:** The amount on the cancel screen is the amount charged later. Nobody is fined without having seen it first, except for a no-show, where the warning comes while the rider waits.
+
+## REQ-542: The fine goes to the person who lost time
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Grab gives the passenger's fee to the driver. A rule in Maharashtra, India, gives the driver's fine to the passenger. Suggested way: when a customer cancels, the fine goes to the rider who had already travelled, after the customer has paid it. When a rider cancels, the customer gets it as money off the next ride. Admin can change how much is passed on.
+
+**Example:** Jamal rode 2 km for a trip that Salma cancelled. When she pays the 20 taka on her next ride, it goes to him.
+
+**How to check:** After a test passenger pays a 20 taka fine, the first rider gets the set share once. After a rider's cancel, the passenger's next ride is cheaper by the set share.
+
+## REQ-543: A pause after many cancelled trips
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+Grab in the Philippines pauses an account for 24 hours after too many cancels, for passengers and drivers. Suggested way: a warning first, then a pause. Free cancels count too, but cancels caused by the other person don't. Admin sets the number and the time. Pothole warnings and emergency help keep working during a pause. A person can ask for a review (REQ-178).
+
+**Example:** Someone books and cancels five times in one evening. The app pauses new bookings until the next day and says why.
+
+**How to check:** With the limit at 5, the fourth cancel gives a warning and the fifth a pause. The pause ends by itself. Warnings and the emergency button work during it.
