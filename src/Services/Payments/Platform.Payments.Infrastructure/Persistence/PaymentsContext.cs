@@ -5,6 +5,7 @@ using Platform.Payments.Domain.Bank;
 using Platform.Payments.Domain.Book;
 using Platform.Payments.Domain.Cards;
 using Platform.Payments.Domain.Charges;
+using Platform.Payments.Domain.Checks;
 using Platform.Payments.Domain.Company;
 using Platform.Payments.Domain.Debts;
 using Platform.Payments.Domain.Earnings;
@@ -54,6 +55,12 @@ public sealed class PaymentsContext(DbContextOptions<PaymentsContext> options)
     internal DbSet<Payout> Payouts => Set<Payout>();
 
     internal DbSet<PayoutDay> PayoutDays => Set<PayoutDay>();
+
+    internal DbSet<Difference> Differences => Set<Difference>();
+
+    internal DbSet<CheckedDay> CheckedDays => Set<CheckedDay>();
+
+    internal DbSet<MoneyStand> MoneyStands => Set<MoneyStand>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);

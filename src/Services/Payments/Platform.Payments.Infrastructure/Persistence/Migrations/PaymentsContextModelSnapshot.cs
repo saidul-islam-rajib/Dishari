@@ -94,6 +94,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("decided_by");
 
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
                     b.Property<long>("Paisa")
                         .HasColumnType("bigint")
                         .HasColumnName("paisa");
@@ -125,6 +129,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.HasIndex("BankNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_bank_lines_bank_number");
+
+                    b.HasIndex("Note")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bank_lines_note");
 
                     b.HasIndex("State", "Day")
                         .HasDatabaseName("ix_bank_lines_state_day");
@@ -429,6 +437,114 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_charge_tries_reference");
 
                     b.ToTable("charge_tries");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Checks.CheckedDay", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<DateTimeOffset>("CheckedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("checked_at");
+
+                    b.Property<int>("Differences")
+                        .HasColumnType("integer")
+                        .HasColumnName("differences");
+
+                    b.Property<int>("Payments")
+                        .HasColumnType("integer")
+                        .HasColumnName("payments");
+
+                    b.HasKey("Day")
+                        .HasName("pk_checked_days");
+
+                    b.ToTable("checked_days");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Checks.Difference", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<long>("BookPaisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("book_paisa");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<Guid?>("ClosedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("closed_by");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<DateTimeOffset>("FoundAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("found_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<long>("OtherPaisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("other_paisa");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<string>("Reference")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reference");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_differences");
+
+                    b.HasIndex("Day")
+                        .HasDatabaseName("ix_differences_day")
+                        .HasFilter("closed_at is null");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_differences_reference");
+
+                    b.ToTable("differences");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Checks.MoneyStand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<bool>("IsLow")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_low");
+
+                    b.HasKey("Id")
+                        .HasName("pk_money_stands");
+
+                    b.ToTable("money_stands");
                 });
 
             modelBuilder.Entity("Platform.Payments.Domain.Company.CompanyAccount", b =>

@@ -16,6 +16,8 @@ public interface IBankLineStore
 
     Task<IReadOnlyList<BankLine>> ListAsync(BankLineFilter filter, int size, CancellationToken cancellationToken);
 
+    Task<bool> HasNoteAsync(string note, CancellationToken cancellationToken);
+
     Task LockAsync(CancellationToken cancellationToken);
 
     void Add(BankLine line);

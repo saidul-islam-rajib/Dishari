@@ -1,6 +1,7 @@
 using Platform.Payments.Api.Bank;
 using Platform.Payments.Api.Cards;
 using Platform.Payments.Api.Charges;
+using Platform.Payments.Api.Checks;
 using Platform.Payments.Api.Company;
 using Platform.Payments.Api.Debts;
 using Platform.Payments.Api.Payouts;
@@ -26,6 +27,7 @@ app.MapCards();
 app.MapDebts();
 app.MapPayouts();
 app.MapRefunds();
+app.MapChecks();
 app.MapPretend();
 app.MapOwnParts();
 

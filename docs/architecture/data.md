@@ -997,6 +997,26 @@ erDiagram
         long paisa "minus when it went out"
         string state "open, used, set aside"
         uuid subject_id "what it paid"
+        string note UK "number of the settlement, if it is one"
+    }
+    checked_days {
+        date day PK
+        int payments
+        int differences
+    }
+    differences {
+        uuid id PK
+        date day
+        string kind "missing in the book, at the company or at the bank, or another amount"
+        string reference UK
+        long book_paisa
+        long other_paisa
+        string reason "why the team closed it"
+        uuid closed_by
+    }
+    money_stands {
+        uuid id PK
+        bool is_low "one row, so that the team hears a change once"
     }
     finished_orders {
         uuid id PK
@@ -1057,7 +1077,8 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Fines | Fines that were taken, until their share is passed on |
 | Campaign cost | What discounts, free rides and rewards cost, for each campaign |
 | Goodwill | Refunds that the company pays, because the rider keeps the money |
-| Company charges | What the payment company takes |
+| Company charges | What the payment company and the bank take |
+| Own money | What the owners put into the account |
 
 | Event | Credit | Debit |
 | --- | --- | --- |

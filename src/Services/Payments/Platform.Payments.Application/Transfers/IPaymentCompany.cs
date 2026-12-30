@@ -20,6 +20,13 @@ public sealed record Receiver(string Way, string Number, string Holder, IReadOnl
 
 public sealed record MoneyOut(Guid Number, long Paisa, Receiver? Receiver, string? PaysBack);
 
+public sealed record CompanyEntry(Guid Number, long Paisa);
+
+public sealed record CompanySettlement(string Number, long Gross, long Charge)
+{
+    public long Net => Gross - Charge;
+}
+
 public interface IPaymentCompany
 {
     bool IsOpen { get; }
@@ -29,6 +36,13 @@ public interface IPaymentCompany
     Task SendAsync(MoneyOut money, CancellationToken cancellationToken);
 
     Task ForgetCardAsync(string code, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<CompanyEntry>> ListAsync(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<CompanySettlement>> ListSettlementsAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken);
+
+    Task<CompanySettlement?> FindSettlementAsync(string text, CancellationToken cancellationToken);
 
     Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken);
 }

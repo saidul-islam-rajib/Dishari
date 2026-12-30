@@ -14,6 +14,7 @@ internal static class BankEndpoints
         endpoints.MapCommand<AddBankList, BankListAnswer>(HttpMethod.Post, Path);
         endpoints.MapCommand<MatchBankLine, BankLineRow>(HttpMethod.Post, $"{Path}/match");
         endpoints.MapCommand<MatchRefund, BankLineRow>(HttpMethod.Post, $"{Path}/match-refund");
+        endpoints.MapCommand<BookBankLine, BankLineRow>(HttpMethod.Post, $"{Path}/book");
         endpoints.MapCommand<SetBankLineAside, BankLineRow>(HttpMethod.Post, $"{Path}/set-aside");
     }
 }

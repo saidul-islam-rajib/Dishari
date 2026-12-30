@@ -21,6 +21,7 @@ public enum Purpose
     CampaignCost,
     Goodwill,
     CompanyCharges,
+    OwnMoney,
 }
 
 public enum BookingKind

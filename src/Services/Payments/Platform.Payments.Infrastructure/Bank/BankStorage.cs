@@ -59,6 +59,9 @@ internal sealed class BankLineStore(PaymentsContext context) : IBankLineStore
             .ToListAsync(cancellationToken);
     }
 
+    public Task<bool> HasNoteAsync(string note, CancellationToken cancellationToken) =>
+        context.BankLines.AnyAsync(line => line.Note == note, cancellationToken);
+
     public Task LockAsync(CancellationToken cancellationToken) => context.LockAsync(_lock, cancellationToken);
 
     public void Add(BankLine line) => context.BankLines.Add(line);
@@ -72,6 +75,7 @@ internal sealed class BankLineMapping : IEntityTypeConfiguration<BankLine>
         builder.Property(line => line.BankNumber).HasMaxLength(BankListReader.LongestNumber);
         builder.Property(line => line.Text).HasMaxLength(BankListReader.LongestText);
         builder.HasIndex(line => line.BankNumber).IsUnique();
+        builder.HasIndex(line => line.Note).IsUnique();
         builder.HasIndex(line => new { line.State, line.Day });
     }
 }

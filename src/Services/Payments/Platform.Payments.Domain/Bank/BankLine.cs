@@ -49,6 +49,8 @@ public sealed class BankLine : AggregateRoot<BankLineId>
 
     public Guid? SubjectId { get; private set; }
 
+    public string? Note { get; private set; }
+
     public Guid AddedBy { get; private set; }
 
     public DateTimeOffset AddedAt { get; private set; }
@@ -69,6 +71,8 @@ public sealed class BankLine : AggregateRoot<BankLineId>
         (State, SubjectId, DecidedBy, DecidedAt) = (BankLineState.Used, subject, person, now);
         return Result.Success();
     }
+
+    public void NoteDown(string note) => Note = note;
 
     public Result SetAside(Guid person, DateTimeOffset now)
     {

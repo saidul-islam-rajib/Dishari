@@ -10,5 +10,7 @@ public static class PaymentsSettings
     public const string PayoutLeast = "payments.payout_least";
     public const string PayoutHour = "payments.payout_hour";
     public const string SecondPersonTaka = "payments.second_person_taka";
+    public const string CheckHour = "payments.check_hour";
+    public const string OnTheWayDays = "payments.on_the_way_days";
     public const string MostTries = "payments.most_tries";
 }

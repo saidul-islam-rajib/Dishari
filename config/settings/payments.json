@@ -123,5 +123,33 @@
         "help": "Payouts and refunds of this amount or more wait for somebody else in the team."
       }
     }
+  },
+  {
+    "key": "payments.check_hour",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hour of the daily check",
+        "help": "At this hour in Bangladesh the money of the day before is compared with the payment company and the bank."
+      }
+    }
+  },
+  {
+    "key": "payments.on_the_way_days",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days money may be on its way to the bank",
+        "help": "After this many days the team is shown what has not arrived."
+      }
+    }
   }
 ]

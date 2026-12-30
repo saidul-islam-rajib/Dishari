@@ -4,6 +4,7 @@ using Platform.Payments.Application.Bank;
 using Platform.Payments.Application.Book;
 using Platform.Payments.Application.Cards;
 using Platform.Payments.Application.Charges;
+using Platform.Payments.Application.Checks;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Debts;
 using Platform.Payments.Application.Earnings;
@@ -42,6 +43,9 @@ public static class PaymentsApplication
             .AddScoped<PayoutRound>()
             .AddScoped<PayoutTaker>()
             .AddScoped<OwnMoneyRoom>()
+            .AddScoped<SettlementDesk>()
+            .AddScoped<DailyCheck>()
+            .AddScoped<CheckDesk>()
             .AddScoped<OpenWays>()
             .AddScoped<OwnChargeRoom>();
 }

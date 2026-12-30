@@ -1,8 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
+using System.Text.RegularExpressions;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
+using Platform.Application;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Infrastructure.Persistence;
 
@@ -21,6 +23,9 @@ public sealed class CompanyOptions
 
     [Required]
     public string SilentEnding { get; set; } = string.Empty;
+
+    [Range(0, 10_000)]
+    public int ChargePerTenThousand { get; set; }
 
     [Required]
     public string LostEnding { get; set; } = string.Empty;
@@ -66,10 +71,13 @@ public interface IPretendCompany
     Task<bool> PlayAsync(Guid number, PretendDeed deed, CancellationToken cancellationToken);
 }
 
-internal sealed class PretendCompany(IServiceScopeFactory scopes, CompanyOptions options, TimeProvider clock)
+internal sealed partial class PretendCompany(
+    IServiceScopeFactory scopes, CompanyOptions options, LocalCalendar calendar, TimeProvider clock)
     : IPaymentCompany, IPretendCompany
 {
     private const string CardDigits = "4242";
+    private const string SettlementDay = "yyyyMMdd";
+    private const int Whole = 10_000;
 
     public bool IsOpen => true;
 
@@ -144,6 +152,35 @@ internal sealed class PretendCompany(IServiceScopeFactory scopes, CompanyOptions
         context.PretendPayments.Where(payment => payment.CardCode == code)
             .ExecuteUpdateAsync(payment => payment.SetProperty(change => change.CardCode, (string?)null), cancellationToken));
 
+    public Task<IReadOnlyList<CompanyEntry>> ListAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) => UseAsync<IReadOnlyList<CompanyEntry>>(
+        async context => await context.PretendPayments
+            .Where(payment => payment.Answer == CompanyAnswer.Paid && payment.AnsweredAt >= from && payment.AnsweredAt < to)
+            .Select(payment => new CompanyEntry(payment.Number, payment.IsIn ? payment.Paisa : -payment.Paisa))
+            .ToListAsync(cancellationToken));
+
+    public async Task<IReadOnlyList<CompanySettlement>> ListSettlementsAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken)
+    {
+        List<CompanySettlement> settlements = [];
+
+        for (var day = calendar.DayOf(from); calendar.StartOf(day) < to; day = day.AddDays(1))
+        {
+            if (await SettleAsync(day, cancellationToken) is { } settlement)
+            {
+                settlements.Add(settlement);
+            }
+        }
+
+        return settlements;
+    }
+
+    public async Task<CompanySettlement?> FindSettlementAsync(string text, CancellationToken cancellationToken) =>
+        SettlementNumber().Match(text) is { Success: true } found
+        && DateOnly.TryParseExact(found.Groups[1].ValueSpan, SettlementDay, CultureInfo.InvariantCulture, DateTimeStyles.None, out var day)
+            ? await SettleAsync(day, cancellationToken)
+            : null;
+
     public async Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken) =>
         await FindAsync(number, cancellationToken) is { } payment
             ? new CompanyWord(
@@ -183,6 +220,21 @@ internal sealed class PretendCompany(IServiceScopeFactory scopes, CompanyOptions
             return true;
         });
 
+    [GeneratedRegex(@"PRETEND-(\d{8})", RegexOptions.CultureInvariant)]
+    private static partial Regex SettlementNumber();
+
+    private async Task<CompanySettlement?> SettleAsync(DateOnly day, CancellationToken cancellationToken)
+    {
+        var entries = await ListAsync(calendar.StartOf(day), calendar.StartOf(day.AddDays(1)), cancellationToken);
+        var comes = entries.Where(entry => entry.Paisa > 0).Sum(entry => entry.Paisa);
+        return entries.Count == 0
+            ? null
+            : new CompanySettlement(
+                $"PRETEND-{day.ToString(SettlementDay, CultureInfo.InvariantCulture)}",
+                entries.Sum(entry => entry.Paisa),
+                comes * options.ChargePerTenThousand / Whole);
+    }
+
     private static string NameOf(Guid number) =>
         string.Create(CultureInfo.InvariantCulture, $"P{number:N}").ToUpperInvariant();
 
@@ -204,6 +256,17 @@ internal sealed class NoPaymentCompany : IPaymentCompany
         throw new InvalidOperationException("No payment company is connected.");
 
     public Task ForgetCardAsync(string code, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("No payment company is connected.");
+
+    public Task<IReadOnlyList<CompanyEntry>> ListAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("No payment company is connected.");
+
+    public Task<IReadOnlyList<CompanySettlement>> ListSettlementsAsync(
+        DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) =>
+        throw new InvalidOperationException("No payment company is connected.");
+
+    public Task<CompanySettlement?> FindSettlementAsync(string text, CancellationToken cancellationToken) =>
         throw new InvalidOperationException("No payment company is connected.");
 
     public Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken) =>
