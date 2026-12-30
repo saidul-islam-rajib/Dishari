@@ -45,6 +45,7 @@ public sealed class LeavingTests(Containers containers)
         app.Heard.Of<PersonChecked>()[^1].ShouldBe(new PersonChecked(person.AccountId, false, null, 2));
         app.Heard.Of<RiderProfileChanged>().Count.ShouldBe(2);
         (await rider.SeeAsync<OwnRiderAnswer>(RiderTests.Path)).Rider.ShouldBeNull();
+        await RiderCardTests.ShouldHaveNoCardAsync(rider, person.AccountId);
     }
 
     [Fact]

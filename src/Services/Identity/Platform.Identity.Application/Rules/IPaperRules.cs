@@ -19,6 +19,8 @@ public interface IPaperCatalog
     PaperKind? Find(string? key);
 
     bool NeedsHelmet(string? vehicle);
+
+    string FirstNameOf(string name);
 }
 
 public interface IRuleStore

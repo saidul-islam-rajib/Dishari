@@ -55,5 +55,5 @@ A receiver compares the last day itself, so a late message can't keep a rider at
 | 15 | Phones: National ID of a customer | REQ-487 | Used on another account, refused | The page says why it is asked |
 | 16 | Helmet and face before work | REQ-280, 497 | Another person's face, no helmet, a wrong refusal, not due | A rider can't work while an asked check is open |
 | 17 | Phones and dashboard: helmet and face | REQ-280, 497 | While moving, no agreement, camera refused | The app never asks during a ride |
-| 18 | Name, photo and vehicle for the trip card | REQ-216, 476 | Stopped rider, closed account | Another service gets them for one trip, and never a paper |
+| 18 | Name, photo and vehicle for the trip card | REQ-216, 476 | Stopped rider, closed account | A signed-in customer reads first name, face photo, vehicle and start day of a rider who may work now, and never a paper, the full name or the phone number. The number plate is not on this card. Rides tells Identity which trip is running, and Identity then shows the plate to that customer alone. This part comes with Rides |
 | 19 | Try it all in containers | All | Restart in the middle, restored backup | The way from sign up to approval passes in the deploy check |

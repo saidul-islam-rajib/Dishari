@@ -10,6 +10,7 @@ public readonly record struct RiderProfileId(Guid Value) : IEntityId<RiderProfil
 public static class RiderErrorCodes
 {
     public const string Unknown = "riders.unknown";
+    public const string NotFound = "riders.not_found";
     public const string NumberNeeded = "riders.number_needed";
     public const string UnknownCity = "riders.unknown_city";
     public const string BeingChecked = "riders.being_checked";

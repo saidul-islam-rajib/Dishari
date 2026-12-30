@@ -394,6 +394,7 @@
   "app.work_photo_agree_help": "It shows that nobody else uses your account. If you can't use this check, ask Help for another way.",
   "app.work_photo_send": "Send the photo",
   "app.work_photo_private": "Only the team sees the photo. It is deleted after the answer.",
+  "riders.not_found": "This rider is not working right now.",
   "permission.emergency_numbers.change": "Change and check emergency numbers",
   "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",

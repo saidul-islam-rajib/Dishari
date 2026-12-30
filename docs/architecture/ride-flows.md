@@ -139,6 +139,8 @@ The price, payment and payout are in [Money flows](money.md).
 | Phone number | Never | **Hidden.** Only if the customer switched it on, and only during the trip |
 | Never | Home address, papers | Exact addresses after the trip (REQ-275) |
 
+Identity shows the first name, photo and vehicle of a rider who may work now to every signed-in person. It shows the number plate only to the customer of the running trip, once Rides tells it which trip that is (REQ-216).
+
 The switch for the number belongs to Accounts and is off at first (REQ-476 to 478). Accounts reads which trip is running, and shows the number to that rider alone. The number never travels through Kafka and is never copied to another service.
 
 ## Ride history and monthly numbers

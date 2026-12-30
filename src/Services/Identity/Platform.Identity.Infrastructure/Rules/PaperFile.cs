@@ -17,6 +17,7 @@ internal sealed class PaperFile : IPaperCatalog
 
     private readonly Dictionary<string, PaperKind> _papers;
     private readonly HashSet<string> _withHelmet;
+    private readonly HashSet<string> _titles;
 
     public PaperFile()
     {
@@ -33,6 +34,7 @@ internal sealed class PaperFile : IPaperCatalog
         Face = content.Papers.Single(paper => paper.Key == content.Face);
         WorkPhotoRefusals = content.WorkPhotoRefusals;
         _withHelmet = [.. content.Vehicles.Where(vehicle => vehicle.NeedsHelmet).Select(vehicle => vehicle.Key)];
+        _titles = new HashSet<string>(content.NameTitles, StringComparer.OrdinalIgnoreCase);
         _papers = content.Papers.ToDictionary(paper => paper.Key);
     }
 
@@ -52,9 +54,16 @@ internal sealed class PaperFile : IPaperCatalog
 
     public bool NeedsHelmet(string? vehicle) => vehicle is not null && _withHelmet.Contains(vehicle);
 
+    public string FirstNameOf(string name)
+    {
+        var words = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        return words.FirstOrDefault(word => !_titles.Contains(word.TrimEnd('.'))) ?? words.FirstOrDefault() ?? string.Empty;
+    }
+
     private sealed record Content(
         string Proof,
         string Face,
+        IReadOnlyList<string> NameTitles,
         IReadOnlyList<PaperKind> Papers,
         IReadOnlyList<Vehicle> Vehicles,
         IReadOnlyList<RefusalReason> Refusals,

@@ -1,6 +1,19 @@
 {
   "proof": "national_id",
   "face": "face",
+  "nameTitles": [
+    "Md",
+    "Mohammad",
+    "Mohammed",
+    "Muhammad",
+    "Mohamed",
+    "Mst",
+    "Mosammat",
+    "Mr",
+    "Mrs",
+    "Ms",
+    "Miss"
+  ],
   "papers": [
     {
       "key": "face",
