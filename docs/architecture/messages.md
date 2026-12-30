@@ -4,7 +4,7 @@ Services tell each other what happened through Kafka. The marks are explained in
 
 ## Rules
 
-- Each service has one topic, `{service}.events`. Building blocks used by all have their own: `settings.events` and `access.events`.
+- Each service has one topic, `{service}.events`. Building blocks used by all have their own: `settings.events` and `access.events`. Signals of bike trackers have `tracker.signals`.
 - The key is the number of the thing that changed, so its messages stay in order.
 - A message states a fact in the past, and holds only what others need. It never holds a phone number, a name, a message text or a paper.
 - A new field may be added. A field is never renamed or removed. A change that breaks readers gets a new message name.
@@ -84,6 +84,8 @@ flowchart LR
 | `TripStarted` | Rides | Tracking, Talk | 6 |
 | `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
 | `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts | 6 |
+| `TrackerSignalReceived` | The signal receiver, on `tracker.signals` | Tracking | 6 |
+| `BikeNoticeAsked` | Tracking | Talk | 6 |
 | `TripLooksUnusual` | Tracking | Support, Rides | 6 |
 | `TripCleared`, `TripRefused` | Rides | Payments | 7 |
 | `RiderRewardGiven` | Rides | Payments, Talk | 7 |
@@ -97,4 +99,4 @@ flowchart LR
 
 Every message about money carries the number of its trip, pass or payout, so the reader can refuse a second one. Amounts are frozen by Rides in the first message, and never calculated again by the reader.
 
-Places of phones never go through Kafka. They change every few seconds and are old at once, so Tracking keeps them in Redis.
+Places of phones never go through Kafka. They change every few seconds and are old at once, so Tracking keeps them in Redis. The only exception is `tracker.signals`, which holds the places of bikes under a device number, is read by Tracking alone and is deleted after a short time ([Bike tracker](bike-tracker.md)).

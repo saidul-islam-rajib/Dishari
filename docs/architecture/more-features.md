@@ -40,15 +40,14 @@ flowchart TB
     Count -- not stopped --> Loud["Loud alert"]
     Secret["Hidden action chosen by the person"] --> Quiet["Secret alert<br/>screen stays the same"]
     Loud --> Both["Contacts and team are told"]
-    Quiet --> Duty{"Somebody on duty?"}
-    Duty -- yes --> Team["Team sees place and trip,<br/>and never rings the phone first"]
-    Duty -- no --> Contacts["Contacts are told,<br/>and asked not to ring"]
+    Quiet --> Team["Team sees place and trip,<br/>and is asked not to ring"]
+    Quiet --> Contacts["Contacts get the place,<br/>and are asked not to ring"]
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
-    class Shake,Bike,Nothing,Count,Loud,Secret,Quiet,Both,Duty,Team,Contacts planned
+    class Shake,Bike,Nothing,Count,Loud,Secret,Quiet,Both,Team,Contacts planned
 ```
 
 - An alert keeps its source: button, crash, shake or secret. The dashboard shows a secret one with "Don't ring" in large letters.
-- The app can't say during a secret alert that nobody is on duty, because the other person may see it. So it says this when the person sets it up, and the contacts are the second way.
+- The app can't say during a secret alert that nobody is on duty, because the other person may see it. So it says this when the person sets it up. The contacts are always told as well, because one of them may be nearer.
 - Without internet, a secret alert waits and is sent when the connection is back. It never opens the SMS screen, because that would show it.
 
 ## Sound recording
