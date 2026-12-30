@@ -9,6 +9,8 @@ public interface ITrainingStore
 
     Task<Report?> FindReportOfAsync(Guid fileId, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<RoadSquare>> OpenSquaresAsync(IReadOnlyCollection<RoadSquare> chosen, CancellationToken cancellationToken);
+
     Task ForgetAsync(Guid senderId, CancellationToken cancellationToken);
 
     void Add(TrainingPicture picture);

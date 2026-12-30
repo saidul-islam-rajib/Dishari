@@ -463,6 +463,23 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("senders");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Training.RoadSquare", b =>
+                {
+                    b.Property<string>("Key")
+                        .HasColumnType("text")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("side");
+
+                    b.HasKey("Key")
+                        .HasName("pk_road_squares");
+
+                    b.ToTable("road_squares");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Training.TrainingPicture", b =>
                 {
                     b.Property<Guid>("Id")
@@ -507,6 +524,11 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("SenderId")
                         .HasColumnType("uuid")
                         .HasColumnName("sender_id");
+
+                    b.Property<string>("Side")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("side");
 
                     b.Property<string>("State")
                         .IsRequired()

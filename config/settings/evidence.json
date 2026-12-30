@@ -568,6 +568,34 @@
     }
   },
   {
+    "key": "training.hidden_percent",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Share of road squares hidden from the model, in percent",
+        "help": "Dhaka is divided into squares of 500 m. A new number counts only for squares without pictures, so a square never changes sides. Hidden squares are used only to score a model."
+      }
+    }
+  },
+  {
+    "key": "training.tuning_percent",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Share of road squares for tuning, in percent",
+        "help": "Dhaka is divided into squares of 500 m. A new number counts only for squares without pictures, so a square never changes sides."
+      }
+    }
+  },
+  {
     "key": "files.view_stop_hours",
     "kind": "WholeNumber",
     "default": "24",

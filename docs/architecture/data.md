@@ -153,7 +153,7 @@ erDiagram
 
 ## Evidence
 
-**Built.** `training_pictures` is **building**.
+**Built.** `training_pictures` and `road_squares` are **building**.
 
 ```mermaid
 erDiagram
@@ -171,6 +171,7 @@ erDiagram
     senders ||--o{ visits : makes
     visits ||--|| uploads : "proved by"
     uploads ||--o| training_pictures : teaches
+    road_squares ||--o{ training_pictures : "taken in"
     staff_viewers ||--o{ viewed_files : opens
     senders {
         uuid account_id PK
@@ -225,6 +226,11 @@ erDiagram
         uuid sender_id
         string state "waiting, marked, unusable"
         json marking "boxes, light, weather"
+        string side "learning, tuning, hidden, border"
+    }
+    road_squares {
+        string key PK "500 m of Dhaka"
+        string side "never changes"
     }
     misuse_steps {
         uuid id PK

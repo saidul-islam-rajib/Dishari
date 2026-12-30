@@ -1,4 +1,8 @@
 {
+  "squares": {
+    "squareMetres": 500,
+    "borderMetres": 30
+  },
   "mostBoxes": 60,
   "smallestSide": 0.004,
   "dangers": [

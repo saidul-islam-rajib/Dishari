@@ -83,6 +83,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddScoped<IHoleProofStore, HoleProofStore>();
         builder.Services.AddSingleton(provider => TrainingFile.Read().ToChoices(provider.GetRequiredService<IDangerTypeCatalog>()));
         builder.Services.AddSingleton(provider => TrainingFile.ToRules(provider.GetRequiredService<MarkingChoices>()));
+        builder.Services.AddSingleton(_ => TrainingFile.Read().Squares);
         builder.Services.AddScoped<ITrainingStore, TrainingStore>();
         builder.Services.AddScoped<IUploadStore, UploadStore>();
         builder.Services.AddScoped<ICheckResults, CheckResults>();

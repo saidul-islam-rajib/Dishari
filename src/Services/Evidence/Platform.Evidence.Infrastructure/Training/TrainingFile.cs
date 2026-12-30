@@ -9,6 +9,8 @@ public sealed record TrainingFile
 {
     private const string Resource = "training.json";
 
+    public required RoadGrid Squares { get; init; }
+
     public required int MostBoxes { get; init; }
 
     public required double SmallestSide { get; init; }

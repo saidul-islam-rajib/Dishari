@@ -40,7 +40,8 @@ public sealed class AddTrainingPictureHandler(ITrainingStore training, TrainingL
     }
 }
 
-public sealed class TrainingLine(ITrainingStore training, IUploadStore uploads, ISettings settings, TimeProvider clock)
+public sealed class TrainingLine(
+    ITrainingStore training, IUploadStore uploads, RoadGrid grid, ISettings settings, TimeProvider clock)
 {
     public async Task<Result<TrainingPicture>> AddAsync(
         Guid fileId, Place place, DateTimeOffset takenAt, CancellationToken cancellationToken)
@@ -60,13 +61,19 @@ public sealed class TrainingLine(ITrainingStore training, IUploadStore uploads, 
 
         var origin = upload.VideoId is null ? PictureOrigin.Rider : PictureOrigin.Team;
 
-        if (origin == PictureOrigin.Rider
-            && !(await settings.ReadAsync(cancellationToken)).Switch(EvidenceSettings.RiderPictures))
+        var values = await settings.ReadAsync(cancellationToken);
+
+        if (origin == PictureOrigin.Rider && !values.Switch(EvidenceSettings.RiderPictures))
         {
             return new Error(TrainingErrorCodes.RiderPicturesOff, ErrorKind.Conflict, "fileId");
         }
 
-        var picture = new TrainingPicture(id, new PictureSource(origin, sender, place, takenAt), clock.GetUtcNow());
+        var shares = new SideShares(
+            values.WholeNumber(EvidenceSettings.HiddenPercent), values.WholeNumber(EvidenceSettings.TuningPercent));
+        var squares = await training.OpenSquaresAsync(
+            [.. grid.SquaresNear(place).Select(key => RoadSquare.Choose(key, shares))], cancellationToken);
+        var source = new PictureSource(origin, sender, place, RoadSquare.SideOf(squares), takenAt);
+        var picture = new TrainingPicture(id, source, clock.GetUtcNow());
         upload.KeepForTraining();
         training.Add(picture);
         return picture;

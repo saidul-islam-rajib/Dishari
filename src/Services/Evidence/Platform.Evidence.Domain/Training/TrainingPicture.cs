@@ -21,7 +21,7 @@ public enum TrainingState
     Unusable,
 }
 
-public sealed record PictureSource(PictureOrigin Origin, Guid SenderId, Place Place, DateTimeOffset TakenAt);
+public sealed record PictureSource(PictureOrigin Origin, Guid SenderId, Place Place, RoadSide Side, DateTimeOffset TakenAt);
 
 public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
 {
@@ -33,6 +33,7 @@ public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
         SenderId = source.SenderId;
         Latitude = source.Place.Latitude;
         Longitude = source.Place.Longitude;
+        Side = source.Side;
         TakenAt = source.TakenAt;
         AddedAt = now;
     }
@@ -48,6 +49,8 @@ public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
     public double Latitude { get; private set; }
 
     public double Longitude { get; private set; }
+
+    public RoadSide Side { get; private set; }
 
     public DateTimeOffset TakenAt { get; private set; }
 

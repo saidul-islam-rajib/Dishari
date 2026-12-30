@@ -14,7 +14,7 @@ These twenty tasks build everything the model needs: marked pictures, training, 
 | Hard pictures | "Can't tell" when less than half is visible, a person can't recognise it, or it is farther than about 15 m (REQ-088). |
 | Light and weather | Each picture says day, night or twilight, and dry, rain or fog, and also glare, low sun or under a flyover. Scores are counted for each. |
 | Second look | A share of the marked pictures is marked by a second person who doesn't see the first marks. When they disagree, a person with the settling right decides. |
-| Hidden roads | Dhaka is divided into squares of 500 m. A square is for learning, for tuning or hidden, and never changes. Two pictures of one hole can therefore never be on both sides. |
+| Hidden roads | Dhaka is divided into squares of 500 m. A square is for learning, for tuning or hidden, and never changes. A picture within 30 m of a square with another use belongs to neither and isn't used. Two pictures of one hole can therefore never be on both sides. |
 | Models compared | RF-DETR and D-FINE with weights learned from COCO only. Both have the Apache 2.0 licence (REQ-081, 445). YOLO26 has the AGPL licence, which would oblige us to open the whole service or buy a licence, so it isn't in our code. |
 | Where it learns | On any computer with a graphics card, also a rented one. The tool is one command and leaves one model package. |
 | Model package | One ONNX file and one page of facts: version, types, set of pictures, licence and scores. |
