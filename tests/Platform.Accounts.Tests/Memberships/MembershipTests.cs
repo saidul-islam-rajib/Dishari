@@ -4,21 +4,28 @@ using Platform.Accounts.Application;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Domain.Memberships;
+using Platform.Accounts.Infrastructure.Memberships;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Identity.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Memberships;
 
-public sealed class MembershipTests(AccountsApp app, Containers containers) : IClassFixture<AccountsApp>
+public sealed class MembershipTests(AccountsApp app, Containers containers) : IClassFixture<AccountsApp>, IAsyncLifetime
 {
     private const string Path = "/account/types";
     private const string AdminPath = "/admin/memberships";
     private const string Reason = "Papers checked";
     private const string Passenger = "passenger";
-    private const string Rider = "rider";
+    private const string Rider = "courier";
+    private const string Followed = "rider";
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync() => await app.ChangeSettingAsync(AccountSettings.OpenTypes, Rider);
+
+    public ValueTask DisposeAsync() => ValueTask.CompletedTask;
 
     [Fact]
     public async Task One_person_is_passenger_and_rider_without_a_second_account()
@@ -125,15 +132,39 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
         await using var own = new AccountsApp(containers);
         var person = await own.SignUpAsync().AcceptAllAsync();
 
-        await own.ChangeSettingAsync(AccountSettings.OpenTypes, "courier");
+        await own.ChangeSettingAsync(AccountSettings.OpenTypes, "shop");
 
-        (await ReadAsync(person)).Select(type => type.Key).ShouldBe([Passenger, "courier"]);
+        (await ReadAsync(person)).Select(type => type.Key).ShouldBe([Passenger, "shop"]);
+    }
+
+    [Fact]
+    public async Task Whether_somebody_is_a_rider_follows_their_checked_papers()
+    {
+        await using var own = new AccountsApp(containers);
+        var jamal = await own.SignUpAsync().AcceptAllAsync();
+        using var admin = own.SignIn(Permissions.DecideMemberships);
+        (await (await AskAsync(jamal, Followed)).ReadCodesAsync()).ShouldBe([MembershipErrorCodes.DecidedElsewhere]);
+        await FollowAsync(own, jamal.Account, mayRide: false, version: 1);
+        (await ReadAsync(jamal)).Single(type => type.Key == Followed).State.ShouldBeNull();
+
+        await FollowAsync(own, jamal.Account, mayRide: true, version: 2);
+        await FollowAsync(own, jamal.Account, mayRide: true, version: 2);
+        (await SwitchAsync(jamal, Followed)).StatusCode.ShouldBe(HttpStatusCode.NoContent);
+        (await (await admin.SendAsync(HttpMethod.Post, $"{AdminPath}/remove", new RemoveMembership(jamal.Account, Followed, Reason)))
+            .ReadCodesAsync()).ShouldBe([MembershipErrorCodes.DecidedElsewhere]);
+
+        await FollowAsync(own, jamal.Account, mayRide: false, version: 3);
+        (await ReadCurrentAsync(jamal)).ShouldBe(Passenger);
+        await FollowAsync(own, jamal.Account, mayRide: true, version: 4);
+        (await ReadAsync(jamal)).Single(type => type.Key == Followed).Allowed.ShouldBeTrue();
+        await FollowAsync(own, Guid.CreateVersion7(), mayRide: true, version: 1);
     }
 
     [Fact]
     public async Task Waiting_people_are_listed_in_pages()
     {
         await using var own = new AccountsApp(containers);
+        await own.ChangeSettingAsync(AccountSettings.OpenTypes, Rider);
         var first = await own.SignUpAsync().AcceptAllAsync();
         var second = await own.SignUpAsync().AcceptAllAsync();
         await AskAsync(first, Rider);
@@ -168,6 +199,13 @@ public sealed class MembershipTests(AccountsApp app, Containers containers) : IC
             return Task.FromResult(true);
         });
     }
+
+    private static Task<bool> FollowAsync(AccountsApp app, Guid account, bool mayRide, int version) => app.UseAsync(async services =>
+    {
+        await ActivatorUtilities.CreateInstance<RiderStandingConsumer>(services).HandleAsync(
+            new RiderProfileChanged(account, mayRide, mayRide ? "Motorbike" : null, 1, null, null, version), Token);
+        return true;
+    });
 
     private static async Task<OwnType[]> ReadAsync(Person person) =>
         await (await person.Client.GetAsync(Path, Token)).ReadAsync<OwnType[]>();

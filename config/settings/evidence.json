@@ -478,7 +478,7 @@
     "default": "30",
     "minimum": 1,
     "maximum": 3650,
-    "audience": "Services",
+    "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Days to keep a picture",
@@ -492,7 +492,7 @@
     "default": "30",
     "minimum": 1,
     "maximum": 3650,
-    "audience": "Services",
+    "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Days to keep a video",
@@ -1081,6 +1081,158 @@
       "en": {
         "name": "Days to keep the route of a staff ride",
         "help": "The bumps and the route leave together. Holes that came from the ride stay on the map."
+      }
+    }
+  },
+  {
+    "key": "moves.are_marked",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Mark hard braking and swerving",
+        "help": "Only for riders who agreed to share these places."
+      }
+    }
+  },
+  {
+    "key": "moves.least_kmh",
+    "kind": "Number",
+    "default": "25",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed from which a sudden move counts, in km/h",
+        "help": "Slower moves are left out."
+      }
+    }
+  },
+  {
+    "key": "moves.least_slowing",
+    "kind": "Number",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 12,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Slowing down that counts as hard braking, in metres per second, each second",
+        "help": "Normal braking is about 2 to 3."
+      }
+    }
+  },
+  {
+    "key": "moves.least_swerve",
+    "kind": "Number",
+    "default": "3.5",
+    "minimum": 1,
+    "maximum": 12,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Push to the side that counts as a swerve, in metres per second, each second",
+        "help": "It must go to one side and back within 4 seconds."
+      }
+    }
+  },
+  {
+    "key": "moves.worst_metres",
+    "kind": "Number",
+    "default": "20",
+    "minimum": 3,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Largest error of the place, in metres",
+        "help": "With a larger error, nothing is marked."
+      }
+    }
+  },
+  {
+    "key": "moves.quiet_seconds",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 600,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds without a second mark",
+        "help": "One event gives one mark."
+      }
+    }
+  },
+  {
+    "key": "moves.a_day",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Sudden moves one rider can send in 24 hours",
+        "help": "More are refused until the time is over."
+      }
+    }
+  },
+  {
+    "key": "moves.join_metres",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between sudden moves at one place",
+        "help": "Moves in opposite directions count as two places."
+      }
+    }
+  },
+  {
+    "key": "moves.riders_needed",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Riders needed before the team sees a place",
+        "help": "One rider counts once, however often they brake there."
+      }
+    }
+  },
+  {
+    "key": "moves.rest_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a closed place stays closed",
+        "help": "New moves there are not shown again until these days are over."
+      }
+    }
+  },
+  {
+    "key": "moves.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 7,
+    "maximum": 730,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days that sudden moves are kept",
+        "help": "Older moves are deleted."
       }
     }
   }

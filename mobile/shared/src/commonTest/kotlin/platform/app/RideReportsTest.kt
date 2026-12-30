@@ -25,6 +25,8 @@ import platform.app.riding.RideReport
 import platform.app.riding.RideReports
 import platform.app.riding.RideState
 import platform.app.riding.RideTally
+import platform.app.riding.Seat
+import platform.app.riding.Vehicle
 import platform.app.riding.WarningKind
 import platform.app.signals.Delivery
 import platform.app.storage.MemoryStorage
@@ -72,10 +74,10 @@ class RideReportsTest : ScreenTest() {
         runTest {
             agree()
             val reports = open()
-            reports.add(counts)
+            reports.add(counts, Vehicle.Bus, Seat.Passenger)
             send(reports)
             val sent = received.single()
-            assertEquals(RideReport(sent.id, "ios", "1.2.3", counts), sent)
+            assertEquals(RideReport(sent.id, "ios", "1.2.3", Vehicle.Bus, Seat.Passenger, counts), sent)
             assertEquals(0, reports.count)
             listOf("latitude", "place", "At", "account").forEach { assertTrue(it !in raw.single(), it) }
         }
@@ -86,8 +88,8 @@ class RideReportsTest : ScreenTest() {
             agree()
             isOnline = false
             val reports = open()
-            reports.add(counts)
-            reports.add(counts.copy(minutes = 20))
+            reports.add(counts, Vehicle.Bus, Seat.Passenger)
+            reports.add(counts.copy(minutes = 20), Vehicle.Bus, Seat.Passenger)
             send(reports)
             assertEquals(2, open().count)
             isOnline = true
@@ -101,10 +103,10 @@ class RideReportsTest : ScreenTest() {
     fun without_a_yes_nothing_is_kept_and_a_later_no_clears_what_waits() =
         runTest {
             val reports = open()
-            reports.add(counts)
+            reports.add(counts, Vehicle.Bus, Seat.Passenger)
             assertEquals(0, reports.count)
             agree()
-            reports.add(counts)
+            reports.add(counts, Vehicle.Bus, Seat.Passenger)
             isOnline = false
             send(reports)
             assertEquals(1, reports.count)
@@ -122,7 +124,7 @@ class RideReportsTest : ScreenTest() {
             agree()
             val reports = open()
             status = HttpStatusCode.InternalServerError
-            reports.add(counts)
+            reports.add(counts, Vehicle.Bus, Seat.Passenger)
             send(reports)
             assertEquals(1, reports.count)
             status = HttpStatusCode.BadRequest
@@ -136,9 +138,9 @@ class RideReportsTest : ScreenTest() {
         runTest {
             agree()
             val reports = open()
-            reports.add(RideCounts(warnings = 1))
+            reports.add(RideCounts(warnings = 1), Vehicle.Bus, Seat.Passenger)
             assertEquals(0, reports.count)
-            repeat(25) { reports.add(counts) }
+            repeat(25) { reports.add(counts, Vehicle.Bus, Seat.Passenger) }
             assertEquals(20, reports.count)
         }
 

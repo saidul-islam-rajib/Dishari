@@ -115,6 +115,7 @@ export function StaffPage() {
   return (
     <Page
       title={write("dashboard.staff")}
+      help={write("dashboard.staff_help")}
       actions={
         canChange && (
           <Button icon="user-round-plus" onClick={() => setWork({ kind: "invite" })}>

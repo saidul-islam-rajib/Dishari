@@ -56,13 +56,15 @@ class HelpTest : ScreenTest() {
     private var account = "a1"
     private var number = """"number": "+8801700000000","""
     private var listed = emptyList<String>()
+    private var real = "[]"
 
     private fun describe(
         id: String = "t1",
         state: String = "Open",
         messages: String = """{ "id": "m1", "text": "The map is wrong.", "at": "2027-01-01T04:00:00Z" }""",
         extra: String = "",
-    ) = """{ "ticket": { "id": "$id", "number": 1001, "kind": "App", "state": "$state", $extra
+        kind: String = "App",
+    ) = """{ "ticket": { "id": "$id", "number": 1001, "kind": "$kind", "state": "$state", $extra
         "openedAt": "2027-01-01T04:00:00Z", "changedAt": "2027-01-01T04:00:00Z" }, "messages": [$messages] }"""
 
     private val answer: Answer = answer@{ request ->
@@ -74,7 +76,19 @@ class HelpTest : ScreenTest() {
             sent += path to body
             problem?.let { return@answer json("""{ "errors": [{ "code": "$it" }] }""", status) }
             val id = Regex(""""id":"([^"]+)"""").find(body)!!.groupValues[1]
-            val changed = describe(id, if (path.endsWith("/close")) "Closed" else "Open")
+            val changed =
+                describe(
+                    id,
+                    if (path.endsWith("/close")) "Closed" else "Open",
+                    kind =
+                        if ("Fake" in
+                            body
+                        ) {
+                            "Fake"
+                        } else {
+                            "App"
+                        },
+                )
             listed = listOf(changed)
             return@answer json(changed)
         }
@@ -86,6 +100,7 @@ class HelpTest : ScreenTest() {
             "accounts/account/children", "accounts/account/permissions" -> json("[]")
             "support/contacts", "support/numbers" -> json("[]")
             "support/alerts" -> json("""{ "messages": [] }""")
+            "accounts/account/messages" -> json(real)
             "support/tickets" -> json(listed.joinToString(prefix = "[", postfix = "]"))
             else -> json("{}")
         }
@@ -136,6 +151,54 @@ class HelpTest : ScreenTest() {
             waitForIdle()
             press("I am hurt")
             onNodeWithText("Call 999").assertExists()
+        }
+
+    @Test
+    fun real_messages_are_listed_and_a_fake_is_reported_once() =
+        runComposeUiTest {
+            real =
+                """[{ "id": "m1", "kind": "Code", "channel": "WhatsApp", "sentAt": "2027-01-01T04:00:00Z" }]"""
+            signIn()
+            open()
+            press("Is this message real?")
+            onNodeWithText(
+                "Our team never asks for your code or PIN. Whoever asks for it is not from us.",
+            ).assertExists()
+            onNodeWithText("A code to confirm your number or email").assertExists()
+            val texts = runBlocking { BuiltInFiles.readTexts("en") }
+            onNodeWithText("WhatsApp, ${texts.moment(Instant.parse("2027-01-01T04:00:00Z"))}").assertExists()
+
+            press("Report a fake")
+            assertTrue(""""kind":"Fake"""" in sent.single().second)
+            onNodeWithText("Fake message or call").assertExists()
+            onNodeWithContentDescription("Back").performClick()
+            waitForIdle()
+            press("Is this message real?")
+            press("Report a fake")
+            assertEquals(1, sent.size)
+            onNodeWithText("Fake message or call").assertExists()
+        }
+
+    @Test
+    fun without_a_message_the_list_says_so() =
+        runComposeUiTest {
+            signIn()
+            open()
+            press("Is this message real?")
+            onNodeWithText("We haven't sent you any message lately.").assertExists()
+        }
+
+    @Test
+    fun without_an_account_the_warning_about_codes_still_shows() =
+        runComposeUiTest {
+            open()
+            press("Is this message real?")
+            onNodeWithText(
+                "Our team never asks for your code or PIN. Whoever asks for it is not from us.",
+            ).assertExists()
+            onNodeWithText("Report a fake").assertDoesNotExist()
+            press("Open my account")
+            onNode(hasText("Account") and hasClickAction()).assertIsSelected()
         }
 
     @Test

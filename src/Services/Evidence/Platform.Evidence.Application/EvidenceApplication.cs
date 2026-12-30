@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Models;
+using Platform.Evidence.Application.Moves;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Riders;
@@ -30,6 +31,7 @@ public static class EvidenceApplication
             .AddScoped<FraudCheck>()
             .AddScoped<HoleProof>()
             .AddScoped<MarkingDesk>()
+            .AddScoped<MoveRules>()
             .AddScoped<ReportRules>()
             .AddScoped<ReviewDesk>()
             .AddScoped<RiderConfirmation>()

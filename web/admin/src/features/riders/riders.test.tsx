@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { Report, ReportFile } from "@/features/reviews/reviews.ts";
 import { dangerType, startWithDangers } from "@/testing/dangers.ts";
 import { open, Refusal } from "@/testing/server.tsx";
-import type { DoubtedHole, Rider, RiderReport, Step, StepList, StepReview } from "./riders.ts";
+import type { DoubtedHole, Rider, RiderReport, Step, StepList, StepReview, SuddenPlace } from "./riders.ts";
 
 const id = "00000000-0000-7000-8000-0000aaaa1111";
 const place = { latitude: 23.81, longitude: 90.41 };
@@ -381,6 +381,42 @@ describe("dangers from blocked riders", () => {
     expect(screen.getByText(name)).toBeVisible();
     expect(screen.queryByRole("link", { name })).toBeNull();
     expect(screen.queryByRole("button", { name: /^Keep/ })).toBeNull();
+  });
+});
+
+describe("places with hard braking", () => {
+  const sudden = (more: Partial<SuddenPlace> = {}): SuddenPlace => ({
+    id: "sudden",
+    place,
+    direction: 90,
+    riders: 3,
+    brakes: 6,
+    swerves: 1,
+    lastHour: "2027-01-01T00:00:00Z",
+    ...more,
+  });
+
+  it("shows each place and closes one with a reason", async () => {
+    let places = [
+      sudden(),
+      sudden({ id: "other", place: { latitude: 23.9, longitude: 90.4 }, direction: null }),
+    ];
+    const server = start(["reports.review"])
+      .on("GET /admin/sudden-places", () => ({ items: places, hasMore: false }))
+      .on("POST /admin/sudden-places/close", () => {
+        places = [];
+      });
+    const user = await open("/sudden-places");
+    const row = within(await screen.findByRole("row", { name: /23\.81000, 90\.41000/ }));
+    expect(row.getByText("6")).toBeVisible();
+    const dialog = await answer(user, "Close the place 23.81000, 90.41000");
+    await user.click(dialog.getByRole("button", { name: "Close" }));
+
+    expect(await screen.findByText("Nothing is waiting for you.")).toBeVisible();
+    expect(server.sent("POST /admin/sudden-places/close")[0]?.body).toEqual({
+      id: "sudden",
+      reason: "Looked at it",
+    });
   });
 });
 

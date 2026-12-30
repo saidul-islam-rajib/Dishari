@@ -162,7 +162,11 @@ internal fun watchPlace(
     val given by device.answers.given.collectAsState()
     val access by device.location.state.collectAsState()
     val mayLook = given.isAccepted(LOCATION) && access == Access.Exact
-    val watch = remember(settings) { StopWatch(StopRules.from(settings, parts.guide.limits)) }
+    val preferences by device.preferences.current.collectAsState()
+    val watch =
+        remember(settings, preferences.seat) {
+            StopWatch(StopRules.from(settings, parts.guide.limits, preferences.seat))
+        }
     var seen by remember { mutableStateOf<Pair<Whereabouts, Boolean>>(Whereabouts.Unknown to !mayLook) }
 
     LaunchedEffect(watch, mayLook) {
@@ -337,12 +341,13 @@ internal fun Shots(
 internal fun ShotProblem(
     device: Device,
     result: ShotResult?,
+    words: String = "app.camera",
 ) {
     val texts = LocalTexts.current
 
     when (result) {
         ShotResult.NotAllowed -> {
-            Notice(texts.write("app.camera_not_allowed"))
+            Notice(texts.write("${words}_not_allowed"))
             ActionButton(
                 texts.write("app.open_phone_settings"),
                 device.location::openPhoneSettings,
@@ -351,7 +356,7 @@ internal fun ShotProblem(
         }
 
         ShotResult.NotPossible -> {
-            Notice(texts.write("app.camera_not_possible"))
+            Notice(texts.write("${words}_not_possible"))
         }
 
         ShotResult.Taken, ShotResult.Cancelled, null -> {}

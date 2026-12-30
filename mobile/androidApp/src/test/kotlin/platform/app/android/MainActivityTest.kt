@@ -38,7 +38,7 @@ class MainActivityTest {
     @Before
     fun answer() {
         repeat(2) { screen.onNodeWithText("I understand").performScrollTo().performClick() }
-        repeat(2) { screen.onNodeWithText("Not now").performScrollTo().performClick() }
+        repeat(3) { screen.onNodeWithText("Not now").performScrollTo().performClick() }
     }
 
     @Suppress("DEPRECATION")

@@ -64,6 +64,8 @@ import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.holemap.HoleMap
+import platform.app.joining.PaperBox
+import platform.app.joining.RiderBook
 import platform.app.location.Access
 import platform.app.location.LocationAccess
 import platform.app.looks.Design
@@ -73,6 +75,9 @@ import platform.app.looks.readSymbols
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.privacy.OwnData
+import platform.app.privacy.PrivacyFacts
+import platform.app.privacy.readPrivacy
 import platform.app.reporting.Camera
 import platform.app.reporting.FileSender
 import platform.app.reporting.LaterSending
@@ -96,6 +101,7 @@ import platform.app.riding.RideKeeper
 import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
 import platform.app.riding.SafetyCheck
+import platform.app.riding.SuddenMoves
 import platform.app.riding.Trail
 import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
@@ -111,9 +117,11 @@ import platform.app.signals.Voice
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
+import platform.app.support.RealMessages
 import platform.app.support.SharedWork
 import platform.app.support.TalkBox
 import platform.app.support.Update
+import platform.app.support.VisitBook
 import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
 import platform.app.texts.nameLanguages
@@ -143,6 +151,8 @@ class Device(
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
     val accidents: ShotFolder = ShotFolder(Path("accidents")),
+    val papers: ShotFolder = ShotFolder(Path("papers")),
+    val ownData: ShotFolder = ShotFolder(Path("own-data")),
     val share: ShareSheet = NoShareSheet,
     val sms: PhoneSms = NoSms,
     val network: NetworkWatch = SteadyNetwork,
@@ -202,7 +212,12 @@ class Parts(
     val contacts: ContactBook,
     val alerts: AlertBox,
     val talks: TalkBox,
+    val visits: VisitBook,
+    val realMessages: RealMessages,
+    val privacy: PrivacyFacts,
+    val ownData: OwnData,
     val accidents: AccidentBook,
+    val joining: RiderBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
     val shakeQuestion: CrashQuestion,
@@ -259,6 +274,7 @@ private suspend fun Device.createParts(): Parts {
     val reports = RideReports(storage, server, answers, app, system)
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
+    val moves = SuddenMoves(storage, session, answers, settings.values, app.retrySeconds, guide.limits.oldestDays)
     val whereabouts = Whereabouts(storage)
     val crashes = CrashWatch(motion, settings.values)
     val rides =
@@ -269,17 +285,22 @@ private suspend fun Device.createParts(): Parts {
             elapsed = elapsed,
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
-            onEnd = reports::add,
+            onEnd = { counts ->
+                moves.finish()
+                preferences.current.value.let { reports.add(counts, it.vehicle, it.seat) }
+            },
             onFix = {
                 trail.take(it)
                 shelf.take(it)
                 whereabouts.take(it)
                 safety.take(it)
                 crashes.take(it)
+                moves.take(it)
             },
             onStart = {
                 safety.finish()
                 warnings.begin()
+                moves.begin()
                 passes.begin()
             },
             onWarning = warnings::note,
@@ -300,6 +321,10 @@ private suspend fun Device.createParts(): Parts {
         )
     val medical = MedicalBook(safeStorage, session)
     val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
+    val visits = VisitBook(safeStorage, session, app.retrySeconds)
+    val realMessages = RealMessages(safeStorage, session, app.retrySeconds)
+    val privacy = files.readPrivacy()
+    val ownData = OwnData(session, server, install, ownData, privacy.sources)
     val accidents =
         AccidentBook(
             safeStorage,
@@ -309,6 +334,15 @@ private suspend fun Device.createParts(): Parts {
             AccidentRules(app.retrySeconds, sendRules.findPartBytes) {
                 settings.values.value.wholeNumber("accidents.kept_days")
             },
+        )
+    val joining =
+        RiderBook(
+            storage,
+            safeStorage,
+            session,
+            server,
+            PaperBox(safeStorage, session, papers, app.uploadSeconds),
+            app.retrySeconds,
         )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
@@ -426,7 +460,12 @@ private suspend fun Device.createParts(): Parts {
         contacts = contacts,
         alerts = alerts,
         talks = talks,
+        visits = visits,
+        realMessages = realMessages,
+        privacy = privacy,
+        ownData = ownData,
         accidents = accidents,
+        joining = joining,
         crash = crash,
         shake = shake,
         shakeQuestion = shakeQuestion,
@@ -448,12 +487,19 @@ private suspend fun Device.createParts(): Parts {
                     launch { dangerReports.keepSent() }
                     launch { rideBox.keepSent() }
                     launch { warnings.keepSent() }
+                    launch { moves.keepSent() }
                     launch { rights.keepFresh() }
                     launch { numbers.keepFresh() }
                     launch { contacts.keepFresh() }
                     launch { alerts.keepSent() }
                     launch { talks.keepFresh() }
+                    launch { visits.keepFresh() }
+                    launch { realMessages.keepFresh() }
                     launch { accidents.keepClean() }
+                    launch { joining.keepRiderFresh() }
+                    launch { joining.keepPersonFresh() }
+                    launch { joining.keepWorkFresh() }
+                    launch { joining.box.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }
                     launch { crash.run() }

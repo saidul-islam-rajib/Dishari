@@ -84,6 +84,11 @@ public sealed class AskForTypeHandler(
             return agreed;
         }
 
+        if (types.CheckDecision(type.Value.Key) is { Succeeded: false } elsewhere)
+        {
+            return Result.Failure<Unit>(elsewhere.Errors);
+        }
+
         if (await memberships.FindAsync(accountId, type.Value.Key, cancellationToken) is { } known)
         {
             return known.AskAgain(clock.GetUtcNow());

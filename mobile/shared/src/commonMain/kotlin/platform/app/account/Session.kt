@@ -80,6 +80,8 @@ class Session(
         end(wasEnded = false)
     }
 
+    fun forget() = end(wasEnded = false)
+
     suspend fun send(
         path: String,
         service: String = ACCOUNTS,

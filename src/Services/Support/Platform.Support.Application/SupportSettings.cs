@@ -32,4 +32,10 @@ public static class SupportSettings
     public const string TicketReopenDays = "tickets.reopen_days";
     public const string TicketDays = "tickets.days";
     public const string TicketsShown = "tickets.shown";
+    public const string VisitMinutes = "visits.minutes";
+    public const string VisitDaysAhead = "visits.days_ahead";
+    public const string VisitNoticeMinutes = "visits.notice_minutes";
+    public const string VisitsAhead = "visits.at_a_time";
+    public const string VisitsShown = "visits.shown";
+    public const string VisitDays = "visits.keep_days";
 }

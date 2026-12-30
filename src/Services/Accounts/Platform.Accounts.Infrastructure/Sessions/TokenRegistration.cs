@@ -3,6 +3,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.IdentityModel.Tokens;
 using OpenIddict.Validation.AspNetCore;
 using Platform.Accounts.Infrastructure.Cleaning;
+using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
@@ -45,6 +46,7 @@ public static class TokenRegistration
         builder.Services.AddScoped<ICleaner, TokenCleaner>();
         builder.Services.AddScoped<ICleaner, CodeCleaner>();
         builder.Services.AddScoped<ICleaner, RecoveryCleaner>();
+        builder.Services.AddScoped<ICleaner, SentMessageCleaner>();
         builder.Services.AddValidated<CleaningOptions>(builder.Configuration, CleaningOptions.Section);
         builder.Services.AddRepeatedWork<CleaningService>();
         builder.Services.AddAuthentication(OpenIddictValidationAspNetCoreDefaults.AuthenticationScheme);

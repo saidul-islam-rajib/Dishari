@@ -245,13 +245,39 @@ describe("one alert", () => {
     start([waiting]);
     const { user, dialog } = await openAlert();
     const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
-    const spoken = "Invented Road, near Invented Tower. 23.75, 90.39";
+    const spoken = "Invented Road, near Invented Tower. 23.75000, 90.39000";
     const first = within(await dialog.findByRole("region", { name: "Read this to 01000000001" }));
     expect(first.getByText(spoken)).toBeVisible();
     expect(dialog.getByRole("timer")).toHaveTextContent("Open for 1:02:03");
     await user.click(first.getByRole("button", { name: "Copy the place" }));
     expect(write).toHaveBeenCalledWith(spoken);
     expect(await first.findByRole("button", { name: "Copied" })).toBeVisible();
+  });
+
+  it("puts a contact whose message failed first and shows five decimals", async () => {
+    shown = {
+      ...mine,
+      place: {
+        latitude: 23.75,
+        longitude: 90.39,
+        accuracyMetres: 8,
+        at: "2027-01-01T00:00:00Z",
+        words: null,
+      },
+      contacts: [
+        { id: "c1", name: "Mina", state: "Sent", number: "+8801000000003" },
+        { id: "c2", name: "Rafi", state: "Failed", number: "+8801000000004" },
+      ],
+    };
+    start([waiting]);
+    const { dialog } = await openAlert();
+    const calls = await dialog.findAllByRole("link", { name: /message (failed|sent)/ });
+
+    expect(calls.map(({ textContent }) => textContent)).toEqual([
+      "Call Rafi, +8801000000004 (message failed)",
+      "Call Mina, +8801000000003 (message sent)",
+    ]);
+    expect(dialog.getByText("23.75000, 90.39000")).toBeVisible();
   });
 
   it("records each call and shows every step", async () => {

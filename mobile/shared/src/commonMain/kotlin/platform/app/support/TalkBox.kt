@@ -69,10 +69,18 @@ class TalkBox(
         kind: TalkKind,
         text: String,
         wantsCall: Boolean,
-    ) {
+    ): String {
         val id = Uuid.random().toString()
         add(WaitingWords(id, id, text.trim(), now(), TalkStart(kind, wantsCall), readOwner()))
+        return id
     }
+
+    fun findOpen(kind: TalkKind): String? =
+        waiting.value.find { it.start?.kind == kind }?.talkId
+            ?: talks.value
+                .find { it.ticket.kind == kind && it.ticket.state != TalkState.Closed }
+                ?.ticket
+                ?.id
 
     fun write(
         talkId: String,

@@ -48,6 +48,18 @@ class ShareTest {
     }
 
     @Test
+    fun `the file with own data goes out as it is`() {
+        val file = Path(File(app.cacheDir, "own-data/my-data.json").path)
+        assertTrue(runBlocking { sheet.open("Data", "Data", listOf(file), "application/json") })
+        val sent = shadowOf(app).nextStartedActivity.getParcelableExtra<Intent>(Intent.EXTRA_INTENT)!!
+        assertEquals("application/json", sent.type)
+        assertEquals(
+            listOf("content://${app.packageName}.files/own-data/my-data.json"),
+            sent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)!!.map { it.toString() },
+        )
+    }
+
+    @Test
     fun `the chosen app may read exactly the sent pictures`() {
         val sent = share("a.webp", "b.webp")
         val places = sent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)!!.map { it.toString() }

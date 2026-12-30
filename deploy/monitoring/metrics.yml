@@ -33,6 +33,9 @@ scrape_configs:
       - targets: [http://support:8080/health/ready]
         labels:
           part: support
+      - targets: [http://identity:8080/health/ready]
+        labels:
+          part: identity
       - targets: [http://evidence:8080/health/ready]
         labels:
           part: evidence

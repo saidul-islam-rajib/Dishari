@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { usePublicSettings } from "../publicSettings.ts";
 import { type TextKey, useTexts } from "../texts.ts";
-import { Button, Loaded, Notice } from "../ui/basics.tsx";
+import { Button, Loaded } from "../ui/basics.tsx";
+import { Actions, Help } from "../ui/layout.tsx";
 import {
   type MapActions,
   type MapAdapter,
@@ -161,15 +162,15 @@ function ChosenMap(props: ChosenMapProps) {
 
   return (
     <>
+      <section ref={box} className="map" aria-label={write("dashboard.map")} />
       {problem && (
-        <Notice tone="warn">
-          <p>{write(problem)}</p>
+        <Actions>
+          <Help role="status">{write(problem)}</Help>
           <Button look="plain" onClick={onRetry}>
             {write("dashboard.try_again")}
           </Button>
-        </Notice>
+        </Actions>
       )}
-      <section ref={box} className="map" aria-label={write("dashboard.map")} />
     </>
   );
 }

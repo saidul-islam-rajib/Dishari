@@ -1,6 +1,6 @@
 [
   { "key": "passenger", "needsApproval": false },
-  { "key": "rider", "needsApproval": true },
+  { "key": "rider", "needsApproval": true, "decidedBy": "identity" },
   { "key": "courier", "needsApproval": true },
   { "key": "restaurant", "needsApproval": true },
   { "key": "shop", "needsApproval": true }

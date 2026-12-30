@@ -7,6 +7,25 @@ public readonly record struct RideReportId(Guid Value) : IEntityId<RideReportId>
     public static RideReportId From(Guid value) => new(value);
 }
 
+public enum Vehicle
+{
+    Motorbike,
+    Bicycle,
+    Cng,
+    Car,
+    Bus,
+    Truck,
+    Train,
+}
+
+public enum Seat
+{
+    Driver,
+    Passenger,
+}
+
+public sealed record Travel(Vehicle? Vehicle, Seat? Seat);
+
 public sealed record RideCounts
 {
     private const int SecondsInMinute = 60;
@@ -38,13 +57,16 @@ public sealed record RideCounts
 
 public sealed class RideReport : AggregateRoot<RideReportId>
 {
-    public RideReport(RideReportId id, DateOnly day, string system, string version, RideCounts counts, bool failed)
+    public RideReport(RideReportId id, DateOnly day, string system, string version, Travel travel, RideCounts counts, bool failed)
         : base(id)
     {
+        ArgumentNullException.ThrowIfNull(travel);
         ArgumentNullException.ThrowIfNull(counts);
         Day = day;
         System = system;
         AppVersion = version;
+        Vehicle = travel.Vehicle;
+        Seat = travel.Seat;
         Minutes = counts.Minutes;
         PausedSeconds = counts.PausedSeconds;
         NoMapSeconds = counts.NoMapSeconds;
@@ -67,6 +89,10 @@ public sealed class RideReport : AggregateRoot<RideReportId>
     public string System { get; private set; } = string.Empty;
 
     public string AppVersion { get; private set; } = string.Empty;
+
+    public Vehicle? Vehicle { get; private set; }
+
+    public Seat? Seat { get; private set; }
 
     public int Minutes { get; private set; }
 

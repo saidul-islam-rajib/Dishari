@@ -67,7 +67,11 @@ public sealed class PersonalData : IPersonalData
     public byte[] Protect(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        var plain = Encoding.UTF8.GetBytes(text);
+        return ProtectBytes(Encoding.UTF8.GetBytes(text));
+    }
+
+    public byte[] ProtectBytes(ReadOnlySpan<byte> plain)
+    {
         var nameEnd = 1 + _currentName.Length;
         var content = new byte[nameEnd + _nonceLength + _tagLength + plain.Length];
         content[0] = (byte)_currentName.Length;
@@ -84,7 +88,9 @@ public sealed class PersonalData : IPersonalData
         return content;
     }
 
-    public string Reveal(byte[] content)
+    public string Reveal(byte[] content) => Encoding.UTF8.GetString(RevealBytes(content));
+
+    public byte[] RevealBytes(byte[] content)
     {
         ArgumentNullException.ThrowIfNull(content);
         var nameEnd = 1 + content.FirstOrDefault();
@@ -103,7 +109,7 @@ public sealed class PersonalData : IPersonalData
             content.AsSpan(nameEnd + _nonceLength, _tagLength),
             plain,
             content.AsSpan(0, nameEnd));
-        return Encoding.UTF8.GetString(plain);
+        return plain;
     }
 
     public byte[] Index(string text) => HMACSHA256.HashData(_indexKey, Encoding.UTF8.GetBytes(text));
