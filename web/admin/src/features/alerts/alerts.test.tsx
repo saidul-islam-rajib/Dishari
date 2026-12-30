@@ -239,13 +239,28 @@ describe("one alert", () => {
     expect(server.sent("POST /admin/alerts/take")[0]?.body).toEqual({ id: "a1", takesOver: true });
   });
 
+  it("puts the place to read out first, with a copy and the time since it began", async () => {
+    vi.spyOn(Date, "now").mockReturnValue(Date.parse("2027-01-01T01:02:08Z"));
+    shown = mine;
+    start([waiting]);
+    const { user, dialog } = await openAlert();
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const spoken = "Invented Road, near Invented Tower. 23.75, 90.39";
+    const first = within(await dialog.findByRole("region", { name: "Read this to 01000000001" }));
+    expect(first.getByText(spoken)).toBeVisible();
+    expect(dialog.getByRole("timer")).toHaveTextContent("Open for 1:02:03");
+    await user.click(first.getByRole("button", { name: "Copy the place" }));
+    expect(write).toHaveBeenCalledWith(spoken);
+    expect(await first.findByRole("button", { name: "Copied" })).toBeVisible();
+  });
+
   it("records each call and shows every step", async () => {
     shown = mine;
     const server = start([waiting]);
     const { user, dialog } = await openAlert();
     await user.click(await dialog.findByRole("link", { name: /Call the rider/ }));
     await user.click(dialog.getByRole("link", { name: "Call Mina, +8801000000003 (message sent)" }));
-    await user.click(dialog.getByRole("link", { name: "Call 01000000001" }));
+    await user.click(dialog.getByRole("link", { name: "Call the emergency line, 01000000001" }));
 
     expect(server.sent("POST /admin/alerts/call").map(({ body }) => body)).toEqual([
       { id: "a1", kind: "CalledRider" },
@@ -262,8 +277,10 @@ describe("one alert", () => {
     shown = { ...mine, alert: { ...mine.alert, isPractice: true } };
     const server = start([waiting]);
     const { user, dialog } = await openAlert();
-    await user.click(await dialog.findByRole("button", { name: "Practise calling 01000000001" }));
-    expect(dialog.queryByRole("link", { name: "Call 01000000001" })).toBeNull();
+    await user.click(
+      await dialog.findByRole("button", { name: "Practise calling the emergency line, 01000000001" }),
+    );
+    expect(dialog.queryByRole("link", { name: "Call the emergency line, 01000000001" })).toBeNull();
     expect(server.sent("POST /admin/alerts/call")).toHaveLength(1);
   });
 

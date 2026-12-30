@@ -246,6 +246,21 @@ ol {
   min-width: 0;
 }
 
+.read-out {
+  display: grid;
+  gap: var(--space-small);
+  padding: var(--space-wide);
+  border-radius: var(--corner-medium);
+  background: var(--badSoft);
+}
+
+.read-out > p {
+  font-size: var(--size-heading);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
 .speech {
   display: grid;
   gap: var(--space-tiny);

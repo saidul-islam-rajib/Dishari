@@ -29,15 +29,16 @@ import kotlinx.datetime.TimeZoneContext
 import kotlinx.io.IOException
 import platform.app.account.Session
 import platform.app.emergency.AlertSource
+import platform.app.files.BuiltInFiles
 import platform.app.reporting.NoLaterSending
 import platform.app.reporting.SendRun
 import platform.app.storage.MemoryStorage
 import platform.app.support.TalkBox
 import platform.app.support.TalkKind
 import platform.app.support.TalkState
-import platform.app.texts.Texts
 import platform.app.texts.clockOfHour
 import platform.app.texts.moment
+import platform.app.texts.readTexts
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -127,7 +128,7 @@ class HelpTest : ScreenTest() {
     fun without_an_account_the_emergency_call_comes_first() =
         runComposeUiTest {
             open()
-            onNodeWithText("The team answers every day from 09:00 to 21:00.").assertExists()
+            onNodeWithText("The team answers every day from 9:00 am to 9:00 pm.").assertExists()
             onNodeWithText("Write to the team").assertDoesNotExist()
             press("Open my account")
             onNode(hasText("Account") and hasClickAction()).assertIsSelected()
@@ -381,11 +382,14 @@ class HelpTest : ScreenTest() {
 
     @Test
     fun moments_are_written_in_the_time_of_the_phone() {
-        val texts = Texts(mapOf("app.moment" to "{day} {month}, {clock}", "month.1" to "January"), emptyMap())
+        val texts = runBlocking { BuiltInFiles.readTexts("en") }
         assertEquals(
-            "2 January, 03:05",
+            "2 January, 3:05 am",
             texts.moment(Instant.parse("2027-01-01T21:05:00Z"), TimeZoneContext.System.get("Asia/Dhaka")),
         )
-        assertEquals(listOf("00:00", "09:00", "00:00"), listOf(0, 9, 24).map(::clockOfHour))
+        assertEquals(
+            listOf("12:00 am", "9:00 am", "12:00 pm", "9:00 pm", "12:00 am"),
+            listOf(0, 9, 12, 21, 24).map(texts::clockOfHour),
+        )
     }
 }

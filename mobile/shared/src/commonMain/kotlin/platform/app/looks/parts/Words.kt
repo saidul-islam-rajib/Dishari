@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -59,3 +60,9 @@ fun Wrong(
     text: String,
     modifier: Modifier = Modifier,
 ) = Strong(text, modifier.semantics { liveRegion = LiveRegionMode.Assertive }, Looks.colors.bad)
+
+@Composable
+fun Countdown(
+    left: Int,
+    modifier: Modifier = Modifier,
+) = Text(left.toString(), modifier.clearAndSetSemantics {}, style = Looks.letters.warning)

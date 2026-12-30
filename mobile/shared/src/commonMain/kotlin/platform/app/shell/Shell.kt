@@ -97,7 +97,13 @@ fun Shell(
                 { texts.write(it.title) },
                 Tab::icon,
                 BarButton(texts.write("app.emergency_short"), EMERGENCY_ICON, onEmergency),
-                BarHold(settings.wholeNumber("secret.hold_seconds").seconds) { if (it == Tab.Map) parts.silentSignal.hold() },
+                BarHold(settings.wholeNumber("secret.hold_seconds").seconds) {
+                    if (it ==
+                        Tab.Map
+                    ) {
+                        parts.silentSignal.hold()
+                    }
+                },
             ) { tab = it }
         },
     ) { space ->

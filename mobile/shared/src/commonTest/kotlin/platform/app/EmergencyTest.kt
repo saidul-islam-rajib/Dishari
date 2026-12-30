@@ -174,7 +174,7 @@ class EmergencyTest : ScreenTest() {
                 },
             )
             press("SOS")
-            onNodeWithText("Open from 09:00 to 17:00", substring = true).assertExists()
+            onNodeWithText("Open from 9:00 am to 5:00 pm", substring = true).assertExists()
             onNode(hasText("Invented hospital") and hasClickAction()).performScrollTo().performClick()
 
             assertEquals(listOf("tel:01000000002"), dialled)

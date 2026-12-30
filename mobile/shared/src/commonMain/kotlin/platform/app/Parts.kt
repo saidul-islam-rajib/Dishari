@@ -49,9 +49,9 @@ import platform.app.emergency.ContactBook
 import platform.app.emergency.CrashAlarm
 import platform.app.emergency.CrashQuestion
 import platform.app.emergency.CrashWatch
+import platform.app.emergency.MedicalBook
 import platform.app.emergency.NoSms
 import platform.app.emergency.NoVolumeKeys
-import platform.app.emergency.MedicalBook
 import platform.app.emergency.NumberBook
 import platform.app.emergency.PhoneSms
 import platform.app.emergency.SHAKE_RULES

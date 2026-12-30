@@ -4,6 +4,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.datetime.LocalTime
 import kotlinx.io.IOException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -20,15 +21,14 @@ import kotlin.time.Instant
 const val SUPPORT = "support"
 
 private const val ROAD_OFFICE = "RoadOffice"
-private const val CLOCK_LETTERS = 5
 
 @Serializable
 data class OpenHours(
     val from: String,
     val to: String,
 ) {
-    val opens: String get() = from.take(CLOCK_LETTERS)
-    val closes: String get() = to.take(CLOCK_LETTERS)
+    val opens: LocalTime get() = LocalTime.parse(from)
+    val closes: LocalTime get() = LocalTime.parse(to)
 }
 
 @Serializable

@@ -51,7 +51,7 @@ describe("conditions", () => {
     const server = start().on(switchRoute, () => condition("fog"));
     const user = await open("/warnings");
     const card = await screen.findByRole("article", { name: /fog/i });
-    expect(card).toHaveTextContent(/On until Jan 1, 2027/);
+    expect(card).toHaveTextContent(/On until 1 January/);
     expect(within(card).getByRole("button", { name: /^Change the time of/ })).toBeVisible();
     await user.click(within(card).getByRole("button", { name: /^Switch off/ }));
     expect(screen.queryByLabelText("How many minutes")).toBeNull();

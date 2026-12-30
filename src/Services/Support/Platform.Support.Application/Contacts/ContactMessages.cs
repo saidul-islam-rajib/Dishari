@@ -18,6 +18,8 @@ public static class MessageKeys
     public const string DutyWarning = "message.duty_warning";
     public const string PracticeWarning = "message.practice_warning";
     public const string AlertPlace = "message.alert_place";
+    public const string Morning = "clock.am";
+    public const string Afternoon = "clock.pm";
     public const string AlertWithoutPlace = "message.alert_without_place";
 }
 

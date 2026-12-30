@@ -4,8 +4,8 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -196,6 +196,12 @@ class MedicalCardTest : ScreenTest() {
             openCard()
             type("Allergies", "n".repeat(300))
             press("Save on this phone")
-            assertEquals(200, MedicalBook(safe, session()).card.value?.allergies?.length)
+            assertEquals(
+                200,
+                MedicalBook(safe, session())
+                    .card.value
+                    ?.allergies
+                    ?.length,
+            )
         }
 }

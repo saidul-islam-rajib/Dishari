@@ -166,6 +166,7 @@ class AlertTest : ScreenTest() {
         runComposeUiTest {
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             assertTrue(sent.isEmpty())
             press("Send the alert")
@@ -175,6 +176,7 @@ class AlertTest : ScreenTest() {
             onNodeWithText("Your alert arrived.", substring = true).assertExists()
             onNodeWithText("Told").assertExists()
             onNodeWithText("Nobody from our team", substring = true).assertDoesNotExist()
+            onNodeWithText("Close this alert").performScrollTo()
             press("Close this alert")
             onNodeWithText("Tell my contacts and the team").assertExists()
         }
@@ -244,6 +246,7 @@ class AlertTest : ScreenTest() {
             isTeamThere = false
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             waitUntil { sent.isNotEmpty() }
@@ -256,6 +259,7 @@ class AlertTest : ScreenTest() {
         runComposeUiTest {
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Not now")
             onNodeWithText("Send an alert now?").assertDoesNotExist()
@@ -268,6 +272,7 @@ class AlertTest : ScreenTest() {
             state = "Failed"
             runTest { ContactBook(safe, signIn(), 1).refresh() }
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             waitUntil { sent.isNotEmpty() }
@@ -290,6 +295,7 @@ class AlertTest : ScreenTest() {
             hasContact = false
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             waitUntil { sent.isNotEmpty() }
@@ -488,6 +494,7 @@ class AlertTest : ScreenTest() {
             runTest { ContactBook(safe, signIn(), 1).refresh() }
             isOnline = false
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             onNodeWithText("Not told yet: Tuli.").assertExists()
@@ -505,6 +512,7 @@ class AlertTest : ScreenTest() {
             runTest { ContactBook(safe, signIn(), 1).refresh() }
             isOnline = false
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             pressBelow("Open a ready message")
@@ -522,7 +530,7 @@ class AlertTest : ScreenTest() {
             val alert = RaisedAlert("1", AlertSource.Button, time, "en", place)
             val text = words.write(alert)
 
-            assertTrue("at 06:00" in text)
+            assertTrue("at 6:00 am" in text)
             assertTrue("On Invented Road" in text)
             assertTrue("query=23.75000,90.39000" in text)
             assertFalse("{" in text)

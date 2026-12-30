@@ -13,8 +13,10 @@ import platform.app.Parts
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Countdown
 import platform.app.looks.parts.Headline
 import platform.app.looks.parts.Page
+import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.texts.LocalTexts
 
@@ -36,26 +38,29 @@ fun CrashPage(
             else -> "${words}_tells"
         }
 
-    Box(Modifier.fillMaxSize().background(Looks.colors.page).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(Looks.colors.bad).safeDrawingPadding()) {
         Page(
+            tone = Tone.Danger,
             foot = {
                 ActionButton(
                     texts.write("${words}_okay"),
                     question::answer,
                     Modifier.fillMaxWidth(),
-                    icon = "check",
+                    ButtonKind.Quiet,
+                    "check",
                     isLarge = true,
                 )
                 ActionButton(
                     texts.write("${words}_help"),
                     question::askForHelp,
                     Modifier.fillMaxWidth(),
-                    ButtonKind.Bad,
+                    ButtonKind.BadEdge,
                     EMERGENCY_ICON,
                 )
             },
         ) {
             Headline(texts.write("${words}_question"))
+            Countdown(secondsLeft)
             Words(texts.write(next, mapOf("names" to names, "seconds" to secondsLeft)))
         }
     }

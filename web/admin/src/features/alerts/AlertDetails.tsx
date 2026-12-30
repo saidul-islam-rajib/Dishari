@@ -2,9 +2,9 @@ import { useState } from "react";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Moment, Notice, Problems } from "@/shared/ui/basics.tsx";
+import { Button, CopyButton, Loaded, Moment, Notice, Problems, Since } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
-import { Actions, CallLink, Facts, Group, OutsideLink, Steps } from "@/shared/ui/layout.tsx";
+import { Actions, Badge, CallLink, Facts, Group, OutsideLink, ReadOut, Steps } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { useOwnId } from "@/shared/useWatched.ts";
 import {
@@ -27,6 +27,9 @@ function Details({ found }: { found: AlertForTeam }) {
   const [error, setError] = useState<unknown>();
   const { alert, place } = found;
   const isOpen = alert.state === "Open";
+  const spoken = place
+    ? [place.words, `${place.latitude}, ${place.longitude}`].filter(Boolean).join(". ")
+    : write("dashboard.no_place_known");
   const isOwn = isOpen && alert.takenBy === ownId;
 
   const send = (step: string, body: object) =>
@@ -40,11 +43,29 @@ function Details({ found }: { found: AlertForTeam }) {
       {alert.isPractice && <Notice tone="warn">{write("dashboard.practice_help")}</Notice>}
       {alert.source === "Secret" && <Notice tone="bad">{write("dashboard.do_not_ring_help")}</Notice>}
       <Problems error={error} />
+      {isOpen && (
+        <Badge tone="bad" icon="clock">
+          <Since at={alert.raisedAt} text="dashboard.open_for" />
+        </Badge>
+      )}
+      <ReadOut title={write("dashboard.read_out", { number: found.emergencyNumber })} words={spoken}>
+        {isOwn && <EmergencyCall found={found} onCall={() => send("call", { kind: "CalledEmergency" })} />}
+        {place && <CopyButton text={spoken} label="dashboard.copy_place" done="dashboard.place_copied" />}
+      </ReadOut>
+      {found.mapLink && <OutsideLink to={found.mapLink}>{write("dashboard.open_in_map")}</OutsideLink>}
+      {isOpen && !isOwn && (
+        <Actions>
+          <Button icon="siren" onClick={() => send("take", { takesOver: alert.takenBy !== null })}>
+            {write(alert.takenBy === null ? "dashboard.take_alert" : "dashboard.take_over")}
+          </Button>
+        </Actions>
+      )}
+      {isOwn && <Calls found={found} onCall={(kind, contactId) => send("call", { kind, contactId })} />}
+      <AlertSteps found={found} ownId={ownId} />
       <Facts
         facts={[
           { title: "dashboard.raised_at", value: <Moment at={alert.raisedAt} isExact /> },
           { title: "dashboard.received_at", value: <Moment at={alert.receivedAt} isExact /> },
-          { title: "dashboard.place", value: place?.words ?? write("dashboard.no_place_known") },
           ...(place
             ? [
                 {
@@ -56,15 +77,6 @@ function Details({ found }: { found: AlertForTeam }) {
             : []),
         ]}
       />
-      {found.mapLink && <OutsideLink to={found.mapLink}>{write("dashboard.open_in_map")}</OutsideLink>}
-      {isOpen && !isOwn && (
-        <Actions>
-          <Button icon="siren" onClick={() => send("take", { takesOver: alert.takenBy !== null })}>
-            {write(alert.takenBy === null ? "dashboard.take_alert" : "dashboard.take_over")}
-          </Button>
-        </Actions>
-      )}
-      {isOwn && <Calls found={found} onCall={(kind, contactId) => send("call", { kind, contactId })} />}
       {place && (
         <MapView
           start={place}
@@ -79,7 +91,6 @@ function Details({ found }: { found: AlertForTeam }) {
           ]}
         />
       )}
-      <AlertSteps found={found} ownId={ownId} />
       {found.note && <Group title={write("dashboard.note")}>{found.note}</Group>}
       {isOwn && <CloseForm id={alert.id} />}
     </>
@@ -93,7 +104,7 @@ interface CallsProps {
 
 function Calls({ found, onCall }: CallsProps) {
   const { write } = useTexts();
-  const { number, contacts, emergencyNumber } = found;
+  const { number, contacts } = found;
 
   return (
     <Group title={write("dashboard.calls")} help={write("dashboard.calls_help")}>
@@ -119,17 +130,23 @@ function Calls({ found, onCall }: CallsProps) {
               </CallLink>
             ),
         )}
-        {found.alert.isPractice ? (
-          <Button look="danger" icon="phone" onClick={() => onCall("CalledEmergency")}>
-            {write("dashboard.practise_call", { number: emergencyNumber })}
-          </Button>
-        ) : (
-          <CallLink number={emergencyNumber} onCall={() => onCall("CalledEmergency")} isDangerous>
-            {write("dashboard.call_emergency", { number: emergencyNumber })}
-          </CallLink>
-        )}
       </Actions>
     </Group>
+  );
+}
+
+function EmergencyCall({ found, onCall }: { found: AlertForTeam; onCall: () => void }) {
+  const { write } = useTexts();
+  const { emergencyNumber } = found;
+
+  return found.alert.isPractice ? (
+    <Button look="danger" icon="phone" onClick={onCall}>
+      {write("dashboard.practise_call", { number: emergencyNumber })}
+    </Button>
+  ) : (
+    <CallLink number={emergencyNumber} onCall={onCall} isDangerous>
+      {write("dashboard.call_emergency", { number: emergencyNumber })}
+    </CallLink>
   );
 }
 

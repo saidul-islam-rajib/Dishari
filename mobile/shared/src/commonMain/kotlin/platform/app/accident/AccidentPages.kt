@@ -46,7 +46,7 @@ import platform.app.reporting.Shots
 import platform.app.settings.SettingValues
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
-import platform.app.texts.clockOf
+import platform.app.texts.clock
 import platform.app.texts.day
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -136,7 +136,7 @@ private fun AccidentForm(
             parts.whereabouts.last.value
                 ?.let { map.nearestRoad(it, settings)?.name }
         }
-    var time by rememberSaveable { mutableStateOf(clockOf(Clock.System.now())) }
+    var time by rememberSaveable { mutableStateOf(texts.clock(Clock.System.now())) }
     val today = remember { Clock.System.now().toDay() }
     var daysAgo by rememberSaveable { mutableIntStateOf(0) }
     var place by rememberSaveable { mutableStateOf("") }

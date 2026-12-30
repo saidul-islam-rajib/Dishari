@@ -224,7 +224,7 @@ describe("riders and misuse", () => {
     const table = within(await screen.findByRole("region", { name: "Steps against misuse" }));
     const rows = table.getAllByRole("row");
     expect(rows).toHaveLength(43);
-    expect(rows[1]).toHaveTextContent(/Suspension \(Only pictures and videos\).*In force.*Feb 1, 2027/);
+    expect(rows[1]).toHaveTextContent(/Suspension \(Only pictures and videos\).*In force.*1 February/);
     expect(rows[2]).toHaveTextContent(/Lifted.*A mistake/);
     expect(rows[3]).toHaveTextContent(/Over/);
     expect(screen.queryByRole("button", { name: "Take a step" })).toBeNull();

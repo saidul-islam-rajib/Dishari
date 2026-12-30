@@ -5,7 +5,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import platform.app.files.AppFiles
 import platform.app.settings.SettingValues
-import platform.app.texts.clockOf
+import platform.app.texts.clock
 import platform.app.texts.readTexts
 
 class AlertWords(
@@ -36,7 +36,7 @@ class AlertWords(
         return texts.write(
             "message.phone_${alert.source.name.lowercase()}",
             mapOf(
-                "time" to clockOf(alert.raisedAt, zone()),
+                "time" to texts.clock(alert.raisedAt, zone()),
                 "where" to where,
                 "emergency" to settings.value.emergencyNumber(),
             ),

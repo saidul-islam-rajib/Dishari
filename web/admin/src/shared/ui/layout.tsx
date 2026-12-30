@@ -127,6 +127,16 @@ export function Speech({ by, at, isOwn, children }: SpeechProps) {
   );
 }
 
+export function ReadOut({ title, words, children }: Inside & { title: string; words: string }) {
+  return (
+    <section className="read-out" aria-label={title}>
+      <h3>{title}</h3>
+      <p>{words}</p>
+      <Actions>{children}</Actions>
+    </section>
+  );
+}
+
 export function Facts({ facts }: { facts: ShownFact[] }) {
   const { write } = useTexts();
 

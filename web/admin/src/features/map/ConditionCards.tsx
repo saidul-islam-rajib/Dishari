@@ -31,7 +31,7 @@ export function ConditionCards({ conditions }: { conditions: Condition[] }) {
           state={
             <Badge tone={condition.on ? "warn" : "quiet"}>
               {condition.on && condition.endsAt
-                ? write("dashboard.condition_on_until", { time: showMoment(condition.endsAt, language) })
+                ? write("dashboard.condition_on_until", { time: showMoment(condition.endsAt, write) })
                 : write("dashboard.condition_off")}
             </Badge>
           }
