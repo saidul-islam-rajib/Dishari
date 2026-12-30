@@ -41,10 +41,11 @@ fun JoiningRows(
     val texts = LocalTexts.current
     val answer by book.rider.collectAsState()
     val person by book.person.collectAsState()
+    val work by book.work.collectAsState()
 
     ListRow(
         texts.write("app.rider"),
-        help = texts.write(answer.rider?.let { "app.rider_state.${it.state}" } ?: "app.rider_row_help"),
+        help = texts.write(describe(answer.rider, work.photo)),
         lead = { IconBox(JoiningPart.Rider.icon) },
         onClick = { onOpen(JoiningPart.Rider) },
     )
@@ -54,6 +55,19 @@ fun JoiningRows(
         lead = { IconBox(JoiningPart.Proof.icon) },
         onClick = { onOpen(JoiningPart.Proof) },
     )
+}
+
+private fun describe(
+    rider: OwnRider?,
+    photo: WorkPhoto?,
+): String {
+    val today = Clock.System.now().toDay()
+
+    return when {
+        rider == null -> "app.rider_row_help"
+        photo?.isAsked(today) == true -> "app.work_photo_row"
+        else -> "app.rider_state.${rider.state}"
+    }
 }
 
 @Composable
@@ -119,6 +133,7 @@ internal fun RiderPages(
         rider == null -> DetailsPage(joining, null, onClose, close)
         open == DETAILS -> DetailsPage(joining, rider, close, close)
         open == VEHICLE -> VehiclesPage(joining, rider, close)
+        open == WORK_PHOTO.key -> WorkPhotoPage(joining, close)
         open == LESSON_STEP -> LessonPages(joining, close)
         kind != null -> RiderPaperPage(joining, rider, kind, close)
         else -> StepsPage(joining, rider, onClose) { open = it }

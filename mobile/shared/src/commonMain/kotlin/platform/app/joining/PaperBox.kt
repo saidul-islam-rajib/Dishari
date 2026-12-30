@@ -1,6 +1,7 @@
 package platform.app.joining
 
 import io.ktor.client.plugins.timeout
+import io.ktor.client.request.HttpRequestBuilder
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpMethod
@@ -58,9 +59,10 @@ class PaperBox(
         kind: PaperKind,
         vehicleId: String?,
         path: String,
+        fill: HttpRequestBuilder.(PaperDraft) -> Unit = { json(it.toPaper(kind)) },
     ): HttpResponse {
         val find = { kept.value.first { it.isFor(kind.key, vehicleId) } }
-        val lastDay = if (kind.hasLastDay) find().lastDay.read() else null
+        if (kind.hasLastDay) find().lastDay.read()
 
         kind.pictures.forEach { side ->
             val picture = find().pictures.getValue(side)
@@ -73,19 +75,9 @@ class PaperBox(
 
         val draft = find().copy(wasTried = true)
         replace(draft, draft)
-        val paper =
-            GivenPaper(
-                id = draft.id,
-                kind = draft.kind,
-                vehicleId = vehicleId,
-                name = draft.name.ifBlank { null },
-                number = draft.number.takeIf { kind.number != null },
-                lastDay = lastDay,
-                pictures = kind.pictures.map { SidePicture(it, draft.pictures.getValue(it).id) },
-            )
 
         return try {
-            session.send(path, IDENTITY) { json(paper) }
+            session.send(path, IDENTITY) { fill(draft) }
         } catch (refusal: ServerRefusal) {
             if (refusal.has(UNKNOWN_PICTURE)) {
                 replace(draft, draft.copy(pictures = draft.pictures.mapValues { (_, one) -> one.copy(isSent = false) }))
@@ -145,3 +137,14 @@ internal fun PaperDraft.withPicture(
     side: String,
     picture: TakenPicture,
 ) = copy(pictures = pictures + (side to picture))
+
+private fun PaperDraft.toPaper(kind: PaperKind) =
+    GivenPaper(
+        id = id,
+        kind = this.kind,
+        vehicleId = vehicleId,
+        name = name.ifBlank { null },
+        number = number.takeIf { kind.number != null },
+        lastDay = if (kind.hasLastDay) lastDay.read() else null,
+        pictures = kind.pictures.map { SidePicture(it, pictures.getValue(it).id) },
+    )

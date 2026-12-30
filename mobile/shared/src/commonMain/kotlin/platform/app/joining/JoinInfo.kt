@@ -47,13 +47,24 @@ data class JoinInfo(
     val papers: List<PaperKind> = emptyList(),
     val vehicles: List<OfferedVehicle> = emptyList(),
     val refusals: List<RefusalReason> = emptyList(),
+    val workPhotoRefusals: List<RefusalReason> = emptyList(),
 ) {
     fun paper(key: String): PaperKind = papers.find { it.key == key } ?: PaperKind(key)
 
     fun explain(
         refusal: PaperRefusal,
         language: String,
-    ): String =
-        listOfNotNull(refusals.find { it.key == refusal.reason }?.texts?.pick(language), refusal.note)
-            .joinToString(" ")
+    ): String = explain(refusals, refusal.reason, refusal.note, language)
+
+    fun explain(
+        photo: WorkPhoto,
+        language: String,
+    ): String = explain(workPhotoRefusals, photo.refusal, photo.refusalNote, language)
+
+    private fun explain(
+        known: List<RefusalReason>,
+        reason: String?,
+        note: String?,
+        language: String,
+    ): String = listOfNotNull(known.find { it.key == reason }?.texts?.pick(language), note).joinToString(" ")
 }

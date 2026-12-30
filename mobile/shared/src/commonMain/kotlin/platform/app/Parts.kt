@@ -498,6 +498,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { accidents.keepClean() }
                     launch { joining.keepRiderFresh() }
                     launch { joining.keepPersonFresh() }
+                    launch { joining.keepWorkFresh() }
                     launch { joining.box.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }

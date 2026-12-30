@@ -7,6 +7,7 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodedPath
+import kotlinx.datetime.LocalDate
 import kotlinx.io.IOException
 
 class FakeIdentity {
@@ -16,6 +17,7 @@ class FakeIdentity {
     var account = "a1"
     var rider = "null"
     var person = """{ "name": null, "isChecked": false, "nationalId": null }"""
+    var work = "null"
     var afterSend: () -> Unit = {}
     var lessonResult = """{ "isPassed": true, "right": 2, "rightNeeded": 2, "wrong": [] }"""
 
@@ -59,6 +61,10 @@ class FakeIdentity {
 
             path == "identity/rider" && request.method == HttpMethod.Get -> {
                 json("""{ "rider": $rider }""")
+            }
+
+            path == "identity/rider/work-photo" -> {
+                json("""{ "photo": $work }""")
             }
 
             path == "identity/rider/lesson" -> {
@@ -117,6 +123,15 @@ fun riderWith(
 ) = """{ "city": "Dhaka", "name": "Jamal Uddin", "state": "$state", "hasPassedLesson": $hasPassedLesson,
     "vehicles": $vehicles, "papers": [$papers], "steps": $steps $extra }"""
 
+fun workPhoto(
+    state: String,
+    goodUntil: LocalDate,
+    sendFrom: LocalDate,
+    hasAgreed: Boolean = false,
+    extra: String = "",
+) = """{ "state": "$state", "goodUntil": "$goodUntil", "sendFrom": "$sendFrom", "needsHelmet": true,
+    "hasAgreed": $hasAgreed $extra }"""
+
 private const val JOIN = """{ "cities": ["Dhaka", "Sylhet"], "proof": "national_id", "papers": [
     { "key": "face", "of": "Person", "pictures": ["Front"],
       "texts": { "en": { "name": "Photo of your face", "help": "No helmet." } } },
@@ -125,7 +140,8 @@ private const val JOIN = """{ "cities": ["Dhaka", "Sylhet"], "proof": "national_
     { "key": "tax_token", "of": "Vehicle", "pictures": ["Front"], "hasLastDay": true,
       "texts": { "en": { "name": "Tax token", "help": "The newest one." } } } ],
     "vehicles": [{ "vehicle": "Motorbike", "seats": 1 }, { "vehicle": "Car", "seats": 4 }],
-    "refusals": [{ "key": "unclear", "needsNote": false, "texts": { "en": "Hard to read." } }] }"""
+    "refusals": [{ "key": "unclear", "needsNote": false, "texts": { "en": "Hard to read." } }],
+    "workPhotoRefusals": [{ "key": "no_helmet", "needsNote": false, "texts": { "en": "No helmet in sight." } }] }"""
 
 private const val LESSON = """{ "pages": [
     { "key": "helmet", "icon": "hard-hat", "texts": { "en": { "title": "Two helmets", "body": "Close both." } } } ],

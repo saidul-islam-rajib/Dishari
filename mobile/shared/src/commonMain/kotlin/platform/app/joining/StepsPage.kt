@@ -64,7 +64,11 @@ internal fun StepsPage(
             },
     ) {
         StateNews(joining, rider)
-        if (rider.state != RiderState.Approved) Progress(rider, joining)
+        if (rider.state == RiderState.Approved) {
+            WorkPhotoNews(joining) { onOpen(WORK_PHOTO.key) }
+        } else {
+            Progress(rider, joining)
+        }
         RowList(steps) { step ->
             ListRow(
                 step.title,

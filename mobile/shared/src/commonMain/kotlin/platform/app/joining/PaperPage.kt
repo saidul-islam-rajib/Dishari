@@ -133,7 +133,7 @@ internal fun ColumnScope.PaperForm(
 }
 
 @Composable
-private fun PaperPictures(
+internal fun PaperPictures(
     joining: Joining,
     draft: PaperDraft,
     kind: PaperKind,

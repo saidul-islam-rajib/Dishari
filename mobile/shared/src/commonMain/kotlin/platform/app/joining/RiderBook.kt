@@ -16,6 +16,7 @@ private const val RIDER = "rider"
 private const val PERSON = "person"
 private const val VEHICLES = "$RIDER/vehicles"
 private const val LESSON = "$RIDER/lesson"
+private const val WORK = "$RIDER/work-photo"
 
 @Serializable
 private data class RiderDetails(
@@ -69,15 +70,27 @@ class RiderBook(
             retrySeconds,
         ) { session.send(PERSON, IDENTITY).read() }
 
+    private val workCopy =
+        AccountCopy(
+            Saved(safeStorage, WORK_PHOTO.key, WorkPhotoAnswer.serializer()),
+            WorkPhotoAnswer(),
+            session,
+            retrySeconds,
+        ) { session.send(WORK, IDENTITY).read() }
+
     val info: StateFlow<JoinInfo?> = knownInfo.asStateFlow()
 
     val rider: StateFlow<OwnRiderAnswer> = riderCopy.now
 
     val person: StateFlow<OwnPerson> = personCopy.now
 
+    val work: StateFlow<WorkPhotoAnswer> = workCopy.now
+
     suspend fun keepRiderFresh() = riderCopy.keepFresh()
 
     suspend fun keepPersonFresh() = personCopy.keepFresh()
+
+    suspend fun keepWorkFresh() = workCopy.keepFresh()
 
     suspend fun look() {
         val fresh = server.send(IDENTITY, "join").read<JoinInfo>()
@@ -85,6 +98,7 @@ class RiderBook(
         savedInfo.write(fresh)
         riderCopy.refresh()
         personCopy.refresh()
+        workCopy.refresh()
     }
 
     suspend fun save(
@@ -130,6 +144,19 @@ class RiderBook(
     suspend fun prove(kind: PaperKind) {
         personCopy.keep(box.send(kind, null, "$PERSON/national-id").read())
         box.forget(PaperDraft(kind.key))
+    }
+
+    suspend fun sendWorkPhoto(
+        agrees: Boolean,
+        note: String,
+    ) {
+        val answer =
+            box.send(WORK_PHOTO, null, WORK) { draft ->
+                val picture = draft.pictures.values.single()
+                json(SentWorkPhoto(picture.id, agrees, note.trim().ifEmpty { null }))
+            }
+        workCopy.keep(answer.read())
+        box.forget(PaperDraft(WORK_PHOTO.key))
     }
 
     suspend fun readLesson(): Lesson = session.send(LESSON, IDENTITY).read()
