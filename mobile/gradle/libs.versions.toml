@@ -6,6 +6,7 @@ material3 = "1.13.0"
 androidCompose = "1.13.1"
 activity = "1.13.1"
 coroutines = "1.11.0"
+datetime = "0.9.1"
 serialization = "1.13.0"
 io = "0.9.3"
 ktor = "3.6.3"
@@ -30,6 +31,7 @@ compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
 compose-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose" }
 activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "datetime" }
 coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
 serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }

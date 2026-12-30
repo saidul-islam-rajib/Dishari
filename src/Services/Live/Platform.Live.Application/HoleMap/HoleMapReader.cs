@@ -13,6 +13,7 @@ public sealed record HoleMapOptions(TimeSpan RefreshAfter);
 public sealed class HoleMapBuilder(
     IDangerStore dangers,
     IRoadStore roads,
+    ILandmarkStore landmarks,
     DangerTypeReader types,
     IConditionStore conditions,
     DangerRules rules,
@@ -37,6 +38,7 @@ public sealed class HoleMapBuilder(
                 danger,
                 covered.TryGetValue(danger.Id, out var stronger) && known[stronger].On ? stronger : danger.Type)),
             await roads.ListAsync(cancellationToken),
+            await landmarks.ListAsync(cancellationToken),
             [.. all.Select(DangerTypeView.From)],
             [
                 .. (await conditions.ReadAsync(cancellationToken)).Values

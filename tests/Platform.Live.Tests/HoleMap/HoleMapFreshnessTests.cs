@@ -136,6 +136,8 @@ public sealed class HoleMapFreshnessTests(Containers containers)
         types.ReadAsync(Token).ReturnsForAnyArgs(new Dictionary<string, DangerType>());
         var roads = Substitute.For<IRoadStore>();
         roads.ListAsync(Token).ReturnsForAnyArgs(Array.Empty<RoadLine>());
+        var landmarks = Substitute.For<ILandmarkStore>();
+        landmarks.ListAsync(Token).ReturnsForAnyArgs(Array.Empty<Landmark>());
         var conditions = Substitute.For<IConditionStore>();
         conditions.ReadAsync(Token).ReturnsForAnyArgs(new Dictionary<string, Condition>());
         var settings = Substitute.For<ISettings>();
@@ -144,6 +146,7 @@ public sealed class HoleMapFreshnessTests(Containers containers)
         return new ServiceCollection()
             .AddSingleton(store)
             .AddSingleton(roads)
+            .AddSingleton(landmarks)
             .AddSingleton(types)
             .AddSingleton(conditions)
             .AddSingleton(settings)

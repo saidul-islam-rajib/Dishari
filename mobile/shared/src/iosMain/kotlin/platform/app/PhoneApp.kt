@@ -28,6 +28,7 @@ import platform.app.collecting.IosMotion
 import platform.app.collecting.RideShelf
 import platform.app.connection.IosNetworkWatch
 import platform.app.connection.PhoneSystem
+import platform.app.emergency.IosSms
 import platform.app.location.IosLocationAccess
 import platform.app.location.IosLocationSource
 import platform.app.location.readUpTime
@@ -48,11 +49,13 @@ import platform.app.storage.FileStorage
 import platform.app.storage.KeychainStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
+import platform.app.texts.Texts
+import platform.app.texts.readTexts
 
 class PhoneApp(
     maps: IosMapMaker,
 ) {
-    private val notices = IosNotices()
+    private val notices = IosNotices(::readTexts)
     private val device = createIosDevice(maps, notices)
 
     init {
@@ -65,6 +68,8 @@ class PhoneApp(
     }
 
     fun createScreen(): UIViewController = ComposeUIViewController { App(device) }
+
+    private suspend fun readTexts(): Texts = device.files.readTexts(device.chooseLanguage(device.open().languages.keys))
 
     private fun refresh() {
         notices.refresh()
@@ -104,6 +109,7 @@ fun createIosDevice(
             filmCamera = IosFilmCamera(),
             motion = IosMotion(),
             shelf = RideShelf(Path(findSupportFolder(), "rides")),
+            sms = IosSms(),
             network = IosNetworkWatch(),
             laterSending = laterSending,
             askForNotices = notices::ask,

@@ -2,13 +2,16 @@ package platform.app.agreements
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import platform.app.emergency.EmergencyButton
 import platform.app.looks.DangerSign
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
@@ -27,6 +30,7 @@ fun FirstUse(
     agreements: Agreements,
     agreement: Agreement,
     language: String,
+    onEmergency: () -> Unit,
     onAnswer: (Boolean) -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -39,7 +43,13 @@ fun FirstUse(
     key(agreement.key) {
         Box(Modifier.fillMaxSize().background(if (isConsent) Looks.colors.page else tone.back).safeDrawingPadding()) {
             Page(tone = tone, foot = { Answers(isConsent, onAnswer) }) {
-                Strong(texts.write("app.step", mapOf("step" to step, "count" to agreements.firstUse.size)))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Strong(
+                        texts.write("app.step", mapOf("step" to step, "count" to agreements.firstUse.size)),
+                        Modifier.weight(1f),
+                    )
+                    EmergencyButton(onEmergency)
+                }
                 if (!isConsent) {
                     DangerSign(WELCOME_SIGN, document.title, Modifier.clearAndSetSemantics {}, Looks.spaces.vast * 2)
                 }

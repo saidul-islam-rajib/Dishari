@@ -14,9 +14,9 @@ using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Roles;
-using Platform.Accounts.Infrastructure.Cleaning;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Persistence;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.PersonalParts;
@@ -187,17 +187,17 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         var karim = await CreateFullAsync(own);
         var cleaning = own.Services.GetRequiredService<CleaningService>();
 
-        await cleaning.CleanAsync(Token);
+        await cleaning.RunOnceAsync(Token);
         (await own.ReadAsync(context => context.CodeRequests.CountAsync(Token))).ShouldBeGreaterThan(0);
         (await own.ReadAsync(context => context.Recoveries.CountAsync(Token))).ShouldBe(1);
 
         own.Clock.Move(TimeSpan.FromDays(2));
-        await cleaning.CleanAsync(Token);
+        await cleaning.RunOnceAsync(Token);
         (await own.ReadAsync(context => context.CodeRequests.CountAsync(Token))).ShouldBe(0);
         (await own.ReadAsync(context => context.Recoveries.CountAsync(Token))).ShouldBe(1);
 
         own.Clock.Move(TimeSpan.FromDays(120));
-        await cleaning.CleanAsync(Token);
+        await cleaning.RunOnceAsync(Token);
         (await own.ReadAsync(context => context.Recoveries.CountAsync(Token))).ShouldBe(0);
         (await own.ReadAsync(context => context.Accounts.CountAsync(
             account => account.Id == new AccountId(karim.Account), Token))).ShouldBe(1);

@@ -19,10 +19,12 @@ import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
 import platform.app.chooseLanguage
+import platform.app.emergency.CrashStep
 import platform.app.texts.Texts
 import platform.app.texts.readTexts
 import kotlin.time.Duration.Companion.minutes
@@ -31,6 +33,7 @@ import kotlin.time.Duration.Companion.seconds
 class RideService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private val device: Device get() = (application as PhoneApplication).device
+    private val notices: NotificationManager get() = getSystemService(NotificationManager::class.java)
     private var work: Job? = null
     private var parts: Parts? = null
 
@@ -42,8 +45,11 @@ class RideService : Service() {
         startId: Int,
     ): Int {
         if (intent?.action == END) {
+            parts?.crash?.answer()
             parts?.rides?.stop()
             stopSelf()
+        } else if (intent?.action == OKAY) {
+            parts?.crash?.answer()
         } else if (!show(null, null)) {
             stopSelf()
         } else if (work?.isActive == true) {
@@ -56,6 +62,7 @@ class RideService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        notices.cancel(CRASH)
         super.onDestroy()
     }
 
@@ -69,6 +76,12 @@ class RideService : Service() {
                 launch { ready.recorder.run() }
                 launch { stayAwake() }
                 launch { ready.signals.texts.collect { write(texts, it, ready) } }
+                launch {
+                    ready.crash.step
+                        .map { it is CrashStep.Asking }
+                        .distinctUntilChanged()
+                        .collect { isAsking -> if (isAsking) ask(texts) else notices.cancel(CRASH) }
+                }
                 launch {
                     combine(ready.rides.now, ready.recorder.isWanted) { ride, isFilming ->
                         (ride?.moment?.state?.text ?: "app.ride_waiting") to isFilming
@@ -104,7 +117,7 @@ class RideService : Service() {
         isFilming: Boolean = false,
     ): Boolean {
         val name = getString(R.string.app_name)
-        getSystemService(NotificationManager::class.java).createNotificationChannel(
+        notices.createNotificationChannel(
             NotificationChannel(CHANNEL, texts?.write("app.ride_channel") ?: name, NotificationManager.IMPORTANCE_LOW),
         )
         val notice =
@@ -115,15 +128,8 @@ class RideService : Service() {
                 .setContentText(key?.let { texts?.write(it) })
                 .setOngoing(true)
                 .setCategory(Notification.CATEGORY_SERVICE)
-                .setContentIntent(
-                    PendingIntent.getActivity(
-                        this,
-                        0,
-                        Intent(this, MainActivity::class.java),
-                        PendingIntent.FLAG_IMMUTABLE,
-                    ),
-                )
-        texts?.let { notice.addAction(createEnd(it)) }
+                .setContentIntent(openApp())
+        texts?.let { notice.addAction(createAction(it.write("app.ride_end"), END)) }
 
         return try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
@@ -152,17 +158,11 @@ class RideService : Service() {
         warning: String,
         parts: Parts,
     ) {
-        val manager = getSystemService(NotificationManager::class.java)
-        val channel =
-            NotificationChannel(WARNINGS, texts.write("app.warning_channel"), NotificationManager.IMPORTANCE_HIGH)
-        channel.setSound(null, null)
-        channel.enableVibration(false)
-        channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
-        manager.createNotificationChannel(channel)
+        prepareLoudChannel(WARNINGS, texts.write("app.warning_channel"))
         val seconds =
             parts.settings.values.value
                 .wholeNumber("signal.text_seconds")
-        manager.notify(
+        notices.notify(
             WARNING,
             Notification
                 .Builder(this, WARNINGS)
@@ -175,12 +175,52 @@ class RideService : Service() {
         )
     }
 
-    private fun createEnd(texts: Texts): Notification.Action =
+    private fun ask(texts: Texts) {
+        prepareLoudChannel(CRASHES, texts.write("app.crash_channel"))
+        notices.notify(
+            CRASH,
+            Notification
+                .Builder(this, CRASHES)
+                .setSmallIcon(R.drawable.ride_icon)
+                .setContentTitle(texts.write("app.crash_question"))
+                .setContentText(texts.write("app.crash_notice"))
+                .setCategory(Notification.CATEGORY_ALARM)
+                .setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setOngoing(true)
+                .setContentIntent(openApp())
+                .addAction(createAction(texts.write("app.crash_okay"), OKAY))
+                .build(),
+        )
+    }
+
+    private fun prepareLoudChannel(
+        id: String,
+        name: String,
+    ) {
+        val channel = NotificationChannel(id, name, NotificationManager.IMPORTANCE_HIGH)
+        channel.setSound(null, null)
+        channel.enableVibration(false)
+        channel.lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        notices.createNotificationChannel(channel)
+    }
+
+    private fun openApp(): PendingIntent =
+        PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
+
+    private fun createAction(
+        name: String,
+        action: String,
+    ): Notification.Action =
         Notification.Action
             .Builder(
                 null,
-                texts.write("app.ride_end"),
-                PendingIntent.getService(this, 1, Intent(this, javaClass).setAction(END), PendingIntent.FLAG_IMMUTABLE),
+                name,
+                PendingIntent.getService(
+                    this,
+                    1,
+                    Intent(this, javaClass).setAction(action),
+                    PendingIntent.FLAG_IMMUTABLE,
+                ),
             ).build()
 
     companion object {
@@ -189,6 +229,9 @@ class RideService : Service() {
         const val NOTICE = 1
         const val WARNINGS = "warnings"
         const val WARNING = 2
+        const val OKAY = "platform.app.OKAY"
+        const val CRASHES = "crashes"
+        const val CRASH = 3
         private val AWAKE = 1.minutes
     }
 }

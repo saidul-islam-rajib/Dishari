@@ -28,6 +28,8 @@ public sealed class RoadLine : AggregateRoot<RoadLineId>
 
     public RoadLanes? Lanes { get; private set; }
 
+    public string? Name { get; private set; }
+
     public int Rides { get; private set; }
 
     public DateTimeOffset LearnedAt { get; private set; }
@@ -54,6 +56,12 @@ public sealed class RoadLine : AggregateRoot<RoadLineId>
         Lanes = lanes;
         Rides++;
         LearnedAt = at;
+        Version++;
+    }
+
+    public void Rename(string? name)
+    {
+        Name = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
         Version++;
     }
 

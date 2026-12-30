@@ -16,6 +16,13 @@ public static class PersistenceRegistration
         return services;
     }
 
+    public static IServiceCollection AddRepeatedWork<TWork>(this IServiceCollection services)
+        where TWork : RepeatedWork
+    {
+        services.AddSingleton<TWork>();
+        return services.AddHostedService(provider => provider.GetRequiredService<TWork>());
+    }
+
     public static DbContextOptionsBuilder UseServiceDatabase(this DbContextOptionsBuilder options, string connection)
     {
         ArgumentNullException.ThrowIfNull(options);

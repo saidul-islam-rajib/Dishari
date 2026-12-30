@@ -11,6 +11,7 @@ using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.Staff;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Contacts;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Staff;
@@ -37,7 +38,7 @@ public sealed class StaffTests(AccountsApp app, Containers containers) : IClassF
         (await wrong.ReadCodesAsync()).ShouldBe([StaffErrorCodes.WrongSetupCode]);
         (await (await SetUpAsync(client, null, number)).ReadCodesAsync()).ShouldBe([StaffErrorCodes.WrongSetupCode]);
         (await (await SetUpAsync(client, TestKeys.OwnerSetupCode, "12", string.Empty)).ReadCodesAsync())
-            .ShouldBe([AccountErrorCodes.NameNeeded, AccountErrorCodes.WrongNumber]);
+            .ShouldBe([AccountErrorCodes.NameNeeded, PhoneNumberErrorCodes.Wrong]);
 
         var lost = await (await SetUpAsync(client, TestKeys.OwnerSetupCode, number)).ReadAsync<Invitation>();
         (await (await SetUpAsync(client, TestKeys.OwnerSetupCode, Guest.NewNumber())).ReadCodesAsync())

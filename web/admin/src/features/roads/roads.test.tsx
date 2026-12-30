@@ -27,6 +27,7 @@ const line = (id: string, more: Partial<RoadLine> = {}): RoadLine => ({
   rides: 2,
   learnedAt: "2027-01-01T00:00:00Z",
   version: 3,
+  name: null,
   ...more,
 });
 
@@ -89,6 +90,29 @@ describe("the parts of a ride", () => {
 });
 
 describe("the road lines", () => {
+  it("get a name that people know", async () => {
+    const server = start([line("a", { name: "Old Road" })]).on("POST /admin/road-lines/name", () =>
+      line("a"),
+    );
+    const user = await open("/roads");
+    await user.click(await screen.findByRole("button", { name: /^Name Old Road, Main road/ }));
+    const field = screen.getByLabelText("Name of the road");
+    expect(field).toHaveValue("Old Road");
+    await user.clear(field);
+    await user.type(field, "New Road");
+    await user.type(screen.getByLabelText("Reason"), "Renamed");
+    await user.click(screen.getByRole("button", { name: "Name" }));
+
+    await waitFor(() =>
+      expect(server.sent("POST /admin/road-lines/name")[0]?.body).toEqual({
+        id: "a",
+        version: 3,
+        name: "New Road",
+        reason: "Renamed",
+      }),
+    );
+  });
+
   it("are on the map and in the list, and a wrong one is removed", async () => {
     const server = start([
       line("a"),

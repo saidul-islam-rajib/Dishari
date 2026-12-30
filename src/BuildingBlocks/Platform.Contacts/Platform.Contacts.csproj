@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="libphonenumber-csharp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Domain/Platform.Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -37,7 +37,7 @@ public sealed class RecoveryNotice(
         }
 
         var language = await languages.FindLatestAsync(recovery.PhoneId, cancellationToken);
-        await senders.Single(sender => sender.Channel == channel.Value).SendAsync(
+        await senders.Single(sender => sender.Channel == channel.Value.ToMessageChannel()).SendAsync(
             personalData.Reveal(recovery.OldNumberContent),
             texts.Write(language, MessageKeys.RecoveryNotice),
             cancellationToken);

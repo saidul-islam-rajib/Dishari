@@ -8,9 +8,9 @@ using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
-using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Messages;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Codes;
@@ -41,7 +41,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         view.Channel.ShouldBe(CodeChannel.WhatsApp);
         view.Channels.ShouldBe([CodeChannel.WhatsApp, CodeChannel.Sms]);
         var message = await ReceiveAsync(app, number, 1);
-        message.Channel.ShouldBe(CodeChannel.WhatsApp);
+        message.Channel.ShouldBe(MessageChannel.WhatsApp);
         message.Text.ShouldBe($"{await guest.ReadCodeAsync(view.RequestId)} is your Dishari code. Never share it with anyone.");
     }
 
@@ -56,7 +56,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         var message = await ReceiveAsync(app, number, 1);
         (await guest.ConfirmAsync(view.RequestId, message.Text[..view.Digits])).EnsureSuccessStatusCode();
 
-        message.Channel.ShouldBe(CodeChannel.Sms);
+        message.Channel.ShouldBe(MessageChannel.Sms);
         (await (await guest.AskAsync(number, CodeChannel.WhatsApp)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.ChannelOff]);
     }
 
@@ -94,7 +94,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
         view.Channel.ShouldBe(CodeChannel.Email);
         view.Channels.ShouldBe([CodeChannel.Email]);
         var message = await ReceiveAsync(app, email, 1);
-        message.Channel.ShouldBe(CodeChannel.Email);
+        message.Channel.ShouldBe(MessageChannel.Email);
         message.Text.ShouldStartWith(await guest.ReadCodeAsync(view.RequestId));
     }
 
@@ -152,7 +152,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
 
         again.RequestId.ShouldBe(request);
         again.Channel.ShouldBe(CodeChannel.Sms);
-        second.Channel.ShouldBe(CodeChannel.Sms);
+        second.Channel.ShouldBe(MessageChannel.Sms);
         second.Text.ShouldBe(first.Text);
         (await guest.ConfirmAsync(request, second.Text[..again.Digits])).EnsureSuccessStatusCode();
         (await (await guest.ResendAsync(request)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.Used]);
@@ -265,7 +265,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
 
         foreach (var text in new[] { "a", "b", "c" })
         {
-            inbox.Add(new PretendMessage(CodeChannel.Sms, "number", text, DateTimeOffset.UnixEpoch));
+            inbox.Add(new PretendMessage(MessageChannel.Sms, "number", text, DateTimeOffset.UnixEpoch));
         }
 
         inbox.Messages.Select(message => message.Text).ShouldBe(["b", "c"]);
@@ -283,7 +283,7 @@ public sealed class CodeDeliveryTests(AccountsApp app, Containers containers) : 
     {
         public static readonly TimeSpan Delay = TimeSpan.FromSeconds(3);
 
-        public CodeChannel Channel => CodeChannel.WhatsApp;
+        public MessageChannel Channel => MessageChannel.WhatsApp;
 
         public int Attempts { get; private set; }
 

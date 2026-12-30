@@ -18,6 +18,7 @@ import org.robolectric.shadows.ShadowTextToSpeech
 import platform.app.signals.AndroidVibration
 import platform.app.signals.AndroidVoice
 import java.util.Locale
+import kotlin.math.ceil
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -81,6 +82,20 @@ class AndroidSignalsTest {
         val said = say()
         looper.idle()
         assertFalse(runBlocking { said.await() })
+    }
+
+    @Test
+    fun `an alarm turns the sound up once and puts it back`() {
+        val phone = app.getSystemService(AudioManager::class.java)
+        val most = phone.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+        voice.beLoud(0.8)
+        assertEquals(ceil(most * 0.8).toInt(), phone.getStreamVolume(AudioManager.STREAM_MUSIC))
+        voice.beLoud(1.0)
+        voice.beNormal()
+        assertEquals(5, phone.getStreamVolume(AudioManager.STREAM_MUSIC))
+        voice.beLoud(0.1)
+        voice.beNormal()
+        assertEquals(5, phone.getStreamVolume(AudioManager.STREAM_MUSIC))
     }
 
     @Test

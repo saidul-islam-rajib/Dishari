@@ -109,6 +109,86 @@ public sealed class RoadEndpointTests(Containers containers)
         (await guest.GetAsync(Lines, Token)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
     }
 
+    [Fact]
+    public async Task A_name_reaches_phones_stays_when_the_road_is_learned_again_and_can_be_taken_away()
+    {
+        await using var app = new LiveApp(containers);
+        using var team = app.SignInRoadTeam();
+        using var viewer = app.SignIn(Permissions.ViewDangers);
+        using var phone = app.CreateClient();
+        await team.LearnAsync(Ride(North()));
+        var line = (await team.ReadLinesAsync()).Single();
+        line.Name.ShouldBeNull();
+
+        (await NameAsync(viewer, line, "Invented Road")).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await (await NameAsync(team, line, new string('a', 81))).ReadCodesAsync()).ShouldBe([RequestErrorCodes.TooLong]);
+        (await (await NameAsync(team, line with { Version = 9 }, "a")).ReadCodesAsync()).ShouldBe([RequestErrorCodes.ChangedMeanwhile]);
+        (await (await NameAsync(team, line with { Id = Guid.CreateVersion7() }, "a")).ReadCodesAsync()).ShouldBe([RoadErrorCodes.Unknown]);
+        (await NameAsync(team, line, " Invented Road ")).EnsureSuccessStatusCode();
+        await team.LearnAsync(Ride(North()));
+
+        line = (await team.ReadLinesAsync()).Single();
+        line.Name.ShouldBe("Invented Road");
+        (await ReadCellsAsync(phone)).SelectMany(cell => cell.Roads).Single().Name.ShouldBe("Invented Road");
+        (await (await NameAsync(team, line, " ")).ReadAsync<RoadLineView>()).Name.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task A_landmark_reaches_phones_moves_and_leaves_them()
+    {
+        await using var app = new LiveApp(containers);
+        using var team = app.SignInRoadTeam();
+        using var viewer = app.SignIn(Permissions.ViewDangers);
+        using var phone = app.CreateClient();
+        var landmark = new SaveLandmark(Guid.CreateVersion7(), " Invented Tower ", Start.Latitude, Start.Longitude, 0, "Test");
+
+        (await SaveAsync(viewer, landmark)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await SaveAsync(team, landmark)).EnsureSuccessStatusCode();
+        (await (await SaveAsync(team, landmark)).ReadCodesAsync()).ShouldBe([RequestErrorCodes.ChangedMeanwhile]);
+        var shown = (await ReadCellsAsync(phone)).SelectMany(cell => cell.Landmarks).ShouldHaveSingleItem();
+        (shown.Name, shown.Latitude).ShouldBe(("Invented Tower", Start.Latitude));
+
+        (await SaveAsync(team, landmark with { Latitude = Start.Latitude + 0.001, Version = 1 })).EnsureSuccessStatusCode();
+        var known = (await (await viewer.GetAsync(Landmarks, Token)).ReadAsync<LandmarkView[]>()).ShouldHaveSingleItem();
+        (known.Latitude, known.Version).ShouldBe((Start.Latitude + 0.001, 2));
+
+        (await RemoveAsync(1)).ShouldBe([RequestErrorCodes.ChangedMeanwhile]);
+        (await RemoveAsync(2)).ShouldBeEmpty();
+        (await RemoveAsync(2)).ShouldBe([RoadErrorCodes.UnknownLandmark]);
+        (await ReadCellsAsync(phone)).ShouldBeEmpty();
+
+        async Task<string[]> RemoveAsync(int version)
+        {
+            using var answer = await team.PostAsJsonAsync(
+                $"{Landmarks}/remove", new RemoveLandmark(landmark.Id, version, "Test"), Token);
+            return answer.IsSuccessStatusCode ? [] : [.. await answer.ReadCodesAsync()];
+        }
+    }
+
+    [Fact]
+    public async Task A_wrong_landmark_is_refused_with_a_reason()
+    {
+        await using var app = new LiveApp(containers);
+        using var team = app.SignInRoadTeam();
+        var good = new SaveLandmark(Guid.CreateVersion7(), "Invented Tower", Start.Latitude, Start.Longitude, 0, "Test");
+
+        (await CodesOfAsync(good with { Id = Guid.Empty })).ShouldBe([RequestErrorCodes.Required]);
+        (await CodesOfAsync(good with { Name = " " })).ShouldBe([RequestErrorCodes.Required]);
+        (await CodesOfAsync(good with { Name = new string('a', 81) })).ShouldBe([RequestErrorCodes.TooLong]);
+        (await CodesOfAsync(good with { Latitude = null })).ShouldBe([RequestErrorCodes.Required]);
+        (await CodesOfAsync(good with { Longitude = null })).ShouldBe([RequestErrorCodes.Required]);
+        (await CodesOfAsync(good with { Latitude = 1 })).ShouldBe([RoadErrorCodes.LandmarkOutside]);
+        (await CodesOfAsync(good with { Latitude = 400 })).ShouldBe([RoadErrorCodes.LandmarkOutside]);
+
+        async Task<string[]> CodesOfAsync(SaveLandmark landmark) => [.. await (await SaveAsync(team, landmark)).ReadCodesAsync()];
+    }
+
+    private static Task<HttpResponseMessage> SaveAsync(HttpClient team, SaveLandmark landmark) =>
+        team.PutAsJsonAsync(Landmarks, landmark, Token);
+
+    private static Task<HttpResponseMessage> NameAsync(HttpClient team, RoadLineView line, string name) =>
+        team.PostAsJsonAsync($"{Lines}/name", new NameRoadLine(line.Id, line.Version, name, "Test"), Token);
+
     private static async Task<string[]> RemoveAsync(HttpClient team, Guid id, int version)
     {
         using var answer = await team.PostAsJsonAsync($"{Lines}/remove", new RemoveRoadLine(id, version, "Test"), Token);

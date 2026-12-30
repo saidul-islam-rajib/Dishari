@@ -51,7 +51,16 @@
           "count": 3,
           "metres": 3,
           "rides": 1
-        }
+        },
+        "name": "Invented Road"
+      }
+    ],
+    "landmarks": [
+      {
+        "id": "01990000-0000-7000-8000-0000000000aa",
+        "name": "Invented Tower",
+        "latitude": 23.781,
+        "longitude": 90.401
       }
     ]
   }

@@ -28,6 +28,8 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
 
     internal DbSet<RoadLine> RoadLines => Set<RoadLine>();
 
+    internal DbSet<Landmark> Landmarks => Set<Landmark>();
+
     internal DbSet<RoadRide> RoadRides => Set<RoadRide>();
 
     internal DbSet<RideReport> RideReports => Set<RideReport>();

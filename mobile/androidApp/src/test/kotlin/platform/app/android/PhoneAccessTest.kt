@@ -26,9 +26,13 @@ class PhoneAccessTest {
                 .requestedPermissions
                 .orEmpty()
                 .filterNot { it.startsWith(app.packageName) }
-        val agreed = JSONObject(File("../../config/phone-access.json").readText()).getJSONArray("android")
+        val access = JSONObject(File("../../config/phone-access.json").readText())
+        val agreed =
+            listOf("android", "androidEmergencySms").map(access::getJSONArray).flatMap { list ->
+                List(list.length(), list::getString)
+            }
 
-        assertEquals(List(agreed.length(), agreed::getString).toSet(), asked.toSet())
+        assertEquals(agreed.toSet(), asked.toSet())
     }
 
     @Test

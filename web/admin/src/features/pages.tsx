@@ -9,6 +9,7 @@ import { DisagreementsPage } from "@/features/marking/DisagreementsPage.tsx";
 import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
 import { ModelsPage } from "@/features/models/ModelsPage.tsx";
 import { SetsPage } from "@/features/models/SetsPage.tsx";
+import { NumbersPage } from "@/features/numbers/NumbersPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -21,9 +22,10 @@ import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
+import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
-export const menuGroups = ["road", "model", "people", "team", "system"] as const;
+export const menuGroups = ["road", "model", "help", "people", "team", "system"] as const;
 
 export type MenuGroup = (typeof menuGroups)[number];
 
@@ -111,6 +113,15 @@ export const menuPages: MenuPage[] = [
     content: <RoadsPage />,
   },
   {
+    path: "/landmarks",
+    group: "road",
+    icon: "landmark",
+    title: "dashboard.landmarks",
+    help: "dashboard.landmarks_help",
+    permission: "dangers.view",
+    content: <LandmarksPage />,
+  },
+  {
     path: "/films",
     group: "road",
     icon: "video",
@@ -154,6 +165,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.models_help",
     permission: "models.manage",
     content: <ModelsPage />,
+  },
+  {
+    path: "/numbers",
+    group: "help",
+    icon: "siren",
+    title: "dashboard.numbers",
+    help: "dashboard.numbers_help",
+    permission: "emergency_numbers.view",
+    content: <NumbersPage />,
   },
   {
     path: "/memberships",

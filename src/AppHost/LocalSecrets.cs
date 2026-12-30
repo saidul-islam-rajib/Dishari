@@ -10,12 +10,16 @@ internal static class LocalSecrets
 
     public static IResourceBuilder<DotnetProjectResource> WithNewSecrets(
         this IResourceBuilder<DotnetProjectResource> service, string ownerSetupCode) => service
-            .WithEnvironment("PersonalData__CurrentKey", KeyName)
-            .WithEnvironment($"PersonalData__Keys__{KeyName}", CreateKey())
-            .WithEnvironment("PersonalData__IndexKey", CreateKey())
+            .WithNewDataKeys()
             .WithEnvironment("Tokens__SigningKeys__0", CreateSigningKey())
             .WithEnvironment("Staff__OwnerSetupCode", ownerSetupCode.Length > 0 ? ownerSetupCode : CreateKey())
             .WithEnvironment("Tokens__EncryptionKeys__0", CreateKey());
+
+    public static IResourceBuilder<DotnetProjectResource> WithNewDataKeys(
+        this IResourceBuilder<DotnetProjectResource> service) => service
+            .WithEnvironment("PersonalData__CurrentKey", KeyName)
+            .WithEnvironment($"PersonalData__Keys__{KeyName}", CreateKey())
+            .WithEnvironment("PersonalData__IndexKey", CreateKey());
 
     public static string CreatePassword() => RandomNumberGenerator.GetHexString(KeyBytes);
 

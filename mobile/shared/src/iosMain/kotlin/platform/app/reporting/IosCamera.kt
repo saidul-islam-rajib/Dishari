@@ -11,7 +11,6 @@ import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.authorizationStatusForMediaType
 import platform.AVFoundation.requestAccessForMediaType
 import platform.Foundation.writeToFile
-import platform.UIKit.UIApplication
 import platform.UIKit.UIImage
 import platform.UIKit.UIImageJPEGRepresentation
 import platform.UIKit.UIImagePickerController
@@ -20,8 +19,7 @@ import platform.UIKit.UIImagePickerControllerOriginalImage
 import platform.UIKit.UIImagePickerControllerSourceType
 import platform.UIKit.UINavigationControllerDelegateProtocol
 import platform.UIKit.UIViewController
-import platform.UIKit.UIWindow
-import platform.UIKit.UIWindowScene
+import platform.app.screen.findOpenScreen
 import platform.darwin.NSObject
 import kotlin.time.Duration
 
@@ -112,12 +110,3 @@ internal suspend fun askForCamera(): Boolean =
             false
         }
     }
-
-private fun findOpenScreen(): UIViewController? {
-    val window =
-        UIApplication.sharedApplication.connectedScenes
-            .filterIsInstance<UIWindowScene>()
-            .flatMap { it.windows.filterIsInstance<UIWindow>() }
-            .firstOrNull { it.isKeyWindow() }
-    return generateSequence(window?.rootViewController) { it.presentedViewController }.lastOrNull()
-}

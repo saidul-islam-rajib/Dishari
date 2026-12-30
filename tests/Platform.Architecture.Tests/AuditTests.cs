@@ -22,17 +22,27 @@ public sealed class AuditTests
         (command.IsAssignableTo(typeof(IAudited)) != command.IsAssignableTo(typeof(IReservesWork))).ShouldBeTrue();
 
     [Fact]
-    public void Only_taking_and_giving_back_work_leaves_no_record() =>
+    public void Only_duty_and_taking_and_giving_back_work_leave_no_record() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IReservesWork)))
             .Select(command => command.Name)
-            .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack", "TakePicture", "KeepPicture", "GivePictureBack"], ignoreOrder: true);
+            .ShouldBe(
+                [
+                    "TakeReview", "KeepReview", "GiveReviewBack", "TakePicture", "KeepPicture", "GivePictureBack",
+                    "BeginDuty", "EndDuty",
+                ],
+                ignoreOrder: true);
 
     [Fact]
-    public void Only_work_sent_from_the_road_and_marks_in_pictures_need_no_reason() =>
+    public void Only_work_from_the_road_marks_in_pictures_and_emergencies_need_no_reason() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IAudited)))
             .Where(command => !((IAudited)RuntimeHelpers.GetUninitializedObject(command)).Audit.NeedsReason)
             .Select(command => command.Name)
-            .ShouldBe(["SendRide", "SendVisit", "AddTrainingPicture", "MarkPicture"], ignoreOrder: true);
+            .ShouldBe(
+                [
+                    "SendRide", "SendVisit", "AddTrainingPicture", "MarkPicture",
+                    "TakeAlert", "NoteAlertCall", "CloseAlert", "StartPractice",
+                ],
+                ignoreOrder: true);
 
     private static bool IsCommand(Type contract) =>
         contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(ICommand<>);

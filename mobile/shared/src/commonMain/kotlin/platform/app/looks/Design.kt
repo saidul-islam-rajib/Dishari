@@ -127,6 +127,7 @@ data class Corners(
 @Serializable
 data class Touch(
     val phone: Pixels,
+    val large: Pixels,
 )
 
 @Serializable

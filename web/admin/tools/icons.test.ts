@@ -22,6 +22,8 @@ describe("the one icon file", () => {
         list.unknownDanger,
         ...Object.values(list.ways),
         list.unknownWay,
+        ...Object.values(list.offices),
+        list.unknownOffice,
       ]),
     );
   });

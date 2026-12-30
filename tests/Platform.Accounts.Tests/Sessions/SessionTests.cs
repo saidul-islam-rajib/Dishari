@@ -1,16 +1,18 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Sessions;
-using Platform.Accounts.Infrastructure.Cleaning;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Persistence;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Sessions;
@@ -34,6 +36,23 @@ public sealed class SessionTests(AccountsApp app) : IClassFixture<AccountsApp>
         session.Id.ShouldBe(tokens.Session);
         session.IsCurrent.ShouldBeTrue();
         tokens.ExpiresIn.ShouldBeInRange(295, 300);
+    }
+
+    [Fact]
+    public async Task The_token_carries_the_number_that_was_confirmed_and_nothing_for_an_email_account()
+    {
+        var person = await app.SignUpAsync();
+        var writer = await app.SignUpByEmailAsync();
+
+        ReadNumber(person.Tokens.Access).ShouldBe(person.Number);
+        ReadNumber(writer.Tokens.Access).ShouldBeNull();
+
+        static string? ReadNumber(string token)
+        {
+            var content = Encoding.UTF8.GetString(Base64UrlEncoder.DecodeBytes(token.Split('.')[1]));
+            using var document = JsonDocument.Parse(content);
+            return document.RootElement.TryGetProperty("phone_number", out var number) ? number.GetString() : null;
+        }
     }
 
     [Fact]
@@ -200,7 +219,7 @@ public sealed class SessionTests(AccountsApp app) : IClassFixture<AccountsApp>
         var before = await CountTokensAsync();
         app.Clock.Move(TimeSpan.FromDays(2));
 
-        await app.Services.GetRequiredService<CleaningService>().CleanAsync(Token);
+        await app.Services.GetRequiredService<CleaningService>().RunOnceAsync(Token);
 
         (await CountTokensAsync()).ShouldBeLessThan(before);
     }

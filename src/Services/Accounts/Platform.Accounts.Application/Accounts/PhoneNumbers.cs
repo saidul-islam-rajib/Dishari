@@ -1,13 +1,9 @@
 using Platform.Accounts.Domain.Accounts;
 using Platform.Application;
+using Platform.Contacts;
 using Platform.Domain;
 
 namespace Platform.Accounts.Application.Accounts;
-
-public interface IPhoneNumberReader
-{
-    Result<PhoneNumber> Read(string? text, IReadOnlyList<string> countries);
-}
 
 public interface IAccountStore
 {

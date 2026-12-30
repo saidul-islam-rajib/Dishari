@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Agreements;
-using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Messages;
 
 namespace Platform.Accounts.Infrastructure.Agreements;
 

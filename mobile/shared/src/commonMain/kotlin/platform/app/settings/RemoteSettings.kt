@@ -29,6 +29,8 @@ class SettingValues(
 
     fun text(key: String): String = received[key] ?: builtIn.getValue(key)
 
+    fun builtInText(key: String): String = builtIn.getValue(key)
+
     fun number(key: String): Double = received[key]?.toDoubleOrNull() ?: builtIn.getValue(key).toDouble()
 
     fun wholeNumber(key: String): Int = received[key]?.toIntOrNull() ?: builtIn.getValue(key).toInt()

@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router";
 import { HomePage } from "@/features/home/HomePage.tsx";
 import { FirstOwnerPage } from "@/features/join/FirstOwnerPage.tsx";
 import { JoinPage } from "@/features/join/JoinPage.tsx";
+import { StopContactPage } from "@/features/join/StopContactPage.tsx";
 import { type MenuPage, menuPages } from "@/features/pages.tsx";
 import { Guarded, Stopped } from "@/features/shell/Guarded.tsx";
 import { Shell } from "@/features/shell/Shell.tsx";
@@ -20,6 +21,7 @@ export function App({ pages = menuPages }: { pages?: MenuPage[] }) {
       <Routes>
         <Route path="/first-owner" element={<FirstOwnerPage />} />
         <Route path="/join" element={<JoinPage />} />
+        <Route path="/stop-contact" element={<StopContactPage />} />
         <Route path="*" element={<Inside pages={pages} />} />
       </Routes>
     </QueryClientProvider>

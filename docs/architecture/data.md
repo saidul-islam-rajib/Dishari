@@ -137,7 +137,15 @@ erDiagram
         string height
         json points
         json lanes "count, width, rides"
+        string name "may be empty"
         int rides
+    }
+    landmarks {
+        uuid id PK
+        string name
+        float latitude
+        float longitude
+        int version
     }
     ride_reports {
         uuid id PK "no rider, no place"
@@ -317,13 +325,14 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Planned**, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
     tickets ||--o{ ticket_steps : "history"
     emergency_alerts ||--o{ alert_steps : "history"
-    emergency_contacts }o--o{ emergency_alerts : "told in"
+    emergency_alerts ||--o{ alert_messages : "told with"
+    emergency_contacts ||--o{ alert_messages : gets
     chats ||--|{ chat_members : has
     chats ||--o{ chat_messages : holds
     chats ||--o{ calls : "called in"
@@ -342,18 +351,34 @@ erDiagram
         json place
         string state
     }
+    alert_messages {
+        uuid id PK
+        uuid alert_id
+        uuid contact_id
+        string state "waiting, sent, by phone, failed"
+    }
     emergency_contacts {
         uuid id PK
         uuid account_id
-        bytes number "encrypted"
-        time agreed_at
+        string name
+        bytes number_content "encrypted"
+        string state "waiting, agreed, stopped"
+        time answered_at
+    }
+    contact_asks {
+        uuid id PK
+        uuid account_id
+        bytes number_index "keyed hash"
+        bool is_stop
+        time at "forgotten after 30 days"
     }
     checked_numbers {
         uuid id PK
+        string kind "ambulance, police, hospital"
         string office
         string number
         string source
-        date checked_on
+        time checked_at "empty until somebody called"
     }
     chats {
         uuid id PK

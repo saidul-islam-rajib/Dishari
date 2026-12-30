@@ -11,10 +11,10 @@ using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Ages;
 using Platform.Accounts.Domain.Codes;
-using Platform.Accounts.Infrastructure.Cleaning;
-using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Tests.Running;
 using Platform.Domain;
+using Platform.Messages;
+using Platform.Persistence;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Ages;
@@ -284,10 +284,10 @@ public sealed class AgeTests(AccountsApp app, Containers containers) : IClassFix
         (await AcceptAsync(child, guardian.Number)).EnsureSuccessStatusCode();
         var cleaning = own.Services.GetRequiredService<CleaningService>();
 
-        await cleaning.CleanAsync(Token);
+        await cleaning.RunOnceAsync(Token);
         (await FindAsync(own, child)).GuardianIndex.ShouldNotBeNull();
         own.Clock.Move(TimeSpan.FromDays(1));
-        await cleaning.CleanAsync(Token);
+        await cleaning.RunOnceAsync(Token);
 
         var grown = await FindAsync(own, child);
         grown.AdultAt.ShouldBeNull();
