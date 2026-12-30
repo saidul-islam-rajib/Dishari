@@ -2,7 +2,6 @@ package platform.app
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.runBlocking
-import platform.MessageUI.MFMessageComposeViewController
 import platform.MessageUI.MessageComposeResult
 import platform.app.emergency.IosSms
 import platform.app.emergency.ReadyMessage
@@ -31,7 +30,7 @@ class IosSmsTest {
                 MessageComposeResult.MessageComposeResultFailed,
             ).map { result ->
                 val watcher = SmsWatcher()
-                watcher.messageComposeViewController(MFMessageComposeViewController(), result)
+                watcher.finish(result)
                 watcher.result.getCompleted()
             }
         assertEquals(listOf(ReadyMessage.Sent, ReadyMessage.NotSent, ReadyMessage.NotSent), results)

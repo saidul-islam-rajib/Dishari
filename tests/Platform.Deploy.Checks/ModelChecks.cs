@@ -64,6 +64,7 @@ public sealed class ModelChecks(DeployedPlatform platform)
     {
         (await Eventually.IsTrueAsync(() => PlatformClient.KnowsSettingAsync(owner, SecondMarks), Token, _limit)).ShouldBeTrue();
         await PlatformClient.ChangeSettingAsync(owner, SecondMarks, "0");
+        await Task.Delay(PlatformClient.SettingsArrive, Token);
         JsonElement picture = default;
         (await Eventually.IsTrueAsync(
             async () => (picture = (await SendAsync(owner, "admin/training/take", new { })).GetProperty("picture")).ValueKind

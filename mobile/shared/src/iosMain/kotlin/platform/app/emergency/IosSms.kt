@@ -53,12 +53,12 @@ internal class SmsWatcher :
         didFinishWithResult: MessageComposeResult,
     ) {
         controller.dismissViewControllerAnimated(true, completion = null)
+        finish(didFinishWithResult)
+    }
+
+    fun finish(ending: MessageComposeResult) {
         result.complete(
-            if (didFinishWithResult == MessageComposeResult.MessageComposeResultSent) {
-                ReadyMessage.Sent
-            } else {
-                ReadyMessage.NotSent
-            },
+            if (ending == MessageComposeResult.MessageComposeResultSent) ReadyMessage.Sent else ReadyMessage.NotSent,
         )
     }
 }
