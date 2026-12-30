@@ -221,5 +221,101 @@
         "help": "The place is filled in for {latitude} and {longitude}."
       }
     }
+  },
+  {
+    "key": "crash.is_watched",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Notice a crash during a ride",
+        "help": "After a hard hit, a fast drop in speed and no movement, the app asks if the rider is okay."
+      }
+    }
+  },
+  {
+    "key": "crash.least_hit",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 15,
+    "maximum": 70,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Weakest hit that can be a crash, in metres per second squared",
+        "help": "A higher number notices fewer crashes and asks less often. Some phones measure no more than about 39."
+      }
+    }
+  },
+  {
+    "key": "crash.least_kmh",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Lowest speed before a crash, in km/h",
+        "help": "A phone that falls while standing or walking starts nothing."
+      }
+    }
+  },
+  {
+    "key": "crash.still_kmh",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed that counts as no movement, in km/h",
+        "help": "Positions jump a little, also when the phone lies still."
+      }
+    }
+  },
+  {
+    "key": "crash.least_slowing",
+    "kind": "Number",
+    "default": "2.5",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Slowest loss of speed that can be a crash, in metres per second squared",
+        "help": "Normal braking is about 1 to 2, so a hard hole just before a stop starts nothing."
+      }
+    }
+  },
+  {
+    "key": "crash.drop_seconds",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most seconds from the hit to no movement",
+        "help": "A normal stop after a hard hole takes longer."
+      }
+    }
+  },
+  {
+    "key": "crash.still_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds without movement before the app asks",
+        "help": "A rider who rides on in this time isn't asked."
+      }
+    }
   }
 ]

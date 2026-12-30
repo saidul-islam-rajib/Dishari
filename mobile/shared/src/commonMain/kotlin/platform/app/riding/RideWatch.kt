@@ -29,6 +29,7 @@ class RideWatch(
     private val source: LocationSource,
     private val settings: StateFlow<SettingValues>,
     private val signals: Signals,
+    private val alongside: suspend () -> Unit = {},
 ) {
     private val asked = MutableStateFlow(0)
 
@@ -43,6 +44,7 @@ class RideWatch(
                     launch { rides.news.collect { signals.tellNews(it) } }
                     launch { signals.keepReady() }
                     launch { rides.run() }
+                    launch { alongside() }
                 }
 
             try {

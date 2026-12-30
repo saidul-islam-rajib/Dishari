@@ -3,6 +3,7 @@ package platform.app
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -38,6 +39,7 @@ import platform.app.connection.readApp
 import platform.app.emergency.AlertBox
 import platform.app.emergency.AlertWords
 import platform.app.emergency.ContactBook
+import platform.app.emergency.CrashWatch
 import platform.app.emergency.NoSms
 import platform.app.emergency.NumberBook
 import platform.app.emergency.PhoneSms
@@ -175,6 +177,7 @@ class Parts(
     val numbers: NumberBook,
     val contacts: ContactBook,
     val alerts: AlertBox,
+    val crashes: CrashWatch,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
     val work: SharedWork,
@@ -224,6 +227,7 @@ private suspend fun Device.createParts(): Parts {
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val whereabouts = Whereabouts(storage)
+    val crashes = CrashWatch(motion, settings.values)
     val rides =
         RideKeeper(
             settings = settings.values,
@@ -237,6 +241,7 @@ private suspend fun Device.createParts(): Parts {
                 trail.take(it)
                 shelf.take(it)
                 whereabouts.take(it)
+                crashes.take(it)
             },
             onStart = {
                 warnings.begin()
@@ -311,7 +316,7 @@ private suspend fun Device.createParts(): Parts {
         signUp = SignUp(safeStorage, server, install, session, answers),
         update = update,
         signals = signals,
-        watch = RideWatch(rides, locations, settings.values, signals),
+        watch = RideWatch(rides, locations, settings.values, signals) { crashes.run(rides.now.map { it != null }) },
         guide = guide,
         reports = dangerReports,
         trail = trail,
@@ -331,6 +336,7 @@ private suspend fun Device.createParts(): Parts {
         numbers = numbers,
         contacts = contacts,
         alerts = alerts,
+        crashes = crashes,
         sms = sms,
         whereabouts = whereabouts,
         recorder = recorder,
