@@ -48,6 +48,8 @@ The map is chosen by the `maps.provider` setting. Google is first and gets its k
 | --- | --- | --- | --- |
 | Language | Python | Decided in REQ-426. | It meets the other services only through Kafka. |
 | Model | Chosen by score on our hidden roads (REQ-445) | No model is chosen before it is measured. | A model file with a version, and one tap to return to the old one (REQ-090). |
+| Models compared | [RF-DETR](https://github.com/roboflow/rf-detr) and [D-FINE](https://github.com/Peterande/D-FINE) with weights learned from COCO only | Among the best fast models in December 2026, and both have the Apache 2.0 licence. YOLO26 has the AGPL licence, so it isn't in our code. | One class for each model in `training`. |
+| Running a model | ONNX Runtime | It runs every compared model without its training code. | One class in `vision/imaging`. |
 
 ## Vision service
 
