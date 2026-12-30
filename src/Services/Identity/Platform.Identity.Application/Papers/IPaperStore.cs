@@ -18,6 +18,8 @@ public interface IPaperStore
 
     Task RemoveOfVehicleAsync(VehicleId vehicle, CancellationToken cancellationToken);
 
+    Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken);
+
     void Add(Paper paper);
 
     void Add(PaperPicture picture);

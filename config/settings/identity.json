@@ -81,5 +81,33 @@
         "help": "The ones who have waited longest are shown first."
       }
     }
+  },
+  {
+    "key": "papers.refused_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days a refused or replaced paper is kept",
+        "help": "After this many days the paper and its pictures are deleted."
+      }
+    }
+  },
+  {
+    "key": "papers.ended_days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days a paper is kept after its last day",
+        "help": "After this many days the paper and its pictures are deleted."
+      }
+    }
   }
 ]

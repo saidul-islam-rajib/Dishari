@@ -15,6 +15,8 @@ public interface IPersonStore
 
     Task<IReadOnlyDictionary<Guid, Person>> ListAsync(IReadOnlyCollection<Guid> accounts, CancellationToken cancellationToken);
 
+    Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken);
+
     void Add(Person person);
 }
 

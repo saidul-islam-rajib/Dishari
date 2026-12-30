@@ -55,6 +55,7 @@ public static class IdentityInfrastructure
         builder.Services.AddRepeatedWork<LicenceWatch>();
         builder.Services.AddSingleton<IServiceList, ServiceFile>();
         builder.Services.AddScoped<ILicenceStore, LicenceStore>();
+        builder.Services.AddScoped<ICleaner, PaperCleaner>();
         builder.Services.AddScoped<IPersonStore, PersonStore>();
         builder.Services.AddScoped<ICheckStore, CheckStore>();
         builder.Services.AddScoped<IPaperStore, PaperStore>();

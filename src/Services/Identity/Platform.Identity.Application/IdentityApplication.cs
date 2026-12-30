@@ -27,5 +27,6 @@ public static class IdentityApplication
             .AddScoped<LessonLimit>()
             .AddScoped<PaperTaker>()
             .AddScoped<OwnProof>()
+            .AddScoped<Leaving>()
             .AddScoped<LicenceRound>();
 }

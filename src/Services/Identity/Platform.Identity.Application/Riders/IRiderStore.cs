@@ -14,6 +14,8 @@ public interface IRiderStore
 
     Task<IReadOnlyList<Guid>> ListDueAsync(DateTimeOffset today, int most, CancellationToken cancellationToken);
 
+    Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken);
+
     void Add(RiderProfile profile);
 
     void Add(Vehicle vehicle);

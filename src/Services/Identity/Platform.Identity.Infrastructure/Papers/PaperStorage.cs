@@ -39,6 +39,14 @@ internal sealed class PaperStore(IdentityContext context) : IPaperStore
         await papers.ExecuteDeleteAsync(cancellationToken);
     }
 
+    public async Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken)
+    {
+        await context.PaperPictures.Where(picture => picture.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
+        await context.Papers.Where(paper => paper.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
+        await context.Papers.Where(paper => paper.DecidedBy == accountId)
+            .ExecuteUpdateAsync(paper => paper.SetProperty(entity => entity.DecidedBy, (Guid?)null), cancellationToken);
+    }
+
     public void Add(Paper paper) => context.Papers.Add(paper);
 
     public void Add(PaperPicture picture) => context.PaperPictures.Add(picture);

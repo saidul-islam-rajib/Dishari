@@ -7,5 +7,7 @@ public static class IdentitySettings
     public const string PicturesADay = "papers.pictures_a_day";
     public const string RightAnswers = "lesson.right_answers";
     public const string ChecksShown = "papers.checks_shown";
+    public const string RefusedDays = "papers.refused_days";
+    public const string EndedDays = "papers.ended_days";
     public const string RemindDays = "papers.remind_days";
 }

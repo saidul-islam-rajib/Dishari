@@ -33,6 +33,15 @@ internal sealed class RiderStore(IdentityContext context) : IRiderStore
         return [.. due.Select(id => id.Value)];
     }
 
+    public async Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken)
+    {
+        var id = new RiderProfileId(accountId);
+        await context.Vehicles.Where(vehicle => vehicle.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
+        await context.RiderProfiles.Where(profile => profile.Id == id).ExecuteDeleteAsync(cancellationToken);
+        await context.RiderProfiles.Where(profile => profile.DecidedBy == accountId)
+            .ExecuteUpdateAsync(profile => profile.SetProperty(entity => entity.DecidedBy, (Guid?)null), cancellationToken);
+    }
+
     public void Add(RiderProfile profile) => context.RiderProfiles.Add(profile);
 
     public void Add(Vehicle vehicle) => context.Vehicles.Add(vehicle);

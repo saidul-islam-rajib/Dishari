@@ -20,6 +20,12 @@ internal sealed class PersonStore(IdentityContext context) : IPersonStore
             .ToDictionaryAsync(person => person.Id.Value, cancellationToken);
     }
 
+    public Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken)
+    {
+        var id = new PersonId(accountId);
+        return context.People.Where(person => person.Id == id).ExecuteDeleteAsync(cancellationToken);
+    }
+
     public void Add(Person person) => context.People.Add(person);
 }
 
