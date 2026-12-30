@@ -16,6 +16,8 @@ erDiagram
     accounts ||--o{ sessions : opens
     accounts ||--o| staff : "may be"
     accounts ||--o| second_locks : "may be protected by"
+    accounts ||--o{ quick_keys : "opened by"
+    phones ||--o| quick_keys : "holds the secret half"
     accounts ||--o{ role_grants : holds
     accounts |o--o{ recoveries : "asks back"
     roles ||--o{ role_grants : "given in"
@@ -37,6 +39,15 @@ erDiagram
         bytes guardian_index
         time guardian_agreed_at
         bool has_number
+    }
+    quick_keys {
+        uuid id PK
+        uuid account_id FK
+        uuid phone_id FK
+        bytes public_key "the secret half never leaves the phone"
+        bytes question "random, works once"
+        time question_ends_at
+        time last_used_at
     }
     second_locks {
         uuid id PK

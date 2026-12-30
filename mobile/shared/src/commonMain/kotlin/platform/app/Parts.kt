@@ -15,10 +15,13 @@ import platform.app.accident.AccidentRules
 import platform.app.accident.NoShareSheet
 import platform.app.accident.ShareSheet
 import platform.app.account.AnswerSender
+import platform.app.account.NoPhoneLock
 import platform.app.account.OwnAge
 import platform.app.account.OwnNumber
 import platform.app.account.OwnRights
 import platform.app.account.OwnSteps
+import platform.app.account.PhoneLock
+import platform.app.account.QuickSignIn
 import platform.app.account.SecondLock
 import platform.app.account.Session
 import platform.app.account.SignUp
@@ -159,6 +162,7 @@ class Device(
     val filmCamera: FilmCamera = NoFilmCamera,
     val motion: MotionSource = NoMotion,
     val volumeKeys: VolumeKeys = NoVolumeKeys,
+    val lock: PhoneLock = NoPhoneLock,
     val shelf: RideShelf = RideShelf(Path("rides")),
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
@@ -215,6 +219,7 @@ class Parts(
     val realMessages: RealMessages,
     val finds: FindBox,
     val secondLock: SecondLock,
+    val quick: QuickSignIn,
     val privacy: PrivacyFacts,
     val ownData: OwnData,
     val accidents: AccidentBook,
@@ -250,6 +255,7 @@ private suspend fun Device.createParts(): Parts {
 
     val age = OwnAge(session, server, install)
     val secondLock = SecondLock(session, server, install)
+    val quick = QuickSignIn(safeStorage, server, session, install, lock)
     val guide = files.readReportGuide()
     val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
     val safety = SafetyCheck(storage, settings.values)
@@ -457,6 +463,7 @@ private suspend fun Device.createParts(): Parts {
         realMessages = realMessages,
         finds = finds,
         secondLock = secondLock,
+        quick = quick,
         privacy = privacy,
         ownData = ownData,
         accidents = accidents,

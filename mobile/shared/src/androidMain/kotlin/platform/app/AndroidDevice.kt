@@ -5,6 +5,7 @@ import android.os.SystemClock
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.io.files.Path
 import platform.app.accident.AndroidShareSheet
+import platform.app.account.AndroidPhoneLock
 import platform.app.collecting.AndroidFilmCamera
 import platform.app.collecting.AndroidMotion
 import platform.app.collecting.RideShelf
@@ -58,6 +59,7 @@ fun createAndroidDevice(
         filmCamera = AndroidFilmCamera(context),
         motion = AndroidMotion(context),
         volumeKeys = AndroidVolumeKeys(),
+        lock = AndroidPhoneLock(context),
         shelf = RideShelf(Path(File(context.noBackupFilesDir, "rides").path)),
         accidents = ShotFolder(Path(File(context.filesDir, "accidents").path)),
         ownData = ShotFolder(Path(File(context.cacheDir, "own-data").path)),

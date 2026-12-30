@@ -5,6 +5,7 @@ using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.SecondLocks;
@@ -28,6 +29,7 @@ public static class AccountsApplication
         services.AddScoped<CodeRequestFinder>();
         services.AddScoped<CodeCheck>();
         services.AddScoped<SecondLockCheck>();
+        services.AddScoped<QuickKeyFinder>();
         services.AddScoped<MessageDelivery>();
         services.AddScoped<CodeDelivery>();
         services.AddScoped<RecoveryNotice>();

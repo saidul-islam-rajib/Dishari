@@ -1,4 +1,5 @@
 using System.Net;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -8,6 +9,7 @@ using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Application.PersonalParts;
+using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.Staff;
@@ -224,6 +226,9 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("rider"))).EnsureSuccessStatusCode();
         (await person.Client.SendAsync(HttpMethod.Post, "/account/age", new StateAge(new DateOnly(1990, 1, 1)))).EnsureSuccessStatusCode();
         await app.TurnOnSecondLockAsync(person.Client);
+        using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
+        (await person.Client.SendAsync(
+            HttpMethod.Post, "/quick-keys", new KeepQuickKey(person.Guest.Phone, key.ExportSubjectPublicKeyInfo()))).EnsureSuccessStatusCode();
         var other = await Guest.CreateAsync(app);
         var code = await other.RequestAsync(Guest.NewNumber());
         (await other.Client.SendAsync(

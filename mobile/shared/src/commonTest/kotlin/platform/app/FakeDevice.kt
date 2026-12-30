@@ -19,6 +19,8 @@ import kotlinx.io.files.Path
 import kotlinx.io.files.SystemTemporaryDirectory
 import platform.app.accident.NoShareSheet
 import platform.app.accident.ShareSheet
+import platform.app.account.NoPhoneLock
+import platform.app.account.PhoneLock
 import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
@@ -127,6 +129,7 @@ fun fakeDevice(
     ownData: ShotFolder = ShotFolder(Path(SystemTemporaryDirectory, "own-data")),
     share: ShareSheet = NoShareSheet,
     sms: PhoneSms = NoSms,
+    lock: PhoneLock = NoPhoneLock,
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -163,6 +166,7 @@ fun fakeDevice(
         ownData = ownData,
         share = share,
         sms = sms,
+        lock = lock,
         laterSending = laterSending,
         filmCamera = filmCamera,
         motion = motion,

@@ -6,6 +6,7 @@ using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Memberships;
 using Platform.Accounts.Domain.Messages;
 using Platform.Accounts.Domain.Phones;
+using Platform.Accounts.Domain.QuickKeys;
 using Platform.Accounts.Domain.Recoveries;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.SecondLocks;
@@ -42,6 +43,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<Recovery> Recoveries => Set<Recovery>();
 
     public DbSet<SecondLock> SecondLocks => Set<SecondLock>();
+
+    public DbSet<QuickKey> QuickKeys => Set<QuickKey>();
 
     public DbSet<Role> Roles => Set<Role>();
 

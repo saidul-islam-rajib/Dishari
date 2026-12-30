@@ -1,6 +1,7 @@
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Accounts;
@@ -30,6 +31,7 @@ public sealed class ConfirmCodeHandler(
     GuardianNumbers guardians,
     ISessionStore sessions,
     SessionKeeper keeper,
+    IQuickKeyStore quickKeys,
     ISettings settings,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<ConfirmCode, OpenSession>
@@ -68,6 +70,7 @@ public sealed class ConfirmCodeHandler(
         {
             var left = known?.Id ?? account.Value.Id;
             keeper.End(await sessions.ListOpenAsync(left, cancellationToken), SessionEnd.AccountMoved);
+            await quickKeys.RemoveAsync(left, code.PhoneId, cancellationToken);
         }
 
         return await keeper.StartAsync(account.Value.Id, code.PhoneId, twoSteps: false, cancellationToken);

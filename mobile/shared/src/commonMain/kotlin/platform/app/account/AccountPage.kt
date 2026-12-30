@@ -100,6 +100,7 @@ private fun OwnAccount(
         language,
         settings.wholeNumber("accounts.adult_years"),
     )
+    QuickSignInCard(parts.quick, settings, state.account?.name)
     SecondLockCard(parts.secondLock, state.account?.number != null, language)
     ContactCard(parts.contacts, parts.sms, settings, state.account?.number != null, language)
     Problem(work)
@@ -140,6 +141,7 @@ private fun AddressForm(
     if (wasEnded) {
         Wrong(texts.write("app.signed_out"))
     }
+    QuickSignInButton(parts.quick, settings, isConnected)
     Help(texts.write("app.sign_up_help"))
     when (contact) {
         Contact.Number -> {

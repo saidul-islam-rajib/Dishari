@@ -25,6 +25,7 @@ import platform.Security.kSecRandomDefault
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIViewController
 import platform.app.accident.IosShareSheet
+import platform.app.account.IosPhoneLock
 import platform.app.collecting.IosFilmCamera
 import platform.app.collecting.IosMotion
 import platform.app.collecting.RideShelf
@@ -110,6 +111,7 @@ fun createIosDevice(
             shots = ShotFolder(Path(findSupportFolder(), "reports")),
             filmCamera = IosFilmCamera(),
             motion = IosMotion(),
+            lock = IosPhoneLock(),
             shelf = RideShelf(Path(findSupportFolder(), "rides")),
             accidents = ShotFolder(Path(findSupportFolder(), "accidents")),
             ownData = ShotFolder(Path(SystemTemporaryDirectory, "own-data")),

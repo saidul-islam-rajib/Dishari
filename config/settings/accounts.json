@@ -257,6 +257,32 @@
     }
   },
   {
+    "key": "quick_keys.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Sign in with fingerprint or face",
+        "help": "People who chose it open their account with the lock of their own phone, without waiting for a code."
+      }
+    }
+  },
+  {
+    "key": "quick_keys.question_seconds",
+    "kind": "WholeNumber",
+    "default": "120",
+    "minimum": 30,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds to give a finger, face or PIN",
+        "help": "After this time the phone has to start again."
+      }
+    }
+  },
+  {
     "key": "second_lock.tries",
     "kind": "WholeNumber",
     "default": "5",

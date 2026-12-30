@@ -14,7 +14,8 @@ A comparison of all requirements with the plans of steps 1 to 5 showed some that
 | Privacy page | The server can already give and delete all data. The phone gets the page for it: what is kept, why and for how long, with each choice, the download and the closing of the account in one place (REQ-121, 142, 143, 468). |
 | Serious holes | The team makes one letter for a road office with the holes, sizes, pictures without faces and places, and sends it from its own mail. The dashboard keeps the day it was sent (REQ-151). |
 | Yes or no after a ride | Only for finds from the person's own filmed ride, shown after parking. The answer goes to the review as a hint, and a team member still decides (REQ-044). |
-| More ways to sign in | The team has a second step from an authenticator app since step 1. Customers get the same as a choice, then passkeys. No password (REQ-144, 389, 475). |
+| More ways to sign in | The team has a second step from an authenticator app since step 1. Customers get the same as a choice, with ten spare codes and a backup number. No password (REQ-144, 475). |
+| Finger, face or PIN | A key in the safe part of the phone opens the account after the phone's own lock is answered. It replaces both steps, because the phone and the finger or PIN are two proofs. It belongs to one phone. A new phone, an approved recovery and signing out everywhere remove it. Android phones older than version 11 keep the code. Passkeys that move between phones need the public web address, so they join when the system is hosted (REQ-389, 475). |
 
 ## Tasks
 

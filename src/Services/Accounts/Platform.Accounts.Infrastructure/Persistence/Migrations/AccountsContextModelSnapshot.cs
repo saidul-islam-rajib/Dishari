@@ -674,6 +674,59 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("phones");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.QuickKeys.QuickKey", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<DateTimeOffset?>("LastUsedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_used_at");
+
+                    b.Property<Guid>("PhoneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("phone_id");
+
+                    b.Property<byte[]>("PublicKey")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("public_key");
+
+                    b.Property<byte[]>("Question")
+                        .HasColumnType("bytea")
+                        .HasColumnName("question");
+
+                    b.Property<DateTimeOffset?>("QuestionEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("question_ends_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quick_keys");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_quick_keys_account_id");
+
+                    b.HasIndex("PhoneId")
+                        .HasDatabaseName("ix_quick_keys_phone_id");
+
+                    b.ToTable("quick_keys");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Recoveries.Recovery", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1294,6 +1347,23 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_memberships_accounts_account_id");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.QuickKeys.QuickKey", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quick_keys_accounts_account_id");
+
+                    b.HasOne("Platform.Accounts.Domain.Phones.Phone", null)
+                        .WithMany()
+                        .HasForeignKey("PhoneId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_quick_keys_phones_phone_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Recoveries.Recovery", b =>
