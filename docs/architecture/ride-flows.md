@@ -85,7 +85,9 @@ sequenceDiagram
     R->>T: TripAccepted: these two may see each other
     loop Until the trip starts
         D->>T: Place
-        T-->>P: Rider on the map, state and arrival time
+        T->>T: Distance left along the road
+        T-->>P: Rider on the map, distance left, state and arrival time
+        T-->>D: Distance left
         P->>T: Place, if allowed
         T->>T: Has the passenger moved away?
         T-->>D: Then: second place with directions
@@ -121,6 +123,21 @@ sequenceDiagram
 | Not moving, or going another way | Shown after the set time, with chat and change of rider |
 | No signal | The last place with its time, never as live |
 
+**The distance left**
+
+From the accept until the rider arrives, both phones always show how far the rider still has to go (REQ-372, 535).
+
+| Topic | Rule |
+| --- | --- |
+| One number | Tracking calculates it along the planned road, and both phones show the same one. It is never a straight line |
+| How it looks | "1.4 km" from 1 km up, "350 m" below, in steps of 10 m. Near the pickup, where GPS can't tell more, "Almost there" stands beside it |
+| Where to | The place the directions lead to: the pickup, or the passenger when the second place is used |
+| Rider takes another road | The road is planned again and the number follows, also when it grows |
+| Rider's place is old | The passenger sees "350 m, 40 seconds ago" in grey, and the number stops. The rider's own phone goes on counting by itself on the saved road |
+| No road found | "About 1.4 km" in a straight line, marked as "About" |
+| For the rider | Large on the screen, together with the next turn. The voice says it only at set distances, and a pothole warning always goes first |
+| Finishing another trip | The rest of that trip is counted in, and the screen says so |
+
 | Topic | Rule |
 | --- | --- |
 | Who sees the passenger | Only the rider who accepted. With a new rider, the old one loses it at once |
@@ -131,7 +148,7 @@ sequenceDiagram
 | Money | The live place never changes the price. Only a new pickup that the passenger confirmed does |
 | Missing passenger | Waiting time counts at the confirmed pickup. A rider who was led to the second place doesn't lose it (REQ-214) |
 
-Both limits, the times and the distances are settings.
+Both limits, the times, the distances and the steps are settings.
 
 ## States of a trip
 
