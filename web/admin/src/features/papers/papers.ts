@@ -130,7 +130,7 @@ export const stateTones: Record<StepState | RiderState, Tone> = {
   Approved: "good",
 };
 
-export function usePaperNames(words: PaperWords | undefined) {
+export function usePaperNames(words: Partial<PaperWords> | undefined) {
   const { write, language } = useTexts();
   const pick = <T>(texts: Texts<T> | undefined) => texts?.[language] ?? texts?.en;
   const nameVehicle = (kind: string) => {
@@ -140,7 +140,7 @@ export function usePaperNames(words: PaperWords | undefined) {
 
   return {
     nameVehicle,
-    namePaper: (key: string) => pick(words?.papers.find((paper) => paper.key === key)?.texts)?.name ?? key,
-    nameRefusal: (key: string) => pick(words?.refusals.find((reason) => reason.key === key)?.texts) ?? key,
+    namePaper: (key: string) => pick(words?.papers?.find((paper) => paper.key === key)?.texts)?.name ?? key,
+    nameRefusal: (key: string) => pick(words?.refusals?.find((reason) => reason.key === key)?.texts) ?? key,
   };
 }

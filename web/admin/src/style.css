@@ -1105,6 +1105,21 @@ video {
   border-radius: var(--corner-small);
 }
 
+.sign-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+  min-height: var(--touch);
+}
+
+.inset {
+  display: grid;
+  gap: var(--space-small);
+  padding: var(--space-medium) var(--space-normal);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-medium);
+}
+
 .pick-row {
   display: flex;
   align-items: center;

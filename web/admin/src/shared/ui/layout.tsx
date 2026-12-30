@@ -225,6 +225,26 @@ export function Brand({ name }: { name: string }) {
 
 export const PlainList = ({ children }: Inside) => <ul className="plain-list">{children}</ul>;
 
+interface SignRowProps {
+  icon: IconName;
+  text: string;
+  children?: ReactNode;
+}
+
+export function SignRow({ icon, text, children }: SignRowProps) {
+  return (
+    <li className="sign-row">
+      <Icon name={icon} />
+      <div>
+        <span>{text}</span>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+export const Inset = ({ children }: Inside) => <div className="inset">{children}</div>;
+
 export const Codes = ({ children }: Inside) => <ul className="codes">{children}</ul>;
 
 export function ButtonLink({ to, children }: Inside & { to: string }) {
