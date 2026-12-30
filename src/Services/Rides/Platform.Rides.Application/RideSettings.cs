@@ -3,6 +3,12 @@ namespace Platform.Rides.Application;
 public static class RideSettings
 {
     public const string AreOpen = "trips.are_open";
+    public const string MostOpenTrips = "trips.most_open";
+    public const string Countries = "trips.countries";
+    public const string CodeDigits = "trips.code_digits";
+    public const string SearchSeconds = "trips.search_seconds";
+    public const string KeepLookingMinutes = "trips.keep_looking_minutes";
+    public const string OnlinePayIsOn = "trips.online_pay_is_on";
     public const string LongestKilometres = "routes.longest_km";
     public const string RoadPercent = "routes.road_percent";
     public const string BikeSpeed = "routes.bike_speed";

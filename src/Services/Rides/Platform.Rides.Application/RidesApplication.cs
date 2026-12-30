@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Rides.Application.Areas;
 using Platform.Rides.Application.Prices;
 using Platform.Rides.Application.Routes;
+using Platform.Rides.Application.Trips;
 using Platform.Rides.Application.Work;
 
 namespace Platform.Rides.Application;
@@ -16,6 +17,9 @@ public static class RidesApplication
             .AddScoped<RideDoor>()
             .AddScoped<RouteFinder>()
             .AddScoped<QuoteMaker>()
+            .AddScoped<BookingGate>()
+            .AddScoped<TripWriter>()
+            .AddScoped<CustomerNews>()
             .AddScoped<WorkDesk>()
             .AddScoped<RiderNews>()
             .AddScoped<SilentRiders>()

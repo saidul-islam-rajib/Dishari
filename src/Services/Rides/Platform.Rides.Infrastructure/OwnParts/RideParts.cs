@@ -2,16 +2,18 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Rides.Application.Prices;
+using Platform.Rides.Application.Trips;
 using Platform.Rides.Application.Work;
 using Platform.Rides.Domain.Prices;
+using Platform.Rides.Domain.Trips;
 using Platform.Rides.Domain.Work;
 using Platform.Rides.Infrastructure.Persistence;
 
 namespace Platform.Rides.Infrastructure.OwnParts;
 
-internal sealed class RideParts(RidesContext context) : IOwnParts
+internal sealed class RideParts(RidesContext context, TripWriter writer) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Quote), typeof(Rider)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Quote), typeof(Rider), typeof(Trip), typeof(Customer)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken) =>
         new Dictionary<string, object>
@@ -20,6 +22,15 @@ internal sealed class RideParts(RidesContext context) : IOwnParts
                     .Where(rider => rider.Id == new RiderId(accountId))
                     .ToListAsync(cancellationToken))
                 .Select(rider => new { rider.IsOnline, rider.OnlineSince, rider.OfflineSince, rider.WorkedBefore, rider.Choices, rider.Home, rider.Standing.Vehicle }),
+            ["customer"] = await context.Customers.AsNoTracking()
+                .Where(customer => customer.Id == new CustomerId(accountId))
+                .Select(customer => new { customer.IsChecked, customer.IsWoman, customer.Rides })
+                .ToListAsync(cancellationToken),
+            ["rides"] = (await context.Trips.AsNoTracking()
+                    .Where(trip => trip.CustomerId == accountId)
+                    .OrderBy(trip => trip.BookedAt)
+                    .ToListAsync(cancellationToken))
+                .Select(writer.ForCustomer),
             ["askedPrices"] = (await context.Quotes.AsNoTracking()
                     .Where(quote => quote.AccountId == accountId)
                     .OrderBy(quote => quote.MadeAt)
@@ -28,12 +39,13 @@ internal sealed class RideParts(RidesContext context) : IOwnParts
         };
 }
 
-public sealed class LeavingConsumer(IQuoteStore quotes, IWorkStore work) : IEventConsumer<AccountDeleted>
+public sealed class LeavingConsumer(IQuoteStore quotes, IWorkStore work, ITripStore trips) : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         await quotes.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
+        await trips.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
         await work.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
     }
 }

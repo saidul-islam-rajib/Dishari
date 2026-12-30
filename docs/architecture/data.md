@@ -600,7 +600,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -630,12 +630,32 @@ erDiagram
     price_rules ||--o{ quotes : makes
     fee_rules ||--o{ quotes : "frozen in"
     trips {
-        uuid id PK
-        uuid passenger_id
-        uuid rider_id
-        string vehicle_kind
+        uuid id PK "made by the phone"
+        uuid customer_id "empty after the account is closed"
+        uuid quote_id UK
         string state
-        bytes trip_code
+        jsonb plan "places, way, price parts and fee, frozen"
+        jsonb wishes
+        string pay_way
+        jsonb traveller "encrypted name and number of another person"
+        bytes code_content "encrypted"
+        timestamp booked_at
+        timestamp search_until
+        timestamp closed_at
+        jsonb steps "every change with its time and person"
+        int version
+    }
+    customers {
+        uuid id PK "the account"
+        bool is_checked
+        bool is_woman "only from the National ID"
+        int check_version
+        int rides
+        int version
+    }
+    check_cases {
+        uuid id PK
+        jsonb rule "hours, least price, rides below"
         int version
     }
     price_rules {

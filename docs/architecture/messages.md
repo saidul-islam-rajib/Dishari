@@ -67,7 +67,7 @@ flowchart LR
 | `DutyWarningAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
 | `RiderProfileChanged` | identity.events | Identity | Accounts, Rides; Tracking and Talk later | Building |
-| `PersonChecked` | identity.events | Identity | Rides, later | Building |
+| `PersonChecked` | identity.events | Identity | Rides | Building |
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.

@@ -234,5 +234,86 @@
         "help": "30 means that a rider 10 km from home gets only rides that end within 7 km of home."
       }
     }
+  },
+  {
+    "key": "trips.most_open",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most rides one person can have open at the same time",
+        "help": "One is for the person, the others are for family or friends."
+      }
+    }
+  },
+  {
+    "key": "trips.countries",
+    "kind": "Text",
+    "default": "BD",
+    "maximumLength": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Countries of phone numbers for a booked passenger",
+        "help": "Two-letter codes with commas between them."
+      }
+    }
+  },
+  {
+    "key": "trips.code_digits",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 4,
+    "maximum": 8,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Digits of the ride code",
+        "help": "The customer tells the code to the rider at the start, so nobody gets on the wrong bike."
+      }
+    }
+  },
+  {
+    "key": "trips.search_seconds",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 15,
+    "maximum": 600,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to look for a rider",
+        "help": "A cheaper ride looks longer, by its own waiting time."
+      }
+    }
+  },
+  {
+    "key": "trips.keep_looking_minutes",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes to look when the customer chose to keep looking",
+        "help": "The customer can stop at any time without a fine."
+      }
+    }
+  },
+  {
+    "key": "trips.online_pay_is_on",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Customers can pay online",
+        "help": "Switch it on once a payment company is connected."
+      }
+    }
   }
 ]

@@ -4,6 +4,7 @@ using Platform.Persistence;
 using Platform.Rides.Domain;
 using Platform.Rides.Domain.Areas;
 using Platform.Rides.Domain.Prices;
+using Platform.Rides.Domain.Trips;
 using Platform.Rides.Domain.Work;
 using Platform.Settings;
 
@@ -25,6 +26,12 @@ public sealed class RidesContext(DbContextOptions<RidesContext> options)
     internal DbSet<Rider> Riders => Set<Rider>();
 
     internal DbSet<RiskNotice> RiskNotices => Set<RiskNotice>();
+
+    internal DbSet<Trip> Trips => Set<Trip>();
+
+    internal DbSet<Customer> Customers => Set<Customer>();
+
+    internal DbSet<CheckCase> CheckCases => Set<CheckCase>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);
