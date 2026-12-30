@@ -144,7 +144,7 @@ Never read SMS or the whole contact list. Each request says why, and a "no" does
 
 ## REQ-349: Help users spot fake messages
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 A page shows every real message from the team. The app says that staff never ask for a PIN or code. One tap reports a fake.
 
@@ -154,7 +154,7 @@ A page shows every real message from the team. The app says that staff never ask
 
 ## REQ-468: Privacy page with a guided checkup
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Uber has a privacy centre and a guided tour of the privacy settings. Suggested way: it shows what we keep, why and for how long, and leads to download, delete and consent (REQ-121, REQ-142, REQ-143).
 
@@ -164,7 +164,7 @@ Uber has a privacy centre and a guided tour of the privacy settings. Suggested w
 
 ## REQ-475: More ways to protect an account
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Uber has passkeys, a password, an authenticator app, 2-step verification and a backup phone number. Suggested way: all are optional for customers. For staff, the second step is required, as in REQ-144. Uber also has an account checkup that guides people to complete and protect their account.
 

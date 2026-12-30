@@ -56,6 +56,7 @@ The expected number of users and trips is still open (REQ-342). The load test in
 | Vision or file storage | Reports without files still work | Files wait on the phone or in the queue |
 | Map company | Warnings go on, the map shows no background | The test map is shown, or the other provider is chosen |
 | Payments or bKash, **planned** | Cash works. An open payment shows "waiting" | It is asked again until clear |
+| Signal receiver, **planned** | A bike shows "Last seen" with its time | Some trackers keep their signals and send them later |
 | Tracking, **planned** | The trip goes on without the live place | The phone sends the missed path afterwards |
 
 ## Security
@@ -87,6 +88,7 @@ flowchart LR
 | Identity papers | Own service, own storage and own key (REQ-346) | Planned |
 | Payment data | Card numbers stay with the payment company, which gives us a safe code (REQ-491) | Planned |
 | Company account | Two admins for each change, encrypted number, every movement recorded (REQ-490) | Planned |
+| Bike trackers | Own entry without a way into other services, no command to a bike, and each place seen only by its owner (REQ-526, 528) | Planned |
 | Services among themselves | Each one proves who it is, before several computers are used | Planned |
 
 ## Watching and backups

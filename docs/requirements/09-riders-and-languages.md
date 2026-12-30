@@ -54,7 +54,7 @@ No text fixed inside the code.
 
 ## REQ-112: Choose your vehicle and driver or passenger
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Bike, CNG, car, bus, truck, train or bicycle.
 
@@ -64,7 +64,7 @@ Bike, CNG, car, bus, truck, train or bicycle.
 
 ## REQ-113: Passengers can report while moving
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Their hands are free. Riders and drivers can't.
 
@@ -84,7 +84,7 @@ The oldest Android and iPhone versions, and what happens if a sensor is missing.
 
 ## REQ-239: Hot or full phone stops video first
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Warnings never stop for this reason. Works like REQ-079 for low battery.
 
