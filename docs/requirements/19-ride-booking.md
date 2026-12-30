@@ -346,11 +346,11 @@ The app asks once, and the user chooses the people and the hours. Extends REQ-20
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-From the accept until the end of the trip, the passenger sees where the rider is now, with the arrival time, name, photo, number plate, vehicle and rating. The app also says what the rider is doing. Suggested way: "Coming to you", "Almost there", "Arrived" and "On the trip". When the rider's phone has no internet, the last place shows with its time, not as live. For what the rider sees, see REQ-535.
+From the accept until the end of the trip, the passenger sees where the rider is now, with the arrival time, name, photo, number plate, vehicle and rating. The app also says what the rider is doing. Suggested way: "Coming to you", "Almost there", "Arrived" and "On the trip". When the rider's phone has no internet, the last place shows with its time, not as live. For what the rider sees, see REQ-535. The distance left to the pickup place always shows, in kilometres or metres. Suggested way: the passenger sees the same number as the rider.
 
 **Example:** Salma sees Jamal two minutes away. She goes down, checks the number plate and gets on.
 
-**How to check:** The map, the arrival time and the words such as "Coming to you" and "Arrived" stay correct during a test trip. With the rider's internet off, the passenger sees how old the place is.
+**How to check:** The map, the arrival time and the words such as "Coming to you" and "Arrived" stay correct during a test trip. With the rider's internet off, the passenger sees how old the place is. The distance left is always visible, and both phones show the same number.
 
 ## REQ-373: Split the price with friends
 
@@ -666,11 +666,11 @@ Careem has this in Dubai. A parent buys a number of rides to and from school at 
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-After the rider accepts a request, the map shows the exact pickup place. If the passenger moves away from it, the map shows two places: the chosen pickup place and where the passenger is now, with directions to the new place. Suggested way: the second place appears only when the passenger has moved more than a distance set by admin, because GPS can be wrong by several metres. The rider is told by voice and chooses when the directions change. After a big move, the passenger confirms the new pickup place and sees any price change first. The passenger's live place is shared only from the accept until the trip starts or is cancelled, and only with their location permission. Without it, only the pickup place shows. Extends REQ-220.
+After the rider accepts a request, the map shows the exact pickup place. If the passenger moves away from it, the map shows two places: the chosen pickup place and where the passenger is now, with directions to the new place. Suggested way: the second place appears only when the passenger has moved more than a distance set by admin, because GPS can be wrong by several metres. The rider is told by voice and chooses when the directions change. After a big move, the passenger confirms the new pickup place and sees any price change first. The passenger's live place is shared only from the accept until the trip starts or is cancelled, and only with their location permission. Without it, only the pickup place shows. Extends REQ-220. While riding to the pickup place, the distance left always shows, in kilometres or metres. Suggested way: measured along the road, and in metres below 1 km.
 
 **Example:** Salma books at the station gate, then walks to a shop out of the sun. Jamal's map shows the gate and the shop. He hears that she has moved, and the app leads him to the shop.
 
-**How to check:** After accepting, a test rider sees the exact pickup place. When the test passenger walks 200 m away, both places show, and the directions can go to the new one. A passenger who stands still never gets a second place. After the trip starts or is cancelled, the rider no longer gets the passenger's place.
+**How to check:** After accepting, a test rider sees the exact pickup place. When the test passenger walks 200 m away, both places show, and the directions can go to the new one. A passenger who stands still never gets a second place. After the trip starts or is cancelled, the rider no longer gets the passenger's place. The distance left is always visible and goes down as the rider comes closer.
 
 ## REQ-536: After accepting, the rider sees the kilometres and the total charge
 
@@ -696,7 +696,7 @@ Either person can cancel after the rider has accepted. Changing the pickup place
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-The person who cancels after the accept gets one fine score. For a customer, each score adds 20 taka to the next ride. Admin can change the 20 taka. A 100 taka ride then shows 120 taka: the fare and the fine, before booking. Uber and Grab also add it to the next ride. Suggested way for a rider: the same amount is taken from the next earnings. Suggested way for the details: the fine is its own line, so the fare stays the same. It is taken once. If the next ride is free, it waits for the next paid ride. The highest total is 100 taka, also a setting. A fine earns no points.
+The person who cancels after the accept gets one fine score. For a customer, each score adds 20 taka to the next ride. Admin can change the 20 taka. A 100 taka ride then shows 120 taka: the fare and the fine, before booking. Uber and Grab also add it to the next ride. Suggested way for a rider: the same amount is taken from the next earnings. Suggested way for the details: the fine is its own line, so the fare stays the same. It is taken once. If the next ride is free, it waits for the next paid ride. The highest total is 100 taka, also a setting. A fine earns no points. On the rider's screen, a passenger's old fine is only called "Collected for the company", without the reason.
 
 **Example:** Salma cancels after Jamal has ridden for six minutes. Her next ride costs 100 taka, and the app shows 120 taka with the words "20 taka for your cancelled trip".
 
@@ -716,7 +716,7 @@ Someone who cancels very soon after the accept gets no fine score. Uber gave 5 m
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Grab takes no fee when the driver doesn't move, goes the wrong way, comes much later than promised or says "arrived" too early. Suggested way: also no fine when the rider asks the passenger to cancel, when the vehicle, number plate or person is different, and for an accident, an emergency or feeling unsafe. The person at fault gets the score instead, but a rider who is late because of the road or weather doesn't (REQ-282). The app checks the places and times by itself where it can.
+Grab takes no fee when the driver doesn't move, goes the wrong way, comes much later than promised or says "arrived" too early. Suggested way: also no fine when the rider asks the passenger to cancel, when the vehicle, number plate or person is different, and for an accident, an emergency or feeling unsafe. The person at fault gets the score instead, but a rider who is late because of the road or weather doesn't (REQ-282). The app checks the places and times by itself where it can. A claim that the app can't check, such as another vehicle or "the rider asked me to cancel", fines nobody until the team decides.
 
 **Example:** Jamal accepts but doesn't move for ten minutes. Salma cancels and pays nothing.
 
@@ -736,7 +736,7 @@ Uber shows the exact fee before the person confirms. Suggested way: the screen s
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Grab gives the passenger's fee to the driver. A rule in Maharashtra, India, gives the driver's fine to the passenger. Suggested way: when a customer cancels, the fine goes to the rider who had already travelled, after the customer has paid it. When a rider cancels, the customer gets it as money off the next ride. Admin can change how much is passed on.
+Grab gives the passenger's fee to the driver. A rule in Maharashtra, India, gives the driver's fine to the passenger. Suggested way: when a customer cancels, the fine goes to the rider who had already travelled, after the customer has paid it. When a rider cancels, the customer gets it as money off the next ride. Admin can change how much is passed on. The passenger gets the money off in advance only up to a set number of times each month. After that it waits until the rider's fine is taken, so nobody cancels on purpose for cheap rides.
 
 **Example:** Jamal rode 2 km for a trip that Salma cancelled. When she pays the 20 taka on her next ride, it goes to him.
 

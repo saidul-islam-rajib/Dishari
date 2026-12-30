@@ -106,7 +106,7 @@ Set days or on request. A failed payment is shown and tried again. Pathao and Ub
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Riders and passengers can both do this. A person checks it and answers with a reason. Admin or staff with permission can remove a fine score, and a wrong fine is paid back. Grab pays wrong fees back within 48 hours.
+Riders and passengers can both do this. A person checks it and answers with a reason. Admin or staff with permission can remove a fine score, and a wrong fine is paid back. Grab pays wrong fees back within 48 hours. Suggested way: a wrong fine that was already passed on is paid back by the company, and the other person keeps their share.
 
 **Example:** Jamal is charged for a cancelled trip that wasn't his fault. He asks, and Sadia gives the money back.
 
