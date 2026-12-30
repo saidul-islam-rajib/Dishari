@@ -9,10 +9,10 @@ import platform.app.looks.Looks
 
 @Composable
 fun ProgressLine(
-    done: Int,
-    all: Int,
+    done: Number,
+    all: Number,
 ) = LinearProgressIndicator(
-    progress = { if (all == 0) 0f else done.toFloat() / all },
+    progress = { if (all.toDouble() == 0.0) 0f else (done.toDouble() / all.toDouble()).toFloat() },
     Modifier.fillMaxWidth().clearAndSetSemantics {},
     color = Looks.colors.main,
     trackColor = Looks.colors.sunk,
