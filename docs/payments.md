@@ -28,6 +28,9 @@ Rides decides what a trip costs. This part builds the service Payments, which bo
 | Daily check | At 6 in the morning for the day before. The book, the list of the company and the list of the bank must agree. Every difference is a row that a person closes with a reason (REQ-329). |
 | Bank transfer by hand | For orders that can wait: packages, price locks, school plans and fees owed. The person gets a code of 11 letters with a check letter, so a typing mistake is noticed. We wait five days. Another way to pay stays open meanwhile, and money that comes later or twice goes back. |
 | Bank list | The team uploads the bank's file, whose headings are described in [bank-list.json](../config/bank-list.json). A line is used once, by its bank number. A line with a known code pays by itself; the others wait for a person. A broken file saves nothing. |
+| Ways to get money | The server names the ways and the fields each one needs, so a new way needs no new app. |
+| A try that failed | The page says so at once and the person can try again. Until then the state stays "waiting". |
+| Receipts and statements | The phone shows them and shares them as an HTML file, which every phone can open and print. |
 | Closed account | Papers and numbers go. The bookings stay for the years the law asks for, 6 at first, and the person is told before closing (REQ-341). Money still owed is paid out before the number is deleted, also a small amount. We wait at most 60 days for it. After the years, bank texts, last digits and reasons are deleted, and a booking names only a number that belongs to nobody any more. |
 
 Every number is a setting.
@@ -76,7 +79,7 @@ Every number is a setting.
 | 16 | Dashboard: company account, charges, refunds, payouts, daily check, bank list | REQ-329, 339, 483, 490 | Without the right, empty, second person, small screen | Two people do a whole day's work on it |
 | 17 | Phones: pay, waiting, saved cards, receipts | REQ-215, 325, 491 | Back from the company's page, no internet, screen reader | A test charge is paid on both phones |
 | 18 | Phones: earnings, fees owed, where to get money, payouts, statement | REQ-284, 285, 286, 401 | Refused payout, being checked, nothing earned | A rider understands every taka |
-| 19 | A whole day in containers | REQ-329, 343 | Restart in the middle of a payment, restored backup | The three lists agree at the end |
+| 19 | A whole day in containers | REQ-329, 343 | Restart in the middle of a payment, restored backup | The payout, the refund and the fees come out exactly and every booking adds up to zero |
 
 ## Waits for others
 

@@ -223,6 +223,8 @@ services:
       ConnectionStrings__database: Host=database;Database=payments;Username=payments;Password=${PAYMENTS_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       services__accounts__http__0: http://accounts:8080
+      Company__Pretend: ${PRETEND_PAYMENTS:-false}
+      Company__PretendPage: ${PUBLIC_ADDRESS}/pretend-payment/
       PersonalData__CurrentKey: first
       PersonalData__Keys__first: ${PAYMENTS_DATA_KEY}
       PersonalData__IndexKey: ${PAYMENTS_DATA_INDEX_KEY}

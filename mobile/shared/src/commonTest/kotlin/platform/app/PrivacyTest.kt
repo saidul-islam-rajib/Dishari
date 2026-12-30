@@ -35,22 +35,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.uuid.Uuid
 
-private class KeepingShare(
-    private val opens: Boolean,
-) : ShareSheet {
-    val files = mutableListOf<Pair<String, String>>()
-
-    override suspend fun open(
-        title: String,
-        text: String,
-        files: List<Path>,
-        type: String,
-    ): Boolean {
-        this.files += type to SystemFileSystem.source(files.single()).buffered().use { it.readString() }
-        return opens
-    }
-}
-
 @OptIn(ExperimentalTestApi::class)
 class PrivacyTest : ScreenTest() {
     private val sent = mutableListOf<Pair<String, String>>()

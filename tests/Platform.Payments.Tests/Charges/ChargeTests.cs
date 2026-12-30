@@ -113,9 +113,11 @@ public sealed class ChargeTests(Containers containers)
         await app.PlayAsync(await PayAsync(customer, order), PretendDeed.Refuse);
 
         var refused = await LookAsync(app, customer, order);
-        (refused.State, refused.IsWaiting, refused.Ways.Count).ShouldBe((ChargeState.Open, false, 3));
+        (refused.State, refused.IsWaiting, refused.HasFailed, refused.Ways.Count).ShouldBe((ChargeState.Open, false, true, 3));
 
-        await app.PlayAsync(await PayAsync(customer, order, "nagad"), PretendDeed.Pay);
+        var second = await PayAsync(customer, order, "nagad");
+        second.HasFailed.ShouldBeFalse();
+        await app.PlayAsync(second, PretendDeed.Pay);
         (await LookAsync(app, customer, order)).Way.ShouldBe("nagad");
     }
 

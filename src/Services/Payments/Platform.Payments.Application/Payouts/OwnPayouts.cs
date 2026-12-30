@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Payments.Application.Book;
 using Platform.Payments.Application.Earnings;
+using Platform.Payments.Application.Ways;
 using Platform.Payments.Domain.Book;
 using Platform.Payments.Domain.Payouts;
 
@@ -11,11 +12,26 @@ namespace Platform.Payments.Application.Payouts;
 public sealed record OwnPayout(
     Guid Id, long Paisa, PayoutState State, string? Way, string? LastDigits, DateTimeOffset MadeAt, DateTimeOffset? EndedAt);
 
+public sealed record PlaceWay(string Key, IReadOnlyList<string> Fields);
+
 public sealed record OwnMoney(
-    long OwedPaisa, long FeesPaisa, long FinesPaisa, long ReadyPaisa, long LeastPaisa, OwnPlaces Places, Page<OwnPayout> Payouts);
+    long OwedPaisa,
+    long FeesPaisa,
+    long FinesPaisa,
+    long ReadyPaisa,
+    long LeastPaisa,
+    OwnPlaces Places,
+    IReadOnlyList<PlaceWay> Ways,
+    Page<OwnPayout> Payouts);
 
 public sealed class OwnMoneyRoom(
-    MoneyBook book, IEarningStore earnings, IPayoutStore payouts, PlaceDesk places, ISettings settings, ICurrentUser user)
+    MoneyBook book,
+    IEarningStore earnings,
+    IPayoutStore payouts,
+    PlaceDesk places,
+    IPayWays ways,
+    ISettings settings,
+    ICurrentUser user)
 {
     public Guid AccountId => user.AccountId!.Value;
 
@@ -45,6 +61,7 @@ public sealed class OwnMoneyRoom(
             Math.Max(rest - fines, 0),
             least,
             await places.ShowAsync(AccountId, cancellationToken),
+            [.. ways.All.Where(way => way.Receives).Select(way => new PlaceWay(way.Key, way.Fields))],
             found.Select(payout => new OwnPayout(
                 payout.Id.Value, payout.Paisa, payout.State, payout.Way, payout.LastDigits, payout.MadeAt, payout.EndedAt)).ToPage(size));
     }

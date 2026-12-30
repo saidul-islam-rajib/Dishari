@@ -31,6 +31,12 @@ class AccountCopy<T : Any>(
             .distinctUntilChanged()
             .collectLatest { isSignedIn -> if (isSignedIn) follow() else keep(empty) }
 
+    suspend fun keepForOwner() =
+        session.state
+            .map { it.isSignedIn }
+            .distinctUntilChanged()
+            .collect { isSignedIn -> if (!isSignedIn) keep(empty) }
+
     suspend fun refresh() = keep(read())
 
     suspend fun tryRefresh(): Boolean =

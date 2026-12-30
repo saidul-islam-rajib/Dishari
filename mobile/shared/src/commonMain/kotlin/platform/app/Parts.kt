@@ -80,6 +80,7 @@ import platform.app.looks.readSymbols
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.money.MoneyBook
 import platform.app.privacy.OwnData
 import platform.app.privacy.PrivacyFacts
 import platform.app.privacy.readPrivacy
@@ -230,6 +231,7 @@ class Parts(
     val replays: Replays,
     val accidents: AccidentBook,
     val joining: RiderBook,
+    val money: MoneyBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
     val shakeQuestion: CrashQuestion,
@@ -360,6 +362,7 @@ private suspend fun Device.createParts(): Parts {
             PaperBox(safeStorage, session, papers, app.uploadSeconds),
             app.retrySeconds,
         )
+    val money = MoneyBook(safeStorage, session, this.ownData, files, app.retrySeconds)
     val rights = OwnRights(storage, session, app.retrySeconds)
     val finds = FindBox(safeStorage, session, rights.all, app.retrySeconds)
     val agreements = files.readAgreements()
@@ -487,6 +490,7 @@ private suspend fun Device.createParts(): Parts {
         replays = replays,
         accidents = accidents,
         joining = joining,
+        money = money,
         crash = crash,
         shake = shake,
         shakeQuestion = shakeQuestion,
@@ -521,6 +525,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { joining.keepRiderFresh() }
                     launch { joining.keepPersonFresh() }
                     launch { joining.keepWorkFresh() }
+                    launch { money.keepForOwner() }
                     launch { joining.box.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }

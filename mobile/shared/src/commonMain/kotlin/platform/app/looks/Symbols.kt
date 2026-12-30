@@ -55,6 +55,8 @@ data class SymbolList(
     val unknownPaper: String,
     val vehicles: Map<String, String>,
     val unknownVehicle: String,
+    val payWays: Map<String, String>,
+    val unknownPayWay: String,
     val own: Map<String, List<String>>,
     val lucide: Map<String, List<String>>,
 ) {
@@ -67,6 +69,8 @@ data class SymbolList(
     fun paper(kind: String): String = papers[kind] ?: unknownPaper
 
     fun vehicle(kind: String): String = vehicles[kind] ?: unknownVehicle
+
+    fun payWay(key: String): String = payWays[key] ?: unknownPayWay
 
     fun danger(type: String): List<String> = lines(dangers[type] ?: unknownDanger)
 }
@@ -83,6 +87,9 @@ fun paperIcon(kind: String): String = LocalSymbols.current.paper(kind)
 
 @Composable
 fun vehicleIcon(kind: String): String = LocalSymbols.current.vehicle(kind)
+
+@Composable
+fun payWayIcon(key: String): String = LocalSymbols.current.payWay(key)
 
 @Composable
 fun Symbol(

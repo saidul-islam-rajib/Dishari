@@ -8,7 +8,7 @@ namespace Platform.Deploy.Checks;
 
 public sealed partial class BackupChecks(DeployedPlatform platform)
 {
-    private static readonly string[] _services = [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Rides];
+    private static readonly string[] _services = [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Payments, Services.Rides];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(3);
 
     [Fact]
@@ -30,6 +30,9 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
         var contact = await SupportChecks.AddContactAsync(platform, owner, person);
         var rider = await IdentityChecks.OpenRiderAsync(person);
         var area = await RideChecks.AddAreaAsync(owner.Client);
+        var payments = new PaymentsChecks(platform);
+        var order = await payments.OpenOrderAsync(await PaymentsChecks.ReadIdAsync(person));
+        await PaymentsChecks.WaitForAsync(person, $"charges/trip/{order}", _ => true);
         var expected = new Dictionary<string, string>
         {
             [Services.Accounts] = phone,
@@ -38,6 +41,7 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
             [Services.Support] = contact.Id.ToString(),
             [Services.Identity] = rider.Vehicle.ToString(),
             [Services.Rides] = area.ToString(),
+            [Services.Payments] = order.ToString(),
         };
         await platform.ComposeAsync(["pause", .. _services]);
 
