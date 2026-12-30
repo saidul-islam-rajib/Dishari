@@ -48,6 +48,9 @@ Two rules apply to every step:
 - [ ] The law on automatic warnings and earphones is checked (REQ-123).
 - [ ] The law on reporting by voice while riding (REQ-496) and on sound recording during a trip (REQ-499) is checked. Both stay switched off until then.
 - [ ] The licence for vehicle tracking is settled. Until then, bike trackers work only for test accounts (REQ-523).
+- [ ] Both phone apps are attacked on real phones, and every serious problem is repaired (REQ-533).
+- [ ] The load test with the expected number of users passes (REQ-530).
+- [ ] The four steps after a theft of data are practised once.
 - [ ] The expected number of users, trips and requests is set (REQ-342).
 - [x] The build order is approved.
 - [ ] The launch date is approved.

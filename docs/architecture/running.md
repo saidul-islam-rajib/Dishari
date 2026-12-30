@@ -61,6 +61,8 @@ The expected number of users and trips is still open (REQ-342). The load test in
 
 ## Security
 
+The rules behind this are in [Security](security.md).
+
 ```mermaid
 flowchart LR
     Phone["Phone or browser"] -->|HTTPS| G["Gateway<br/>limits, size, version,<br/>stop for large copies"]
@@ -83,7 +85,6 @@ flowchart LR
 | Payment data | Card numbers stay with the payment company, which gives us a safe code (REQ-491) | Planned |
 | Company account | Two admins for each change, encrypted number, every movement recorded (REQ-490) | Planned |
 | Bike trackers | Own entry without a way into other services, no command to a bike, and each place seen only by its owner (REQ-526, 528) | Planned |
-| Services among themselves | Each one proves who it is, before several computers are used | Planned |
 
 ## Watching and backups
 
