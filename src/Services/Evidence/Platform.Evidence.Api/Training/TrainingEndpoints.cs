@@ -12,6 +12,9 @@ internal static class TrainingEndpoints
     public static void MapTraining(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapQuery<ReadMarkingChoices, MarkingChoices>("/admin/training/choices");
+        endpoints.MapQuery<ReadPictureGuide, PictureGuide>("/admin/training/guide");
+        endpoints.MapCommand<ChangeGuideExample, Unit>(HttpMethod.Put, "/admin/training/guide/examples");
+        endpoints.MapFile("/admin/training/guide/{id:guid}/file", (id, range) => new ViewGuidePicture(id, range));
         endpoints.MapCommand<AddTrainingPicture, TrainingPictureView>(HttpMethod.Post, "/admin/training/pictures");
         endpoints.MapCommand<TakePicture, MarkingTurn>(HttpMethod.Post, "/admin/training/take");
         endpoints.MapCommand<KeepPicture, MarkingTurn>(HttpMethod.Post, "/admin/training/keep");

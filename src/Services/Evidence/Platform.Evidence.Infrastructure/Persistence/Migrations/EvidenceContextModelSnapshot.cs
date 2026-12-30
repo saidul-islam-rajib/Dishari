@@ -358,6 +358,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("Answer")
+                        .HasColumnType("text")
+                        .HasColumnName("answer");
+
                     b.Property<int>("Decisions")
                         .HasColumnType("integer")
                         .HasColumnName("decisions");
@@ -697,6 +701,30 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasName("pk_senders");
 
                     b.ToTable("senders");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Training.GuidePicture", b =>
+                {
+                    b.Property<string>("Kind")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PictureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("picture_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.HasKey("Kind", "PictureId")
+                        .HasName("pk_guide_pictures");
+
+                    b.HasIndex("PictureId")
+                        .HasDatabaseName("ix_guide_pictures_picture_id");
+
+                    b.ToTable("guide_pictures");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Training.RoadSquare", b =>
@@ -1271,6 +1299,16 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_review_decisions_reports_report_id");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Training.GuidePicture", b =>
+                {
+                    b.HasOne("Platform.Evidence.Domain.Training.TrainingPicture", null)
+                        .WithMany()
+                        .HasForeignKey("PictureId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_guide_pictures_training_pictures_picture_id");
                 });
 
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.UploadPart", b =>

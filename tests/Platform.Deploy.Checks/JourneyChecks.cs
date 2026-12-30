@@ -73,7 +73,6 @@ public sealed class JourneyChecks(DeployedPlatform platform)
 
     private static async Task<StaffPerson[]> GatherTeamAsync(PlatformClient people, StaffPerson owner, Guid role)
     {
-        await PlatformClient.AllowManyAsync(owner);
         var team = new ConcurrentBag<StaffPerson>();
         await Parallel.ForEachAsync(
             Enumerable.Range(1, TeamSize),

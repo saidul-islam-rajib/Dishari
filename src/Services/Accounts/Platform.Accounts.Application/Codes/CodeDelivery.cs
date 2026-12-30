@@ -38,14 +38,19 @@ public sealed class CodeDelivery(
             return;
         }
 
+        var (kind, text) = Describe(request.Purpose);
         await messages.SendAsync(
-            request.Purpose == CodePurpose.Guardian ? MessageKind.GuardianCode : MessageKind.Code,
+            kind,
             channel,
             request.ContactContent,
-            texts.Write(request.Language, FindText(request.Purpose), ("code", personalData.Reveal(request.CodeContent))),
+            texts.Write(request.Language, text, ("code", personalData.Reveal(request.CodeContent))),
             cancellationToken);
     }
 
-    private static string FindText(CodePurpose purpose) =>
-        purpose == CodePurpose.Guardian ? MessageKeys.GuardianCode : MessageKeys.Code;
+    private static (MessageKind Kind, string Text) Describe(CodePurpose purpose) => purpose switch
+    {
+        CodePurpose.Guardian => (MessageKind.GuardianCode, MessageKeys.GuardianCode),
+        CodePurpose.Backup => (MessageKind.BackupCode, MessageKeys.BackupCode),
+        _ => (MessageKind.Code, MessageKeys.Code),
+    };
 }

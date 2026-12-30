@@ -19,6 +19,7 @@ using Platform.Identity.Tests.Riders;
 using Platform.Identity.Tests.Running;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Http;
+using Platform.Testing;
 
 namespace Platform.Identity.Tests.OwnParts;
 

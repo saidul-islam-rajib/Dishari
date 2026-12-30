@@ -28,6 +28,8 @@ public sealed record TrainingFile
 
     public required IReadOnlyList<MarkingChoice> Hindrances { get; init; }
 
+    public required GuideFile Guide { get; init; }
+
     public static TrainingFile Read() => CatalogFiles.Read<TrainingFile>(Assembly.GetExecutingAssembly(), Resource);
 
     public MarkingChoices ToChoices(IDangerTypeCatalog types)

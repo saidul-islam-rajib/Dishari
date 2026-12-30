@@ -7,6 +7,7 @@ using Platform.Payments.Contracts.Events;
 using Platform.Payments.Domain.Book;
 using Platform.Payments.Infrastructure.Orders;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Earnings;
 

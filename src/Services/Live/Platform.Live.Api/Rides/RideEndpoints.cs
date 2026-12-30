@@ -9,5 +9,6 @@ internal static class RideEndpoints
     {
         endpoints.MapCommand<SendRideReport, RideReportReceived>(HttpMethod.Post, "/ride-reports");
         endpoints.MapQuery<ListRideWeeks, IReadOnlyList<RideWeek>>("/admin/ride-weeks");
+        endpoints.MapQuery<ReadRideSpeeds, RideSpeeds>("/admin/ride-speeds");
     }
 }

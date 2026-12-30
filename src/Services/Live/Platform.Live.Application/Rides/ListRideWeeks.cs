@@ -48,17 +48,12 @@ public sealed record ListRideWeeks : IQuery<IReadOnlyList<RideWeek>>
 public sealed class ListRideWeeksHandler(IRideReportStore reports, ISettings settings, TimeProvider clock)
     : IRequestHandler<ListRideWeeks, IReadOnlyList<RideWeek>>
 {
-    private const int DaysInWeek = 7;
-
     public async Task<Result<IReadOnlyList<RideWeek>>> HandleAsync(ListRideWeeks request, CancellationToken cancellationToken)
     {
-        var weeks = (await settings.ReadAsync(cancellationToken)).WholeNumber(LiveSettings.RideWeeks);
-        var from = StartOf(DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime)).AddDays(-DaysInWeek * (weeks - 1));
+        var from = RidePeriod.StartOf(await settings.ReadAsync(cancellationToken), clock);
         var days = await reports.SumDaysAsync(from, cancellationToken);
 
         return Result.Success<IReadOnlyList<RideWeek>>(
-            [.. days.GroupBy(day => StartOf(day.Day)).OrderByDescending(week => week.Key).Select(week => RideWeek.Sum(week.Key, [.. week]))]);
+            [.. days.GroupBy(day => RidePeriod.StartOfWeek(day.Day)).OrderByDescending(week => week.Key).Select(week => RideWeek.Sum(week.Key, [.. week]))]);
     }
-
-    private static DateOnly StartOf(DateOnly day) => day.AddDays(-(int)day.DayOfWeek);
 }

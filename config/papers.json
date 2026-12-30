@@ -164,6 +164,20 @@
       ]
     },
     {
+      "key": "Scooter",
+      "seats": 1,
+      "needsHelmet": true,
+      "papers": [
+        "face",
+        "national_id",
+        "driving_licence",
+        "registration",
+        "tax_token",
+        "owner_letter",
+        "ride_certificate"
+      ]
+    },
+    {
       "key": "Cng",
       "seats": 3,
       "needsHelmet": false,

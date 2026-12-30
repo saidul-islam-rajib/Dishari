@@ -45,7 +45,7 @@ describe("support offices", () => {
 
     const shown = await card(office.name);
     expect(shown.getByText("Sunday: 14:00 to 17:00")).toBeVisible();
-    expect(shown.getByText("Closed on 2027-02-21")).toBeVisible();
+    expect(shown.getByText("Closed on 21 February 2027")).toBeVisible();
     expect(shown.queryByRole("button")).toBeNull();
     expect((await card("Empty office")).getByText("No opening hours, so nobody can book")).toBeVisible();
     expect(screen.queryByRole("button", { name: "New office" })).toBeNull();

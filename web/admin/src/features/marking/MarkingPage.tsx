@@ -5,6 +5,7 @@ import { Button, Loaded, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Help } from "@/shared/ui/layout.tsx";
 import { Panel } from "@/shared/ui/Panel.tsx";
 import { useTurn } from "@/shared/useTurn.ts";
+import { GuideAdder } from "./GuideAdder.tsx";
 import { Marker } from "./Marker.tsx";
 import {
   cantTell,
@@ -96,6 +97,7 @@ function NextPicture({ choices }: { choices: MarkingChoices }) {
               </>
             )}
           />
+          <GuideAdder pictureId={id} />
         </Panel>
       ) : turn ? (
         <Panel title={write("dashboard.pictures_none")}>

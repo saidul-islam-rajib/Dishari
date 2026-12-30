@@ -17,6 +17,7 @@ import platform.app.riding.PassWatch
 import platform.app.riding.Position
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideMoment
+import platform.app.riding.SpeedRules
 import platform.app.riding.Verdict
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
@@ -128,7 +129,7 @@ class PassTest : ScreenTest() {
         assertEquals(mapOf("near" to PassResult.WarnedLate), ride(near, from = 10.0, until = 200.0))
         val silent = mapOf("warning.late_vibration" to "false")
         assertEquals(mapOf("near" to PassResult.NotGiven), ride(near, silent, from = 10.0, until = 200.0))
-        val unsure = PassWatch(25.0)
+        val unsure = PassWatch(25.0, SpeedRules(300.0, 20.0))
         val moment = RideMoment(Position(start, 10.0, 0.0, 40.0, false, 0.seconds))
         assertEquals(emptyList(), unsure.take(moment, listOf(danger("h", 5.0)), { false }, Replay.noon))
         assertEquals(listOf(PassResult.PositionUnsure), unsure.finish().map { it.result })
@@ -144,7 +145,7 @@ class PassTest : ScreenTest() {
 
     @Test
     fun standing_beside_a_danger_is_one_pass_and_a_second_lap_is_another() {
-        val watch = PassWatch(25.0)
+        val watch = PassWatch(25.0, SpeedRules(300.0, 20.0))
         val hole = listOf(danger("h", 0.0))
 
         fun at(

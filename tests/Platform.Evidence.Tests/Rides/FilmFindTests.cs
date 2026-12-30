@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
@@ -121,6 +122,40 @@ public sealed class FilmFindTests(Containers containers)
         var turn = await reviewer.TakeAsync();
         turn.Item.ShouldNotBeNull().Joined.ShouldHaveSingleItem().Find.ShouldNotBeNull();
         turn.Waiting.ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task The_person_who_filmed_says_yes_or_no_and_a_team_member_sees_it()
+    {
+        await using var app = await StartAsync();
+        using var staff = await SignInAsync(app);
+        using var other = await app.SignInAsync(Permissions.RecordRides);
+        using var rider = await app.SignInAsync();
+        (await ReadFindsAsync(staff)).ShouldBeEmpty();
+        var drawn = new DrawnRide();
+        var video = await SendRideAsync(app, staff, drawn);
+        await LookAsync(app, video, drawn.Film(_hole));
+        await CutAsync(app, video, ReadWanted(app, video).Last());
+
+        var find = (await ReadFindsAsync(staff)).ShouldHaveSingleItem();
+        find.Files.ShouldNotBeEmpty();
+        (await ReadFindsAsync(other)).ShouldBeEmpty();
+        (await rider.GetAsync("/finds", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await AnswerAsync(other, find.Id, FindAnswer.No)).ShouldBe([ReportErrorCodes.Unknown]);
+        (await AnswerAsync(staff, Guid.Empty, FindAnswer.No)).ShouldBe([ReportErrorCodes.Unknown]);
+        (await AnswerAsync(staff, find.Id, null)).ShouldBe([RequestErrorCodes.Required]);
+        await app.SetAsync(EvidenceSettings.AskAfterRides, "false");
+        (await ReadFindsAsync(staff)).ShouldBeEmpty();
+        await app.SetAsync(EvidenceSettings.AskAfterRides, "true");
+
+        (await AnswerAsync(staff, find.Id, FindAnswer.Yes)).ShouldBeEmpty();
+        (await AnswerAsync(staff, find.Id, FindAnswer.No)).ShouldBeEmpty();
+        (await ReadFindsAsync(staff)).ShouldBeEmpty();
+        using var reviewer = await app.SignInAsync(Permissions.ReviewReports);
+        var turn = (await reviewer.TakeAsync()).Item.ShouldNotBeNull();
+        (turn.Report.State, turn.Report.Answer).ShouldBe((ReportState.Waiting, FindAnswer.No));
+        (await reviewer.DecideAsync(find.Id, ReviewKind.Reject)).EnsureSuccessStatusCode();
+        (await AnswerAsync(staff, find.Id, FindAnswer.Yes)).ShouldBe([ReviewErrorCodes.DecidedLater]);
     }
 
     [Fact]
@@ -303,6 +338,15 @@ public sealed class FilmFindTests(Containers containers)
             return true;
         });
         return video;
+    }
+
+    private static async Task<ReportView[]> ReadFindsAsync(HttpClient staff) =>
+        await (await staff.GetAsync("/finds", Token)).ReadAsync<ReportView[]>();
+
+    private static async Task<string[]> AnswerAsync(HttpClient staff, Guid id, FindAnswer? answer)
+    {
+        var response = await staff.PostAsJsonAsync("/finds/answer", new AnswerFind(id, answer), Responses.Format, Token);
+        return response.IsSuccessStatusCode ? [] : [.. await response.ReadCodesAsync()];
     }
 
     private static Task LookAsync(EvidenceApp app, Guid video, SeenFilm film, int model = 1) => app.UseAsync(async services =>

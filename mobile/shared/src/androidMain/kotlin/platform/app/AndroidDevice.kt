@@ -1,10 +1,12 @@
 package platform.app
 
 import android.content.Context
+import android.os.Build
 import android.os.SystemClock
 import io.ktor.client.engine.okhttp.OkHttp
 import kotlinx.io.files.Path
 import platform.app.accident.AndroidShareSheet
+import platform.app.account.AndroidPhoneLock
 import platform.app.collecting.AndroidFilmCamera
 import platform.app.collecting.AndroidMotion
 import platform.app.collecting.RideShelf
@@ -42,6 +44,7 @@ fun createAndroidDevice(
 
     return Device(
         system = PhoneSystem.Android,
+        model = nameModel(Build.MANUFACTURER, Build.MODEL),
         engine = OkHttp.create(),
         storage = filesIn(context.filesDir, "saved"),
         safeStorage = EncryptedStorage(filesIn(context.noBackupFilesDir, "safe"), readKey),
@@ -58,6 +61,7 @@ fun createAndroidDevice(
         filmCamera = AndroidFilmCamera(context),
         motion = AndroidMotion(context),
         volumeKeys = AndroidVolumeKeys(),
+        lock = AndroidPhoneLock(context),
         shelf = RideShelf(Path(File(context.noBackupFilesDir, "rides").path)),
         accidents = ShotFolder(Path(File(context.filesDir, "accidents").path)),
         papers = ShotFolder(Path(File(context.filesDir, "papers").path)),

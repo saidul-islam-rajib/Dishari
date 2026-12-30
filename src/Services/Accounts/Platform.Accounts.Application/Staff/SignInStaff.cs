@@ -47,19 +47,14 @@ public sealed class SignInStaffHandler(
         var member = account is null ? null : await staff.FindAsync(account.Id, cancellationToken);
         var now = clock.GetUtcNow();
 
-        if (member?.IsLocked(now) == true)
-        {
-            return new Error(StaffErrorCodes.Locked, ErrorKind.Limited);
-        }
-
         var rightPassword = passwords.Matches(member?.PasswordHash, request.Password ?? string.Empty);
 
-        if (member is not { State: StaffState.Active })
+        if (member is not { State: StaffState.Active } || !rightPassword || member.IsLocked(now))
         {
             return _wrong;
         }
 
-        if (!rightPassword || !UseSecondStep(member, request.Code ?? string.Empty))
+        if (!UseSecondStep(member, request.Code ?? string.Empty))
         {
             var values = await settings.ReadAsync(cancellationToken);
             var lockedFor = TimeSpan.FromMinutes(values.WholeNumber(AccountSettings.StaffLockMinutes));

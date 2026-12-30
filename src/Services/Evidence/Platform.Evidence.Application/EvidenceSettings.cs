@@ -22,6 +22,10 @@ public static class EvidenceSettings
     public const string ReportsADay = "reports.a_day";
     public const string JoinMetres = "reports.join_metres";
     public const string SurePercent = "finds.sure_percent";
+
+    public const string AskAfterRides = "finds.asked_after_rides";
+
+    public const string FindsAsked = "finds.asked_at_once";
     public const string RidersNeeded = "reports.riders_needed";
     public const string TripMinutes = "reports.trip_minutes";
     public const string FarMetres = "reports.far_metres";
@@ -54,6 +58,7 @@ public static class EvidenceSettings
     public const string HiddenPercent = "training.hidden_percent";
     public const string FewestOfType = "training.fewest_of_type";
     public const string TuningPercent = "training.tuning_percent";
+    public const string GuidePictures = "training.guide_pictures";
     public const string OpenHours = "files.open_hours";
     public const string FirstCopyDays = "files.first_copy_days";
     public const string PictureDays = "files.picture_days";

@@ -160,6 +160,10 @@ export function Gallery({ label, children }: Inside & { label: string }) {
   );
 }
 
+export function Board({ children }: Inside) {
+  return <div className="board">{children}</div>;
+}
+
 export function Tiles({ children }: Inside) {
   return <ul className="tiles">{children}</ul>;
 }

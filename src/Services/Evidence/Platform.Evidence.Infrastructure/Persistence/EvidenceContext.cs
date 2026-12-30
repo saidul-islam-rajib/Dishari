@@ -48,6 +48,8 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
 
     internal DbSet<TrainingSet> TrainingSets => Set<TrainingSet>();
 
+    internal DbSet<GuidePicture> GuidePictures => Set<GuidePicture>();
+
     internal DbSet<SetPicture> SetPictures => Set<SetPicture>();
 
     internal DbSet<RoadSquare> RoadSquares => Set<RoadSquare>();

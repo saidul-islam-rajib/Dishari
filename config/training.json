@@ -165,5 +165,245 @@
         }
       }
     }
-  ]
+  ],
+  "guide": {
+    "sources": [
+      {
+        "key": "rhd",
+        "link": "https://rhd.gov.bd/Documents/ConvDocs/Road%20Condition%20Survey%20Manual.pdf",
+        "texts": {
+          "en": {
+            "name": "Roads and Highways Department, Road Condition Survey Manual, 2001, section 4.2"
+          }
+        }
+      },
+      {
+        "key": "lged",
+        "link": "https://roadsforwater.org/wp-content/uploads/2025/08/Final-GUIDELINE-_18.06.2025-1.pdf",
+        "texts": {
+          "en": {
+            "name": "Local Government Engineering Department, guideline of June 2025, page 29"
+          }
+        }
+      }
+    ],
+    "sizes": {
+      "source": "lged",
+      "levels": [
+        {
+          "key": "minor",
+          "fromDepthMm": 0,
+          "fromWidthMm": 0,
+          "texts": {
+            "en": {
+              "name": "Minor"
+            }
+          }
+        },
+        {
+          "key": "moderate",
+          "fromDepthMm": 50,
+          "fromWidthMm": 300,
+          "texts": {
+            "en": {
+              "name": "Moderate"
+            }
+          }
+        },
+        {
+          "key": "severe",
+          "fromDepthMm": 100,
+          "fromWidthMm": 500,
+          "texts": {
+            "en": {
+              "name": "Severe"
+            }
+          }
+        }
+      ]
+    },
+    "ignored": [
+      {
+        "key": "thin_crack",
+        "texts": {
+          "en": {
+            "name": "Thin crack"
+          }
+        }
+      },
+      {
+        "key": "worn_surface",
+        "texts": {
+          "en": {
+            "name": "Worn surface without a hole"
+          }
+        }
+      },
+      {
+        "key": "tiny_hole",
+        "texts": {
+          "en": {
+            "name": "Tiny hole"
+          }
+        }
+      }
+    ],
+    "entries": {
+      "pothole": {
+        "word": {
+          "source": "rhd",
+          "text": "Pothole"
+        },
+        "texts": {
+          "en": {
+            "about": "A hole where the road has lost its surface and the material below it."
+          }
+        }
+      },
+      "broken_edge": {
+        "word": {
+          "source": "rhd",
+          "text": "Broken edge, counted apart from potholes"
+        },
+        "texts": {
+          "en": {
+            "about": "The side of the road has broken off. Never mark it as a pothole."
+          }
+        }
+      },
+      "bad_patch": {
+        "texts": {
+          "en": {
+            "about": "A repair that has sunk, stands up or is breaking again."
+          }
+        }
+      },
+      "open_manhole": {
+        "texts": {
+          "en": {
+            "about": "A manhole or drain without its cover, or with a broken one."
+          }
+        }
+      },
+      "speed_breaker": {
+        "texts": {
+          "en": {
+            "about": "A bump that was built to slow traffic, painted or not."
+          }
+        }
+      },
+      "bridge_joint": {
+        "texts": {
+          "en": {
+            "about": "A step or gap where a bridge begins or ends."
+          }
+        }
+      },
+      "water": {
+        "texts": {
+          "en": {
+            "about": "Water that covers the road, so that nobody can see what is below it."
+          }
+        }
+      },
+      "construction": {
+        "texts": {
+          "en": {
+            "about": "Digging, barriers or building material on the road."
+          }
+        }
+      },
+      "loose_sand": {
+        "texts": {
+          "en": {
+            "about": "Sand or gravel on which a bike can slip."
+          }
+        }
+      },
+      "bricks": {
+        "texts": {
+          "en": {
+            "about": "Bricks or stones that lie on the road."
+          }
+        }
+      },
+      "shadow": {
+        "texts": {
+          "en": {
+            "about": "Dark, but the road's surface goes on inside it."
+          }
+        }
+      },
+      "oil": {
+        "texts": {
+          "en": {
+            "about": "A dark, shiny stain without an edge."
+          }
+        }
+      },
+      "wet_patch": {
+        "texts": {
+          "en": {
+            "about": "The road is wet, but its surface can be seen."
+          }
+        }
+      },
+      "tar": {
+        "texts": {
+          "en": {
+            "about": "Fresh or black tar that is level with the road."
+          }
+        }
+      },
+      "leaves": {
+        "texts": {
+          "en": {
+            "about": "Leaves that lie flat on a whole road."
+          }
+        }
+      },
+      "rubbish": {
+        "texts": {
+          "en": {
+            "about": "Paper, plastic or other light things."
+          }
+        }
+      },
+      "paint": {
+        "texts": {
+          "en": {
+            "about": "Road markings and old paint."
+          }
+        }
+      },
+      "drain_cover": {
+        "texts": {
+          "en": {
+            "about": "A cover that is closed and level with the road."
+          }
+        }
+      },
+      "thin_crack": {
+        "texts": {
+          "en": {
+            "about": "A crack that a wheel can't sink into. Don't draw a box."
+          }
+        }
+      },
+      "worn_surface": {
+        "texts": {
+          "en": {
+            "about": "The top is rough or worn, but the material below isn't open. Don't draw a box."
+          }
+        }
+      },
+      "tiny_hole": {
+        "texts": {
+          "en": {
+            "about": "Shallower than 50 mm and narrower than 300 mm, and a wheel rolls over it. Don't draw a box unless several lie together."
+          }
+        }
+      }
+    }
+  }
 }

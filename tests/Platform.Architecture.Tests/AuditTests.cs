@@ -39,7 +39,7 @@ public sealed class AuditTests
             .Select(command => command.Name)
             .ShouldBe(
                 [
-                    "SendRide", "SendVisit", "AddTrainingPicture", "MarkPicture",
+                    "SendRide", "AnswerFind", "SendVisit", "AddTrainingPicture", "MarkPicture", "ChangeGuideExample",
                     "TakeAlert", "NoteAlertCall", "CloseAlert", "StartPractice",
                     "AnswerTicket", "NoteTicketCall", "GiveTicket", "CloseTicket", "ChangeSupportName",
                     "FinishVisit",

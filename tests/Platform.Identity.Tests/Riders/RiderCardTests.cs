@@ -8,6 +8,7 @@ using Platform.Identity.Domain.Riders;
 using Platform.Identity.Tests.Checks;
 using Platform.Identity.Tests.Papers;
 using Platform.Identity.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Identity.Tests.Riders;
 
