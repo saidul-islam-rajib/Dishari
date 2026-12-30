@@ -1,5 +1,7 @@
+using Platform.Messages;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.SignIn;
+using Platform.Support.Api.Contacts;
 using Platform.Support.Api.Numbers;
 using Platform.Support.Infrastructure;
 
@@ -12,5 +14,7 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapNumbers();
+app.MapContacts();
+app.MapPretendMessages();
 
 await app.RunAsync();

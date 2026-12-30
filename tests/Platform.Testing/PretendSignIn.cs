@@ -9,6 +9,7 @@ namespace Platform.Testing;
 public sealed class PretendSignIn
 {
     private const string Header = "X-Test-Account";
+    private const string NumberHeader = "X-Test-Number";
 
     private readonly ConcurrentDictionary<Guid, string[]> _allowed = new();
 
@@ -19,6 +20,13 @@ public sealed class PretendSignIn
         _allowed[account] = permissions;
         client.DefaultRequestHeaders.Add(Header, account.ToString());
         return account;
+    }
+
+    public static void GiveNumber(HttpClient client, string number)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        client.DefaultRequestHeaders.Remove(NumberHeader);
+        client.DefaultRequestHeaders.Add(NumberHeader, number);
     }
 
     public void Change(Guid account, params string[] permissions) => _allowed[account] = permissions;
@@ -50,6 +58,9 @@ public sealed class PretendSignIn
             Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : _signedIn.AccountId;
 
         public Guid? SessionId => _signedIn.SessionId;
+
+        public string? PhoneNumber =>
+            accessor.HttpContext?.Request.Headers[NumberHeader].FirstOrDefault() ?? _signedIn.PhoneNumber;
 
         public bool HasTwoSteps => accessor.HttpContext?.Request.Headers.ContainsKey(Header) == true || _signedIn.HasTwoSteps;
     }

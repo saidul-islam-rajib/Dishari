@@ -12,9 +12,9 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Ages;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Infrastructure.Cleaning;
-using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Tests.Running;
 using Platform.Domain;
+using Platform.Messages;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Ages;

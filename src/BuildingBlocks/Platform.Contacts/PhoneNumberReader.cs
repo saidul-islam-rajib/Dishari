@@ -1,10 +1,12 @@
 using PhoneNumbers;
-using Platform.Accounts.Application.Accounts;
-using Platform.Accounts.Domain.Accounts;
 using Platform.Domain;
-using PhoneNumber = Platform.Accounts.Domain.Accounts.PhoneNumber;
 
-namespace Platform.Accounts.Infrastructure.Accounts;
+namespace Platform.Contacts;
+
+public interface IPhoneNumberReader
+{
+    Result<PhoneNumber> Read(string? text, IReadOnlyList<string> countries);
+}
 
 public sealed class PhoneNumberReader : IPhoneNumberReader
 {
@@ -21,16 +23,16 @@ public sealed class PhoneNumberReader : IPhoneNumberReader
             if (!_numbers.IsValidNumber(number)
                 || _numbers.GetNumberType(number) is not (PhoneNumberType.MOBILE or PhoneNumberType.FIXED_LINE_OR_MOBILE))
             {
-                return Refuse(AccountErrorCodes.WrongNumber);
+                return Refuse(PhoneNumberErrorCodes.Wrong);
             }
 
             return countries.Contains(_numbers.GetRegionCodeForNumber(number))
                 ? PhoneNumber.Create(_numbers.Format(number, PhoneNumberFormat.E164))
-                : Refuse(AccountErrorCodes.CountryNotServed);
+                : Refuse(PhoneNumberErrorCodes.CountryNotServed);
         }
         catch (NumberParseException)
         {
-            return Refuse(AccountErrorCodes.WrongNumber);
+            return Refuse(PhoneNumberErrorCodes.Wrong);
         }
     }
 

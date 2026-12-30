@@ -325,7 +325,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
@@ -353,8 +353,17 @@ erDiagram
     emergency_contacts {
         uuid id PK
         uuid account_id
-        bytes number "encrypted"
-        time agreed_at
+        string name
+        bytes number_content "encrypted"
+        string state "waiting, agreed, stopped"
+        time answered_at
+    }
+    contact_asks {
+        uuid id PK
+        uuid account_id
+        bytes number_index "keyed hash"
+        bool is_stop
+        time at "forgotten after 30 days"
     }
     checked_numbers {
         uuid id PK

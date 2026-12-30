@@ -45,7 +45,7 @@ flowchart LR
 | `CodeSendingAsked` | accounts.events | Accounts | Accounts | Built |
 | `RecoveryNoticeAsked` | accounts.events | Accounts | Accounts | Built |
 | `AgeChanged` | accounts.events | Accounts | Evidence | Built |
-| `AccountDeleted` | accounts.events | Accounts | Evidence, later every service | Built |
+| `AccountDeleted` | accounts.events | Accounts | Evidence, Support, later every service | Built |
 | `ConsentChanged` | accounts.events | Accounts | Nobody yet | Built |
 | `MembershipChanged` | accounts.events | Accounts | Nobody yet, planned for Identity | Built |
 | `BlockedContactUsed` | accounts.events | Accounts | Evidence | Building |
@@ -61,6 +61,7 @@ flowchart LR
 | `FilmLooked` | vision.events | Vision | Evidence | Building |
 | `FileRefused` | vision.events | Vision | Evidence | Built |
 | `FileLocked` | vision.events | Vision | Evidence | Built |
+| `ContactCodeAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
 
 ## Planned

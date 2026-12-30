@@ -1,5 +1,6 @@
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Infrastructure.Accounts;
+using Platform.Contacts;
 
 namespace Platform.Accounts.Tests.Codes;
 
@@ -19,13 +20,13 @@ public sealed class PhoneNumberTests
         _reader.Read(text, ["BD"]).Value.Value.ShouldBe("+8801712345678");
 
     [Theory]
-    [InlineData(null, AccountErrorCodes.WrongNumber)]
-    [InlineData("", AccountErrorCodes.WrongNumber)]
-    [InlineData("salma", AccountErrorCodes.WrongNumber)]
-    [InlineData("0171234567", AccountErrorCodes.WrongNumber)]
-    [InlineData("017123456789", AccountErrorCodes.WrongNumber)]
-    [InlineData("0255012345", AccountErrorCodes.WrongNumber)]
-    [InlineData("+6581234567", AccountErrorCodes.CountryNotServed)]
+    [InlineData(null, PhoneNumberErrorCodes.Wrong)]
+    [InlineData("", PhoneNumberErrorCodes.Wrong)]
+    [InlineData("salma", PhoneNumberErrorCodes.Wrong)]
+    [InlineData("0171234567", PhoneNumberErrorCodes.Wrong)]
+    [InlineData("017123456789", PhoneNumberErrorCodes.Wrong)]
+    [InlineData("0255012345", PhoneNumberErrorCodes.Wrong)]
+    [InlineData("+6581234567", PhoneNumberErrorCodes.CountryNotServed)]
     public void A_wrong_number_is_refused(string? text, string code) =>
         _reader.Read(text, ["BD"]).Errors.ShouldHaveSingleItem().Code.ShouldBe(code);
 

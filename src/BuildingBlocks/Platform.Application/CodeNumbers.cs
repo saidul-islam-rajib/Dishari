@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Platform.Accounts.Application.Codes;
+namespace Platform.Application;
 
 public static class CodeNumbers
 {

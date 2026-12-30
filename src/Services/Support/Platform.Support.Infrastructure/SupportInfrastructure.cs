@@ -2,7 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
+using Platform.Accounts.Contracts.Events;
 using Platform.Application;
+using Platform.Contacts;
+using Platform.Messages;
 using Platform.Messaging;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
@@ -10,8 +13,10 @@ using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Support.Application;
 using Platform.Support.Application.Access;
+using Platform.Support.Application.Contacts;
 using Platform.Support.Application.Numbers;
 using Platform.Support.Contracts;
+using Platform.Support.Infrastructure.Contacts;
 using Platform.Support.Infrastructure.Numbers;
 using Platform.Support.Infrastructure.Persistence;
 using Wolverine.EntityFrameworkCore;
@@ -29,9 +34,18 @@ public static class SupportInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<SupportContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<SupportContext>();
         builder.AddMessaging<SupportContext>(
-            [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
+            [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly],
             [typeof(SupportInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddScoped<INumberStore, NumberStore>();
+        builder.Services.AddScoped<IContactStore, ContactStore>();
+        builder.Services.AddScoped<ContactAsking>();
+        builder.Services.AddScoped<ContactMessages>();
+        builder.Services.AddSingleton<IPhoneNumberReader, PhoneNumberReader>();
+        builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
+        builder.Services.AddSingleton<IPersonalData, PersonalData>();
+        builder.Services.AddSingleton(new StopPage(
+            builder.Services.AddValidated<ContactOptions>(builder.Configuration, ContactOptions.Section).StopPage));
+        builder.AddMessages();
         builder.AddSettings<SupportContext>(typeof(SupportInfrastructure).Assembly);
         builder.AddAccess<SupportContext>(PermissionNames.ReadFrom(typeof(Permissions)));
         return builder;

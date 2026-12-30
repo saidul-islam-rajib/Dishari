@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using Platform.Accounts.Application.Messages;
+using Platform.Application;
 using Platform.ServiceDefaults.Configuration;
 
-namespace Platform.Accounts.Infrastructure.Messages;
+namespace Platform.Messages;
 
 public sealed class MessageOptions
 {
@@ -16,10 +16,11 @@ public sealed class MessageOptions
     public int PretendInboxSize { get; set; }
 }
 
-internal static class MessageRegistration
+public static class MessageRegistration
 {
     public static void AddMessages(this IHostApplicationBuilder builder)
     {
+        ArgumentNullException.ThrowIfNull(builder);
         var options = builder.Services.AddValidated<MessageOptions>(builder.Configuration, MessageOptions.Section);
         builder.Services.AddSingleton<IMessageTexts, MessageTextFiles>();
         builder.Services.AddSingleton<IBrand, MessageTextFiles>();

@@ -141,6 +141,11 @@ services:
       ConnectionStrings__database: Host=database;Database=support;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       services__accounts__http__0: http://accounts:8080
+      PersonalData__CurrentKey: first
+      PersonalData__Keys__first: ${SUPPORT_DATA_KEY}
+      PersonalData__IndexKey: ${SUPPORT_DATA_INDEX_KEY}
+      Contacts__StopPage: ${PUBLIC_ADDRESS}/stop-contact
+      Messages__Pretend: ${PRETEND_MESSAGES:-false}
     depends_on:
       database:
         condition: service_healthy

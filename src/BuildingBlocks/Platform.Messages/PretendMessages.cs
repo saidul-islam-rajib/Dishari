@@ -1,10 +1,9 @@
 using System.Collections.Concurrent;
-using Platform.Accounts.Application.Messages;
-using Platform.Accounts.Domain.Codes;
+using Platform.Application;
 
-namespace Platform.Accounts.Infrastructure.Messages;
+namespace Platform.Messages;
 
-public sealed record PretendMessage(CodeChannel Channel, string Address, string Text, DateTimeOffset SentAt);
+public sealed record PretendMessage(MessageChannel Channel, string Address, string Text, DateTimeOffset SentAt);
 
 public sealed class PretendInbox(MessageOptions options)
 {
@@ -23,10 +22,10 @@ public sealed class PretendInbox(MessageOptions options)
     }
 }
 
-public abstract class PretendSender(CodeChannel channel, PretendInbox inbox, TimeProvider clock)
+public abstract class PretendSender(MessageChannel channel, PretendInbox inbox, TimeProvider clock)
     : IMessageSender
 {
-    public CodeChannel Channel => channel;
+    public MessageChannel Channel => channel;
 
     public Task SendAsync(string address, string text, CancellationToken cancellationToken)
     {
@@ -36,13 +35,13 @@ public abstract class PretendSender(CodeChannel channel, PretendInbox inbox, Tim
 }
 
 public sealed class PretendSms(PretendInbox inbox, TimeProvider clock)
-    : PretendSender(CodeChannel.Sms, inbox, clock);
+    : PretendSender(MessageChannel.Sms, inbox, clock);
 
 public sealed class PretendCall(PretendInbox inbox, TimeProvider clock)
-    : PretendSender(CodeChannel.Call, inbox, clock);
+    : PretendSender(MessageChannel.Call, inbox, clock);
 
 public sealed class PretendWhatsApp(PretendInbox inbox, TimeProvider clock)
-    : PretendSender(CodeChannel.WhatsApp, inbox, clock);
+    : PretendSender(MessageChannel.WhatsApp, inbox, clock);
 
 public sealed class PretendEmail(PretendInbox inbox, TimeProvider clock)
-    : PretendSender(CodeChannel.Email, inbox, clock);
+    : PretendSender(MessageChannel.Email, inbox, clock);

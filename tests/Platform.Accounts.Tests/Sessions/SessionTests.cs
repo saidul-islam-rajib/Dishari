@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -34,6 +36,23 @@ public sealed class SessionTests(AccountsApp app) : IClassFixture<AccountsApp>
         session.Id.ShouldBe(tokens.Session);
         session.IsCurrent.ShouldBeTrue();
         tokens.ExpiresIn.ShouldBeInRange(295, 300);
+    }
+
+    [Fact]
+    public async Task The_token_carries_the_number_that_was_confirmed_and_nothing_for_an_email_account()
+    {
+        var person = await app.SignUpAsync();
+        var writer = await app.SignUpByEmailAsync();
+
+        ReadNumber(person.Tokens.Access).ShouldBe(person.Number);
+        ReadNumber(writer.Tokens.Access).ShouldBeNull();
+
+        static string? ReadNumber(string token)
+        {
+            var content = Encoding.UTF8.GetString(Base64UrlEncoder.DecodeBytes(token.Split('.')[1]));
+            using var document = JsonDocument.Parse(content);
+            return document.RootElement.TryGetProperty("phone_number", out var number) ? number.GetString() : null;
+        }
     }
 
     [Fact]

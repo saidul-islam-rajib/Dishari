@@ -7,4 +7,6 @@ public interface ICurrentUser
     Guid? SessionId { get; }
 
     bool HasTwoSteps { get; }
+
+    string? PhoneNumber { get; }
 }

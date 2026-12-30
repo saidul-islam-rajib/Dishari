@@ -37,7 +37,7 @@ public sealed class CodeDelivery(
             return;
         }
 
-        await senders.Single(sender => sender.Channel == channel).SendAsync(
+        await senders.Single(sender => sender.Channel == channel.ToMessageChannel()).SendAsync(
             personalData.Reveal(request.ContactContent),
             texts.Write(request.Language, FindText(request.Purpose), ("code", personalData.Reveal(request.CodeContent))),
             cancellationToken);

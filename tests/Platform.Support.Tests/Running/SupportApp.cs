@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -9,6 +10,10 @@ namespace Platform.Support.Tests.Running;
 
 public sealed class SupportApp(Containers containers) : WebApplicationFactory<Program>
 {
+    public const string StopPage = "https://platform.example/stop-contact";
+
+    private static readonly string _key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
     public Containers Containers => containers;
 
     public string Database { get; init; } = containers.NewDatabase();
@@ -39,6 +44,11 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
         builder.UseSetting("Messaging:Service", new NpgsqlConnectionStringBuilder(Database).Database);
         builder.UseSetting("Messaging:SingleCopy", "true");
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
+        builder.UseSetting("PersonalData:CurrentKey", "test");
+        builder.UseSetting("PersonalData:Keys:test", _key);
+        builder.UseSetting("PersonalData:IndexKey", _key);
+        builder.UseSetting("Contacts:StopPage", StopPage);
+        builder.UseSetting("Messages:Pretend", "true");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {

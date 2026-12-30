@@ -69,7 +69,10 @@ var support = builder.AddDotnetProject("support", "../Services/Support/Platform.
     .WithReference(supportDatabase, "database")
     .WithReference(kafka, "kafka")
     .WithReference(accounts)
+    .WithNewDataKeys()
+    .WithEnvironment("Contacts__StopPage", $"{local.GatewayAddress}/stop-contact")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WithEnvironment("Messages__Pretend", "true")
     .WaitFor(supportDatabase)
     .WaitFor(kafka)
     .RequireLatestCode();

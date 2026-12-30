@@ -9,9 +9,10 @@ using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Recoveries;
-using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Contacts;
+using Platform.Messages;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Recoveries;
@@ -228,7 +229,7 @@ public sealed class RecoveryTests(AccountsApp app) : IClassFixture<AccountsApp>
             await (await SendAsync(guest.Client, HttpMethod.Post, "/recoveries", recovery)).ReadCodesAsync();
 
         (await TryAsync(new RequestRecovery(guest.Phone, request, code, "1", null, null)))
-            .ShouldBe([AccountErrorCodes.WrongNumber, AccountErrorCodes.NameNeeded]);
+            .ShouldBe([PhoneNumberErrorCodes.Wrong, AccountErrorCodes.NameNeeded]);
         (await TryAsync(new RequestRecovery(guest.Phone, request, code, Guest.NewNumber(), "Salma", new string('a', 501))))
             .ShouldBe([RequestErrorCodes.TooLong]);
         (await TryAsync(new RequestRecovery(guest.Phone, request, "0", Guest.NewNumber(), "Salma", null)))

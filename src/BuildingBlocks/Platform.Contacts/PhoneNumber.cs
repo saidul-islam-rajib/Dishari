@@ -1,7 +1,13 @@
 using System.Text.RegularExpressions;
 using Platform.Domain;
 
-namespace Platform.Accounts.Domain.Accounts;
+namespace Platform.Contacts;
+
+public static class PhoneNumberErrorCodes
+{
+    public const string Wrong = "accounts.wrong_number";
+    public const string CountryNotServed = "accounts.country_not_served";
+}
 
 public sealed partial record PhoneNumber : SingleValue<string>
 {
@@ -15,12 +21,10 @@ public sealed partial record PhoneNumber : SingleValue<string>
     public static Result<PhoneNumber> Create(string? international) =>
         international is not null && InternationalPattern().IsMatch(international)
             ? new PhoneNumber(international)
-            : new Error(AccountErrorCodes.WrongNumber, ErrorKind.Invalid, "number");
+            : new Error(PhoneNumberErrorCodes.Wrong, ErrorKind.Invalid, "number");
 
     protected override string Describe() => $"…{Value[^ShownDigits..]}";
 
     [GeneratedRegex(@"\A\+[1-9][0-9]{6,14}\z")]
     private static partial Regex InternationalPattern();
 }
-
-public sealed record ProtectedContact(byte[] Content, byte[] Index);

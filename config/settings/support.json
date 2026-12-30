@@ -39,5 +39,118 @@
         "help": "After this time the numbers page asks the team to call the office again. Phones still show the number with the date of its last check."
       }
     }
+  },
+  {
+    "key": "emergency.most_contacts",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most emergency contacts for each person",
+        "help": "All of them get a message when the person raises an alert."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_countries",
+    "kind": "Text",
+    "default": "BD",
+    "maximumLength": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Countries of emergency contacts",
+        "help": "Two-letter country codes, with commas between them. The first is used when a number has no country code."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_code_digits",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 4,
+    "maximum": 8,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Digits in the code of an emergency contact",
+        "help": "The contact gives this code to the person who asked, to say yes."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_code_minutes",
+    "kind": "WholeNumber",
+    "default": "1440",
+    "minimum": 10,
+    "maximum": 10080,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes that the code of an emergency contact works",
+        "help": "The contact may be at work or asleep, so this is longer than for signing in."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_code_tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong tries before the code of an emergency contact ends",
+        "help": "After this, the person asks the contact again."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_asks_a_day",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Messages to emergency contacts in a day",
+        "help": "This counts for each person who asks and for each number that is asked."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_quiet_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days until somebody who said no can be asked again",
+        "help": "This counts only for the same person who asked."
+      }
+    }
+  },
+  {
+    "key": "emergency.message_way",
+    "kind": "Choice",
+    "default": "Sms",
+    "choices": [
+      "Sms",
+      "WhatsApp"
+    ],
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Way to reach emergency contacts",
+        "help": "Sms or WhatsApp. An SMS reaches every phone, also one without internet."
+      }
+    }
   }
 ]

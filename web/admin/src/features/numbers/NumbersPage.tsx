@@ -183,7 +183,7 @@ function EditNumber({ number, onDone }: { number?: EmergencyNumber; onDone: () =
             name="to"
             type="time"
             label={write("dashboard.closes_at")}
-            help={write("dashboard.hours_help")}
+            help={write("dashboard.office_hours_help")}
             value={number?.hours ? shortTime(number.hours.to) : undefined}
           />
         </Fields>

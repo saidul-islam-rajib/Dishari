@@ -84,6 +84,138 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.ToTable("known_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Support.Domain.Contacts.ContactAsk", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<bool>("IsStop")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_stop");
+
+                    b.Property<byte[]>("NumberIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_contact_asks");
+
+                    b.HasIndex("AccountId", "At")
+                        .HasDatabaseName("ix_contact_asks_account_id_at");
+
+                    b.HasIndex("NumberIndex", "At")
+                        .HasDatabaseName("ix_contact_asks_number_index_at");
+
+                    b.ToTable("contact_asks");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Contacts.EmergencyContact", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at");
+
+                    b.Property<DateTimeOffset>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
+                    b.Property<byte[]>("AskedByContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("asked_by_content");
+
+                    b.Property<byte[]>("CodeContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_content");
+
+                    b.Property<DateTimeOffset>("CodeEndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("code_ends_at");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<byte[]>("NumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<byte[]>("NumberIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<byte[]>("StopContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("stop_content");
+
+                    b.Property<byte[]>("StopIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("stop_index");
+
+                    b.Property<int>("TriesLeft")
+                        .HasColumnType("integer")
+                        .HasColumnName("tries_left");
+
+                    b.HasKey("Id")
+                        .HasName("pk_emergency_contacts");
+
+                    b.HasIndex("StopIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_emergency_contacts_stop_index");
+
+                    b.HasIndex("AccountId", "NumberIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_emergency_contacts_account_id_number_index");
+
+                    b.ToTable("emergency_contacts");
+                });
+
             modelBuilder.Entity("Platform.Support.Domain.Numbers.CheckedNumber", b =>
                 {
                     b.Property<Guid>("Id")

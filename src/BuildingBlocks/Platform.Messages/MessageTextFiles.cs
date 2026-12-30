@@ -1,8 +1,8 @@
 using System.Reflection;
 using System.Text.Json;
-using Platform.Accounts.Application.Messages;
+using Platform.Application;
 
-namespace Platform.Accounts.Infrastructure.Messages;
+namespace Platform.Messages;
 
 public sealed class MessageTextFiles : IMessageTexts, IBrand
 {
