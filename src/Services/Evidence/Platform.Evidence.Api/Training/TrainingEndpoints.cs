@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Api.Uploads;
@@ -20,5 +21,24 @@ internal static class TrainingEndpoints
         endpoints.MapCommand<SettleMarks, TrainingPictureView>(HttpMethod.Post, "/admin/training/settle");
         endpoints.MapFile("/admin/training/disagreements/{id:guid}/file", (id, range) => new ViewDisputedPicture(id, range));
         endpoints.MapCommand<MarkPicture, TrainingPictureView>(HttpMethod.Post, "/admin/training/mark");
+        endpoints.MapQuery<ListTrainingSets, Page<TrainingSetView>>("/admin/training/sets");
+        endpoints.MapCommand<MakeTrainingSet, TrainingSetView>(HttpMethod.Post, "/admin/training/sets");
+        endpoints.MapPost("/admin/training/sets/download", DownloadAsync);
+    }
+
+    private static async Task DownloadAsync(
+        [FromBody] DownloadTrainingSet request, HttpContext context, IDispatcher dispatcher, SetPackage package)
+    {
+        var result = await dispatcher.SendAsync<DownloadTrainingSet, SetDownload>(request, context.RequestAborted);
+        context.Response.Headers.CacheControl = "no-store";
+
+        if (!result.Succeeded)
+        {
+            await result.ToResponse().ExecuteAsync(context);
+            return;
+        }
+
+        context.Response.ContentType = SetPackage.Kind;
+        await package.WriteAsync(result.Value, context.Response.BodyWriter.AsStream(), context.RequestAborted);
     }
 }

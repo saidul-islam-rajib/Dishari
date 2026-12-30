@@ -70,8 +70,11 @@ public sealed class TrainingStore(EvidenceContext context) : ITrainingStore
         return await context.RoadSquares.AsNoTracking().Where(square => keys.Contains(square.Key)).ToListAsync(cancellationToken);
     }
 
-    public Task ForgetAsync(Guid senderId, CancellationToken cancellationToken) =>
-        context.TrainingPictures.Where(picture => picture.SenderId == senderId).ExecuteDeleteAsync(cancellationToken);
+    public async Task ForgetAsync(Guid senderId, CancellationToken cancellationToken)
+    {
+        await context.SetPictures.Where(picture => picture.SenderId == senderId).ExecuteDeleteAsync(cancellationToken);
+        await context.TrainingPictures.Where(picture => picture.SenderId == senderId).ExecuteDeleteAsync(cancellationToken);
+    }
 
     public void Add(TrainingPicture picture) => context.TrainingPictures.Add(picture);
 

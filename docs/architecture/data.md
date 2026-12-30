@@ -153,7 +153,7 @@ erDiagram
 
 ## Evidence
 
-**Built.** `training_pictures` and `road_squares` are **building**.
+**Built.** `training_pictures`, `road_squares`, `training_sets` and `set_pictures` are **building**.
 
 ```mermaid
 erDiagram
@@ -172,6 +172,8 @@ erDiagram
     visits ||--|| uploads : "proved by"
     uploads ||--o| training_pictures : teaches
     road_squares ||--o{ training_pictures : "taken in"
+    training_sets ||--o{ set_pictures : holds
+    training_pictures ||--o{ set_pictures : "copied to"
     staff_viewers ||--o{ viewed_files : opens
     senders {
         uuid account_id PK
@@ -232,6 +234,21 @@ erDiagram
         string side "learning, tuning, hidden, border"
         uuid holder_id
         time held_until
+    }
+    training_sets {
+        uuid id PK
+        int number "1, 2, 3"
+        json names "types and conditions"
+        json counts "for each side"
+        string fingerprint "no set twice"
+        time made_at
+    }
+    set_pictures {
+        uuid set_id PK
+        uuid picture_id PK
+        uuid sender_id
+        string side
+        json marking "never changes"
     }
     road_squares {
         string key PK "500 m of Dhaka"

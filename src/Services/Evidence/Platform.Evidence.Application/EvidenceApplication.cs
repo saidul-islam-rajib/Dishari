@@ -37,6 +37,7 @@ public static class EvidenceApplication
             .AddScoped<SameHole>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
+            .AddScoped<SetPackage>()
             .AddScoped<TrainingLine>()
             .AddScoped<UploadLimits>()
             .AddScoped<UploadReader>()

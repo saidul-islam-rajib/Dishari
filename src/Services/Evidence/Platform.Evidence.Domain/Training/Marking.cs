@@ -100,4 +100,7 @@ public static class TrainingErrorCodes
     public const string TooManyBoxes = "training.too_many_boxes";
     public const string UnsureWithBoxes = "training.unsure_with_boxes";
     public const string UnknownName = "training.unknown_name";
+    public const string EmptySet = "training.empty_set";
+    public const string SameSet = "training.same_set";
+    public const string UnknownSet = "training.unknown_set";
 }

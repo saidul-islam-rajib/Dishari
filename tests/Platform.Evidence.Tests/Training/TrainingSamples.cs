@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Dangers;
 using Platform.Evidence.Application.Training;
+using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Training;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Persistence;
@@ -67,4 +68,21 @@ internal static class TrainingSamples
 
     public static Task<HttpResponseMessage> AddToTrainingAsync(this HttpClient staff, Guid file) =>
         staff.PostAsJsonAsync("/admin/training/pictures", new AddTrainingPicture(file), Token);
+
+    public static Task ChangeAsync(this EvidenceApp app, Guid id, Action<Upload> change) => app.UseAsync(async services =>
+    {
+        change((await services.GetRequiredService<IUploadStore>().FindAsync(new UploadId(id), Token))!);
+        return await services.GetRequiredService<EvidenceContext>().SaveChangesAsync(Token);
+    });
+
+    public static Task KeepContentAsync(this EvidenceApp app, Guid id) =>
+        app.Services.GetRequiredService<Amazon.S3.IAmazonS3>().PutObjectAsync(
+            new Amazon.S3.Model.PutObjectRequest
+            {
+                BucketName = "checked",
+                Key = id.ToString(),
+                InputStream = new MemoryStream([1, 2, 3]),
+                ContentType = "image/jpeg",
+            },
+            Token);
 }

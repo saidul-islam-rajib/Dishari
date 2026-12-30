@@ -706,6 +706,20 @@
     }
   },
   {
+    "key": "training.fewest_of_type",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 100000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Fewest marks of one type on each side",
+        "help": "A set of training pictures shows a type as too rare when the learning, tuning or hidden roads have fewer marks of it."
+      }
+    }
+  },
+  {
     "key": "training.tuning_percent",
     "kind": "WholeNumber",
     "default": "15",

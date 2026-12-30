@@ -8,4 +8,5 @@ public static class Permissions
     public const string VisitHoles = "holes.visit";
     public const string MarkPictures = "pictures.mark";
     public const string SettleMarks = "pictures.settle";
+    public const string ManageModels = "models.manage";
 }

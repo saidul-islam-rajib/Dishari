@@ -89,8 +89,8 @@ public sealed class MarkingTurnTests(Containers containers)
             .First(place => RoadSquare.SideOf(
                 [.. grid.SquaresNear(place).Select(key => RoadSquare.Choose(key, new SideShares(20, 15)))]) == RoadSide.Border);
         await app.AddPictureAsync(sender, border);
-        await ChangeAsync(app, hidden, upload => upload.Hide(app.Clock.GetUtcNow()));
-        await ChangeAsync(app, gone, upload => upload.Delete(app.Clock.GetUtcNow()));
+        await app.ChangeAsync(hidden, upload => upload.Hide(app.Clock.GetUtcNow()));
+        await app.ChangeAsync(gone, upload => upload.Delete(app.Clock.GetUtcNow()));
 
         (await staff.TakePictureAsync()).ShouldBe(new MarkingTurn(null, null, 0));
     }
@@ -102,7 +102,7 @@ public sealed class MarkingTurnTests(Containers containers)
         using var staff = app.SignIn(out var sender, Permissions.MarkPictures);
         using var reviewer = app.SignIn(out _, Permissions.ReviewReports);
         var id = await app.AddPictureAsync(sender);
-        await KeepContentAsync(app, id);
+        await app.KeepContentAsync(id);
 
         (await staff.OpenPictureAsync(id)).StatusCode.ShouldBe(HttpStatusCode.Conflict);
         (await staff.OpenPictureAsync(Guid.NewGuid())).StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -113,21 +113,4 @@ public sealed class MarkingTurnTests(Containers containers)
         opened.StatusCode.ShouldBe(HttpStatusCode.OK);
         (await opened.Content.ReadAsByteArrayAsync(Token)).ShouldBe([1, 2, 3]);
     }
-
-    private static Task ChangeAsync(EvidenceApp app, Guid id, Action<Upload> change) => app.UseAsync(async services =>
-    {
-        change((await services.GetRequiredService<IUploadStore>().FindAsync(new UploadId(id), Token))!);
-        return await services.GetRequiredService<EvidenceContext>().SaveChangesAsync(Token);
-    });
-
-    private static Task KeepContentAsync(EvidenceApp app, Guid id) =>
-        app.Services.GetRequiredService<Amazon.S3.IAmazonS3>().PutObjectAsync(
-            new Amazon.S3.Model.PutObjectRequest
-            {
-                BucketName = "checked",
-                Key = id.ToString(),
-                InputStream = new MemoryStream([1, 2, 3]),
-                ContentType = "image/jpeg",
-            },
-            Token);
 }
