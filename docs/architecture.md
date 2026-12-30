@@ -107,8 +107,7 @@ flowchart TB
     classDef building fill:#fff3c4,stroke:#9a6700,color:#3b2300
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
     class App,Dash,G,A,L,E,V,K built
-    class S,D,P building
-    class N,R,T planned
+    class S,D,P,N,R,T building
 ```
 
 | Service | State | What it owns | Why it is apart | Step |
@@ -118,7 +117,7 @@ flowchart TB
 | Evidence | Built, growing | Uploads, reports, review decisions, trust and misuse | A flood of videos must never slow the hole map (REQ-174) | 3 |
 | Vision | Built, growing | No database. It checks, blurs and cuts files, and gets the pothole model in step 4 | It needs Python and much processor time (REQ-426) | 3, 4 |
 | Support | Being built | Tickets, emergency alerts, emergency contacts, checked numbers, complaints | It must work when rides or payments don't | 5 |
-| Talk | Planned | Chats, call records, message box, notifications | Chats are kept for years and places are not (REQ-365) | 5, 6 |
+| Talk | Being built | Chats, call records, message box, notifications | Chats are kept for years and places are not (REQ-365) | 5, 6 |
 | Identity | Built, growing | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
 | Rides | Being built | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |
 | Tracking | Being built | Who is online and where, trip paths, nearby vehicles, bike trackers | It writes every few seconds, and deletes soon (REQ-117) | 6, 8 |
@@ -267,8 +266,7 @@ flowchart LR
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
     classDef later fill:#ffffff,stroke:#8c959f,color:#24292f,stroke-dasharray:2 3
-    class Live,Identity,Payments built
-    class Tracking,Talk,Support planned
+    class Live,Identity,Payments,Tracking,Talk,Support built
     class Food,Parcel,Shop later
 ```
 

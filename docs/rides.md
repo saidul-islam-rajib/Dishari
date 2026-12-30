@@ -34,6 +34,9 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Rest | A notice after 8 hours online in a day, and no new offers after 12 (REQ-281) |
 | Women riders | A wish of the customer, and a switch of the woman rider. Whoever hasn't shared this detail isn't offered, and nobody is asked for it (REQ-272, 504) |
 | Calls | Through the app's own server, with only time and length saved. Until a call company is chosen, a pretend one connects the call |
+| Chat | One chat for each customer and rider, with all their rides in it. During a ride it always works. After it, either side can stop messages for this person or for everyone, and the other only reads that the chat is closed. After 3 messages without an answer the sender waits (REQ-367, 368) |
+| A chat and the team | Opened only with a case number and a reason, and each time is noted (REQ-365) |
+| Unusual stop | A question to both after 10 minutes without moving, or 400 m off the road for 3 minutes. No answer from the customer in 2 minutes tells the team (REQ-392) |
 | Trip video | Stays locked on the rider's phone and leaves by itself after 7 days (REQ-500) |
 | Bike tracker | Built last with a pretend tracker, and off for the public |
 

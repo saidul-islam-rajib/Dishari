@@ -21,6 +21,7 @@ var identityDatabase = postgres.AddDatabase("identity-database");
 var ridesDatabase = postgres.AddDatabase("rides-database");
 var trackingDatabase = postgres.AddDatabase("tracking-database");
 var paymentsDatabase = postgres.AddDatabase("payments-database");
+var talkDatabase = postgres.AddDatabase("talk-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 var places = builder.AddRedis("places");
@@ -108,6 +109,17 @@ var payments = builder.AddDotnetProject("payments", "../Services/Payments/Platfo
     .WaitFor(kafka)
     .RequireLatestCode();
 
+var talk = builder.AddDotnetProject("talk", "../Services/Talk/Platform.Talk.Api/Platform.Talk.Api.csproj")
+    .WithHttpEndpoint()
+    .WithReference(talkDatabase, "database")
+    .WithReference(kafka, "kafka")
+    .WithReference(accounts)
+    .WithNewDataKeys()
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WaitFor(talkDatabase)
+    .WaitFor(kafka)
+    .RequireLatestCode();
+
 var tracking = builder.AddDotnetProject("tracking", "../Services/Tracking/Platform.Tracking.Api/Platform.Tracking.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(trackingDatabase, "database")
@@ -166,6 +178,7 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithReference(rides)
     .WithReference(tracking)
     .WithReference(payments)
+    .WithReference(talk)
     .WithReference(dashboard)
     .WithReference(redis)
     .WaitFor(accounts)
@@ -176,6 +189,7 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WaitFor(rides)
     .WaitFor(tracking)
     .WaitFor(payments)
+    .WaitFor(talk)
     .WaitFor(dashboard)
     .WaitFor(redis)
     .RequireLatestCode();

@@ -1,6 +1,5 @@
 using Platform.Application;
 using Platform.Domain;
-using Platform.Rides.Application.Changes;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Contracts.Events;
 using Platform.Rides.Domain.Offers;

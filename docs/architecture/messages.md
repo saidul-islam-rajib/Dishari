@@ -71,10 +71,10 @@ flowchart LR
 | `RiderProfileChanged` | identity.events | Identity | Accounts, Rides; Tracking and Talk later | Building |
 | `PersonChecked` | identity.events | Identity | Rides | Building |
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
-| `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
-| `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
+| `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk; Accounts later | Building |
+| `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk; Accounts later | Building |
 | `TripRouteChanged` | rides.events | Rides | Tracking, and Talk later | Building |
-| `TripCancelled` | rides.events | Rides | Identity, Payments, Tracking, Talk, Accounts and Support, later | Building |
+| `TripCancelled` | rides.events | Rides | Identity, Payments, Tracking, Talk; Accounts and Support later | Building |
 | `RiderApproachChanged` | tracking.events | Tracking | Rides, and Talk later | Building |
 | `TripLooksUnusual` | tracking.events | Tracking | Support; Rides later | Building |
 | `OrderFinished` | orders.events | Rides | Payments | Building |
@@ -82,7 +82,7 @@ flowchart LR
 | `EarnerFineRemoved` | orders.events | Rides | Payments | Building |
 | `EarnerFineTaken` | payments.events | Payments | Rides | Building |
 | `TripStarted` | rides.events | Rides | Tracking, Support, and Talk later | Building |
-| `TripFinished` | rides.events | Rides | Identity, Tracking, Support, Talk, Accounts, later | Building |
+| `TripFinished` | rides.events | Rides | Identity, Tracking, Support, Talk; Accounts later | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.
 

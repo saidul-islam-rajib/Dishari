@@ -4,7 +4,6 @@ using Platform.Contacts;
 using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Application.Areas;
-using Platform.Rides.Application.Changes;
 using Platform.Rides.Application.Fines;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;

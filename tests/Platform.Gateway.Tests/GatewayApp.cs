@@ -50,6 +50,7 @@ internal sealed class GatewayApp : WebApplicationFactory<Program>
             ["services:rides:http:0"] = service.Address,
             ["services:tracking:http:0"] = service.Address,
             ["services:payments:http:0"] = service.Address,
+            ["services:talk:http:0"] = service.Address,
             ["services:dashboard:http:0"] = service.Address,
             ["ConnectionStrings:redis"] = redis,
             ["Gateway:TrustedProxies:0"] = "127.0.0.0/8",

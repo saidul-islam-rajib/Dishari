@@ -35,6 +35,13 @@
     <Project Path="src/Services/Payments/Platform.Payments.Domain/Platform.Payments.Domain.csproj" />
     <Project Path="src/Services/Payments/Platform.Payments.Infrastructure/Platform.Payments.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Talk/">
+    <Project Path="src/Services/Talk/Platform.Talk.Api/Platform.Talk.Api.csproj" />
+    <Project Path="src/Services/Talk/Platform.Talk.Application/Platform.Talk.Application.csproj" />
+    <Project Path="src/Services/Talk/Platform.Talk.Contracts/Platform.Talk.Contracts.csproj" />
+    <Project Path="src/Services/Talk/Platform.Talk.Domain/Platform.Talk.Domain.csproj" />
+    <Project Path="src/Services/Talk/Platform.Talk.Infrastructure/Platform.Talk.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Services/Vision/">
     <Project Path="src/Services/Vision/Platform.Vision.Contracts/Platform.Vision.Contracts.csproj" />
   </Folder>
@@ -95,6 +102,7 @@
     <Project Path="tests/Platform.Live.Tests/Platform.Live.Tests.csproj" />
     <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
     <Project Path="tests/Platform.Payments.Tests/Platform.Payments.Tests.csproj" />
+    <Project Path="tests/Platform.Talk.Tests/Platform.Talk.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
     <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />
     <Project Path="tests/Platform.ServiceDefaults.Tests/Platform.ServiceDefaults.Tests.csproj" />

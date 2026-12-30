@@ -1,7 +1,6 @@
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
-using Platform.Rides.Application.Changes;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Application.Work;
 using Platform.Rides.Contracts.Events;

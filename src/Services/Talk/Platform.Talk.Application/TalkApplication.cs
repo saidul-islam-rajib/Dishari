@@ -1,0 +1,13 @@
+using Microsoft.Extensions.DependencyInjection;
+using Platform.Application;
+using Platform.Talk.Application.Chats;
+
+namespace Platform.Talk.Application;
+
+public static class TalkApplication
+{
+    public static IServiceCollection AddTalkApplication(this IServiceCollection services) =>
+        services.AddUseCases(typeof(TalkApplication).Assembly)
+            .AddScoped<ChatReader>()
+            .AddScoped<ChatNews>();
+}

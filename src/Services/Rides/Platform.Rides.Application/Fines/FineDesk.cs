@@ -1,7 +1,6 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Orders.Contracts.Events;
-using Platform.Rides.Application.Changes;
 using Platform.Rides.Application.Work;
 using Platform.Rides.Domain.Cancelling;
 using Platform.Rides.Domain.Fines;

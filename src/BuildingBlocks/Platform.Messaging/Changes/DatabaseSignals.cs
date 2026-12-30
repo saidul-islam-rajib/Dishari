@@ -6,14 +6,14 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Npgsql;
-using Platform.Rides.Application.Changes;
-using Platform.Rides.Infrastructure.Persistence;
+using Platform.Application;
 
-namespace Platform.Rides.Infrastructure.Changes;
+namespace Platform.Messaging.Changes;
 
 public sealed class ChangeOptions
 {
     public const string Section = "Changes";
+    public const string Channel = "person_changes";
 
     [Required]
     public TimeSpan? SignEvery { get; set; }
@@ -25,15 +25,14 @@ public sealed class ChangeOptions
     public TimeSpan? TryAgainAfter { get; set; }
 }
 
-public sealed class DatabaseSignals(RidesContext context) : IChangeSignals
+public sealed class DatabaseSignals<TContext>(TContext context) : IChangeSignals
+    where TContext : DbContext
 {
-    public const string Channel = "ride_changes";
-
     public Task TellAsync(Guid accountId, CancellationToken cancellationToken) =>
-        context.Database.ExecuteSqlAsync($"select pg_notify({Channel}, {accountId.ToString()})", cancellationToken);
+        context.Database.ExecuteSqlAsync($"select pg_notify({ChangeOptions.Channel}, {accountId.ToString()})", cancellationToken);
 }
 
-public sealed class ChangeFeed(ChangeOptions options, TimeProvider clock) : IChangeFeed
+internal sealed class ChangeFeed(ChangeOptions options, TimeProvider clock) : IChangeFeed
 {
     public const string Changed = "changed";
     public const string Alive = "alive";
@@ -95,8 +94,8 @@ public sealed class ChangeFeed(ChangeOptions options, TimeProvider clock) : ICha
     }
 }
 
-public sealed partial class SignalListener(
-    NpgsqlConnectionStringBuilder database, ChangeFeed feed, ChangeOptions options, TimeProvider clock, ILogger<SignalListener> logger)
+internal sealed partial class SignalListener(
+    SignalDatabase database, ChangeFeed feed, ChangeOptions options, TimeProvider clock, ILogger<SignalListener> logger)
     : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -118,7 +117,7 @@ public sealed partial class SignalListener(
     private async Task ListenAsync(CancellationToken cancellationToken)
     {
         await using var connection = new NpgsqlConnection(
-            new NpgsqlConnectionStringBuilder(database.ConnectionString) { Pooling = false, KeepAlive = (int)options.SignEvery!.Value.TotalSeconds }.ConnectionString);
+            new NpgsqlConnectionStringBuilder(database.Connection) { Pooling = false, KeepAlive = (int)options.SignEvery!.Value.TotalSeconds }.ConnectionString);
         connection.Notification += (_, signal) =>
         {
             if (Guid.TryParse(signal.Payload, out var account))
@@ -127,7 +126,7 @@ public sealed partial class SignalListener(
             }
         };
         await connection.OpenAsync(cancellationToken);
-        await using var listen = new NpgsqlCommand($"listen {DatabaseSignals.Channel}", connection);
+        await using var listen = new NpgsqlCommand($"listen {ChangeOptions.Channel}", connection);
         await listen.ExecuteNonQueryAsync(cancellationToken);
         feed.TellEverybody();
 
@@ -137,6 +136,8 @@ public sealed partial class SignalListener(
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Warning, Message = "The connection for ride changes was lost and is opened again")]
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The connection for changes was lost and is opened again")]
     private static partial void LogLost(ILogger logger, Exception failure);
 }
+
+internal sealed record SignalDatabase(string Connection);

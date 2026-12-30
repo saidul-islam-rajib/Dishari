@@ -401,7 +401,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. In Talk: `chats`, `chat_subjects`, `chat_messages` and `chat_wishes`. The rest is planned, step 6. One customer and one rider have one chat for all their rides.
 
 ```mermaid
 erDiagram
@@ -413,7 +413,7 @@ erDiagram
     share_choices ||--o{ share_messages : "sent by"
     safety_questions |o--o| emergency_alerts : "becomes, same id"
     emergency_contacts ||--o{ share_messages : receives
-    chats ||--|{ chat_members : has
+    chats ||--|{ chat_subjects : "opened by a ride"
     chats ||--o{ chat_messages : holds
     chats ||--o{ calls : "called in"
     tickets {
@@ -533,14 +533,36 @@ erDiagram
     support_offices ||--o{ office_visits : receives
     chats {
         uuid id PK
-        string subject_kind
-        uuid subject_id
-        time opened_at
+        uuid customer_id
+        uuid rider_id
+        json customer "stopped at, left at, read up to"
+        json rider "stopped at, left at, read up to"
+        uuid active_subject_id "the ride going on"
+        time last_at
+        int waiting "messages without an answer"
     }
-    chat_members {
-        uuid chat_id PK
-        uuid account_id PK
-        time stopped_at
+    chat_subjects {
+        uuid id PK
+        string kind "ride, later an order"
+        uuid subject_id
+        uuid chat_id
+        time began_at
+        time ended_at
+    }
+    chat_messages {
+        uuid id PK "made by the phone"
+        uuid chat_id
+        int number "order in the chat"
+        uuid subject_id
+        uuid by
+        bytes text_content "encrypted"
+        string quick
+        time sent_at
+        time received_at
+    }
+    chat_wishes {
+        uuid id PK "the account"
+        bool stops_all
     }
     calls {
         uuid id PK

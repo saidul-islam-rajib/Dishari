@@ -1,0 +1,84 @@
+[
+  {
+    "key": "chat.most_letters",
+    "kind": "WholeNumber",
+    "default": "1000",
+    "minimum": 100,
+    "maximum": 5000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Longest message",
+        "help": "In letters."
+      }
+    }
+  },
+  {
+    "key": "chat.messages_a_minute",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 3,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Messages one person can send in a minute",
+        "help": "More than this waits."
+      }
+    }
+  },
+  {
+    "key": "chat.most_waiting",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Messages without an answer after a ride",
+        "help": "Then the person waits for an answer. During a ride there is no limit."
+      }
+    }
+  },
+  {
+    "key": "chat.page_size",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Chats or messages loaded at a time",
+        "help": "Older ones load when the person scrolls."
+      }
+    }
+  },
+  {
+    "key": "chat.quick_customer",
+    "kind": "Text",
+    "default": "coming_down, one_minute, at_pickup, where_are_you",
+    "maximumLength": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Quick messages of customers",
+        "help": "Keys with commas between them. Each key has its words in the language files."
+      }
+    }
+  },
+  {
+    "key": "chat.quick_rider",
+    "kind": "Text",
+    "default": "arrived, on_my_way, traffic, where_are_you",
+    "maximumLength": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Quick messages of riders",
+        "help": "Keys with commas between them. Each key has its words in the language files."
+      }
+    }
+  }
+]

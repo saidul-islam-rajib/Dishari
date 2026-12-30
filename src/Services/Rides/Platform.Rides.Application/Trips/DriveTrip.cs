@@ -2,7 +2,6 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
-using Platform.Rides.Application.Changes;
 using Platform.Rides.Contracts.Events;
 using Platform.Rides.Domain.Cancelling;
 using Platform.Rides.Domain.Prices;

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Talk.Application/Platform.Talk.Application.csproj" />
+    <ProjectReference Include="../Platform.Talk.Infrastructure/Platform.Talk.Infrastructure.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

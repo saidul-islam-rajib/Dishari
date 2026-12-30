@@ -1,7 +1,6 @@
-using Platform.Application;
 using Platform.Domain;
 
-namespace Platform.Rides.Application.Changes;
+namespace Platform.Application;
 
 public interface IChangeSignals
 {

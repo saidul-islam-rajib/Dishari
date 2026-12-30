@@ -2,7 +2,6 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Rides.Application.Access;
-using Platform.Rides.Application.Changes;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Domain.Cancelling;
 using Platform.Rides.Domain.Fines;
