@@ -160,8 +160,8 @@ export function Gallery({ label, children }: Inside & { label: string }) {
   );
 }
 
-export function Cards({ children }: Inside) {
-  return <div className="cards">{children}</div>;
+export function Board({ children }: Inside) {
+  return <div className="board">{children}</div>;
 }
 
 export function Tiles({ children }: Inside) {
@@ -228,6 +228,26 @@ export function Brand({ name }: { name: string }) {
 }
 
 export const PlainList = ({ children }: Inside) => <ul className="plain-list">{children}</ul>;
+
+interface SignRowProps {
+  icon: IconName;
+  text: string;
+  children?: ReactNode;
+}
+
+export function SignRow({ icon, text, children }: SignRowProps) {
+  return (
+    <li className="sign-row">
+      <Icon name={icon} />
+      <div>
+        <span>{text}</span>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+export const Inset = ({ children }: Inside) => <div className="inset">{children}</div>;
 
 export const Codes = ({ children }: Inside) => <ul className="codes">{children}</ul>;
 
@@ -320,6 +340,35 @@ export function Person({ name = "" }: { name?: string | undefined }) {
       )}
       <span>{name}</span>
     </span>
+  );
+}
+
+export function Cards({ children }: Inside) {
+  return <div className="cards">{children}</div>;
+}
+
+interface PickRowProps {
+  name: string;
+  about: string;
+  end?: ReactNode;
+  isPicked: boolean;
+  onPick: () => void;
+}
+
+export function PickRow({ name, about, end, isPicked, onPick }: PickRowProps) {
+  return (
+    <li>
+      <button type="button" className="pick-row" aria-pressed={isPicked} onClick={onPick}>
+        <span className="avatar" aria-hidden="true">
+          {shorten(name)}
+        </span>
+        <span className="pick-row-text">
+          <strong>{name}</strong>
+          <span className="help">{about}</span>
+          {end}
+        </span>
+      </button>
+    </li>
   );
 }
 

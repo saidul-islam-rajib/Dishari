@@ -64,6 +64,7 @@ fun createAndroidDevice(
         lock = AndroidPhoneLock(context),
         shelf = RideShelf(Path(File(context.noBackupFilesDir, "rides").path)),
         accidents = ShotFolder(Path(File(context.filesDir, "accidents").path)),
+        papers = ShotFolder(Path(File(context.filesDir, "papers").path)),
         ownData = ShotFolder(Path(File(context.cacheDir, "own-data").path)),
         share = AndroidShareSheet(context),
         sms = AndroidSms(context),

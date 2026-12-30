@@ -51,6 +51,10 @@ data class SymbolList(
     val unknownWay: String,
     val offices: Map<String, String>,
     val unknownOffice: String,
+    val papers: Map<String, String>,
+    val unknownPaper: String,
+    val vehicles: Map<String, String>,
+    val unknownVehicle: String,
     val own: Map<String, List<String>>,
     val lucide: Map<String, List<String>>,
 ) {
@@ -59,6 +63,10 @@ data class SymbolList(
     fun way(name: String): String = ways[name] ?: unknownWay
 
     fun office(kind: String): String = offices[kind] ?: unknownOffice
+
+    fun paper(kind: String): String = papers[kind] ?: unknownPaper
+
+    fun vehicle(kind: String): String = vehicles[kind] ?: unknownVehicle
 
     fun danger(type: String): List<String> = lines(dangers[type] ?: unknownDanger)
 }
@@ -69,6 +77,12 @@ internal val LocalSymbols = staticCompositionLocalOf<SymbolList> { error("AppThe
 
 @Composable
 fun officeIcon(kind: String): String = LocalSymbols.current.office(kind)
+
+@Composable
+fun paperIcon(kind: String): String = LocalSymbols.current.paper(kind)
+
+@Composable
+fun vehicleIcon(kind: String): String = LocalSymbols.current.vehicle(kind)
 
 @Composable
 fun Symbol(

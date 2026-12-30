@@ -19,6 +19,11 @@
       "name": "map",
       "service": "live",
       "path": "own-data"
+    },
+    {
+      "name": "identity",
+      "service": "identity",
+      "path": "own-data"
     }
   ],
   "kept": [
@@ -58,6 +63,10 @@
     {
       "key": "visits",
       "days": "visits.keep_days"
+    },
+    {
+      "key": "papers",
+      "days": "papers.ended_days"
     },
     {
       "key": "phone_only",

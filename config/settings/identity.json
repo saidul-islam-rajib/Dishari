@@ -1,0 +1,167 @@
+[
+  {
+    "key": "riders.cities",
+    "kind": "Text",
+    "default": "Dhaka",
+    "maximumLength": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Cities where people can open a rider account",
+        "help": "Names with commas between them, as people should read them."
+      }
+    }
+  },
+  {
+    "key": "riders.most_vehicles",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most vehicles of one rider",
+        "help": "A rider works with one of them at a time, and each needs its own papers."
+      }
+    }
+  },
+  {
+    "key": "papers.pictures_a_day",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most pictures of papers from one person in a day",
+        "help": "Stops somebody from filling our storage. A new rider needs about 12."
+      }
+    }
+  },
+  {
+    "key": "papers.picture_pixels",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 1000,
+    "maximum": 4000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest side of a picture of a paper, in pixels",
+        "help": "The phone makes larger pictures smaller before it sends them. Too small, and the team can't read the paper."
+      }
+    }
+  },
+  {
+    "key": "papers.remind_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days before a paper ends that the app reminds the rider",
+        "help": "The reminder stays until a new paper is accepted or the paper has ended."
+      }
+    }
+  },
+  {
+    "key": "lesson.right_answers",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Right answers needed to pass the safety lesson",
+        "help": "The lesson has five questions. A higher number than the lesson has means that all must be right."
+      }
+    }
+  },
+  {
+    "key": "papers.checks_shown",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 20,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most people on the page with papers to check",
+        "help": "The ones who have waited longest are shown first."
+      }
+    }
+  },
+  {
+    "key": "papers.refused_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days a refused or replaced paper is kept",
+        "help": "After this many days the paper and its pictures are deleted."
+      }
+    }
+  },
+  {
+    "key": "papers.ended_days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days a paper is kept after its last day",
+        "help": "After this many days the paper and its pictures are deleted."
+      }
+    }
+  },
+  {
+    "key": "work_photos.needed",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Riders send a photo of face and helmet before work",
+        "help": "While this is on, a rider without an accepted photo gets no new trips after the last day. Somebody of the team looks at each photo, and it is deleted after the decision."
+      }
+    }
+  },
+  {
+    "key": "work_photos.every_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 90,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days between two photos before work",
+        "help": "A change counts from each rider's next photo."
+      }
+    }
+  },
+  {
+    "key": "work_photos.early_days",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 0,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that a photo before work can be sent early",
+        "help": "Gives the team time to look at it before the rider wants to start."
+      }
+    }
+  }
+]

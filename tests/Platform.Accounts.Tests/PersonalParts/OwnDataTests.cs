@@ -4,6 +4,7 @@ using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.Accounts.Application;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Codes;
@@ -223,7 +224,8 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         var owner = await app.SignUpOwnerAsync();
         var person = await app.HireAsync().AcceptAllAsync();
         await GiveRoleAsync(owner, person, $"Role {person.Number}");
-        (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("rider"))).EnsureSuccessStatusCode();
+        await app.ChangeSettingAsync(AccountSettings.OpenTypes, "courier");
+        (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("courier"))).EnsureSuccessStatusCode();
         (await person.Client.SendAsync(HttpMethod.Post, "/account/age", new StateAge(new DateOnly(1990, 1, 1)))).EnsureSuccessStatusCode();
         await app.TurnOnSecondLockAsync(person.Client);
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);

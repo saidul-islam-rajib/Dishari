@@ -198,7 +198,7 @@ flowchart LR
 
 | Also decided | How it fits |
 | --- | --- |
-| Helmet photo before going online (REQ-497) | Identity asks from time to time, only when the rider stands still. Vision looks for the helmet, and a person decides if the rider disagrees. The photo is deleted after the decision |
+| Helmet photo before going online (REQ-497) | Identity asks every few days, only when the rider stands still. A person looks at face and helmet and decides. A refused rider can write a note and send a new photo. The photo is deleted after the decision. Vision looks first later, once a model of our own is good enough |
 | The rider films the trip (REQ-500) | The passenger is told first. The video stays encrypted on the rider's phone and leaves by itself after some days. It goes to a locked place of Support only with a report, and never to the pothole videos |
 | Women riders choose women customers (REQ-504) | A switch in Rides, used when offers are made. Whoever hasn't shared this detail simply isn't offered, and nobody is asked for it |
 | Trip on the lock screen (REQ-508) | Talk sends the minutes left, the plate and the trip code to the phone's own live notice. Admins and the person can switch it off |
@@ -218,6 +218,8 @@ The price, payment and payout are in [Money flows](money.md).
 | Chat | Their own chat, also from old trips | Their own chat with this customer |
 | Phone number | Never | **Hidden.** Only if the customer switched it on, and only during the trip |
 | Never | Home address, papers | Exact addresses after the trip (REQ-275) |
+
+Identity shows the first name, photo and vehicle of a rider who may work now to every signed-in person. It shows the number plate only to the customer of the running trip, once Rides tells it which trip that is (REQ-216).
 
 The switch for the number belongs to Accounts and is off at first (REQ-476 to 478). Accounts reads which trip is running, and shows the number to that rider alone. The number never travels through Kafka and is never copied to another service.
 

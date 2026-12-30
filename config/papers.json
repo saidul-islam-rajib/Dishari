@@ -1,0 +1,302 @@
+{
+  "proof": "national_id",
+  "face": "face",
+  "nameTitles": [
+    "Md",
+    "Mohammad",
+    "Mohammed",
+    "Muhammad",
+    "Mohamed",
+    "Mst",
+    "Mosammat",
+    "Mr",
+    "Mrs",
+    "Ms",
+    "Miss"
+  ],
+  "papers": [
+    {
+      "key": "face",
+      "of": "Person",
+      "pictures": [
+        "Front"
+      ],
+      "texts": {
+        "en": {
+          "name": "Photo of your face",
+          "help": "No helmet, mask or sunglasses. Customers see this photo."
+        }
+      }
+    },
+    {
+      "key": "national_id",
+      "of": "Person",
+      "pictures": [
+        "Front",
+        "Back"
+      ],
+      "number": "^([0-9]{10}|[0-9]{13}|[0-9]{17})$",
+      "oneAccount": true,
+      "texts": {
+        "en": {
+          "name": "National ID",
+          "help": "Front and back, all four corners in the picture."
+        }
+      }
+    },
+    {
+      "key": "driving_licence",
+      "of": "Person",
+      "pictures": [
+        "Front",
+        "Back"
+      ],
+      "number": "^[\\p{L}\\p{M}\\p{Nd}][\\p{L}\\p{M}\\p{Nd} ./-]{3,39}$",
+      "hasLastDay": true,
+      "oneAccount": true,
+      "texts": {
+        "en": {
+          "name": "Driving licence",
+          "help": "It must be yours, valid, and right for this vehicle."
+        }
+      }
+    },
+    {
+      "key": "registration",
+      "of": "Vehicle",
+      "pictures": [
+        "Front",
+        "Back"
+      ],
+      "number": "^[\\p{L}\\p{M}\\p{Nd}][\\p{L}\\p{M}\\p{Nd} ./-]{3,39}$",
+      "texts": {
+        "en": {
+          "name": "Registration certificate",
+          "help": "The number plate must match your vehicle."
+        }
+      }
+    },
+    {
+      "key": "tax_token",
+      "of": "Vehicle",
+      "pictures": [
+        "Front"
+      ],
+      "hasLastDay": true,
+      "texts": {
+        "en": {
+          "name": "Tax token",
+          "help": "The newest one, with its last day in the picture."
+        }
+      }
+    },
+    {
+      "key": "fitness",
+      "of": "Vehicle",
+      "pictures": [
+        "Front"
+      ],
+      "hasLastDay": true,
+      "texts": {
+        "en": {
+          "name": "Fitness certificate",
+          "help": "The newest one, with its last day in the picture."
+        }
+      }
+    },
+    {
+      "key": "insurance",
+      "of": "Vehicle",
+      "pictures": [
+        "Front"
+      ],
+      "hasLastDay": true,
+      "texts": {
+        "en": {
+          "name": "Insurance paper",
+          "help": "Every line must be readable."
+        }
+      }
+    },
+    {
+      "key": "owner_letter",
+      "of": "Vehicle",
+      "pictures": [
+        "Front"
+      ],
+      "only": "NotOwn",
+      "texts": {
+        "en": {
+          "name": "Letter of the owner",
+          "help": "A signed letter that lets you use the vehicle, with the owner's phone number."
+        }
+      }
+    },
+    {
+      "key": "ride_certificate",
+      "of": "Vehicle",
+      "pictures": [
+        "Front"
+      ],
+      "number": "^[\\p{L}\\p{M}\\p{Nd}][\\p{L}\\p{M}\\p{Nd} ./-]{3,39}$",
+      "hasLastDay": true,
+      "texts": {
+        "en": {
+          "name": "BRTA ride sharing certificate",
+          "help": "The certificate that BRTA gave for this vehicle."
+        }
+      }
+    }
+  ],
+  "vehicles": [
+    {
+      "key": "Motorbike",
+      "seats": 1,
+      "needsHelmet": true,
+      "papers": [
+        "face",
+        "national_id",
+        "driving_licence",
+        "registration",
+        "tax_token",
+        "owner_letter",
+        "ride_certificate"
+      ]
+    },
+    {
+      "key": "Scooter",
+      "seats": 1,
+      "needsHelmet": true,
+      "papers": [
+        "face",
+        "national_id",
+        "driving_licence",
+        "registration",
+        "tax_token",
+        "owner_letter",
+        "ride_certificate"
+      ]
+    },
+    {
+      "key": "Cng",
+      "seats": 3,
+      "needsHelmet": false,
+      "papers": [
+        "face",
+        "national_id",
+        "driving_licence",
+        "registration",
+        "tax_token",
+        "fitness",
+        "owner_letter",
+        "ride_certificate"
+      ]
+    },
+    {
+      "key": "Car",
+      "seats": 4,
+      "needsHelmet": false,
+      "papers": [
+        "face",
+        "national_id",
+        "driving_licence",
+        "registration",
+        "tax_token",
+        "fitness",
+        "owner_letter",
+        "ride_certificate"
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "key": "unclear",
+      "needsNote": false,
+      "texts": {
+        "en": "The picture is hard to read. Take it again in good light."
+      }
+    },
+    {
+      "key": "cut_off",
+      "needsNote": false,
+      "texts": {
+        "en": "A part of the paper is missing. All four corners must be in the picture."
+      }
+    },
+    {
+      "key": "ended",
+      "needsNote": false,
+      "texts": {
+        "en": "This paper has ended. Send a valid one."
+      }
+    },
+    {
+      "key": "wrong_paper",
+      "needsNote": false,
+      "texts": {
+        "en": "This is another paper. Send the one we ask for."
+      }
+    },
+    {
+      "key": "not_matching",
+      "needsNote": false,
+      "texts": {
+        "en": "The name, face or number doesn't match your other papers."
+      }
+    },
+    {
+      "key": "other",
+      "needsNote": true,
+      "texts": {
+        "en": "Something else is wrong."
+      }
+    }
+  ],
+  "workPhotoRefusals": [
+    {
+      "key": "no_helmet",
+      "needsNote": false,
+      "closesWork": false,
+      "onlyWithHelmet": true,
+      "texts": {
+        "en": "We can't see a helmet on your head. Put it on and take the photo again."
+      }
+    },
+    {
+      "key": "face_hidden",
+      "needsNote": false,
+      "closesWork": false,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "We can't see your face. Open the visor and take off sunglasses or a mask."
+      }
+    },
+    {
+      "key": "unclear",
+      "needsNote": false,
+      "closesWork": false,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "The photo is hard to see. Take it again in good light."
+      }
+    },
+    {
+      "key": "other_person",
+      "needsNote": false,
+      "closesWork": true,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "This isn't the person of this rider account."
+      }
+    },
+    {
+      "key": "other",
+      "needsNote": true,
+      "closesWork": false,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "Something else is wrong."
+      }
+    }
+  ]
+}

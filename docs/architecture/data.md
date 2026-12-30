@@ -521,42 +521,80 @@ erDiagram
 
 ## Identity
 
-**Planned**, step 6. The unique `id_index` stops one National ID from being used by two passengers.
+**Being built** in step 6: `vehicle_rules`, `people`, `rider_profiles`, `vehicles`, `papers`, `paper_pictures`, `work_photos`. The rest is planned. The unique `held_number` stops one National ID from being used by two accounts.
 
 ```mermaid
 erDiagram
-    drivers ||--o{ papers : shows
-    drivers }o--o{ vehicles : rides
-    vehicles ||--o{ papers : has
-    drivers ||--o{ driver_checks : "judged in"
-    drivers {
-        uuid account_id PK
-        string state
-        time lesson_passed_at
+    vehicle_rules {
+        uuid id PK
+        string vehicle UK
+        bool is_offered
+        json papers "kind, needed from which day"
+        int version
     }
+    people ||--o{ papers : shows
+    people ||--o| rider_profiles : opens
+    people {
+        uuid id PK "the account"
+        bytes name_content "encrypted"
+        bool is_woman "from the National ID, may be empty"
+        jsonb standing "what other services were told"
+        int version
+    }
+    rider_profiles ||--o{ vehicles : rides
+    vehicles ||--o{ papers : has
+    rider_profiles {
+        uuid id PK "the account"
+        string city
+        string state "open, waiting, refused, approved, stopped"
+        uuid vehicle_in_use
+        jsonb standing "what other services were told"
+        timestamp standing_at "when it was last looked at"
+        int version
+    }
+    papers ||--|{ paper_pictures : shows
     papers {
         uuid id PK
+        uuid account_id
+        uuid vehicle_id
         string kind
+        string state "given, waiting, accepted, refused, replaced"
+        bytes number_content "encrypted"
+        bytes number_index "protected form of the number"
+        bytes held_number UK "only of an accepted paper"
+        date last_day
+        string refusal_reason
+    }
+    paper_pictures {
+        uuid id PK
+        uuid account_id
+        uuid paper_id
+        bool is_for_work "photo before work, deleted after the decision"
         bytes content "encrypted"
-        date ends_on
-        string state
+        time kept_at
+    }
+    rider_profiles ||--o| work_photos : "shows before work"
+    work_photos {
+        uuid id PK "the account"
+        string state "none, waiting, refused, accepted"
+        date good_until "no new trips after this day"
+        uuid picture_id "only while waiting"
+        time agreed_at
+        string off_reason "why the team asks for no photo"
     }
     vehicles {
         uuid id PK
-        string kind "bike, car, CNG"
-        string plate
-        int seats
+        uuid account_id
+        string kind "Motorbike, Cng, Car"
+        bytes plate_content "encrypted"
+        bytes plate_index "protected form of the plate"
     }
-    person_checks {
-        uuid account_id PK
-        bytes id_index UK "protected form of the National ID"
-        string state
-        time checked_at
-    }
-    company_licences {
+    company_services {
         uuid id PK
-        string service
-        date ends_on
+        string service UK
+        jsonb licence "number, who gave it, first and last day"
+        bool is_on
+        int version
     }
 ```
 

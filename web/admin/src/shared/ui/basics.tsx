@@ -222,14 +222,14 @@ export function showMoment(at: string, write: Write, isExact = false) {
   });
 }
 
-export function showDay(date: string, write: Write) {
-  const [year, month, day] = date.split("-").map(Number);
-  return write("dashboard.whole_day", { day, month: write(`month.${month}` as TextKey), year });
-}
-
 export function Moment({ at, isExact = false }: { at: string; isExact?: boolean }) {
   const { write } = useTexts();
   return <time dateTime={at}>{showMoment(at, write, isExact)}</time>;
+}
+
+export function showDay(date: string, write: Write) {
+  const [year, month, day] = date.split("-").map(Number);
+  return write("dashboard.day", { day, month: write(`month.${month}` as TextKey), year });
 }
 
 const second = 1000;

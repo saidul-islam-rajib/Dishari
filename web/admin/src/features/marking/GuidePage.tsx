@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Page, Problems, Table } from "@/shared/ui/basics.tsx";
-import { Badge, Card, Cards, Gallery, Group, Help, OutsideLink, PlainList } from "@/shared/ui/layout.tsx";
+import { Badge, Board, Card, Gallery, Group, Help, OutsideLink, PlainList } from "@/shared/ui/layout.tsx";
 import { Media } from "@/shared/ui/Media.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
@@ -37,7 +37,7 @@ function Guide({ guide, examples }: PictureGuide) {
     <>
       {guideGroups.map((group) => (
         <Group key={group} title={write(`dashboard.guide.${group}`)}>
-          <Cards>
+          <Board>
             {guide.kinds
               .filter((kind) => kind.group === group)
               .map((kind) => (
@@ -49,7 +49,7 @@ function Guide({ guide, examples }: PictureGuide) {
                     .map((example) => example.pictureId)}
                 />
               ))}
-          </Cards>
+          </Board>
         </Group>
       ))}
       <Sizes levels={guide.sizes.levels} />

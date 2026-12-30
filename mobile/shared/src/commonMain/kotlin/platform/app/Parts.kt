@@ -69,6 +69,8 @@ import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
 import platform.app.holemap.HoleMap
+import platform.app.joining.PaperBox
+import platform.app.joining.RiderBook
 import platform.app.location.Access
 import platform.app.location.LocationAccess
 import platform.app.looks.Design
@@ -156,6 +158,7 @@ class Device(
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
     val accidents: ShotFolder = ShotFolder(Path("accidents")),
+    val papers: ShotFolder = ShotFolder(Path("papers")),
     val ownData: ShotFolder = ShotFolder(Path("own-data")),
     val share: ShareSheet = NoShareSheet,
     val sms: PhoneSms = NoSms,
@@ -226,6 +229,7 @@ class Parts(
     val ownData: OwnData,
     val replays: Replays,
     val accidents: AccidentBook,
+    val joining: RiderBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
     val shakeQuestion: CrashQuestion,
@@ -346,6 +350,15 @@ private suspend fun Device.createParts(): Parts {
             AccidentRules(app.retrySeconds, sendRules.findPartBytes) {
                 settings.values.value.wholeNumber("accidents.kept_days")
             },
+        )
+    val joining =
+        RiderBook(
+            storage,
+            safeStorage,
+            session,
+            server,
+            PaperBox(safeStorage, session, papers, app.uploadSeconds),
+            app.retrySeconds,
         )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val finds = FindBox(safeStorage, session, rights.all, app.retrySeconds)
@@ -473,6 +486,7 @@ private suspend fun Device.createParts(): Parts {
         ownData = ownData,
         replays = replays,
         accidents = accidents,
+        joining = joining,
         crash = crash,
         shake = shake,
         shakeQuestion = shakeQuestion,
@@ -504,6 +518,10 @@ private suspend fun Device.createParts(): Parts {
                     launch { realMessages.keepFresh() }
                     launch { finds.keepFresh() }
                     launch { accidents.keepClean() }
+                    launch { joining.keepRiderFresh() }
+                    launch { joining.keepPersonFresh() }
+                    launch { joining.keepWorkFresh() }
+                    launch { joining.box.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }
                     launch { crash.run() }

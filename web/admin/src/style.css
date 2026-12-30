@@ -228,6 +228,10 @@ ol {
   align-items: center;
 }
 
+.card.row-card:where(:not(:has(> .actions))) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
 .state {
   display: flex;
   flex-wrap: wrap;
@@ -683,8 +687,8 @@ main > .field {
   border-radius: var(--corner-medium);
 }
 
-.split .map,
-dialog .map {
+dialog .map,
+.split .map {
   height: min(45vh, 20rem);
 }
 
@@ -755,7 +759,7 @@ dialog .map {
   overflow-wrap: anywhere;
 }
 
-.cards {
+.board {
   display: grid;
   align-items: start;
   grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
@@ -1087,4 +1091,68 @@ video {
     border: 0;
     box-shadow: none;
   }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-normal);
+}
+
+.cards > .card {
+  background: var(--page);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+.cards .files {
+  grid-template-columns: repeat(auto-fit, minmax(min(7rem, 100%), 1fr));
+}
+
+.cards .files img {
+  border-radius: var(--corner-small);
+}
+
+.sign-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+  min-height: var(--touch);
+}
+
+.inset {
+  display: grid;
+  gap: var(--space-small);
+  padding: var(--space-medium) var(--space-normal);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-medium);
+}
+
+.pick-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-medium);
+  width: 100%;
+  min-height: var(--touch);
+  padding: var(--space-small);
+  font: inherit;
+  text-align: start;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: var(--corner-medium);
+  cursor: pointer;
+}
+
+.pick-row:hover,
+.pick-row[aria-pressed="true"] {
+  background: var(--mainSoft);
+}
+
+.pick-row-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }

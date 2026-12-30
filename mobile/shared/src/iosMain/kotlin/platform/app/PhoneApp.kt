@@ -115,6 +115,7 @@ fun createIosDevice(
             lock = IosPhoneLock(),
             shelf = RideShelf(Path(findSupportFolder(), "rides")),
             accidents = ShotFolder(Path(findSupportFolder(), "accidents")),
+            papers = ShotFolder(Path(findSupportFolder(), "papers")),
             ownData = ShotFolder(Path(SystemTemporaryDirectory, "own-data")),
             share = IosShareSheet(),
             sms = IosSms(),

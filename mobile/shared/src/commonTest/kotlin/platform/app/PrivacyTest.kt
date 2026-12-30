@@ -61,6 +61,7 @@ class PrivacyTest : ScreenTest() {
     private var silent: String? = null
     private var problem: String? = null
     private var talks = "[]"
+    private val dataPaths = runBlocking { BuiltInFiles.readPrivacy() }.sources.map { "${it.service}/${it.path}" }
 
     private val answer: Answer = answer@{ request ->
         val path = request.url.encodedPath.removePrefix("/api/")
@@ -101,7 +102,7 @@ class PrivacyTest : ScreenTest() {
                 json("", HttpStatusCode.NoContent)
             }
 
-            "accounts/account/data", "support/own-data", "evidence/own-data", "live/own-data" -> {
+            in dataPaths -> {
                 json("""{ "madeAt": "2027-01-01T04:00:00Z", "parts": { "from": "$path" } }""")
             }
 

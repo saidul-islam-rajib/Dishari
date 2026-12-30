@@ -44,6 +44,13 @@
     <Project Path="src/Services/Live/Platform.Live.Domain/Platform.Live.Domain.csproj" />
     <Project Path="src/Services/Live/Platform.Live.Infrastructure/Platform.Live.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Identity/">
+    <Project Path="src/Services/Identity/Platform.Identity.Api/Platform.Identity.Api.csproj" />
+    <Project Path="src/Services/Identity/Platform.Identity.Application/Platform.Identity.Application.csproj" />
+    <Project Path="src/Services/Identity/Platform.Identity.Contracts/Platform.Identity.Contracts.csproj" />
+    <Project Path="src/Services/Identity/Platform.Identity.Domain/Platform.Identity.Domain.csproj" />
+    <Project Path="src/Services/Identity/Platform.Identity.Infrastructure/Platform.Identity.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Services/Support/">
     <Project Path="src/Services/Support/Platform.Support.Api/Platform.Support.Api.csproj" />
     <Project Path="src/Services/Support/Platform.Support.Application/Platform.Support.Application.csproj" />
@@ -60,6 +67,7 @@
     <Project Path="tests/Platform.Domain.Tests/Platform.Domain.Tests.csproj" />
     <Project Path="tests/Platform.Evidence.Tests/Platform.Evidence.Tests.csproj" />
     <Project Path="tests/Platform.Gateway.Tests/Platform.Gateway.Tests.csproj" />
+    <Project Path="tests/Platform.Identity.Tests/Platform.Identity.Tests.csproj" />
     <Project Path="tests/Platform.Live.Tests/Platform.Live.Tests.csproj" />
     <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />

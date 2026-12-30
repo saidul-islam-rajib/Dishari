@@ -13,6 +13,10 @@ import { SetsPage } from "@/features/models/SetsPage.tsx";
 import { NumbersPage } from "@/features/numbers/NumbersPage.tsx";
 import { OfficesPage } from "@/features/offices/OfficesPage.tsx";
 import { VisitsPage } from "@/features/offices/VisitsPage.tsx";
+import { PaperRulesPage } from "@/features/papers/PaperRulesPage.tsx";
+import { PapersPage } from "@/features/papers/PapersPage.tsx";
+import { RiderAccountsPage } from "@/features/papers/RiderAccountsPage.tsx";
+import { WorkPhotosPage } from "@/features/papers/WorkPhotosPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -20,6 +24,7 @@ import { DoubtedPage } from "@/features/riders/DoubtedPage.tsx";
 import { RidersPage } from "@/features/riders/RidersPage.tsx";
 import { SuddenPlacesPage } from "@/features/riders/SuddenPlacesPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
+import { ServicesPage } from "@/features/services/ServicesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { SignUpPage } from "@/features/sign-up/SignUpPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
@@ -92,6 +97,42 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.riders_help",
     permission: "riders.manage",
     content: <RidersPage />,
+  },
+  {
+    path: "/papers",
+    group: "people",
+    icon: "id-card",
+    title: "dashboard.papers",
+    help: "dashboard.papers_help",
+    permission: "papers.check",
+    content: <PapersPage />,
+  },
+  {
+    path: "/work-photos",
+    group: "people",
+    icon: "hard-hat",
+    title: "dashboard.work_photos",
+    help: "dashboard.work_photos_help",
+    permission: "papers.check",
+    content: <WorkPhotosPage />,
+  },
+  {
+    path: "/rider-accounts",
+    group: "people",
+    icon: "badge-check",
+    title: "dashboard.rider_accounts",
+    help: "dashboard.rider_accounts_help",
+    permission: "papers.check",
+    content: <RiderAccountsPage />,
+  },
+  {
+    path: "/paper-rules",
+    group: "people",
+    icon: "list-checks",
+    title: "dashboard.paper_rules",
+    help: "dashboard.paper_rules_help",
+    permission: "paper_rules.view",
+    content: <PaperRulesPage />,
   },
   {
     path: "/rechecks",
@@ -299,6 +340,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.sign_up_help",
     permission: "settings.view",
     content: <SignUpPage />,
+  },
+  {
+    path: "/services",
+    group: "system",
+    icon: "briefcase",
+    title: "dashboard.services",
+    help: "dashboard.services_help",
+    permission: "services.view",
+    content: <ServicesPage />,
   },
   {
     path: "/settings",

@@ -341,12 +341,13 @@ internal fun Shots(
 internal fun ShotProblem(
     device: Device,
     result: ShotResult?,
+    words: String = "app.camera",
 ) {
     val texts = LocalTexts.current
 
     when (result) {
         ShotResult.NotAllowed -> {
-            Notice(texts.write("app.camera_not_allowed"))
+            Notice(texts.write("${words}_not_allowed"))
             ActionButton(
                 texts.write("app.open_phone_settings"),
                 device.location::openPhoneSettings,
@@ -355,7 +356,7 @@ internal fun ShotProblem(
         }
 
         ShotResult.NotPossible -> {
-            Notice(texts.write("app.camera_not_possible"))
+            Notice(texts.write("${words}_not_possible"))
         }
 
         ShotResult.Taken, ShotResult.Cancelled, null -> {}
