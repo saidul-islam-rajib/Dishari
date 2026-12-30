@@ -1,3 +1,4 @@
+using Platform.Dangers;
 using Platform.Evidence.Domain.Finds;
 
 namespace Platform.Evidence.Tests.Finds;
@@ -109,5 +110,98 @@ public sealed class FilmHoleTests
         var sky = new SeenFind("pothole", 0.99, new SeenBox(0.4, 0.05, 0.1, 0.05));
 
         ride.Find(ride.Film([], (_, _) => [sky])).ShouldBeEmpty();
+    }
+
+    public static TheoryData<string, object> Rides { get; } = new()
+    {
+        { "usual", new DrawnRide() },
+        { "low and steep", new DrawnRide { Height = 0.8, Tilt = 20 } },
+        { "high", new DrawnRide { Height = 1.5, Tilt = 15 } },
+        { "upright phone", new DrawnRide { FilmWidth = 1080, FilmHeight = 1920, Tilt = 5 } },
+        { "looks back", new DrawnRide { LooksBack = true } },
+        { "turned aside", new DrawnRide { Turned = 6 } },
+        { "bend to the right", new DrawnRide { BendRadius = 60 } },
+        { "bend to the left", new DrawnRide { BendRadius = -60 } },
+        { "over a hill", new DrawnRide { Slope = metres => 3 * Math.Sin(metres / 25) } },
+        { "slow", new DrawnRide { Speed = 4, Seconds = 45 } },
+        { "60 km/h", new DrawnRide { Speed = 16.7, Seconds = 14, SeesMetres = 20 } },
+        { "wide lens", new DrawnRide { LongSideDegrees = 75 } },
+        { "no speed known", new DrawnRide { KnowsSpeed = false } },
+    };
+
+    [Theory]
+    [MemberData(nameof(Rides))]
+    public void The_place_is_nearer_than_the_simple_way(string name, object drawn)
+    {
+        var ride = (DrawnRide)drawn;
+        DrawnHole[] holes = [new(50, 0.4), new(80, -0.9), new(110, 1.2), new(140, 0)];
+        var (ours, simple, wide) = (0d, 0d, 0d);
+        var rounds = 10;
+
+        for (var seed = 0; seed < rounds; seed++)
+        {
+            var shaken = ride with { Seed = seed, BoxFault = 0.002, GpsMetres = ride.KnowsSpeed ? 1 : 0.5 };
+            var found = shaken.Find(holes);
+            found.Count.ShouldBe(holes.Length, name);
+
+            foreach (var hole in holes)
+            {
+                var near = found.MinBy(other => new Place(other.Point.Latitude, other.Point.Longitude).MetresTo(ride.TruePlace(hole)))!;
+                var clear = near.Sightings.MinBy(sighting => Math.Abs(Math.Abs(sighting.Spot.Ahead) - 6))!;
+                ours += new Place(near.Point.Latitude, near.Point.Longitude).MetresTo(ride.TruePlace(hole));
+                simple += ride.PlaceAt(clear.AtMs / 1000d).MetresTo(ride.TruePlace(hole));
+                wide += Math.Abs(near.WidthMetres - hole.Width);
+            }
+        }
+
+        var count = rounds * holes.Length;
+        TestContext.Current.TestOutputHelper!.WriteLine($"{name}: {ours / count:F2} m, simple {simple / count:F2} m, width {wide / count:F2} m");
+        (ours / count).ShouldBeLessThan(simple / count / 2);
+        (ours / count).ShouldBeLessThan(2.5);
+        (wide / count).ShouldBeLessThan(0.3);
+    }
+
+    [Fact]
+    public void A_poor_gps_costs_no_more_than_the_simple_way()
+    {
+        var ride = new DrawnRide { GpsMetres = 8, BoxFault = 0.002 };
+        var hole = new DrawnHole(100, 0.5);
+        var (ours, simple) = (0d, 0d);
+
+        for (var seed = 0; seed < 40; seed++)
+        {
+            var shaken = ride with { Seed = seed };
+            var found = shaken.Find(hole).ShouldHaveSingleItem();
+            var line = new RideLine(shaken.Points(), DrawnRide.LongestGapMs, DrawnRide.Rules.DirectionMetres);
+            var clear = found.Sightings.MinBy(sighting => Math.Abs(sighting.Spot.Ahead - 6))!;
+            var stood = line.PointAt(clear.Passed);
+            found.Point.AccuracyMetres.ShouldBe(8);
+            ours += new Place(found.Point.Latitude, found.Point.Longitude).MetresTo(ride.TruePlace(hole));
+            simple += new Place(stood.Latitude, stood.Longitude).MetresTo(ride.TruePlace(hole));
+        }
+
+        ours.ShouldBeLessThan(simple);
+    }
+
+    [Fact]
+    public void A_hole_at_the_edge_of_the_picture_is_placed_by_its_whole_views()
+    {
+        var ride = new DrawnRide { FilmWidth = 1080, FilmHeight = 1920 };
+        var hole = new DrawnHole(60.6, 1.2);
+        var found = ride.Find(hole).ShouldHaveSingleItem();
+
+        found.Sightings.ShouldContain(sighting => sighting.Box.IsCut(DrawnRide.Rules.EdgeShare));
+        new Place(found.Point.Latitude, found.Point.Longitude).MetresTo(ride.TruePlace(hole)).ShouldBeLessThan(0.6);
+        found.WidthMetres.ShouldBe(hole.Width, 0.1);
+    }
+
+    [Fact]
+    public void A_hole_after_the_last_place_is_put_straight_ahead()
+    {
+        var ride = new DrawnRide { Seconds = 6, SeesMetres = 12 };
+        var hole = new DrawnHole(69, 0.5);
+        var found = ride.Find(ride.Film(hole)).ShouldHaveSingleItem();
+
+        new Place(found.Point.Latitude, found.Point.Longitude).MetresTo(ride.TruePlace(hole)).ShouldBeLessThan(1);
     }
 }
