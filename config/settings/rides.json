@@ -567,5 +567,89 @@
         "help": "Farther away, a waiting rider has to come to the new place."
       }
     }
+  },
+  {
+    "key": "cancelling.free_minutes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 0,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Free minutes to cancel after a rider accepts",
+        "help": "A cancel in this time gives no fine. A change counts for the next ride."
+      }
+    }
+  },
+  {
+    "key": "cancelling.standing_minutes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes a rider can stand still or ride away before it is their fault",
+        "help": "The customer can then cancel for free, and the rider gets the fine."
+      }
+    }
+  },
+  {
+    "key": "cancelling.late_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes a rider can be late before the customer cancels for free",
+        "help": "Nobody is fined when the rider keeps coming."
+      }
+    }
+  },
+  {
+    "key": "cancelling.missing_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes a rider waits at the pickup before leaving",
+        "help": "The customer is warned first and gets the fine."
+      }
+    }
+  },
+  {
+    "key": "cancelling.answer_seconds",
+    "kind": "WholeNumber",
+    "default": "120",
+    "minimum": 15,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds the shown fine stays the same",
+        "help": "A person can read it and decide. After that they ask again."
+      }
+    }
+  },
+  {
+    "key": "fines.paisa",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 0,
+    "maximum": 50000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Fine for one cancelled ride, in paisa",
+        "help": "Old fines keep their amount."
+      }
+    }
   }
 ]

@@ -72,6 +72,8 @@ flowchart LR
 | `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 | `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 | `TripRouteChanged` | rides.events | Rides | Tracking and Talk, later | Building |
+| `TripCancelled` | rides.events | Rides | Identity, Payments, Tracking, Talk, Accounts and Support, later | Building |
+| `RiderApproachChanged` | tracking.events | Tracking, later | Rides, and Talk later | Building |
 | `TripStarted` | rides.events | Rides | Tracking and Talk, later | Building |
 | `TripFinished` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 
@@ -87,9 +89,7 @@ flowchart LR
 | `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
 | `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
-| `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
 | `FineQuestionDecided` | Support | Rides | 6 |
-| `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts, Support | 6 |
 | `TrackerSignalReceived` | The signal receiver, on `tracker.signals` | Tracking | 6 |
 | `BikeNoticeAsked` | Tracking | Talk | 6 |
 | `TripLooksUnusual` | Tracking | Support, Rides | 6 |

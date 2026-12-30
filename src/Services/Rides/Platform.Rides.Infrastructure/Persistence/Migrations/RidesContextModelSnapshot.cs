@@ -455,6 +455,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("accepted_at");
 
+                    b.Property<string>("Approach")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("approach");
+
                     b.Property<DateTimeOffset?>("ArrivedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("arrived_at");
@@ -462,6 +466,16 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("BookedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("booked_at");
+
+                    b.Property<string>("CancelAnswers")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("cancel_answers");
+
+                    b.Property<string>("Cancels")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("cancels");
 
                     b.Property<string>("Change")
                         .HasColumnType("jsonb")
@@ -495,6 +509,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("ExpectedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expected_at");
+
+                    b.Property<DateTimeOffset?>("FreeUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("free_until");
 
                     b.Property<string>("Hints")
                         .IsRequired()

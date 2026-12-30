@@ -650,6 +650,10 @@ erDiagram
         int riders "how many had this booking"
         jsonb change "asked by the customer, answered by the rider"
         int changes
+        timestamp free_until "a cancel is free until then"
+        jsonb approach "what the rider is doing, no place"
+        jsonb cancel_answers "the fine shown before a cancel"
+        jsonb cancels "who, why and the frozen fine"
         jsonb ending "reason, place, fair price and fee"
         timestamp rider_got_cash_at
         timestamp customer_paid_at

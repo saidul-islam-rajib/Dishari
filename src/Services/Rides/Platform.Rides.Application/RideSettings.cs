@@ -21,6 +21,12 @@ public static class RideSettings
     public const string MostChanges = "trips.most_changes";
     public const string ChangeSeconds = "trips.change_seconds";
     public const string SamePickupMetres = "trips.same_pickup_metres";
+    public const string FreeCancelMinutes = "cancelling.free_minutes";
+    public const string StandingMinutes = "cancelling.standing_minutes";
+    public const string LateMinutes = "cancelling.late_minutes";
+    public const string MissingMinutes = "cancelling.missing_minutes";
+    public const string CancelSeconds = "cancelling.answer_seconds";
+    public const string FinePaisa = "fines.paisa";
     public const string SettleHours = "trips.settle_hours";
     public const string StreetCodeDigits = "work.street_code_digits";
     public const string StreetCodeMinutes = "work.street_code_minutes";

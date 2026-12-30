@@ -10,7 +10,7 @@ using Platform.Rides.Domain.Trips;
 namespace Platform.Rides.Application.Trips;
 
 public sealed class StreetMeeting(
-    IWorkStore riders, IOfferStore offers, IRideKinds kinds, WorkDesk desk, IChangeSignals signals, IEventPublisher publisher)
+    IWorkStore riders, IOfferStore offers, IRideKinds kinds, WorkDesk desk, IChangeSignals signals, IEventPublisher publisher, ISettings settings)
 {
     public async Task<Error?> MeetAsync(Trip trip, string code, CancellationToken cancellationToken)
     {
@@ -36,8 +36,9 @@ public sealed class StreetMeeting(
             return unknown;
         }
 
+        var values = await settings.ReadAsync(cancellationToken);
         riders.Remove(shown);
-        trip.MeetOnStreet(account, desk.Now);
+        trip.MeetOnStreet(account, TimeSpan.FromMinutes(values.WholeNumber(RideSettings.FreeCancelMinutes)), desk.Now);
         await publisher.PublishAsync(new TripAccepted(trip.Id.Value, trip.CustomerId, account, desk.Now), trip.Id.Value.ToString());
         await signals.TellAsync(account, cancellationToken);
         return null;

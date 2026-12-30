@@ -4,6 +4,7 @@ using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Application.Changes;
 using Platform.Rides.Contracts.Events;
+using Platform.Rides.Domain.Cancelling;
 using Platform.Rides.Domain.Prices;
 using Platform.Rides.Domain.Trips;
 
@@ -29,6 +30,8 @@ public sealed record RiderTrip(
     string? FindMe,
     DateTimeOffset? AcceptedAt,
     DateTimeOffset? ExpectedAt,
+    DateTimeOffset? FreeUntil,
+    ApproachState? Approach,
     DateTimeOffset? ArrivedAt,
     DateTimeOffset? StartedAt,
     DateTimeOffset? RiderGotCashAt,

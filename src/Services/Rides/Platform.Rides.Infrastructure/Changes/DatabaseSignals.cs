@@ -25,7 +25,7 @@ public sealed class ChangeOptions
     public TimeSpan? TryAgainAfter { get; set; }
 }
 
-internal sealed class DatabaseSignals(RidesContext context) : IChangeSignals
+public sealed class DatabaseSignals(RidesContext context) : IChangeSignals
 {
     public const string Channel = "ride_changes";
 

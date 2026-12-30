@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Rides.Application.Areas;
+using Platform.Rides.Application.Cancelling;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;
 using Platform.Rides.Application.Routes;
@@ -21,6 +22,7 @@ public static class RidesApplication
             .AddScoped<BookingGate>()
             .AddScoped<RiderSearch>()
             .AddScoped<TripSteps>()
+            .AddScoped<ApproachNews>()
             .AddScoped<StreetMeeting>()
             .AddScoped<CandidateFinder>()
             .AddScoped<TripWriter>()

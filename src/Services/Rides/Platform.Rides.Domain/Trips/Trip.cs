@@ -1,5 +1,6 @@
 using Platform.Dangers;
 using Platform.Domain;
+using Platform.Rides.Domain.Cancelling;
 using Platform.Rides.Domain.Offers;
 using Platform.Rides.Domain.Prices;
 
@@ -81,6 +82,14 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public int Changes { get; private set; }
 
+    public DateTimeOffset? FreeUntil { get; private set; }
+
+    public Approach? Approach { get; private set; }
+
+    public IReadOnlyList<CancelAnswer> CancelAnswers { get; private set; } = [];
+
+    public IReadOnlyList<TripCancel> Cancels { get; private set; } = [];
+
     public TripEnding? Ending { get; private set; }
 
     public DateTimeOffset? RiderGotCashAt { get; private set; }
@@ -138,10 +147,13 @@ public sealed class Trip : AggregateRoot<TripId>
     public bool IsWantedAt(DateTimeOffset now) =>
         State == TripState.Searching || (State == TripState.Accepted && RematchAt <= now);
 
-    public void Accept(Guid riderId, OfferWay way, TimeSpan lateAfter, DateTimeOffset now)
+    public void Accept(Guid riderId, OfferWay way, AcceptRule rule, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(way);
-        RematchAt = Wishes.Rematches ? now.AddSeconds(way.Seconds) + lateAfter : null;
+        ArgumentNullException.ThrowIfNull(rule);
+        ForgetApproach();
+        FreeUntil = now + rule.FreeFor;
+        RematchAt = Wishes.Rematches ? now.AddSeconds(way.Seconds) + rule.LateAfter : null;
         RiderId = riderId;
         AcceptedAt = now;
         ExpectedAt = now.AddSeconds(way.Seconds);
@@ -150,8 +162,9 @@ public sealed class Trip : AggregateRoot<TripId>
         Move(TripState.Accepted, TripPerson.Rider, now);
     }
 
-    public void MeetOnStreet(Guid riderId, DateTimeOffset now)
+    public void MeetOnStreet(Guid riderId, TimeSpan freeFor, DateTimeOffset now)
     {
+        FreeUntil = now + freeFor;
         (RiderId, AcceptedAt, ExpectedAt, ArrivedAt) = (riderId, now, now, now);
         Riders++;
         Move(TripState.Accepted, TripPerson.Customer, now);
@@ -352,11 +365,7 @@ public sealed class Trip : AggregateRoot<TripId>
             Use(Change!);
         }
 
-        Change = null;
-        (RiderId, AcceptedAt, ExpectedAt, ArrivedAt, RematchAt, SearchUntil) = (null, null, null, null, null, until);
-        Wishes = Wishes with { RiderId = null };
-        Hints = [];
-        Move(TripState.Searching, TripPerson.Customer, now);
+        LoseRider(TripPerson.Customer, until, now);
         return Unit.Value;
     }
 
@@ -452,6 +461,95 @@ public sealed class Trip : AggregateRoot<TripId>
         return Unit.Value;
     }
 
+    public bool Learn(Approach approach)
+    {
+        ArgumentNullException.ThrowIfNull(approach);
+
+        if (State is not (TripState.Accepted or TripState.Arrived)
+            || approach.Since < AcceptedAt
+            || (Approach is { } known && (approach.Since <= known.Since || approach.State == known.State)))
+        {
+            return false;
+        }
+
+        Approach = approach;
+        Version++;
+        return true;
+    }
+
+    public Result<Unit> AskCancel(
+        Guid accountId, CancelReason reason, CancelRule rule, DateTimeOffset goodUntil, DateTimeOffset now, out CancelAnswer? answer)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+        answer = null;
+
+        if (PersonOf(accountId) is not { } person)
+        {
+            return new Error(TripErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
+        if (State is not (TripState.Accepted or TripState.Arrived))
+        {
+            return Changed();
+        }
+
+        if (!reason.Suits(person))
+        {
+            return new Error(CancelErrorCodes.WrongReason, ErrorKind.Invalid, "reason");
+        }
+
+        if (reason == CancelReason.CustomerMissing && !CancelJudge.IsMissing(this, rule, now))
+        {
+            return new Error(CancelErrorCodes.NotMissing, ErrorKind.Conflict);
+        }
+
+        var verdict = CancelJudge.Judge(this, person, reason, rule, now);
+        answer = new CancelAnswer(Guid.CreateVersion7(), person, reason, verdict, verdict.Fined is null ? 0 : rule.FinePaisa, goodUntil);
+        CancelAnswers = [.. CancelAnswers.Where(one => one.Person != person), answer];
+        Version++;
+        return Unit.Value;
+    }
+
+    public Result<Unit> Cancel(Guid accountId, Guid number, DateTimeOffset searchUntil, DateTimeOffset now)
+    {
+        if (Cancels.Any(one => one.Number == number && accountId == (one.By == TripPerson.Customer ? CustomerId : one.RiderId)))
+        {
+            return Unit.Value;
+        }
+
+        if (PersonOf(accountId) is not { } person)
+        {
+            return new Error(TripErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
+        if (State is not (TripState.Accepted or TripState.Arrived))
+        {
+            return Changed();
+        }
+
+        if (CancelAnswers.FirstOrDefault(one => one.Number == number && one.Person == person) is not { } answer || now > answer.GoodUntil)
+        {
+            return new Error(CancelErrorCodes.AskAgain, ErrorKind.Conflict);
+        }
+
+        Cancels =
+        [
+            .. Cancels,
+            new TripCancel(number, person, RiderId!.Value, answer.Reason, answer.Verdict, answer.FinePaisa, HasTravelled(), now),
+        ];
+
+        if (person == TripPerson.Customer || answer.Reason == CancelReason.CustomerMissing)
+        {
+            Close(TripState.Cancelled, person, now);
+        }
+        else
+        {
+            LoseRider(person, searchUntil, now);
+        }
+
+        return Unit.Value;
+    }
+
     public Guid? OtherOf(Guid accountId) =>
         accountId == CustomerId ? RiderId : accountId == RiderId ? CustomerId : null;
 
@@ -488,11 +586,28 @@ public sealed class Trip : AggregateRoot<TripId>
         Version++;
     }
 
+    private void LoseRider(TripPerson by, DateTimeOffset until, DateTimeOffset now)
+    {
+        Change = null;
+        (RiderId, AcceptedAt, ExpectedAt, ArrivedAt, RematchAt, FreeUntil, SearchUntil) = (null, null, null, null, null, null, until);
+        Wishes = Wishes with { RiderId = null };
+        Hints = [];
+        ForgetApproach();
+        Move(TripState.Searching, by, now);
+    }
+
+    private bool HasTravelled() => State == TripState.Arrived || Approach?.State is ApproachState.Coming or ApproachState.AtPickup;
+
+    private void ForgetApproach() => (Approach, CancelAnswers) = (null, []);
+
     private void Use(TripChange change)
     {
         QuoteId = change.QuoteId;
         Plan = change.Plan with { Price = PriceOf(change) };
     }
+
+    private TripPerson? PersonOf(Guid accountId) =>
+        accountId == CustomerId ? TripPerson.Customer : accountId == RiderId ? TripPerson.Rider : null;
 
     private static Error Changed() => new(TripErrorCodes.StateChanged, ErrorKind.Conflict);
 

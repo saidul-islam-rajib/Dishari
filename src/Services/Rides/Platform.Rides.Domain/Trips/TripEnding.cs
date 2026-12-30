@@ -28,3 +28,5 @@ public sealed record WaitingRule(int FreeMinutes, int LongestMinutes, long Minut
 }
 
 public sealed record AgainRule(int AfterMinutes, int MostRiders);
+
+public sealed record AcceptRule(TimeSpan LateAfter, TimeSpan FreeFor);

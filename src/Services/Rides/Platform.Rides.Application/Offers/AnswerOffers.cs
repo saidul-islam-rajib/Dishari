@@ -131,8 +131,11 @@ public sealed class AnswerOfferHandler(
 
         offer.Close(OfferState.Accepted);
         var before = trip.RiderId;
-        var late = TimeSpan.FromMinutes((await settings.ReadAsync(cancellationToken)).WholeNumber(RideSettings.RematchLateMinutes));
-        trip.Accept(account, new OfferWay(offer.Metres, offer.Seconds), late, desk.Now);
+        var values = await settings.ReadAsync(cancellationToken);
+        var rule = new AcceptRule(
+            TimeSpan.FromMinutes(values.WholeNumber(RideSettings.RematchLateMinutes)),
+            TimeSpan.FromMinutes(values.WholeNumber(RideSettings.FreeCancelMinutes)));
+        trip.Accept(account, new OfferWay(offer.Metres, offer.Seconds), rule, desk.Now);
 
         if (before is { } gone)
         {

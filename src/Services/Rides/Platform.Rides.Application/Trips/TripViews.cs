@@ -1,5 +1,6 @@
 using Platform.Application;
 using Platform.Domain;
+using Platform.Rides.Domain.Cancelling;
 using Platform.Rides.Domain.Prices;
 using Platform.Rides.Domain.Trips;
 
@@ -23,6 +24,8 @@ public sealed record CustomerTrip(
     IReadOnlyList<SearchHint> Hints,
     Guid? RiderId,
     DateTimeOffset? ExpectedAt,
+    DateTimeOffset? FreeUntil,
+    ApproachState? Approach,
     string? Code,
     ShownChange? Change,
     DateTimeOffset? ArrivedAt,
@@ -55,6 +58,8 @@ public sealed class TripWriter(IPersonalData personalData, TimeProvider clock)
             trip.Hints,
             trip.RiderId,
             trip.ExpectedAt,
+            trip.FreeUntil,
+            trip.Approach?.State,
             trip.State is TripState.Accepted or TripState.Arrived or TripState.Riding ? personalData.Reveal(trip.CodeContent) : null,
             Show(trip),
             trip.ArrivedAt,
@@ -90,6 +95,8 @@ public sealed class TripWriter(IPersonalData personalData, TimeProvider clock)
             trip.Wishes.FindMe,
             trip.AcceptedAt,
             trip.ExpectedAt,
+            trip.FreeUntil,
+            trip.Approach?.State,
             trip.ArrivedAt,
             trip.StartedAt,
             trip.RiderGotCashAt,
