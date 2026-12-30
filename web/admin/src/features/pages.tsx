@@ -6,6 +6,7 @@ import { RechecksPage } from "@/features/map/RechecksPage.tsx";
 import { RidesPage } from "@/features/map/RidesPage.tsx";
 import { WarningsPage } from "@/features/map/WarningsPage.tsx";
 import { DisagreementsPage } from "@/features/marking/DisagreementsPage.tsx";
+import { GuidePage } from "@/features/marking/GuidePage.tsx";
 import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
 import { ModelsPage } from "@/features/models/ModelsPage.tsx";
 import { SetsPage } from "@/features/models/SetsPage.tsx";
@@ -172,6 +173,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.marking_help",
     permission: "pictures.mark",
     content: <MarkingPage />,
+  },
+  {
+    path: "/picture-guide",
+    group: "model",
+    icon: "book-open",
+    title: "dashboard.guide",
+    help: "dashboard.guide_help",
+    permission: "pictures.mark",
+    content: <GuidePage />,
   },
   {
     path: "/disagreements",

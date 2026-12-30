@@ -58,6 +58,7 @@ public static class EvidenceSettings
     public const string HiddenPercent = "training.hidden_percent";
     public const string FewestOfType = "training.fewest_of_type";
     public const string TuningPercent = "training.tuning_percent";
+    public const string GuidePictures = "training.guide_pictures";
     public const string OpenHours = "files.open_hours";
     public const string FirstCopyDays = "files.first_copy_days";
     public const string PictureDays = "files.picture_days";

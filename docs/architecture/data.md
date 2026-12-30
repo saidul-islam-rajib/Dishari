@@ -234,6 +234,7 @@ erDiagram
     visits ||--|| uploads : "proved by"
     uploads ||--o| training_pictures : teaches
     road_squares ||--o{ training_pictures : "taken in"
+    training_pictures ||--o{ guide_pictures : "example in"
     training_sets ||--o{ set_pictures : holds
     training_sets ||--o{ pothole_models : taught
     pothole_models ||--o{ live_changes : "went live in"
@@ -301,6 +302,11 @@ erDiagram
         string side "learning, tuning, hidden, border"
         uuid holder_id
         time held_until
+    }
+    guide_pictures {
+        text kind PK "a danger, a lookalike or a thing to leave out"
+        uuid picture_id PK
+        time added_at
     }
     training_sets {
         uuid id PK

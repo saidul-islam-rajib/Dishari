@@ -1261,5 +1261,19 @@
         "help": "Older moves are deleted."
       }
     }
+  },
+  {
+    "key": "training.guide_pictures",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most example pictures for one kind in the picture guide",
+        "help": "The guide shows the team what to mark and what to leave out."
+      }
+    }
   }
 ]
