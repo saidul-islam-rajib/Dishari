@@ -22,6 +22,7 @@ import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
+import { AlertsPage } from "./alerts/AlertsPage.tsx";
 import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
@@ -165,6 +166,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.models_help",
     permission: "models.manage",
     content: <ModelsPage />,
+  },
+  {
+    path: "/alerts",
+    group: "help",
+    icon: "bell",
+    title: "dashboard.alerts",
+    help: "dashboard.alerts_help",
+    permission: "emergency_alerts.answer",
+    content: <AlertsPage />,
   },
   {
     path: "/numbers",

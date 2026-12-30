@@ -389,6 +389,20 @@
     }
   },
   {
+    "key": "duty.look_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How often the dashboard looks for new alerts, in seconds",
+        "help": "The dashboard also rings again this often until somebody takes the alert."
+      }
+    }
+  },
+  {
     "key": "duty.hours",
     "kind": "WholeNumber",
     "default": "12",

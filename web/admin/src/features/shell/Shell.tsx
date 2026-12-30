@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Outlet } from "react-router";
+import { AlertBell } from "@/features/alerts/AlertBell.tsx";
 import type { MenuPage } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { read, signOut } from "@/shared/session.ts";
@@ -62,6 +63,7 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
       }
     >
       <Problems error={leaving.error} />
+      <AlertBell />
       <Loaded query={permissions}>{() => <Outlet />}</Loaded>
     </Frame>
   );

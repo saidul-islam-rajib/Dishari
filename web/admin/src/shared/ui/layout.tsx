@@ -208,6 +208,25 @@ export function ButtonLink({ to, children }: Inside & { to: string }) {
   );
 }
 
+interface CallLinkProps extends Inside {
+  number: string;
+  onCall: () => void;
+  isDangerous?: boolean;
+}
+
+export const CallLink = ({ number, onCall, isDangerous = false, children }: CallLinkProps) => (
+  <a className={`button ${isDangerous ? "danger" : "main"}`} href={`tel:${number}`} onClick={onCall}>
+    <Icon name="phone" size="small" />
+    {children}
+  </a>
+);
+
+export const OutsideLink = ({ to, children }: Inside & { to: string }) => (
+  <a href={to} target="_blank" rel="noreferrer">
+    {children}
+  </a>
+);
+
 export function OnOff({ isOn }: { isOn: boolean }) {
   const { write } = useTexts();
   return <Badge tone={isOn ? "good" : "quiet"}>{write(isOn ? "dashboard.on" : "dashboard.off")}</Badge>;

@@ -204,10 +204,13 @@ export function Table<T>({ label, rows, columns, keyOf, empty }: TableProps<T>) 
   );
 }
 
-export const showMoment = (at: string, language: string) =>
-  new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(at));
+export const showMoment = (at: string, language: string, isExact = false) =>
+  new Intl.DateTimeFormat(language, {
+    dateStyle: "medium",
+    timeStyle: isExact ? "medium" : "short",
+  }).format(new Date(at));
 
-export function Moment({ at }: { at: string }) {
+export function Moment({ at, isExact = false }: { at: string; isExact?: boolean }) {
   const { language } = useTexts();
-  return <time dateTime={at}>{showMoment(at, language)}</time>;
+  return <time dateTime={at}>{showMoment(at, language, isExact)}</time>;
 }
