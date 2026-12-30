@@ -75,8 +75,14 @@ flowchart LR
 | --- | --- | --- |
 | Phone numbers | Encrypted, with a protected form for search | Built |
 | Staff | Password, second step, roles, and a record of each action | Built |
+| Costly requests | Sign-up, sign-in and ride results are also counted for each internet address | Built |
+| Sign-in codes | A limit for each number, each phone and everybody together, also when asked at the same moment | Built |
 | Copies of people's data | The gateway stops a person after 1000 records in an hour and sends an alert | Built |
-| Uploaded files | Opened in a closed process without keys or network rights of a person | Built |
+| Uploaded files | Opened in a closed process without keys and without any network | Built |
+| Databases | Each service has its own name, password and database, and can't open another one | Built |
+| Programs | Run without rights over the computer, each only on the networks it needs | Built |
+| Libraries | Known weaknesses are looked for with every push and every night | Built |
+| Attacks on the running system | `SecurityChecks` tries them with every push | Built |
 | Own data | A person can read, download and delete it (REQ-142, 143) | Built |
 | Identity papers | Own service, own storage and own key (REQ-346) | Planned |
 | Payment data | Card numbers stay with the payment company, which gives us a safe code (REQ-491) | Planned |
