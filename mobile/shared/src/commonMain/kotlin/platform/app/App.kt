@@ -13,6 +13,8 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocaleList
 import platform.app.agreements.FirstUse
+import platform.app.emergency.CrashPage
+import platform.app.emergency.CrashStep
 import platform.app.emergency.EmergencyPage
 import platform.app.looks.AppTheme
 import platform.app.shell.Shell
@@ -57,7 +59,18 @@ private fun Opening(
     var isEmergency by rememberSaveable { mutableStateOf(false) }
     val onEmergency = { isEmergency = true }
 
+    val crash by parts.crash.step.collectAsState()
+    val step = crash
+
     when {
+        step is CrashStep.Asking -> {
+            CrashPage(parts, step.secondsLeft)
+        }
+
+        step == CrashStep.Unanswered -> {
+            EmergencyPage(device, parts, language, parts.crash::answer)
+        }
+
         isEmergency -> {
             EmergencyPage(device, parts, language) { isEmergency = false }
         }

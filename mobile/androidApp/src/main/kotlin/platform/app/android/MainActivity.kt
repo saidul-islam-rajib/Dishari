@@ -1,13 +1,19 @@
 package platform.app.android
 
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import platform.app.App
 import platform.app.Device
 import platform.app.collecting.AndroidFilmCamera
 import platform.app.emergency.AndroidSms
+import platform.app.emergency.CrashStep
 import platform.app.location.AndroidLocationAccess
 import platform.app.reporting.AndroidCamera
 
@@ -29,6 +35,21 @@ class MainActivity : ComponentActivity() {
         (device.camera as AndroidCamera).attach(this)
         (device.filmCamera as AndroidFilmCamera).attach(this)
         (application as PhoneApplication).background.attach(this)
+        lifecycleScope.launch {
+            device
+                .open()
+                .crash.step
+                .map { it is CrashStep.Asking }
+                .distinctUntilChanged()
+                .collect(::showOverLock)
+        }
         setContent { App(device) }
+    }
+
+    private fun showOverLock(isNeeded: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(isNeeded)
+            setTurnScreenOn(isNeeded)
+        }
     }
 }

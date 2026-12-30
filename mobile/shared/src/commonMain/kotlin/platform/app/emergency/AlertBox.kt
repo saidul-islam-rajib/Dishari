@@ -23,6 +23,7 @@ import platform.app.storage.Saved
 import platform.app.storage.Storage
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
@@ -63,6 +64,7 @@ private data class NewAlert(
 @Serializable
 private data class ReceivedAlert(
     val messages: List<ToldContact>,
+    val isTeamThere: Boolean = true,
 )
 
 @Serializable
@@ -76,6 +78,7 @@ data class RaisedAlert(
     val reported: List<String>? = null,
     val messages: List<ToldContact> = emptyList(),
     val refusals: List<Problem> = emptyList(),
+    val isTeamThere: Boolean = true,
 ) {
     val isReceived: Boolean get() = reported != null
     val isRefused: Boolean get() = refusals.isNotEmpty()
@@ -114,7 +117,7 @@ class AlertBox(
         place: AlertPlace?,
         language: String,
     ) {
-        if (open.value != null) return
+        if (open.value?.let { source == AlertSource.Button || it.isFresh() } == true) return
         keep { RaisedAlert(Uuid.random().toString(), source, now(), language, place) }
     }
 
@@ -147,6 +150,9 @@ class AlertBox(
             delay(retrySeconds.seconds)
         }
     }
+
+    private fun RaisedAlert.isFresh() =
+        now() - raisedAt < settings.value.wholeNumber("crash.same_alert_minutes").minutes
 
     private fun RaisedAlert.isTooOld() =
         !isReceived && now() - raisedAt > settings.value.wholeNumber("emergency.alert_hours").hours
@@ -198,14 +204,17 @@ class AlertBox(
                             ),
                         )
                     }.read()
-            change(alert.id) { it.copy(reported = alert.toldByPhone, messages = answer.messages) }
+            change(alert.id) { it.received(answer).copy(reported = alert.toldByPhone) }
         }
 
     private suspend fun tryAsk(alert: RaisedAlert) =
         attempt(alert) {
             val answer: ReceivedAlert = session.send("$ALERTS/${alert.id}", SUPPORT).read()
-            change(alert.id) { it.copy(messages = answer.messages) }
+            change(alert.id) { it.received(answer) }
         }
+
+    private fun RaisedAlert.received(answer: ReceivedAlert) =
+        copy(messages = answer.messages, isTeamThere = answer.isTeamThere)
 
     private suspend fun attempt(
         alert: RaisedAlert,

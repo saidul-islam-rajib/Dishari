@@ -49,11 +49,13 @@ import platform.app.storage.FileStorage
 import platform.app.storage.KeychainStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
+import platform.app.texts.Texts
+import platform.app.texts.readTexts
 
 class PhoneApp(
     maps: IosMapMaker,
 ) {
-    private val notices = IosNotices()
+    private val notices = IosNotices(::readTexts)
     private val device = createIosDevice(maps, notices)
 
     init {
@@ -66,6 +68,8 @@ class PhoneApp(
     }
 
     fun createScreen(): UIViewController = ComposeUIViewController { App(device) }
+
+    private suspend fun readTexts(): Texts = device.files.readTexts(device.chooseLanguage(device.open().languages.keys))
 
     private fun refresh() {
         notices.refresh()

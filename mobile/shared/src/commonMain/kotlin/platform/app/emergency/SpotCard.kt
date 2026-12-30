@@ -96,6 +96,12 @@ private fun Texts.nameNear(
 private fun Texts.nameWind(spot: Spot): String? =
     spot.wind?.let { write("app.place_direction", mapOf("direction" to write("app.wind.$it"))) }
 
+fun Whereabouts.describe(
+    texts: Texts,
+    map: MapCopy,
+    settings: SettingValues,
+): AlertPlace? = last.value?.let { texts.describe(it, map, settings) }
+
 fun Texts.describe(
     spot: Spot,
     map: MapCopy,

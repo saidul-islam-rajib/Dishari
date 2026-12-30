@@ -37,13 +37,17 @@ import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
 import platform.app.emergency.AlertBox
+import platform.app.emergency.AlertSource
 import platform.app.emergency.AlertWords
 import platform.app.emergency.ContactBook
+import platform.app.emergency.CrashAlarm
+import platform.app.emergency.CrashQuestion
 import platform.app.emergency.CrashWatch
 import platform.app.emergency.NoSms
 import platform.app.emergency.NumberBook
 import platform.app.emergency.PhoneSms
 import platform.app.emergency.Whereabouts
+import platform.app.emergency.describe
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -177,7 +181,7 @@ class Parts(
     val numbers: NumberBook,
     val contacts: ContactBook,
     val alerts: AlertBox,
-    val crashes: CrashWatch,
+    val crash: CrashQuestion,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
     val work: SharedWork,
@@ -280,6 +284,23 @@ private suspend fun Device.createParts(): Parts {
             findLanguage = findLanguage,
         )
 
+    val crash =
+        CrashQuestion(
+            storage = storage,
+            crash = crashes.crash,
+            clear = crashes::clear,
+            settings = settings.values,
+            elapsed = elapsed,
+            alarm = CrashAlarm({ signals.alarm("app.crash_question") }, signals::rest),
+        ) {
+            if (session.state.value.isSignedIn) {
+                val language = findLanguage()
+                val texts = files.readTexts(language)
+                val place = whereabouts.describe(texts, holeMap.copy.value, settings.values.value)
+                alerts.raise(AlertSource.Crash, place, language)
+            }
+        }
+
     val recorder =
         RideRecorder(
             camera = filmCamera,
@@ -336,7 +357,7 @@ private suspend fun Device.createParts(): Parts {
         numbers = numbers,
         contacts = contacts,
         alerts = alerts,
-        crashes = crashes,
+        crash = crash,
         sms = sms,
         whereabouts = whereabouts,
         recorder = recorder,
@@ -355,6 +376,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { numbers.keepFresh() }
                     launch { contacts.keepFresh() }
                     launch { alerts.keepSent() }
+                    launch { crash.run() }
                 }
             },
     )

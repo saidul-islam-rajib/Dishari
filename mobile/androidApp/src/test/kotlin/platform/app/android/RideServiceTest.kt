@@ -41,6 +41,7 @@ import platform.app.settings.Preferences
 import platform.app.signals.SignalWay
 import platform.app.signals.VibrationLevel
 import java.time.Duration
+import kotlin.time.Clock
 
 @RunWith(RobolectricTestRunner::class)
 class RideServiceTest {
@@ -163,6 +164,25 @@ class RideServiceTest {
         assertEquals("Pothole ahead", notice.extras.getString("android.title"))
         assertEquals(Notification.VISIBILITY_PUBLIC, notice.visibility)
         assertEquals(8000L, notice.timeoutAfter)
+    }
+
+    @Test
+    fun `after a crash the locked screen asks and its button answers`() {
+        allow()
+        app.device.storage.write("crash-question", "\"${Clock.System.now()}\"")
+        val service = Robolectric.buildService(RideService::class.java).create().startCommand(0, 1)
+        val notices = shadowOf(app.getSystemService(NotificationManager::class.java))
+        waitFor { notices.getNotification(RideService.CRASH) != null }
+
+        val notice = notices.getNotification(RideService.CRASH)
+        assertEquals("Are you okay?", notice.extras.getString("android.title"))
+        assertEquals(Notification.VISIBILITY_PUBLIC, notice.visibility)
+        assertEquals("I'm okay", notice.actions.single().title)
+
+        service.get().onStartCommand(shadowOf(notice.actions.single().actionIntent).savedIntent, 0, 2)
+        waitFor { notices.getNotification(RideService.CRASH) == null }
+        assertNull(app.device.storage.read("crash-question"))
+        assertFalse(shadowOf(service.get()).isStoppedBySelf)
     }
 
     @Test

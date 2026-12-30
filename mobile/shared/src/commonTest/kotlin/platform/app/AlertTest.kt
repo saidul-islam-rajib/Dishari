@@ -47,6 +47,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 
@@ -60,6 +61,7 @@ class AlertTest : ScreenTest() {
     private var refusal: Pair<HttpStatusCode, String>? = null
     private var state = "Sent"
     private var hasContact = true
+    private var isTeamThere = true
     private var time = Instant.parse("2027-01-01T00:00:00Z")
     private val place = AlertPlace(23.75, 90.39, 8.0, time, 90.0, "On Invented Road")
 
@@ -104,7 +106,7 @@ class AlertTest : ScreenTest() {
             path.startsWith("support/alerts") -> {
                 if (request.method == HttpMethod.Post) sent += request.body.toByteArray().decodeToString()
                 refusal?.let { (status, code) -> return@answer json("""{ "errors": [{ "code": "$code" }] }""", status) }
-                json("""{ "id": "x", "messages": $messages }""")
+                json("""{ "id": "x", "messages": $messages, "isTeamThere": $isTeamThere }""")
             }
 
             path == "support/contacts" -> {
@@ -172,8 +174,37 @@ class AlertTest : ScreenTest() {
             assertTrue(""""source":"Button"""" in sent.single())
             onNodeWithText("Your alert arrived.", substring = true).assertExists()
             onNodeWithText("Told").assertExists()
+            onNodeWithText("Nobody from our team", substring = true).assertDoesNotExist()
             press("Close this alert")
             onNodeWithText("Tell my contacts and the team").assertExists()
+        }
+
+    @Test
+    fun a_crash_belongs_to_a_new_alert_only_after_a_while() {
+        val box = box()
+        box.raise(AlertSource.Button, place, "en")
+        val first = box.current.value
+        time += 9.minutes
+        box.raise(AlertSource.Crash, place, "en")
+        assertEquals(first, box.current.value)
+        time += 1.minutes
+        box.raise(AlertSource.Button, place, "en")
+        assertEquals(first, box.current.value)
+        box.raise(AlertSource.Crash, place, "en")
+        assertEquals(AlertSource.Crash, box.current.value?.source)
+    }
+
+    @Test
+    fun the_rider_learns_at_once_that_nobody_is_on_duty() =
+        runComposeUiTest {
+            isTeamThere = false
+            signIn()
+            open()
+            press("Tell my contacts and the team")
+            press("Send the alert")
+            waitUntil { sent.isNotEmpty() }
+            waitForIdle()
+            onNodeWithText("Nobody from our team is on duty now.", substring = true).assertExists()
         }
 
     @Test

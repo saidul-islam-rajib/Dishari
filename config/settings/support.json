@@ -317,5 +317,75 @@
         "help": "A rider who rides on in this time isn't asked."
       }
     }
+  },
+  {
+    "key": "crash.answer_seconds",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 10,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Time to answer \"Are you okay?\", in seconds",
+        "help": "Without an answer in this time, the emergency contacts and the team are told."
+      }
+    }
+  },
+  {
+    "key": "crash.repeat_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Pause between two loud questions, in seconds",
+        "help": "The phone speaks and vibrates again after this pause until the rider answers."
+      }
+    }
+  },
+  {
+    "key": "crash.loudness",
+    "kind": "Number",
+    "default": "0.8",
+    "minimum": 0.3,
+    "maximum": 1,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Loudness of the question, as a share of the loudest sound",
+        "help": "Android phones are raised to this loudness for the question and go back afterwards. An iPhone keeps the rider's own loudness."
+      }
+    }
+  },
+  {
+    "key": "crash.same_alert_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes in which a crash belongs to the alert already sent",
+        "help": "A crash after this time starts a new alert, so contacts are told again."
+      }
+    }
+  },
+  {
+    "key": "crash.ask_again_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 240,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes in which a question is asked again after the app was closed",
+        "help": "If the phone closed the app during the question, it is asked again from the start. An older one is dropped."
+      }
+    }
   }
 ]

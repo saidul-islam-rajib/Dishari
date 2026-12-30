@@ -63,8 +63,7 @@ fun AlertCard(
             texts.write("app.alert_question"),
             Action(texts.write("app.alert_send")) {
                 isAsked = false
-                val spot = parts.whereabouts.last.value
-                val place = spot?.let { texts.describe(it, parts.holeMap.copy.value, settings) }
+                val place = parts.whereabouts.describe(texts, parts.holeMap.copy.value, settings)
                 parts.alerts.raise(AlertSource.Button, place, language)
             },
             Action(texts.write("app.not_now")) { isAsked = false },
@@ -89,6 +88,9 @@ private fun AlertState(
 
             alert.isReceived -> {
                 News(texts.write("app.alert_received", mapOf("number" to settings.emergencyNumber())))
+                if (!alert.isTeamThere) {
+                    Wrong(texts.write("app.alert_no_team", mapOf("number" to settings.emergencyNumber())))
+                }
                 if (alert.messages.isEmpty()) Help(texts.write("app.alert_nobody"))
             }
 

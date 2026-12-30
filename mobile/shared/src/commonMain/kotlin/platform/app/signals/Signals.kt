@@ -40,6 +40,10 @@ interface Voice {
     fun beep(): Boolean
 
     fun release()
+
+    fun beLoud(share: Double) = Unit
+
+    fun beNormal() = Unit
 }
 
 interface Vibration {
@@ -98,17 +102,32 @@ class Signals(
     }
 
     suspend fun tryOut(text: String) {
-        if (!isKept) {
-            voice.prepare(findLanguage())
-            withTimeoutOrNull(settings.value.number("signal.ready_seconds").seconds) {
-                while (!voice.isReady) delay(readTime("signal.pause_ms"))
-            }
-        }
+        wake()
         tell(text, VibrationLevel.Serious)
 
         if (!isKept) {
             delay(settings.value.number("warning.speech_seconds").seconds)
             if (!isKept) voice.release()
+        }
+    }
+
+    suspend fun alarm(key: String) {
+        vibrate(VibrationLevel.Serious)
+        wake()
+        voice.beLoud(settings.value.number("crash.loudness"))
+        sayOrReplace(findText(key), null)
+    }
+
+    fun rest() {
+        voice.beNormal()
+        if (!isKept) voice.release()
+    }
+
+    private suspend fun wake() {
+        if (isKept || voice.isReady) return
+        voice.prepare(findLanguage())
+        withTimeoutOrNull(settings.value.number("signal.ready_seconds").seconds) {
+            while (!voice.isReady) delay(readTime("signal.pause_ms"))
         }
     }
 
