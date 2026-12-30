@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callIdentity } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Moment, Notice, Problems, showDay } from "@/shared/ui/basics.tsx";
+import { Button, Moment, Notice, Problems, showDay } from "@/shared/ui/basics.tsx";
 import { Chooser } from "@/shared/ui/form.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { vehicleIcon } from "@/shared/ui/icons.ts";
@@ -19,6 +19,7 @@ import {
   type ShownFact,
 } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { PaperCard } from "./PaperCard.tsx";
 import {
   type PaperWords,

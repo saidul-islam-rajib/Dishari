@@ -3,8 +3,9 @@ import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded } from "@/shared/ui/basics.tsx";
+import { Button } from "@/shared/ui/basics.tsx";
 import { Actions } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { RiderTable } from "./RiderTable.tsx";
 import { manageRiders, type Rider, ridersKey } from "./riders.ts";
 

@@ -2,11 +2,12 @@ import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callIdentity } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Page, showDay } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, Page, showDay } from "@/shared/ui/basics.tsx";
 import { Check, Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { serviceIcon } from "@/shared/ui/icons.ts";
 import { Badge, Fields, RowCard } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type CompanyService, servicesKey, servicesPath, useServices } from "./services.ts";
 

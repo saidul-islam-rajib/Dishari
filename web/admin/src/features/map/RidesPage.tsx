@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { type Column, Loaded, Page, Table } from "@/shared/ui/basics.tsx";
+import { type Column, Page, Table } from "@/shared/ui/basics.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 
 export interface RideWeek {
   from: string;

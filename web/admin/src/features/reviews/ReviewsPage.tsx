@@ -6,10 +6,11 @@ import { Reporters } from "@/features/riders/Reporters.tsx";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { callEvidence } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Moment, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, Moment, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Actions, Facts, Help, PlainList, type ShownFact, Split } from "@/shared/ui/layout.tsx";
 import { Panel } from "@/shared/ui/Panel.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useTurn } from "@/shared/useTurn.ts";
 import { ReportFiles } from "./ReportFiles.tsx";
 import {

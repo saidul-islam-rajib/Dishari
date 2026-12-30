@@ -6,18 +6,10 @@ import { MapView } from "@/shared/map/MapView.tsx";
 import { readOwnRide, useOwnRides } from "@/shared/ownRides.ts";
 import { usePublicSettings } from "@/shared/publicSettings.ts";
 import { useTexts } from "@/shared/texts.ts";
-import {
-  Button,
-  type Column,
-  Loaded,
-  Notice,
-  Page,
-  Problems,
-  showMoment,
-  Table,
-} from "@/shared/ui/basics.tsx";
+import { Button, type Column, Notice, Page, Problems, showMoment, Table } from "@/shared/ui/basics.tsx";
 import { Chooser, Field, FilePicker } from "@/shared/ui/form.tsx";
 import { Actions, Group, Help } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { findPlace, findShiftHours, type RoutePoint, readGpx } from "./route.ts";
 import { type Mark, sendFilm } from "./sendFilm.ts";
 import { readFacts } from "./videoTime.ts";

@@ -4,8 +4,9 @@ import { useParams } from "react-router";
 import { useMoney } from "@/shared/money.ts";
 import { callPayments, readPayments } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Actions, Alone } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useMoneyNames } from "./money.ts";
 
 interface PretendPayment {

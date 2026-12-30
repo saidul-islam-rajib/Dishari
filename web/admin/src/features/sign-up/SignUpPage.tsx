@@ -3,8 +3,9 @@ import { SettingCard, SettingDialog, type SettingWork } from "@/features/setting
 import { type Setting, useSettings } from "@/features/settings/settings.ts";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { findText, type TextKey, useTexts, type Write } from "@/shared/texts.ts";
-import { Button, Loaded, Page } from "@/shared/ui/basics.tsx";
+import { Button, Page } from "@/shared/ui/basics.tsx";
 import { Badge, Card, Group, Help, OnOff, RowCard, Steps } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { contactKey, findFirst, moveWay, orderKey, readWays, ruleKeys, type Way } from "./signUp.ts";
 
 function nameWay({ name, textKey }: Way, write: Write) {

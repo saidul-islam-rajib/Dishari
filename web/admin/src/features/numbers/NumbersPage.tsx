@@ -2,12 +2,13 @@ import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Moment, Notice, Page } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, Moment, Notice, Page } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { officeIcon, officeKinds } from "@/shared/ui/icons.ts";
 import { Badge, Empty, Fields, RowCard } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type EmergencyNumber, numbersKey, numbersPath, shortTime, useNumbers } from "./numbers.ts";
 

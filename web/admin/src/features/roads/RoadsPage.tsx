@@ -2,10 +2,11 @@ import { useState } from "react";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, type Column, Loaded, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
+import { Button, type Column, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
 import { Field } from "@/shared/ui/form.tsx";
 import { Actions, Help } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
   type LaneScore,

@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { ApiError, send } from "./api.ts";
 
-type Stage = "starting" | "signedOut" | "signedIn";
+type Stage = "starting" | "unreached" | "signedOut" | "signedIn";
 
 export interface SessionState {
   stage: Stage;
@@ -23,6 +23,7 @@ type Service = "accounts" | "live" | "evidence" | "support" | "identity" | "paym
 const addressOf = (service: Service) => `/api/${service}`;
 const badRequest = 400;
 const unauthorized = 401;
+const firstServerFault = 500;
 const refusals = [badRequest, unauthorized];
 
 let state: SessionState = { stage: "starting", hasExpired: false };
@@ -66,8 +67,9 @@ export async function startSession() {
   try {
     await renew();
     change({ stage: "signedIn", hasExpired: false });
-  } catch {
-    change({ stage: "signedOut", hasExpired: false });
+  } catch (error) {
+    const isAnswered = error instanceof ApiError && error.status > 0 && error.status < firstServerFault;
+    change({ stage: isAnswered ? "signedOut" : "unreached", hasExpired: false });
   }
 }
 

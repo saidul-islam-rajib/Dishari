@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useTexts } from "@/shared/texts.ts";
-import { Loaded, Moment, Page } from "@/shared/ui/basics.tsx";
+import { Moment, Page } from "@/shared/ui/basics.tsx";
 import { Chooser } from "@/shared/ui/form.tsx";
 import { Card, Empty, PickRow, PlainList, Split } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { PersonCheck } from "./PersonCheck.tsx";
 import { type CheckRow, usePaperNames, usePaperWords, useWaiting } from "./papers.ts";
 

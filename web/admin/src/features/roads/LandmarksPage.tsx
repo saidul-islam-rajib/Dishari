@@ -3,10 +3,11 @@ import type { MapPlace, MapPoint } from "@/shared/map/adapter.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, type Column, Dialog, Loaded, Page, Table } from "@/shared/ui/basics.tsx";
+import { Button, type Column, Dialog, Page, Table } from "@/shared/ui/basics.tsx";
 import { Field, Form, ReasonField } from "@/shared/ui/form.tsx";
 import { Actions, Fields } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
   type Landmark,

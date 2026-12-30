@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { findText, useTexts, type Write } from "@/shared/texts.ts";
-import { Loaded, Page } from "@/shared/ui/basics.tsx";
+import { Page } from "@/shared/ui/basics.tsx";
 import { Search } from "@/shared/ui/form.tsx";
 import { Group, Help } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { SettingCard, SettingDialog, type SettingWork } from "./SettingCard.tsx";
 import { type Setting, useSettings, useSettingTexts } from "./settings.ts";
 

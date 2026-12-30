@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { callEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Page, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Help } from "@/shared/ui/layout.tsx";
 import { Panel } from "@/shared/ui/Panel.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useTurn } from "@/shared/useTurn.ts";
 import { Marker } from "./Marker.tsx";
 import {

@@ -5,12 +5,13 @@ import { type Fact, FactValue, useFacts } from "@/features/map/facts.tsx";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callLive } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Notice } from "@/shared/ui/basics.tsx";
+import { Button, Notice } from "@/shared/ui/basics.tsx";
 import { Field } from "@/shared/ui/form.tsx";
 import { Facts, Fields, Help, OutsideLink, Toolbar } from "@/shared/ui/layout.tsx";
 import { Media } from "@/shared/ui/Media.tsx";
 import { Paper, PaperPart } from "@/shared/ui/Paper.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
   lettersKey,

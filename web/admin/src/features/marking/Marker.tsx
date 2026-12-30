@@ -1,10 +1,11 @@
 import { type ReactNode, useState } from "react";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded } from "@/shared/ui/basics.tsx";
+import { Button } from "@/shared/ui/basics.tsx";
 import type { Box } from "@/shared/ui/boxes.ts";
 import { Chooser, Tick } from "@/shared/ui/form.tsx";
 import { Actions, Group, Help, PlainList, Split, Toolbar } from "@/shared/ui/layout.tsx";
 import { PictureBoxes, type Zoom, zooms } from "@/shared/ui/PictureBoxes.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { type Choice, type MarkedBox, type Marking, type MarkingChoices, usePicture } from "./marking.ts";
 
 interface MarkerProps {

@@ -2,10 +2,11 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { callIdentity } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Moment, Page, Problems, showDay } from "@/shared/ui/basics.tsx";
+import { Button, Moment, Page, Problems, showDay } from "@/shared/ui/basics.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { vehicleIcon } from "@/shared/ui/icons.ts";
 import { Actions, Badge, Card, Cards, Empty, Facts, type ShownFact } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { OpenPictures } from "./OpenPictures.tsx";
 import {
   papersKey,
