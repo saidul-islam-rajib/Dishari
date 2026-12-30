@@ -13,9 +13,11 @@ using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Support.Application;
 using Platform.Support.Application.Access;
+using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
 using Platform.Support.Application.Numbers;
 using Platform.Support.Contracts;
+using Platform.Support.Infrastructure.Alerts;
 using Platform.Support.Infrastructure.Contacts;
 using Platform.Support.Infrastructure.Numbers;
 using Platform.Support.Infrastructure.Persistence;
@@ -38,6 +40,8 @@ public static class SupportInfrastructure
             [typeof(SupportInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddScoped<INumberStore, NumberStore>();
         builder.Services.AddScoped<IContactStore, ContactStore>();
+        builder.Services.AddScoped<IAlertStore, AlertStore>();
+        builder.Services.AddScoped<AlertMessages>();
         builder.Services.AddScoped<ContactAsking>();
         builder.Services.AddScoped<ContactMessages>();
         builder.Services.AddSingleton<IPhoneNumberReader, PhoneNumberReader>();
@@ -46,6 +50,7 @@ public static class SupportInfrastructure
         builder.Services.AddSingleton(new StopPage(
             builder.Services.AddValidated<ContactOptions>(builder.Configuration, ContactOptions.Section).StopPage));
         builder.AddMessages();
+        builder.AddCalendar();
         builder.AddSettings<SupportContext>(typeof(SupportInfrastructure).Assembly);
         builder.AddAccess<SupportContext>(PermissionNames.ReadFrom(typeof(Permissions)));
         return builder;

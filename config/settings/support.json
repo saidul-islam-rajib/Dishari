@@ -152,5 +152,60 @@
         "help": "Sms or WhatsApp. An SMS reaches every phone, also one without internet."
       }
     }
+  },
+  {
+    "key": "emergency.alerts_a_day",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most emergency alerts for each person in a day",
+        "help": "After this the phone can still call, and it opens ready messages by itself."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_message_tries",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Tries for a message to an emergency contact",
+        "help": "After this the rider sees that the message was not sent."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 72,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours to keep trying to send an alert",
+        "help": "An alert that could not leave the phone for longer than this is dropped."
+      }
+    }
+  },
+  {
+    "key": "emergency.map_link",
+    "kind": "Text",
+    "default": "https://www.google.com/maps/search/?api=1&query={latitude},{longitude}",
+    "maximumLength": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Map link in emergency messages",
+        "help": "The place is filled in for {latitude} and {longitude}."
+      }
+    }
   }
 ]

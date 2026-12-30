@@ -61,6 +61,8 @@ flowchart LR
 | `FilmLooked` | vision.events | Vision | Evidence | Building |
 | `FileRefused` | vision.events | Vision | Evidence | Built |
 | `FileLocked` | vision.events | Vision | Evidence | Built |
+| `EmergencyAlertRaised` | support.events | Support | Talk, later | Building |
+| `AlertMessageAsked` | support.events | Support | Support | Building |
 | `ContactCodeAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
 
@@ -69,7 +71,6 @@ flowchart LR
 | Message | Sent by | Read by | Step |
 | --- | --- | --- | --- |
 | `HolesFound` | Vision | Evidence | 4 |
-| `EmergencyAlertRaised` | Support | Talk | 5 |
 | `TicketAnswered` | Support | Talk | 5 |
 | `RefundDecided` | Support | Payments | 5, 7 |
 | `RiderProfileChanged` | Identity | Rides, Tracking, Talk | 6 |

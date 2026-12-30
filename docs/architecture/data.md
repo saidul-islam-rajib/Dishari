@@ -325,13 +325,14 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
     tickets ||--o{ ticket_steps : "history"
     emergency_alerts ||--o{ alert_steps : "history"
-    emergency_contacts }o--o{ emergency_alerts : "told in"
+    emergency_alerts ||--o{ alert_messages : "told with"
+    emergency_contacts ||--o{ alert_messages : gets
     chats ||--|{ chat_members : has
     chats ||--o{ chat_messages : holds
     chats ||--o{ calls : "called in"
@@ -349,6 +350,12 @@ erDiagram
         string source "button or crash"
         json place
         string state
+    }
+    alert_messages {
+        uuid id PK
+        uuid alert_id
+        uuid contact_id
+        string state "waiting, sent, by phone, failed"
     }
     emergency_contacts {
         uuid id PK

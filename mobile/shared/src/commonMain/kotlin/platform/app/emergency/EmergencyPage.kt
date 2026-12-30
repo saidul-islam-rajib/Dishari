@@ -49,6 +49,7 @@ fun EmergencyButton(
 fun EmergencyPage(
     device: Device,
     parts: Parts,
+    language: String,
     onClose: () -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -72,6 +73,7 @@ fun EmergencyPage(
             )
             undialled?.let { Wrong(texts.write("app.emergency_no_dialler", mapOf("number" to it))) }
             Help(texts.write("app.emergency_dialler"))
+            AlertCard(parts, settings, language, call)
             SpotCard(device, parts, settings)
             val agreed = contacts.filter { it.state == ContactState.Agreed }
             if (agreed.isNotEmpty()) {

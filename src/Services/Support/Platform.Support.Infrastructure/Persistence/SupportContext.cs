@@ -3,6 +3,7 @@ using Platform.Access;
 using Platform.Persistence;
 using Platform.Settings;
 using Platform.Support.Domain;
+using Platform.Support.Domain.Alerts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Domain.Numbers;
 
@@ -16,6 +17,10 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
     internal DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
 
     internal DbSet<ContactAsk> ContactAsks => Set<ContactAsk>();
+
+    internal DbSet<EmergencyAlert> EmergencyAlerts => Set<EmergencyAlert>();
+
+    internal DbSet<AlertMessage> AlertMessages => Set<AlertMessage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

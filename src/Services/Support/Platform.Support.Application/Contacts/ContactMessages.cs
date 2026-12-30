@@ -4,11 +4,18 @@ using Platform.Support.Domain.Contacts;
 
 namespace Platform.Support.Application.Contacts;
 
-public sealed record StopPage(string Address);
+public sealed record StopPage(string Address)
+{
+    public string Of(string key) => $"{Address}#{key}";
+}
 
 public static class MessageKeys
 {
     public const string ContactCode = "message.contact_code";
+    public const string ButtonAlert = "message.button_alert";
+    public const string CrashAlert = "message.crash_alert";
+    public const string AlertPlace = "message.alert_place";
+    public const string AlertWithoutPlace = "message.alert_without_place";
 }
 
 public sealed class AskForContactCode(IEventPublisher publisher) : IDomainEventHandler<ContactCodeWanted>
@@ -48,7 +55,7 @@ public sealed class ContactMessages(
                 MessageKeys.ContactCode,
                 ("number", personalData.Reveal(contact.AskedByContent)),
                 ("code", personalData.Reveal(contact.CodeContent)),
-                ("link", $"{stopPage.Address}#{personalData.Reveal(contact.StopContent)}")),
+                ("link", stopPage.Of(personalData.Reveal(contact.StopContent)))),
             cancellationToken);
     }
 }

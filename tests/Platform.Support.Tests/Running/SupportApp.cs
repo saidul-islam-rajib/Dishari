@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using Platform.Application;
 using Platform.Testing;
 
 namespace Platform.Support.Tests.Running;
@@ -19,6 +21,8 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
     public string Database { get; init; } = containers.NewDatabase();
 
     public string Kafka { get; init; } = containers.Kafka;
+
+    public IMessageSender? Sender { get; init; }
 
     public PretendSignIn SignedIn { get; } = new();
 
@@ -54,6 +58,12 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
         {
             services.AddSingleton<TimeProvider>(Clock);
             SignedIn.Register(services);
+
+            if (Sender is not null)
+            {
+                services.RemoveAll<IMessageSender>();
+                services.AddSingleton(Sender);
+            }
         });
     }
 }

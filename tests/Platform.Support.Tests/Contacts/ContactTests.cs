@@ -7,6 +7,7 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Contacts;
 using Platform.Messages;
+using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Infrastructure.Contacts;
@@ -216,7 +217,7 @@ public sealed partial class ContactTests(Containers containers)
 
         await app.UseAsync(async services =>
         {
-            await new LeavingConsumer(services.GetRequiredService<IContactStore>())
+            await new LeavingConsumer(services.GetRequiredService<IContactStore>(), services.GetRequiredService<IAlertStore>())
                 .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
             return true;
         });

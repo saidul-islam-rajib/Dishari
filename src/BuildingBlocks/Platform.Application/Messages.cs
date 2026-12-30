@@ -15,6 +15,12 @@ public interface IMessageSender
     Task SendAsync(string address, string text, CancellationToken cancellationToken);
 }
 
+public interface IMessageCarrier
+{
+    Task<bool> TrySendAsync(
+        MessageChannel way, string address, string text, int tries, CancellationToken cancellationToken);
+}
+
 public interface IMessageTexts
 {
     string Write(string language, string key, params IEnumerable<(string Name, string Value)> values);

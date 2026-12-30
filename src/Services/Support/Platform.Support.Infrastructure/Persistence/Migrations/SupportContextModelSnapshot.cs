@@ -84,6 +84,121 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.ToTable("known_settings", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Support.Domain.Alerts.AlertMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AlertId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("alert_id");
+
+                    b.Property<Guid>("ContactId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contact_id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<byte[]>("NumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settled_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<byte[]>("StopContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("stop_content");
+
+                    b.HasKey("Id")
+                        .HasName("pk_alert_messages");
+
+                    b.HasIndex("AlertId", "ContactId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_alert_messages_alert_id_contact_id");
+
+                    b.ToTable("alert_messages");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Alerts.EmergencyAlert", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<bool>("HasLeft")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_left");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<byte[]>("NumberContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<string>("Place")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("place");
+
+                    b.Property<DateTimeOffset>("RaisedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("raised_at");
+
+                    b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("received_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("source");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_emergency_alerts");
+
+                    b.HasIndex("AccountId", "ReceivedAt")
+                        .HasDatabaseName("ix_emergency_alerts_account_id_received_at");
+
+                    b.ToTable("emergency_alerts");
+                });
+
             modelBuilder.Entity("Platform.Support.Domain.Contacts.ContactAsk", b =>
                 {
                     b.Property<Guid>("Id")
@@ -283,6 +398,16 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_checked_numbers_kind_number");
 
                     b.ToTable("checked_numbers");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Alerts.AlertMessage", b =>
+                {
+                    b.HasOne("Platform.Support.Domain.Alerts.EmergencyAlert", null)
+                        .WithMany()
+                        .HasForeignKey("AlertId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_alert_messages_emergency_alerts_alert_id");
                 });
         }
     }

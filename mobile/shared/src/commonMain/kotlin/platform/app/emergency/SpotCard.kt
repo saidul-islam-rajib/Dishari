@@ -10,6 +10,7 @@ import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import platform.app.Device
 import platform.app.Parts
+import platform.app.holemap.MapCopy
 import platform.app.looks.parts.Help
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Panel
@@ -26,6 +27,7 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 private val COUNT_EVERY = 5.seconds
+private const val LONGEST_WORDS = 300
 private const val METRE_STEP = 10
 
 @Composable
@@ -61,12 +63,7 @@ fun SpotCard(
 
     Panel(Modifier.semantics(mergeDescendants = true) {}) {
         Strong(texts.write("app.place_read_out"))
-        map.nearestRoad(known, settings)?.let {
-            Words(texts.write(if (it.isSure) "app.place_road" else "app.place_near_road", mapOf("road" to it.name)))
-        }
-        map.nearestLandmark(known, settings)?.let {
-            Words(texts.write("app.place_landmark", mapOf("landmark" to it.name, "metres" to it.metres.toTens())))
-        }
+        texts.nameNear(known, map, settings).forEach { Words(it) }
         Words(
             texts.write(
                 "app.place_numbers",
@@ -76,11 +73,45 @@ fun SpotCard(
                 ),
             ),
         )
-        known.wind?.let { Words(texts.write("app.place_direction", mapOf("direction" to texts.write("app.wind.$it")))) }
+        texts.nameWind(known)?.let { Words(it) }
         Help(texts.write("app.place_accuracy", mapOf("metres" to known.accuracyMetres.toTens())))
         Help(texts.writeAge(known.age(now)))
     }
 }
+
+private fun Texts.nameNear(
+    spot: Spot,
+    map: MapCopy,
+    settings: SettingValues,
+): List<String> =
+    listOfNotNull(
+        map.nearestRoad(spot, settings)?.let {
+            write(if (it.isSure) "app.place_road" else "app.place_near_road", mapOf("road" to it.name))
+        },
+        map.nearestLandmark(spot, settings)?.let {
+            write("app.place_landmark", mapOf("landmark" to it.name, "metres" to it.metres.toTens()))
+        },
+    )
+
+private fun Texts.nameWind(spot: Spot): String? =
+    spot.wind?.let { write("app.place_direction", mapOf("direction" to write("app.wind.$it"))) }
+
+fun Texts.describe(
+    spot: Spot,
+    map: MapCopy,
+    settings: SettingValues,
+): AlertPlace =
+    AlertPlace(
+        spot.place.latitude,
+        spot.place.longitude,
+        spot.accuracyMetres,
+        spot.at,
+        spot.direction,
+        (nameNear(spot, map, settings) + listOfNotNull(nameWind(spot)))
+            .joinToString(". ")
+            .take(LONGEST_WORDS)
+            .ifEmpty { null },
+    )
 
 private fun Double.toTens(): Int = ((this / METRE_STEP).roundToInt() * METRE_STEP).coerceAtLeast(METRE_STEP)
 
