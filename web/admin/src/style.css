@@ -1021,3 +1021,49 @@ video {
   outline: 3px solid var(--info);
   outline-offset: 2px;
 }
+
+.paper {
+  display: grid;
+  gap: var(--space-normal);
+  width: min(100%, 52rem);
+  margin-inline: auto;
+  padding: var(--space-huge);
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-medium);
+}
+
+.paper p {
+  white-space: pre-line;
+}
+
+.paper-part {
+  display: grid;
+  gap: var(--space-medium);
+  padding-top: var(--space-normal);
+  border-top: 1px solid var(--line);
+  break-inside: avoid;
+}
+
+@media print {
+  body:has(.paper) {
+    color-scheme: light;
+  }
+
+  body:has(.paper) :is(.side, .top, .skip, .page-head),
+  :has(> .paper) > :not(.paper) {
+    display: none;
+  }
+
+  .shell:has(.paper) {
+    display: block;
+    min-height: 0;
+  }
+
+  .paper {
+    width: 100%;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
