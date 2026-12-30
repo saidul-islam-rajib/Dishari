@@ -10,6 +10,7 @@ public sealed class SecurityTests(RedisFixture redis) : IAsyncLifetime
     private const string SignUpLimit = "gateway.sign_up_requests";
     private const string TokenLimit = "gateway.token_requests";
     private const string RideLimit = "gateway.ride_reports";
+    private const string PhoneLimit = "gateway.phone_requests";
     private const string Hello = "/api/accounts/hello";
 
     private readonly SampleService _service = new();
@@ -67,6 +68,24 @@ public sealed class SecurityTests(RedisFixture redis) : IAsyncLifetime
 
         (await SendAsync(guest, "/api/accounts/codes")).ShouldNotBe(HttpStatusCode.TooManyRequests);
         (await SendAsync(person, "/api/accounts/codes")).ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
+    public async Task An_emergency_alert_is_not_refused_because_of_other_requests_but_has_a_limit()
+    {
+        const string alerts = "/api/support/alerts";
+        _service.Settings[PhoneLimit] = "2";
+        using var gateway = Start();
+        await WaitForAsync(gateway, PhoneLimit, "2");
+        using var person = gateway.CreateFrom(_address, _service.CreateToken(Guid.NewGuid().ToString()));
+
+        await person.GetAsync(Hello, Token);
+        await person.GetAsync(Hello, Token);
+        (await person.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+
+        (await SendAsync(person, alerts)).ShouldNotBe(HttpStatusCode.TooManyRequests);
+        (await SendAsync(person, "/api/support//ALERTS/")).ShouldNotBe(HttpStatusCode.TooManyRequests);
+        (await SendAsync(person, alerts)).ShouldBe(HttpStatusCode.TooManyRequests);
     }
 
     [Fact]
