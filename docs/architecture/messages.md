@@ -97,6 +97,7 @@ flowchart LR
 | `OrderCleared`, `OrderRefused` | Rides, on `orders.events` | Payments | 7 |
 | `RewardGiven` | Rides, on `orders.events` | Payments | 7 |
 | `EarnerFined`, `EarnerFineRemoved` | Rides, on `orders.events` | Payments | 7 |
+| `EarnerFineTaken` | Payments | Rides | 7 |
 | `CampaignChanged` | Rides | Talk | 7 |
 | `ChargeSettled`, `ChargeRefused` | Payments | Rides, Talk | 7 |
 | `RefundFinished` | Payments | Rides, Talk, Support | 7 |

@@ -11,8 +11,14 @@ using Platform.Payments.Domain.Refunds;
 
 namespace Platform.Payments.Application.Charges;
 
+public sealed record PaidCharge(Charge Charge, long Left);
+
 public interface IChargeStore
 {
+    Task<Charge?> FindOpenAsync(string kind, Guid payerId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<PaidCharge>> ListPaidAsync(string kind, Guid orderId, CancellationToken cancellationToken);
+
     Task<Charge?> FindAsync(string kind, Guid orderId, Guid payerId, CancellationToken cancellationToken);
 
     Task<Charge?> TakeAsync(ChargeId id, CancellationToken cancellationToken);
@@ -119,12 +125,20 @@ public sealed class ChargeDesk(
 
     public async Task WithdrawAsync(string kind, Guid orderId, Guid payerId, CancellationToken cancellationToken)
     {
-        if (await charges.TakeAsync(kind, orderId, payerId, cancellationToken) is { } charge
-            && charge.Withdraw(clock.GetUtcNow())
+        if (await charges.TakeAsync(kind, orderId, payerId, cancellationToken) is not { } charge)
+        {
+            return;
+        }
+
+        var left = (await charges.ListPaidAsync(kind, orderId, cancellationToken))
+            .SingleOrDefault(paid => paid.Charge.Id == charge.Id)?.Left ?? 0;
+
+        if (charge.Withdraw(clock.GetUtcNow())
+            && left > 0
             && charge.PaidBy is { } id
             && await charges.FindTryAsync(new ChargeTryId(id), cancellationToken) is { } paid)
         {
-            refunds.PayBack(charge, paid, charge.Paisa, RefundCause.Withdrawn, PurposeOf(charge));
+            refunds.PayBack(charge, paid, left, RefundCause.Withdrawn, PurposeOf(charge));
         }
     }
 

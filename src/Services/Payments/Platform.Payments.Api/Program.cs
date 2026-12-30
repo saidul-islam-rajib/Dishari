@@ -2,6 +2,7 @@ using Platform.Payments.Api.Bank;
 using Platform.Payments.Api.Cards;
 using Platform.Payments.Api.Charges;
 using Platform.Payments.Api.Company;
+using Platform.Payments.Api.Debts;
 using Platform.Payments.Api.Pretend;
 using Platform.Payments.Infrastructure;
 using Platform.ServiceDefaults;
@@ -20,6 +21,7 @@ app.MapCompany();
 app.MapCharges();
 app.MapBankLines();
 app.MapCards();
+app.MapDebts();
 app.MapPretend();
 app.MapOwnParts();
 

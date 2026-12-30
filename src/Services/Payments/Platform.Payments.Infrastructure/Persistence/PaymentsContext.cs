@@ -6,6 +6,8 @@ using Platform.Payments.Domain.Book;
 using Platform.Payments.Domain.Cards;
 using Platform.Payments.Domain.Charges;
 using Platform.Payments.Domain.Company;
+using Platform.Payments.Domain.Debts;
+using Platform.Payments.Domain.Earnings;
 using Platform.Payments.Domain.Refunds;
 using Platform.Payments.Domain.Transfers;
 using Platform.Payments.Infrastructure.Pretend;
@@ -36,6 +38,14 @@ public sealed class PaymentsContext(DbContextOptions<PaymentsContext> options)
     internal DbSet<BankLine> BankLines => Set<BankLine>();
 
     internal DbSet<SavedCard> SavedCards => Set<SavedCard>();
+
+    internal DbSet<FinishedOrder> FinishedOrders => Set<FinishedOrder>();
+
+    internal DbSet<PayerFine> PayerFines => Set<PayerFine>();
+
+    internal DbSet<EarnerFine> EarnerFines => Set<EarnerFine>();
+
+    internal DbSet<DebtStand> DebtStands => Set<DebtStand>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);

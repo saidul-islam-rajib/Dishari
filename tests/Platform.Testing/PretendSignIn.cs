@@ -17,9 +17,15 @@ public sealed class PretendSignIn
     {
         ArgumentNullException.ThrowIfNull(client);
         var account = Guid.CreateVersion7();
+        Use(client, account, permissions);
+        return account;
+    }
+
+    public void Use(HttpClient client, Guid account, params string[] permissions)
+    {
+        ArgumentNullException.ThrowIfNull(client);
         _allowed[account] = permissions;
         client.DefaultRequestHeaders.Add(Header, account.ToString());
-        return account;
     }
 
     public static void GiveNumber(HttpClient client, string number)

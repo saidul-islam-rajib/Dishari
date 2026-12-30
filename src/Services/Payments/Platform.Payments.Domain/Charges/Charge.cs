@@ -25,6 +25,9 @@ public static class ChargeErrorCodes
     public const string TooManyTries = "charges.too_many_tries";
 }
 
+public sealed record ChargePaid(ChargeId Id, string Kind, Guid OrderId, Guid PayerId, DateTimeOffset OccurredAt)
+    : DomainEvent(Id.Value, OccurredAt);
+
 public sealed class Charge : AggregateRoot<ChargeId>
 {
     public Charge(ChargeId id, string kind, Guid orderId, Guid payerId, long paisa, DateTimeOffset lastMoment, DateTimeOffset now)
@@ -72,6 +75,7 @@ public sealed class Charge : AggregateRoot<ChargeId>
         }
 
         (State, Way, PaidBy, EndedAt) = (ChargeState.Paid, paid.Way, paid.Id.Value, now);
+        Raise(new ChargePaid(Id, Kind, OrderId, PayerId, now));
         return true;
     }
 

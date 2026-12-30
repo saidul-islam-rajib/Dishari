@@ -900,6 +900,8 @@ erDiagram
     refunds ||--o{ bookings : books
     payouts ||--o{ bookings : books
     charges ||--o{ refunds : "paid back by"
+    finished_orders ||--o{ payer_fines : collects
+    finished_orders ||--o| bookings : books
     payouts ||--|{ payout_lines : pays
     booking_lines ||--o{ payout_lines : "paid in"
     payout_ways ||--o{ payouts : "sent to"
@@ -991,6 +993,36 @@ erDiagram
         string state "open, used, set aside"
         uuid subject_id "what it paid"
     }
+    finished_orders {
+        uuid id PK
+        string kind UK
+        uuid order_id UK
+        uuid earner_id
+        uuid payer_id
+        long price "with our part, our cut, tip and money off beside it"
+        long fines_paisa
+        string check "none, waiting, cleared, refused"
+        time booked_at "when paid and checked"
+        uuid payout_id FK
+    }
+    payer_fines {
+        uuid id PK "number of the fine"
+        uuid order_id FK "the trip that took it"
+        long paisa
+        uuid goes_to "who lost time"
+        long share_paisa
+    }
+    earner_fines {
+        uuid id PK "number of the fine"
+        uuid earner_id
+        long paisa
+        string state "open, taken, removed, paid back"
+    }
+    debt_stands {
+        uuid id PK "account"
+        bool is_over "at or over the limit"
+        time changed_at
+    }
     saved_cards {
         uuid id PK
         uuid account_id
@@ -1027,6 +1059,8 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Free trip of Tk 200 | Owed to the rider | Campaign cost |
 | Cash trip with a cut of Tk 20 | Cuts | Owed by the rider |
 | Payout of Tk 180 after that cut | On the way 180, owed by the rider 20 | Owed to the rider 200 |
+| Fine of Tk 20 in a cash trip, with a share of Tk 20 | Owed to the person who lost time | Owed by the rider who took the cash |
+| Fine of a rider | Fines | Owed to the rider |
 | Payment company settles | On the way | Company account |
 
 Each row is one booking whose two sides are equal.

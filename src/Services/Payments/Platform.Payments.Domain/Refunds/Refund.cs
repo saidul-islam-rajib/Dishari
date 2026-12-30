@@ -14,6 +14,8 @@ public enum RefundCause
     PaidLate,
     WrongAmount,
     Withdrawn,
+    PaidTooMuch,
+    NotReal,
 }
 
 public enum RefundState

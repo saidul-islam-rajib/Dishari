@@ -35,6 +35,8 @@ public sealed class MoneyBook(IBookStore store, IIdentifierSource identifiers, T
         return booking;
     }
 
+    public Task LockAsync(Guid owner, CancellationToken cancellationToken) => store.LockAsync(owner, cancellationToken);
+
     public async Task<long> OwedToAsync(Guid person, CancellationToken cancellationToken) =>
         -await store.SumAsync(new Pot(Purpose.OwedToPerson, person), cancellationToken);
 

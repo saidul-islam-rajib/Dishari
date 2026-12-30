@@ -20,7 +20,8 @@ Rides decides what a trip costs. This part builds the service Payments, which bo
 | Where to get money | The rider adds bKash, Nagad or a bank account when there is money to get, and not before. The number is locked with a key of its own. A new number waits 24 hours before money goes there, and the owner is told, so a stolen phone can't empty an account. |
 | Two people | From Tk 5,000 a refund or a payout needs a second person. Nobody approves what they asked for (REQ-339). |
 | Refund | Goes back the way it was paid. For cash it goes to the place where the person gets money (REQ-332). |
-| Fines | Rides decides who is fined and which trip takes a fine. A customer pays it with the next trip, on its own line. If that trip is paid in cash, the rider who took the money owes it to us, and the person who lost time gets the share. A rider's fine is taken off the next payout. Each fine is booked once by its number (REQ-287). |
+| Fines | Rides decides who is fined and which trip takes a fine. A customer pays it with the next trip, on its own line. If that trip is paid in cash, the rider who took the money owes it to us, and the person who lost time gets the share. A rider's fine is taken off the next payout, after fees owed, the oldest first and only as a whole. If a trip names a fine that was taken before, the customer gets that money back. Each fine is booked once by its number (REQ-287). |
+| Order not paid yet | `OrderFinished` counts only when the money is there. Until then it waits. What was paid above the final price goes back by itself, also when a trip ended in cash after all. |
 | Unusual trip | Its money stays "being checked" until the team has decided. The rider sees the reason (REQ-489). |
 | Company account | One in use. Added or changed by one admin, approved by another, then tested with Tk 1. Without it, cash trips work and everything else stays closed (REQ-490). |
 | Daily check | At 6 in the morning for the day before. The book, the list of the company and the list of the bank must agree. Every difference is a row that a person closes with a reason (REQ-329). |
@@ -46,6 +47,7 @@ Every number is a setting.
 | `CompanyAccountChanged` | payments.events | Payments | Ready or not, a version |
 | `CompanyMoneyLow` | payments.events | Payments | Low or not, a version |
 | `FeeDebtChanged` | payments.events | Payments | Rider, over the limit or not, a version |
+| `EarnerFineTaken` | payments.events | Payments | Fine, who earns, amount, once it is really taken |
 | `PayoutFinished` | payments.events | Payments | Rider, payout, sent or refused |
 
 `orders.events` has its own small contract project, so a service that sells something never needs to know Payments. Rides keeps `TripFinished` for all that has nothing to do with money.

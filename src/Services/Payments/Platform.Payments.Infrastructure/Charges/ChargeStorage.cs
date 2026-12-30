@@ -16,9 +16,28 @@ internal sealed class ChargeStore(PaymentsContext context) : IChargeStore
         context.Charges.AsNoTracking().SingleOrDefaultAsync(
             charge => charge.Kind == kind && charge.OrderId == orderId && charge.PayerId == payerId, cancellationToken);
 
+    public Task<Charge?> FindOpenAsync(string kind, Guid payerId, CancellationToken cancellationToken) =>
+        context.Charges.AsNoTracking().OrderByDescending(charge => charge.MadeAt).FirstOrDefaultAsync(
+            charge => charge.Kind == kind && charge.PayerId == payerId && charge.State == ChargeState.Open, cancellationToken);
+
+    public async Task<IReadOnlyList<PaidCharge>> ListPaidAsync(
+        string kind, Guid orderId, CancellationToken cancellationToken)
+    {
+        await context.Charges.Where(charge => charge.Kind == kind && charge.OrderId == orderId).LoadAsync(cancellationToken);
+        Charge[] paid = [.. context.Charges.Local.Where(
+            charge => charge.Kind == kind && charge.OrderId == orderId && charge.State == ChargeState.Paid)];
+        Guid[] ids = [.. paid.Select(charge => charge.Id.Value)];
+        await context.Refunds.Where(refund => ids.Contains(refund.ChargeId)).LoadAsync(cancellationToken);
+        return [.. paid.Select(charge => new PaidCharge(
+            charge,
+            charge.Paisa - context.Refunds.Local.Where(refund => refund.TryId == charge.PaidBy).Sum(refund => refund.Paisa)))];
+    }
+
     public async Task<Charge?> TakeAsync(ChargeId id, CancellationToken cancellationToken)
     {
-        await context.LockAsync(id.Value, cancellationToken);
+        var order = await context.Charges.Where(charge => charge.Id == id).Select(charge => charge.OrderId)
+            .SingleOrDefaultAsync(cancellationToken);
+        await context.LockAsync(order, cancellationToken);
         return await context.Charges.SingleOrDefaultAsync(charge => charge.Id == id, cancellationToken);
     }
 

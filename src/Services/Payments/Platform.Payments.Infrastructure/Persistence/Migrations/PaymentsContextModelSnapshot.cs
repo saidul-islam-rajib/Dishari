@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
@@ -497,6 +498,227 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.ToTable("company_accounts");
                 });
 
+            modelBuilder.Entity("Platform.Payments.Domain.Debts.DebtStand", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<bool>("IsOver")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_over");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_debt_stands");
+
+                    b.ToTable("debt_stands");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Earnings.EarnerFine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("EarnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("earner_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_earner_fines");
+
+                    b.HasIndex("EarnerId", "State", "GivenAt")
+                        .HasDatabaseName("ix_earner_fines_earner_id_state_given_at");
+
+                    b.ToTable("earner_fines");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Earnings.FinishedOrder", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("BookedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("booked_at");
+
+                    b.Property<Guid?>("CampaignId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("campaign_id");
+
+                    b.Property<string>("Check")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("check");
+
+                    b.Property<Guid>("EarnerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("earner_id");
+
+                    b.Property<long>("FinesPaisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fines_paisa");
+
+                    b.Property<DateTimeOffset>("FinishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("finished_at");
+
+                    b.Property<bool>("IsCash")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_cash");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<Guid>("PayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payer_id");
+
+                    b.Property<Guid?>("PayoutId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payout_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Parts", "Platform.Payments.Domain.Earnings.FinishedOrder.Parts#Parts", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<long>("CompanyPart")
+                                .HasColumnType("bigint")
+                                .HasColumnName("company_part");
+
+                            b1.Property<long>("Fee")
+                                .HasColumnType("bigint")
+                                .HasColumnName("fee");
+
+                            b1.Property<long>("FineCredit")
+                                .HasColumnType("bigint")
+                                .HasColumnName("fine_credit");
+
+                            b1.Property<long>("Price")
+                                .HasColumnType("bigint")
+                                .HasColumnName("price");
+
+                            b1.Property<long>("Tip")
+                                .HasColumnType("bigint")
+                                .HasColumnName("tip");
+                        });
+
+                    b.HasKey("Id")
+                        .HasName("pk_finished_orders");
+
+                    b.HasIndex("PayoutId")
+                        .HasDatabaseName("ix_finished_orders_payout_id");
+
+                    b.HasIndex("EarnerId", "FinishedAt")
+                        .HasDatabaseName("ix_finished_orders_earner_id_finished_at");
+
+                    b.HasIndex("Kind", "OrderId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_finished_orders_kind_order_id");
+
+                    b.HasIndex("PayerId", "FinishedAt")
+                        .HasDatabaseName("ix_finished_orders_payer_id_finished_at");
+
+                    b.ToTable("finished_orders");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Earnings.PayerFine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("GoesTo")
+                        .HasColumnType("uuid")
+                        .HasColumnName("goes_to");
+
+                    b.Property<Guid>("OrderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("order_id");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<Guid?>("PayoutId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payout_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<long>("SharePaisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("share_paisa");
+
+                    b.Property<DateTimeOffset?>("TakenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("taken_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payer_fines");
+
+                    b.HasIndex("OrderId")
+                        .HasDatabaseName("ix_payer_fines_order_id");
+
+                    b.HasIndex("PayoutId")
+                        .HasDatabaseName("ix_payer_fines_payout_id");
+
+                    b.HasIndex("GoesTo", "TakenAt")
+                        .HasDatabaseName("ix_payer_fines_goes_to_taken_at");
+
+                    b.ToTable("payer_fines");
+                });
+
             modelBuilder.Entity("Platform.Payments.Domain.Refunds.Refund", b =>
                 {
                     b.Property<Guid>("Id")
@@ -737,6 +959,16 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_charge_tries_charges_charge_id");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Earnings.PayerFine", b =>
+                {
+                    b.HasOne("Platform.Payments.Domain.Earnings.FinishedOrder", null)
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payer_fines_finished_orders_order_id");
                 });
 
             modelBuilder.Entity("Platform.Payments.Domain.Book.Booking", b =>
