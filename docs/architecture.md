@@ -118,10 +118,10 @@ flowchart TB
 | Vision | Built, growing | No database. It checks, blurs and cuts files, and gets the pothole model in step 4 | It needs Python and much processor time (REQ-426) | 3, 4 |
 | Support | Being built | Tickets, emergency alerts, emergency contacts, checked numbers, complaints | It must work when rides or payments don't | 5 |
 | Talk | Planned | Chats, call records, message box, notifications | Chats are kept for years and places are not (REQ-365) | 5, 6 |
-| Identity | Being built | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
+| Identity | Built, growing | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
 | Rides | Planned | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |
 | Tracking | Planned | Who is online and where, trip paths, nearby vehicles, bike trackers | It writes every few seconds, and deletes soon (REQ-117) | 6, 8 |
-| Payments | Being built | Money book, charges, refunds, fees owed, payouts, the company account | Money needs its own rules, records and rights (REQ-341) | 7 |
+| Payments | Built, growing | Money book, charges, refunds, fees owed, payouts, the company account | Money needs its own rules, records and rights (REQ-341) | 7 |
 
 The first idea in REQ-424 was about four services. The design now has ten, because uploads, identity papers, live places, chats and money each have a different speed, a different deletion time or a different group of staff who may see them. Every one starts as one small service made from the same building blocks, and all of them can run on one computer.
 
@@ -266,8 +266,8 @@ flowchart LR
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
     classDef later fill:#ffffff,stroke:#8c959f,color:#24292f,stroke-dasharray:2 3
-    class Live built
-    class Identity,Tracking,Payments,Talk,Support planned
+    class Live,Identity,Payments built
+    class Tracking,Talk,Support planned
     class Food,Parcel,Shop later
 ```
 
