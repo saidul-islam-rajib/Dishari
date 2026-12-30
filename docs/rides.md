@@ -15,7 +15,11 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Live connection | The phone sends its place with short requests, and receives changes over one open stream. When the stream breaks, the phone asks for the whole state again |
 | Price | Base, distance, time, busy hour, tolls and extras, each on its own line, in paisa. The busy factor has a highest value that admins can't pass (REQ-267). A quote is frozen and valid for 5 minutes |
 | Search | 60 seconds, 15 seconds for each offer, one rider at a time, within 3 km. "Keep looking" goes on for up to 15 minutes (REQ-516) |
-| Trip code | 4 digits, shown to the customer, typed by the rider at the start. A code that is wrong 5 times goes to the team |
+| Trip code | 4 digits, shown to the customer, typed by the rider at the start. A code that is wrong 5 times is locked, and the customer gets a new one in the app, at most 3 times. After the start, a new code is shown for an early end (REQ-379) |
+| Early end | The driven part of the road decides the price. Waiting is paid in full, and a customer who gets off by choice pays at least the start price. An accident or feeling unsafe needs no code, and a person looks at it (REQ-265) |
+| Late steps | A phone without internet keeps each step with its time and sends it later. The server never takes a time before the last step or after now (REQ-266) |
+| Missing passenger | Built with cancelling and fines, in task 11, because it gives a fine |
+| SMS to the other traveller | Sent by Talk, once Identity has told the plate of the rider (REQ-261) |
 | Free time to cancel | 3 minutes after the accept, longer when the rider doesn't come nearer |
 | Fine | Tk 20 for each fine score, at most Tk 100 open, with one fine for each accepted offer (REQ-538) |
 | Distance left | Along the road, in metres below 1 km, from one calculation in Tracking, so both phones show the same number (REQ-372, 535) |

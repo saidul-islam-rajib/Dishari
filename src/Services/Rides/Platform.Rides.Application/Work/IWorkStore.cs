@@ -14,7 +14,15 @@ public interface IWorkStore
 
     Task<RiskNotice?> FindNoticeAsync(RiskNoticeId id, CancellationToken cancellationToken);
 
+    Task<StreetCode?> FindStreetCodeAsync(Guid accountId, CancellationToken cancellationToken);
+
+    Task<StreetCode?> FindStreetCodeAsync(string code, DateTimeOffset now, CancellationToken cancellationToken);
+
     void Add(Rider rider);
+
+    void Add(StreetCode code);
+
+    void Remove(StreetCode code);
 
     void Add(RiskNotice notice);
 

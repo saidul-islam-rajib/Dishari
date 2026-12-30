@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Application;
 using Platform.Identity.Contracts.Events;
 using Platform.Persistence;
+using Platform.Rides.Application;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Domain.Trips;
 using Platform.Rides.Infrastructure.Persistence;
@@ -33,6 +34,19 @@ public sealed class TripStore(RidesContext context, TimeProvider clock) : ITripS
         await context.Trips.AsNoTracking()
             .Where(trip => trip.CustomerId == customerId && Trip.OpenStates.Contains(trip.State))
             .OrderBy(trip => trip.BookedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<Trip?> FindOfRiderAsync(Guid riderId, CancellationToken cancellationToken) =>
+        context.Trips.AsNoTracking()
+            .Where(trip => trip.RiderId == riderId
+                && (Trip.OpenStates.Contains(trip.State)
+                    || (trip.State == TripState.Finished && trip.PayWay == PayWay.Cash && trip.RiderGotCashAt == null)))
+            .OrderByDescending(trip => trip.AcceptedAt)
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Trip>> ListUnsettledAsync(DateTimeOffset gotBefore, CancellationToken cancellationToken) =>
+        await context.Trips
+            .Where(trip => trip.State == TripState.Finished && trip.RiderGotCashAt < gotBefore)
             .ToListAsync(cancellationToken);
 
     public Task<Customer?> FindCustomerAsync(Guid accountId, CancellationToken cancellationToken)
@@ -72,6 +86,22 @@ public sealed class TripStore(RidesContext context, TimeProvider clock) : ITripS
     }
 }
 
+internal sealed class TripSettler(ITripStore trips, RidesContext context, ISettings settings, TimeProvider clock) : ICleaner
+{
+    public async Task CleanAsync(CancellationToken cancellationToken)
+    {
+        var now = clock.GetUtcNow();
+        var hours = (await settings.ReadAsync(cancellationToken)).WholeNumber(RideSettings.SettleHours);
+
+        foreach (var trip in await trips.ListUnsettledAsync(now.AddHours(-hours), cancellationToken))
+        {
+            trip.Settle(now);
+        }
+
+        await context.SaveChangesAsync(cancellationToken);
+    }
+}
+
 internal sealed class TripMapping : IEntityTypeConfiguration<Trip>
 {
     public void Configure(EntityTypeBuilder<Trip> builder)
@@ -82,6 +112,10 @@ internal sealed class TripMapping : IEntityTypeConfiguration<Trip>
         builder.Property(trip => trip.Wishes).HasJson();
         builder.Property(trip => trip.Traveller!).HasJson().IsRequired(false);
         builder.Property(trip => trip.Steps).HasJson();
+        builder.Property(trip => trip.Ending!).HasJson().IsRequired(false);
+        builder.HasIndex(trip => trip.RiderGotCashAt, "unsettled").HasFilter("state = 'Finished'");
+        builder.HasIndex(trip => trip.RematchAt, "late").HasFilter("state = 'Accepted'");
+        builder.HasIndex(trip => new { trip.RiderId, trip.AcceptedAt });
         builder.Property(trip => trip.Hints).HasJson();
         builder.HasIndex(trip => trip.RiderId, "open_of_rider").IsUnique()
             .HasFilter("rider_id is not null and state in ('Accepted', 'Arrived', 'Riding')");

@@ -12,6 +12,10 @@ public interface ITripStore
 
     Task<IReadOnlyList<Trip>> ListOpenAsync(Guid customerId, CancellationToken cancellationToken);
 
+    Task<Trip?> FindOfRiderAsync(Guid riderId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Trip>> ListUnsettledAsync(DateTimeOffset gotBefore, CancellationToken cancellationToken);
+
     Task<Customer?> FindCustomerAsync(Guid accountId, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<CheckCase>> ListCasesAsync(CancellationToken cancellationToken);

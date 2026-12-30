@@ -455,6 +455,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("accepted_at");
 
+                    b.Property<DateTimeOffset?>("ArrivedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrived_at");
+
                     b.Property<DateTimeOffset>("BookedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("booked_at");
@@ -472,6 +476,14 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("customer_id");
 
+                    b.Property<DateTimeOffset?>("CustomerPaidAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("customer_paid_at");
+
+                    b.Property<string>("Ending")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("ending");
+
                     b.Property<DateTimeOffset?>("ExpectedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expected_at");
@@ -480,6 +492,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("hints");
+
+                    b.Property<int>("NewCodes")
+                        .HasColumnType("integer")
+                        .HasColumnName("new_codes");
 
                     b.Property<string>("PayWay")
                         .IsRequired()
@@ -499,6 +515,14 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("quote_id");
 
+                    b.Property<DateTimeOffset?>("RematchAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rematch_at");
+
+                    b.Property<DateTimeOffset?>("RiderGotCashAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("rider_got_cash_at");
+
                     b.Property<Guid?>("RiderId")
                         .HasColumnType("uuid")
                         .HasColumnName("rider_id");
@@ -512,6 +536,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("SearchUntil")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("search_until");
+
+                    b.Property<DateTimeOffset?>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
 
                     b.Property<string>("State")
                         .IsRequired()
@@ -537,6 +565,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("wishes");
 
+                    b.Property<int>("WrongCodes")
+                        .HasColumnType("integer")
+                        .HasColumnName("wrong_codes");
+
                     b.HasKey("Id")
                         .HasName("pk_trips");
 
@@ -547,6 +579,13 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.HasIndex("CustomerId", "BookedAt")
                         .HasDatabaseName("ix_trips_customer_id_booked_at");
 
+                    b.HasIndex("RiderId", "AcceptedAt")
+                        .HasDatabaseName("ix_trips_rider_id_accepted_at");
+
+                    b.HasIndex(new[] { "RematchAt" }, "late")
+                        .HasDatabaseName("late")
+                        .HasFilter("state = 'Accepted'");
+
                     b.HasIndex(new[] { "RiderId" }, "open_of_rider")
                         .IsUnique()
                         .HasDatabaseName("open_of_rider")
@@ -555,6 +594,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.HasIndex(new[] { "BookedAt" }, "searching")
                         .HasDatabaseName("searching")
                         .HasFilter("state = 'Searching'");
+
+                    b.HasIndex(new[] { "RiderGotCashAt" }, "unsettled")
+                        .HasDatabaseName("unsettled")
+                        .HasFilter("state = 'Finished'");
 
                     b.ToTable("trips");
                 });
@@ -657,6 +700,36 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_risk_notices_until");
 
                     b.ToTable("risk_notices");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Work.StreetCode", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("GoodUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("good_until");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_street_codes");
+
+                    b.HasIndex("Code")
+                        .HasDatabaseName("ix_street_codes_code");
+
+                    b.ToTable("street_codes");
                 });
 
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>

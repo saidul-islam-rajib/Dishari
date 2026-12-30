@@ -17,6 +17,7 @@ public enum TripState
     Arrived,
     Riding,
     Finished,
+    Closed,
     Cancelled,
     NotFound,
 }
@@ -64,7 +65,8 @@ public sealed record TripWishes(
     string? FindMe = null,
     bool WantsWoman = false,
     bool KeepsLooking = false,
-    Guid? RiderId = null);
+    Guid? RiderId = null,
+    bool Rematches = false);
 
 public sealed record Traveller(byte[] NameContent, byte[] NumberContent);
 

@@ -89,7 +89,7 @@ public sealed record AnswerOffer(Guid Id, bool Accepts) : ICommand<TripAnswer>
 public sealed record TripAnswer(Guid? TripId);
 
 public sealed class AnswerOfferHandler(
-    IOfferStore offers, ITripStore trips, IWorkStore riders, WorkDesk desk, IChangeSignals signals, IEventPublisher publisher, ICurrentUser user)
+    IOfferStore offers, ITripStore trips, IWorkStore riders, WorkDesk desk, IChangeSignals signals, IEventPublisher publisher, ISettings settings, ICurrentUser user)
     : IRequestHandler<AnswerOffer, TripAnswer>
 {
     public async Task<Result<TripAnswer>> HandleAsync(AnswerOffer request, CancellationToken cancellationToken)
@@ -113,7 +113,7 @@ public sealed class AnswerOfferHandler(
             return new TripAnswer(tripId.Value);
         }
 
-        if (!offer.IsWaitingAt(desk.Now) || trip.State != TripState.Searching)
+        if (!offer.IsWaitingAt(desk.Now) || !trip.IsWantedAt(desk.Now))
         {
             return new Error(OfferErrorCodes.Gone, ErrorKind.Conflict);
         }
@@ -130,7 +130,16 @@ public sealed class AnswerOfferHandler(
         }
 
         offer.Close(OfferState.Accepted);
-        trip.Accept(account, new OfferWay(offer.Metres, offer.Seconds), desk.Now);
+        var before = trip.RiderId;
+        var late = TimeSpan.FromMinutes((await settings.ReadAsync(cancellationToken)).WholeNumber(RideSettings.RematchLateMinutes));
+        trip.Accept(account, new OfferWay(offer.Metres, offer.Seconds), late, desk.Now);
+
+        if (before is { } gone)
+        {
+            await publisher.PublishAsync(new TripRiderLeft(tripId.Value, trip.CustomerId, gone, desk.Now), tripId.Value.ToString());
+            await signals.TellAsync(gone, cancellationToken);
+        }
+
         rider.CountTripHome(desk.Today);
         await publisher.PublishAsync(new TripAccepted(tripId.Value, trip.CustomerId, account, desk.Now), tripId.Value.ToString());
         await signals.TellAsync(trip.CustomerId, cancellationToken);

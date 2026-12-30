@@ -1,5 +1,7 @@
+using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Domain.Offers;
+using Platform.Rides.Domain.Prices;
 
 namespace Platform.Rides.Domain.Trips;
 
@@ -63,6 +65,22 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public int PickupMetres { get; private set; }
 
+    public DateTimeOffset? RematchAt { get; private set; }
+
+    public DateTimeOffset? ArrivedAt { get; private set; }
+
+    public DateTimeOffset? StartedAt { get; private set; }
+
+    public int WrongCodes { get; private set; }
+
+    public int NewCodes { get; private set; }
+
+    public TripEnding? Ending { get; private set; }
+
+    public DateTimeOffset? RiderGotCashAt { get; private set; }
+
+    public DateTimeOffset? CustomerPaidAt { get; private set; }
+
     public DateTimeOffset? ClosedAt { get; private set; }
 
     public IReadOnlyList<TripStep> Steps { get; private set; } = [];
@@ -111,14 +129,219 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public void GiveUp(DateTimeOffset now) => Close(TripState.NotFound, TripPerson.Platform, now);
 
-    public void Accept(Guid riderId, OfferWay way, DateTimeOffset now)
+    public bool IsWantedAt(DateTimeOffset now) =>
+        State == TripState.Searching || (State == TripState.Accepted && RematchAt <= now);
+
+    public void Accept(Guid riderId, OfferWay way, TimeSpan lateAfter, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(way);
+        RematchAt = Wishes.Rematches ? now.AddSeconds(way.Seconds) + lateAfter : null;
         RiderId = riderId;
         AcceptedAt = now;
         ExpectedAt = now.AddSeconds(way.Seconds);
         PickupMetres = way.Metres;
         Move(TripState.Accepted, TripPerson.Rider, now);
+    }
+
+    public void MeetOnStreet(Guid riderId, DateTimeOffset now)
+    {
+        (RiderId, AcceptedAt, ExpectedAt, ArrivedAt) = (riderId, now, now, now);
+        Move(TripState.Accepted, TripPerson.Customer, now);
+        Move(TripState.Arrived, TripPerson.Customer, now);
+    }
+
+    public Result<Unit> Arrive(DateTimeOffset at)
+    {
+        if (State == TripState.Arrived)
+        {
+            return Unit.Value;
+        }
+
+        if (State != TripState.Accepted)
+        {
+            return Changed();
+        }
+
+        ArrivedAt = at;
+        RematchAt = null;
+        Move(TripState.Arrived, TripPerson.Rider, at);
+        return Unit.Value;
+    }
+
+    public Result<Unit> Start(bool isRightCode, int tries, WaitingRule waiting, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(waiting);
+
+        if (State == TripState.Riding)
+        {
+            return Unit.Value;
+        }
+
+        if (State != TripState.Arrived)
+        {
+            return Changed();
+        }
+
+        if (CheckCode(isRightCode, tries) is { } wrong)
+        {
+            return wrong;
+        }
+
+        if (waiting.CostOf(at - ArrivedAt!.Value) is > 0 and var cost)
+        {
+            Plan = Plan with { Price = Plan.Price.With(new PricePart(PricePartKind.Waiting, cost)) };
+        }
+
+        StartedAt = at;
+        WrongCodes = 0;
+        Move(TripState.Riding, TripPerson.Rider, at);
+        return Unit.Value;
+    }
+
+    public void KeepCode(byte[] codeContent) => CodeContent = codeContent;
+
+    public Result<Unit> RenewCode(byte[] codeContent, int most)
+    {
+        if (State is not (TripState.Accepted or TripState.Arrived or TripState.Riding))
+        {
+            return Changed();
+        }
+
+        if (NewCodes >= most)
+        {
+            return new Error(TripErrorCodes.NoMoreCodes, ErrorKind.Limited);
+        }
+
+        (CodeContent, WrongCodes) = (codeContent, 0);
+        NewCodes++;
+        Version++;
+        return Unit.Value;
+    }
+
+    public Result<Unit> Finish(Place place, int reachMetres, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+
+        if (Ending is not null)
+        {
+            return Unit.Value;
+        }
+
+        if (State != TripState.Riding)
+        {
+            return Changed();
+        }
+
+        if (place.MetresTo(Plan.Goal()) > reachMetres)
+        {
+            return new Error(TripErrorCodes.FarFromGoal, ErrorKind.Conflict);
+        }
+
+        Ending = new TripEnding(EndReason.Arrived, TripPerson.Rider, place, Plan.Route.Metres, Plan.Price.Total(), Plan.FeePaisa, false);
+        Close(TripState.Finished, TripPerson.Rider, at);
+        return Unit.Value;
+    }
+
+    public Error? CheckEndCode(EndReason reason, bool? isRightCode, int tries)
+    {
+        if (State != TripState.Riding || TripEnding.IsSafety(reason))
+        {
+            return null;
+        }
+
+        return isRightCode is { } isRight ? CheckCode(isRight, tries) : new Error(TripErrorCodes.CodeNeeded, ErrorKind.Conflict, "code");
+    }
+
+    public Result<Unit> EndEarly(EndReason reason, TripPerson by, Place place, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+
+        if (Ending is not null)
+        {
+            return Unit.Value;
+        }
+
+        if (State != TripState.Riding)
+        {
+            return Changed();
+        }
+
+        var share = Plan.Route.ShareAt(place);
+        var whole = Plan.Price.Total();
+        var total = Plan.Price.PartFor(share, reason == EndReason.CustomerWish);
+        var fee = whole > 0 ? Math.Min(Plan.FeePaisa, Plan.FeePaisa * total / whole) : 0;
+        Ending = new TripEnding(reason, by, place, (int)(Plan.Route.Metres * share), total, fee, TripEnding.IsSafety(reason));
+        Close(TripState.Finished, by, at);
+        return Unit.Value;
+    }
+
+    public Result<Unit> ConfirmCash(Guid accountId, DateTimeOffset now)
+    {
+        if (OtherOf(accountId) is null)
+        {
+            return new Error(TripErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
+        if (PayWay != PayWay.Cash || State is not (TripState.Finished or TripState.Closed))
+        {
+            return new Error(TripErrorCodes.NoCash, ErrorKind.Conflict);
+        }
+
+        if (accountId == RiderId ? RiderGotCashAt is not null : CustomerPaidAt is not null)
+        {
+            return Unit.Value;
+        }
+
+        if (accountId == RiderId)
+        {
+            RiderGotCashAt = now;
+        }
+        else
+        {
+            CustomerPaidAt = now;
+        }
+
+        Version++;
+
+        if (State == TripState.Finished && RiderGotCashAt is not null && CustomerPaidAt is not null)
+        {
+            Move(TripState.Closed, accountId == RiderId ? TripPerson.Rider : TripPerson.Customer, now);
+        }
+
+        return Unit.Value;
+    }
+
+    public void Settle(DateTimeOffset now) => Move(TripState.Closed, TripPerson.Platform, now);
+
+    public Result<Unit> LookAgain(AgainRule rule, DateTimeOffset until, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(rule);
+
+        if (State == TripState.Searching)
+        {
+            return Unit.Value;
+        }
+
+        if (State != TripState.Accepted)
+        {
+            return Changed();
+        }
+
+        if (Steps.Count(step => step.What == nameof(TripState.Accepted)) >= rule.MostRiders)
+        {
+            return new Error(TripErrorCodes.NoMoreRiders, ErrorKind.Limited);
+        }
+
+        if (now < AcceptedAt!.Value.AddMinutes(rule.AfterMinutes) && now < ExpectedAt)
+        {
+            return new Error(TripErrorCodes.TooEarly, ErrorKind.Conflict);
+        }
+
+        (RiderId, AcceptedAt, ExpectedAt, RematchAt, SearchUntil) = (null, null, null, null, until);
+        Wishes = Wishes with { RiderId = null };
+        Hints = [];
+        Move(TripState.Searching, TripPerson.Customer, now);
+        return Unit.Value;
     }
 
     public Guid? OtherOf(Guid accountId) =>
@@ -148,12 +371,34 @@ public sealed class Trip : AggregateRoot<TripId>
         {
             Stops =
             [
-                .. Plan.Stops.Select(stop => new TripStop(
-                    new(Math.Round(stop.Place.Latitude, KeptDecimals), Math.Round(stop.Place.Longitude, KeptDecimals)), null)),
+                .. Plan.Stops.Select(stop => new TripStop(Blur(stop.Place), null)),
             ],
             Route = Plan.Route with { Line = [] },
         };
+        Ending = Ending is null ? null : Ending with { Place = Blur(Ending.Place) };
         Version++;
+    }
+
+    private static Error Changed() => new(TripErrorCodes.StateChanged, ErrorKind.Conflict);
+
+    private static Place Blur(Place place) =>
+        new(Math.Round(place.Latitude, KeptDecimals), Math.Round(place.Longitude, KeptDecimals));
+
+    private Error? CheckCode(bool isRight, int tries)
+    {
+        if (WrongCodes >= tries)
+        {
+            return new Error(TripErrorCodes.CodeLocked, ErrorKind.Limited, "code");
+        }
+
+        if (isRight)
+        {
+            return null;
+        }
+
+        WrongCodes++;
+        Version++;
+        return new Error(WrongCodes >= tries ? TripErrorCodes.CodeLocked : TripErrorCodes.WrongCode, ErrorKind.Conflict, "code");
     }
 
     private void Close(TripState state, TripPerson by, DateTimeOffset now)

@@ -20,6 +20,8 @@ public static class RidesApplication
             .AddScoped<QuoteMaker>()
             .AddScoped<BookingGate>()
             .AddScoped<RiderSearch>()
+            .AddScoped<TripSteps>()
+            .AddScoped<StreetMeeting>()
             .AddScoped<CandidateFinder>()
             .AddScoped<TripWriter>()
             .AddScoped<CustomerNews>()

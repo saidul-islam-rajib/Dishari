@@ -14,26 +14,24 @@ using Platform.Rides.Infrastructure.Persistence;
 using Platform.Rides.Infrastructure.Trips;
 using Platform.Rides.Tests.Running;
 using Platform.Testing;
+using static Platform.Rides.Tests.Running.Rides;
 
 namespace Platform.Rides.Tests.Offers;
 
 public sealed class OfferTests(Containers containers)
 {
-    private const string OfferPath = "/work/offer";
     private const string Trips = "/trips";
 
-    private static readonly Place _near = new(10.051, 10.05);
-    private static readonly Place _farther = new(10.06, 10.05);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task The_nearest_free_rider_gets_the_offer_and_the_trip()
+    public async Task TheNearest_free_rider_gets_the_offer_and_the_trip()
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (far, _) = await AddRiderAsync(app, _farther);
-        var (rider, account) = await AddRiderAsync(app, _near);
+        var (far, _) = await AddRiderAsync(app, Farther);
+        var (rider, account) = await AddRiderAsync(app, Near);
         var trip = await customer.BookAsync();
 
         await LookAsync(app);
@@ -69,13 +67,13 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (first, firstAccount) = await AddRiderAsync(app, _near);
+        var (first, firstAccount) = await AddRiderAsync(app, Near);
         var trip = await customer.BookAsync();
         await LookAsync(app);
         var late = (await first.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
         app.Clock.Move(TimeSpan.FromSeconds(16));
         await first.DoAsync<OwnWork>("/work/still-online", new StayOnline());
-        var (second, secondAccount) = await AddRiderAsync(app, _farther);
+        var (second, secondAccount) = await AddRiderAsync(app, Farther);
         await LookAsync(app);
         var current = (await second.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
 
@@ -94,7 +92,7 @@ public sealed class OfferTests(Containers containers)
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
         using var other = app.SignInCustomer(out _);
-        await AddRiderAsync(app, _near);
+        await AddRiderAsync(app, Near);
         await customer.BookAsync();
         await other.BookAsync();
 
@@ -108,8 +106,8 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (first, _) = await AddRiderAsync(app, _near);
-        var (second, _) = await AddRiderAsync(app, _farther);
+        var (first, _) = await AddRiderAsync(app, Near);
+        var (second, _) = await AddRiderAsync(app, Farther);
         await customer.BookAsync();
 
         await LookAsync(app);
@@ -132,7 +130,7 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (rider, _) = await AddRiderAsync(app, _near);
+        var (rider, _) = await AddRiderAsync(app, Near);
         await customer.BookAsync();
         await LookAsync(app);
         var offer = (await rider.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
@@ -142,7 +140,7 @@ public sealed class OfferTests(Containers containers)
     }
 
     [Fact]
-    public async Task Nobody_nearby_ends_the_search_without_a_charge()
+    public async Task NobodyNearby_ends_the_search_without_a_charge()
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
@@ -162,19 +160,19 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (_, moving) = await AddRiderAsync(app, _near);
-        app.Nearby.Put(moving, _near, isStanding: false);
-        var (offline, _) = await AddRiderAsync(app, _near);
+        var (_, moving) = await AddRiderAsync(app, Near);
+        app.Nearby.Put(moving, Near, isStanding: false);
+        var (offline, _) = await AddRiderAsync(app, Near);
         await offline.DoAsync<OwnWork>("/work/offline", new GoOffline());
         await AddRiderAsync(app, new Place(10.09, 10.05));
-        await AddRiderAsync(app, _near, vehicle: "Car");
-        app.Nearby.Put(Guid.NewGuid(), _near);
+        await AddRiderAsync(app, Near, vehicle: "Car");
+        app.Nearby.Put(Guid.NewGuid(), Near);
         await customer.BookAsync();
 
         await LookAsync(app);
 
         (await ListOffersAsync(app)).ShouldBeEmpty();
-        app.Nearby.Put(moving, _near);
+        app.Nearby.Put(moving, Near);
         await LookAsync(app);
         (await ListOffersAsync(app)).ShouldHaveSingleItem().RiderId.ShouldBe(moving);
     }
@@ -184,8 +182,8 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (near, _) = await AddRiderAsync(app, _near);
-        var (chosen, chosenAccount) = await AddRiderAsync(app, _farther);
+        var (near, _) = await AddRiderAsync(app, Near);
+        var (chosen, chosenAccount) = await AddRiderAsync(app, Farther);
         var trip = await BookAsync(customer, new TripWishes { RiderId = chosenAccount });
 
         await LookAsync(app);
@@ -206,7 +204,7 @@ public sealed class OfferTests(Containers containers)
         using var team = app.SignInTeam();
         await Town.OpenAsync(app, team);
         await app.HearAsync<PersonConsumer, PersonChecked>(new PersonChecked(account, true, true, 1));
-        var (man, _) = await AddRiderAsync(app, _near, isWoman: false);
+        var (man, _) = await AddRiderAsync(app, Near, isWoman: false);
         var trip = await BookAsync(customer, new TripWishes { WantsWoman = true });
 
         await LookAsync(app);
@@ -223,7 +221,7 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (rider, _) = await AddRiderAsync(app, _near, isWoman: true);
+        var (rider, _) = await AddRiderAsync(app, Near, isWoman: true);
         await rider.DoAsync<OwnWork>("/work/choices", new ChooseWork(true, true, true));
         await customer.BookAsync();
         await LookAsync(app);
@@ -241,7 +239,7 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (rider, riderAccount) = await AddRiderAsync(app, _near);
+        var (rider, riderAccount) = await AddRiderAsync(app, Near);
         var trip = await customer.BookAsync();
         (await rider.TryAsync($"{Trips}/avoid", new AvoidPerson(trip.Id, true))).ShouldBe([TripErrorCodes.Unknown]);
         await AcceptAsync(app, rider);
@@ -263,7 +261,7 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (rider, _) = await AddRiderAsync(app, _near);
+        var (rider, _) = await AddRiderAsync(app, Near);
         var trip = await customer.BookAsync();
         await LookAsync(app);
         var offer = (await rider.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
@@ -281,7 +279,7 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (rider, account) = await AddRiderAsync(app, _near);
+        var (rider, account) = await AddRiderAsync(app, Near);
         await customer.BookAsync();
         await LookAsync(app);
         var offer = (await rider.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
@@ -297,7 +295,7 @@ public sealed class OfferTests(Containers containers)
         using var team = app.SignInTeam();
         await Town.OpenAsync(app, team);
         using var customer = app.SignInCustomer(out var account);
-        var (rider, riderAccount) = await AddRiderAsync(app, _near);
+        var (rider, riderAccount) = await AddRiderAsync(app, Near);
         await customer.BookAsync();
         await LookAsync(app);
 
@@ -314,7 +312,7 @@ public sealed class OfferTests(Containers containers)
     {
         await using var app = new RidesApp(containers);
         using var customer = await StartAsync(app);
-        var (rider, _) = await AddRiderAsync(app, _near);
+        var (rider, _) = await AddRiderAsync(app, Near);
         using var answer = await rider.GetAsync("/changes", HttpCompletionOption.ResponseHeadersRead, Token);
         answer.StatusCode.ShouldBe(HttpStatusCode.OK);
         answer.Content.Headers.ContentType!.MediaType.ShouldBe("text/event-stream");
@@ -344,42 +342,12 @@ public sealed class OfferTests(Containers containers)
         line.ShouldNotBeNull();
     }
 
-    private static async Task<HttpClient> StartAsync(RidesApp app)
-    {
-        using var team = app.SignInTeam();
-        await Town.OpenAsync(app, team);
-        return app.SignInCustomer(out _);
-    }
-
-    private static async Task<(HttpClient Client, Guid Account)> AddRiderAsync(
-        RidesApp app, Place place, bool? isWoman = null, string vehicle = "Motorbike")
-    {
-        var client = app.SignInWithAccount(out var account);
-        await app.LearnRiderAsync(account, isWoman: isWoman, vehicle: vehicle);
-        await client.DoAsync<OwnWork>("/work/online", new GoOnline());
-        app.Nearby.Put(account, place);
-        return (client, account);
-    }
-
     private static async Task<CustomerTrip> BookAsync(HttpClient customer, TripWishes wishes) =>
         await customer.DoAsync<CustomerTrip>(Trips, Customers.Book(await customer.AskAsync()) with { Wishes = wishes });
-
-    private static async Task AcceptAsync(RidesApp app, HttpClient rider)
-    {
-        await LookAsync(app);
-        var offer = (await rider.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
-        await rider.DoAsync<TripAnswer>(OfferPath, new AnswerOffer(offer.Id, true));
-    }
 
     private static Task<bool> FinishAsync(RidesApp app, Guid trip) => app.UseAsync(async services =>
         await services.GetRequiredService<RidesContext>().Database.ExecuteSqlAsync(
             $"update trips set state = 'Finished' where id = {trip}", Token) == 1);
-
-    private static Task<bool> LookAsync(RidesApp app) => app.UseAsync(async services =>
-    {
-        await services.GetRequiredService<RiderSearch>().LookAsync(Token);
-        return true;
-    });
 
     private static Task<List<Offer>> ListOffersAsync(RidesApp app) => app.UseAsync(services =>
         services.GetRequiredService<RidesContext>().Set<Offer>().AsNoTracking().OrderBy(offer => offer.SentAt).ToListAsync(Token));

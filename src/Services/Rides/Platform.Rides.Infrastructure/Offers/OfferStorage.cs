@@ -33,7 +33,7 @@ public sealed class OfferStore(RidesContext context) : IOfferStore
 
     public async Task<IReadOnlyList<TripId>> ListDueAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         await context.Trips
-            .Where(trip => trip.State == TripState.Searching
+            .Where(trip => (trip.State == TripState.Searching || (trip.State == TripState.Accepted && trip.RematchAt <= now))
                 && !context.Offers.Any(offer => offer.TripId == trip.Id && offer.State == OfferState.Waiting && offer.EndsAt > now))
             .OrderBy(trip => trip.BookedAt)
             .Take(MostAtOnce)

@@ -600,7 +600,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -642,6 +642,14 @@ erDiagram
         timestamp accepted_at
         timestamp expected_at
         int pickup_metres
+        timestamp rematch_at "when a closer rider is looked for"
+        timestamp arrived_at
+        timestamp started_at
+        int wrong_codes
+        int new_codes
+        jsonb ending "reason, place, fair price and fee"
+        timestamp rider_got_cash_at
+        timestamp customer_paid_at
         jsonb traveller "encrypted name and number of another person"
         bytes code_content "encrypted"
         timestamp booked_at
@@ -705,6 +713,11 @@ erDiagram
         jsonb content "places, ways, choices with every price part and our fee"
         timestamp made_at
         timestamp valid_until "deleted one day later"
+    }
+    street_codes {
+        uuid id PK "the rider"
+        string code "shown to a customer on the street"
+        timestamp good_until
     }
     offers {
         uuid id PK

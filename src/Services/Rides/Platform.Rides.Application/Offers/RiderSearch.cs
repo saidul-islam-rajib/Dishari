@@ -65,7 +65,7 @@ public sealed class RiderSearch(
         await trips.LockAsync(id.Value, cancellationToken);
         var now = clock.GetUtcNow();
 
-        if (await trips.FindAsync(id, cancellationToken) is not { State: TripState.Searching } trip)
+        if (await trips.FindAsync(id, cancellationToken) is not { } trip || !trip.IsWantedAt(now))
         {
             return null;
         }
@@ -81,7 +81,7 @@ public sealed class RiderSearch(
             await signals.TellAsync(waiting.RiderId, cancellationToken);
         }
 
-        if (now < trip.SearchUntil)
+        if (now < trip.SearchUntil || trip.State == TripState.Accepted)
         {
             return trip;
         }
@@ -103,7 +103,8 @@ public sealed class RiderSearch(
     {
         await trips.LockAsync(id.Value, cancellationToken);
 
-        if (await trips.FindAsync(id, cancellationToken) is not { State: TripState.Searching } trip
+        if (await trips.FindAsync(id, cancellationToken) is not { } trip
+            || !trip.IsWantedAt(clock.GetUtcNow())
             || await offers.FindWaitingAsync(id, cancellationToken) is not null)
         {
             return null;
@@ -151,21 +152,27 @@ public sealed class CandidateFinder(
         var now = clock.GetUtcNow();
         var pickup = trip.Plan.Pickup();
         var near = (await nearby.FindAsync(pickup, values.WholeNumber(RideSettings.ReachMetres), cancellationToken))
-            .Where(one => one.IsStanding && one.AccountId != trip.CustomerId)
+            .Where(one => one.AccountId != trip.CustomerId)
             .DistinctBy(one => one.AccountId)
             .ToDictionary(one => one.AccountId);
         var asked = await offers.ListAsync(trip.Id, cancellationToken);
         var again = now.AddMinutes(-values.WholeNumber(RideSettings.AskAgainMinutes));
-        var left = asked.Where(offer => offer.State != OfferState.Silent || offer.SentAt > again).Select(offer => offer.RiderId)
+        var refused = asked.Where(offer => offer.State != OfferState.Silent || offer.SentAt > again).Select(offer => offer.RiderId)
             .Concat(await offers.ListAvoidedAsync(trip.CustomerId, cancellationToken)).ToHashSet();
         var customer = await trips.FindCustomerAsync(trip.CustomerId, cancellationToken);
         var fitting = (await offers.ListFreeAsync(near.Keys, cancellationToken))
-            .Where(rider => !left.Contains(rider.Id.Value) && Fits(rider))
+            .Where(rider => near[rider.Id.Value].IsStanding && !refused.Contains(rider.Id.Value) && Fits(rider))
             .Select(rider => new Candidate(
                 rider.Id.Value, near[rider.Id.Value].Place, near[rider.Id.Value].Place.MetresTo(pickup), rider.OnlineSince!.Value))
             .ToList();
 
-        return Choose(trip, fitting);
+        if (trip.RiderId is { } late && near.TryGetValue(late, out var coming))
+        {
+            var left = coming.Place.MetresTo(pickup);
+            fitting.RemoveAll(one => one.Metres >= left);
+        }
+
+        return trip.State == TripState.Accepted ? new CandidateAnswer(Nearest(fitting), []) : Choose(trip, fitting);
 
         bool Fits(Rider rider) =>
             rider.StateAt(now, desk.Today, limits) is WorkState.Online or WorkState.RestSoon
@@ -176,6 +183,8 @@ public sealed class CandidateFinder(
             && (!trip.Wishes.WantsWoman || rider.Standing.IsWoman == true)
             && (rider.Home is null || rider.Home.IsOnTheWay(pickup, trip.Plan.Goal(), values.WholeNumber(RideSettings.HomeNearerPercent)));
     }
+
+    private static Candidate? Nearest(List<Candidate> fitting) => fitting.MinBy(one => one.Metres);
 
     private static CandidateAnswer Choose(Trip trip, List<Candidate> fitting)
     {
@@ -192,7 +201,7 @@ public sealed class CandidateFinder(
         }
 
         var best = trip.Plan.Level == PriceLevel.Quick
-            ? fitting.MinBy(one => one.Metres)
+            ? Nearest(fitting)
             : fitting.OrderBy(one => (int)(one.Metres / SameArrivalMetres)).ThenBy(one => one.WaitingSince).FirstOrDefault();
 
         if (best is null && trip.Wishes.WantsWoman)

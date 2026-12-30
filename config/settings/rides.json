@@ -357,5 +357,173 @@
         "help": "A rider who said no isn't asked again for the same ride."
       }
     }
+  },
+  {
+    "key": "trips.code_tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong trip codes before the code is locked",
+        "help": "The customer can then ask for a new code."
+      }
+    }
+  },
+  {
+    "key": "trips.most_new_codes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "New trip codes for one ride",
+        "help": "How often a customer can ask for a new code."
+      }
+    }
+  },
+  {
+    "key": "trips.free_wait_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 0,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Free waiting minutes at the pickup",
+        "help": "After these minutes the customer pays for waiting."
+      }
+    }
+  },
+  {
+    "key": "trips.longest_wait_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most waiting minutes that cost money",
+        "help": "Longer waiting doesn't cost more."
+      }
+    }
+  },
+  {
+    "key": "trips.wait_minute_paisa",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 0,
+    "maximum": 10000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Price of one waiting minute, in paisa",
+        "help": "It counts after the free minutes."
+      }
+    }
+  },
+  {
+    "key": "trips.goal_reach_metres",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 20,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How near the destination a ride can be finished, in metres",
+        "help": "Farther away, the ride ends early and needs the customer's code or a safety reason."
+      }
+    }
+  },
+  {
+    "key": "trips.another_rider_minutes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 0,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes until a customer can ask for another rider",
+        "help": "The price stays the same."
+      }
+    }
+  },
+  {
+    "key": "trips.most_riders",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most riders for one booking",
+        "help": "After that the customer can only cancel, for free."
+      }
+    }
+  },
+  {
+    "key": "trips.rematch_late_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes a rider can be late before a closer one is looked for",
+        "help": "It happens only when the customer has switched it on."
+      }
+    }
+  },
+  {
+    "key": "trips.settle_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours until a cash ride closes by itself",
+        "help": "It closes when the rider got the cash and the customer says nothing."
+      }
+    }
+  },
+  {
+    "key": "work.street_code_digits",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 4,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Digits of the code for a rider met on the street",
+        "help": "A customer types it to ride with this rider."
+      }
+    }
+  },
+  {
+    "key": "work.street_code_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes the code for a rider met on the street is good",
+        "help": "After that the rider shows a new one."
+      }
+    }
   }
 ]

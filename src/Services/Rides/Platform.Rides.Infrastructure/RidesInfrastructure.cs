@@ -64,6 +64,7 @@ public static class RidesInfrastructure
         builder.Services.AddScoped<IQuoteStore, QuoteStore>();
         builder.Services.AddValidated<QuoteOptions>(builder.Configuration, QuoteOptions.Section);
         builder.Services.AddScoped<ICleaner, QuoteCleaner>();
+        builder.Services.AddScoped<ICleaner, TripSettler>();
         builder.Services.AddScoped<IWorkStore, WorkStore>();
         builder.Services.AddValidated<WorkOptions>(builder.Configuration, WorkOptions.Section);
         builder.Services.AddHostedService<WorkWatch>();

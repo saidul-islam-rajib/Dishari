@@ -34,6 +34,8 @@ public sealed class RidesContext(DbContextOptions<RidesContext> options)
 
     internal DbSet<CheckCase> CheckCases => Set<CheckCase>();
 
+    internal DbSet<StreetCode> StreetCodes => Set<StreetCode>();
+
     internal DbSet<Offer> Offers => Set<Offer>();
 
     internal DbSet<Avoidance> Avoidances => Set<Avoidance>();

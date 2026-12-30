@@ -70,6 +70,9 @@ flowchart LR
 | `PersonChecked` | identity.events | Identity | Rides | Building |
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
 | `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
+| `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
+| `TripStarted` | rides.events | Rides | Tracking and Talk, later | Building |
+| `TripFinished` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.
 
@@ -86,8 +89,6 @@ flowchart LR
 | `TripRouteChanged` | Rides | Tracking, Talk | 6 |
 | `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
 | `FineQuestionDecided` | Support | Rides | 6 |
-| `TripStarted` | Rides | Tracking, Talk | 6 |
-| `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
 | `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts, Support | 6 |
 | `TrackerSignalReceived` | The signal receiver, on `tracker.signals` | Tracking | 6 |
 | `BikeNoticeAsked` | Tracking | Talk | 6 |

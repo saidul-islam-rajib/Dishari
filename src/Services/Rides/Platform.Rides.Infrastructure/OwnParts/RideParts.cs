@@ -15,7 +15,7 @@ namespace Platform.Rides.Infrastructure.OwnParts;
 
 internal sealed class RideParts(RidesContext context, TripWriter writer) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Quote), typeof(Rider), typeof(Trip), typeof(Customer), typeof(Offer), typeof(Avoidance)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Quote), typeof(Rider), typeof(Trip), typeof(Customer), typeof(Offer), typeof(Avoidance), typeof(StreetCode)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken) =>
         new Dictionary<string, object>
@@ -33,6 +33,11 @@ internal sealed class RideParts(RidesContext context, TripWriter writer) : IOwnP
                     .OrderBy(trip => trip.BookedAt)
                     .ToListAsync(cancellationToken))
                 .Select(writer.ForCustomer),
+            ["drivenRides"] = (await context.Trips.AsNoTracking()
+                    .Where(trip => trip.RiderId == accountId)
+                    .OrderBy(trip => trip.AcceptedAt)
+                    .ToListAsync(cancellationToken))
+                .Select(trip => new { trip.State, trip.AcceptedAt, trip.StartedAt, trip.ClosedAt, trip.Plan.Route.Metres, trip.Ending?.TotalPaisa }),
             ["offers"] = await context.Offers.AsNoTracking()
                 .Where(offer => offer.RiderId == accountId)
                 .OrderBy(offer => offer.SentAt)

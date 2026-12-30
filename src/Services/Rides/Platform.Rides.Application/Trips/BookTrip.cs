@@ -32,6 +32,8 @@ public sealed record BookTrip : ICommand<CustomerTrip>
     public TripWishes? Wishes { get; init; }
 
     public PayWay PayWay { get; init; }
+
+    public string? RiderCode { get; init; }
 }
 
 public sealed class BookTripValidator : AbstractValidator<BookTrip>
@@ -39,6 +41,7 @@ public sealed class BookTripValidator : AbstractValidator<BookTrip>
     private const int LongestName = 200;
     private const int LongestPersonName = 60;
     private const int LongestHint = 100;
+    private const int LongestCode = 20;
 
     public BookTripValidator()
     {
@@ -46,6 +49,7 @@ public sealed class BookTripValidator : AbstractValidator<BookTrip>
         RuleFor(request => request.QuoteId).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
         RuleFor(request => request.Choice).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
         RuleFor(request => request.PayWay).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
+        RuleFor(request => request.RiderCode).MaximumLength(LongestCode).WithErrorCode(RequestErrorCodes.TooLong);
         RuleForEach(request => request.StopNames).MaximumLength(LongestName).WithErrorCode(RequestErrorCodes.TooLong);
         RuleFor(request => request.Wishes!.FindMe).MaximumLength(LongestHint)
             .When(request => request.Wishes is not null).WithErrorCode(RequestErrorCodes.TooLong);
@@ -65,6 +69,7 @@ public sealed class BookTripHandler(
     ITripStore trips,
     IQuoteStore quotes,
     BookingGate gate,
+    StreetMeeting street,
     TripWriter writer,
     IPhoneNumberReader numbers,
     IPersonalData personalData,
@@ -135,6 +140,13 @@ public sealed class BookTripHandler(
             personalData.Protect(CodeNumbers.Create(values.WholeNumber(RideSettings.CodeDigits))),
             now,
             now + (wishes.KeepsLooking ? TimeSpan.FromMinutes(values.WholeNumber(RideSettings.KeepLookingMinutes)) : search)));
+
+        if (!string.IsNullOrWhiteSpace(request.RiderCode)
+            && await street.MeetAsync(trip, request.RiderCode, cancellationToken) is { } unmet)
+        {
+            return unmet;
+        }
+
         trips.Add(trip);
         return writer.ForCustomer(trip);
     }

@@ -24,6 +24,11 @@ public sealed record CustomerTrip(
     Guid? RiderId,
     DateTimeOffset? ExpectedAt,
     string? Code,
+    DateTimeOffset? ArrivedAt,
+    DateTimeOffset? StartedAt,
+    TripEnding? Ending,
+    DateTimeOffset? CustomerPaidAt,
+    DateTimeOffset? RiderGotCashAt,
     int Version);
 
 public sealed class TripWriter(IPersonalData personalData)
@@ -49,7 +54,45 @@ public sealed class TripWriter(IPersonalData personalData)
             trip.Hints,
             trip.RiderId,
             trip.ExpectedAt,
-            trip.State is TripState.Accepted or TripState.Arrived ? personalData.Reveal(trip.CodeContent) : null,
+            trip.State is TripState.Accepted or TripState.Arrived or TripState.Riding ? personalData.Reveal(trip.CodeContent) : null,
+            trip.ArrivedAt,
+            trip.StartedAt,
+            trip.Ending,
+            trip.CustomerPaidAt,
+            trip.RiderGotCashAt,
+            trip.Version);
+    }
+
+    public RiderTrip ForRider(Trip trip)
+    {
+        ArgumentNullException.ThrowIfNull(trip);
+        var total = trip.Ending?.TotalPaisa ?? trip.Plan.Price.Total();
+        var fee = trip.Ending?.FeePaisa ?? trip.Plan.FeePaisa;
+        return new RiderTrip(
+            trip.Id.Value,
+            trip.State,
+            trip.CustomerId,
+            trip.Traveller is { } traveller ? personalData.Reveal(traveller.NameContent) : null,
+            trip.IsOpen ? trip.Plan.Stops : [],
+            trip.Plan.Kind,
+            trip.Plan.Level,
+            trip.PickupMetres,
+            trip.Plan.Route.Metres,
+            trip.Plan.Route.Seconds,
+            total,
+            fee,
+            total - fee,
+            trip.PayWay,
+            trip.Wishes.IsQuiet,
+            trip.Wishes.Pickup,
+            trip.Wishes.FindMe,
+            trip.AcceptedAt,
+            trip.ExpectedAt,
+            trip.ArrivedAt,
+            trip.StartedAt,
+            trip.RiderGotCashAt,
+            trip.Ending,
+            trip.WrongCodes,
             trip.Version);
     }
 }
