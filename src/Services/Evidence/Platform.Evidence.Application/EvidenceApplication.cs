@@ -7,6 +7,7 @@ using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Riders;
 using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Application.Trust;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Application.Visits;
@@ -34,6 +35,7 @@ public static class EvidenceApplication
             .AddScoped<SameHole>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
+            .AddScoped<TrainingLine>()
             .AddScoped<UploadLimits>()
             .AddScoped<UploadReader>()
             .AddScoped<ViewStop>()

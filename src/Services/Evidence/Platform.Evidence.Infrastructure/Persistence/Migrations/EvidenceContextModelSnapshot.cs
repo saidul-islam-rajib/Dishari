@@ -463,6 +463,72 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("senders");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Training.TrainingPicture", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<DateTimeOffset?>("MarkedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("marked_at");
+
+                    b.Property<Guid?>("MarkerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("marker_id");
+
+                    b.Property<string>("Marking")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("marking");
+
+                    b.Property<string>("Origin")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("origin");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("SenderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sender_id");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<DateTimeOffset>("TakenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("taken_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_training_pictures");
+
+                    b.HasIndex("SenderId")
+                        .HasDatabaseName("ix_training_pictures_sender_id");
+
+                    b.HasIndex("State", "AddedAt")
+                        .HasDatabaseName("ix_training_pictures_state_added_at");
+
+                    b.ToTable("training_pictures");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Uploads.KnownHole", b =>
                 {
                     b.Property<Guid>("HoleId")
@@ -569,6 +635,10 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("storage_name");
+
+                    b.Property<bool>("Teaches")
+                        .HasColumnType("boolean")
+                        .HasColumnName("teaches");
 
                     b.Property<Guid?>("VideoId")
                         .HasColumnType("uuid")

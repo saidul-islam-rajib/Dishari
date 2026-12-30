@@ -556,6 +556,18 @@
     }
   },
   {
+    "key": "training.rider_pictures",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Use pictures of riders to teach the model",
+        "help": "Switch this on only after the agreement for riders says so. While it is off, the model learns only from the team's own rides."
+      }
+    }
+  },
+  {
     "key": "files.view_stop_hours",
     "kind": "WholeNumber",
     "default": "24",

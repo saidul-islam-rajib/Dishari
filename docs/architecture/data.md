@@ -153,7 +153,7 @@ erDiagram
 
 ## Evidence
 
-**Built.** `misuse_steps` and `wrong_warnings` are **building**.
+**Built.** `training_pictures` is **building**.
 
 ```mermaid
 erDiagram
@@ -170,6 +170,7 @@ erDiagram
     rides ||--o{ uploads : "filmed in"
     senders ||--o{ visits : makes
     visits ||--|| uploads : "proved by"
+    uploads ||--o| training_pictures : teaches
     staff_viewers ||--o{ viewed_files : opens
     senders {
         uuid account_id PK
@@ -217,6 +218,13 @@ erDiagram
         uuid reviewer_id
         bool is_second_look
         time undone_at
+    }
+    training_pictures {
+        uuid id PK "the upload"
+        string origin "team, rider"
+        uuid sender_id
+        string state "waiting, marked, unusable"
+        json marking "boxes, light, weather"
     }
     misuse_steps {
         uuid id PK

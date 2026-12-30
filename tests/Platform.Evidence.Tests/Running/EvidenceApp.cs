@@ -8,6 +8,7 @@ using Platform.Evidence.Application.Misuse;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Application.Visits;
 using Platform.Evidence.Application.Warnings;
@@ -69,7 +70,8 @@ public sealed class EvidenceApp(Containers containers) : WebApplicationFactory<P
             services.GetRequiredService<IMisuseStore>(),
             services.GetRequiredService<IWarningStore>(),
             services.GetRequiredService<IRideStore>(),
-            services.GetRequiredService<IVisitStore>())
+            services.GetRequiredService<IVisitStore>(),
+            services.GetRequiredService<ITrainingStore>())
             .HandleAsync(new AccountDeleted(account, Clock.GetUtcNow()), TestContext.Current.CancellationToken);
         return true;
     });

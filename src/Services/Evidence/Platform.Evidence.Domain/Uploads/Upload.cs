@@ -90,6 +90,8 @@ public sealed class Upload : AggregateRoot<UploadId>
 
     public Guid? ProvesHoleId { get; private set; }
 
+    public bool Teaches { get; private set; }
+
     public DateTimeOffset? FirstCopyGoneAt { get; private set; }
 
     public DateTimeOffset? DeletedAt { get; private set; }
@@ -219,6 +221,8 @@ public sealed class Upload : AggregateRoot<UploadId>
             KeptSince = now;
         }
     }
+
+    public void KeepForTraining() => Teaches = true;
 
     public Result<Unit> AskToDelete()
     {
