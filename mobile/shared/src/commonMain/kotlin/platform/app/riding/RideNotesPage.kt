@@ -30,16 +30,18 @@ fun RideNotesPage(
         back = Action(texts.write("app.back"), onClose),
     ) {
         rides.filter { it.passes.isNotEmpty() }.reversed().forEach { ride ->
-            OneRide(ride.summarize(), texts.writeAgo(parts.warnings.now() - ride.startedAt))
+            OneRide(ride, texts.writeAgo(parts.warnings.now() - ride.startedAt))
         }
     }
 }
 
 @Composable
-private fun OneRide(
-    ride: RideSummary,
+internal fun OneRide(
+    passes: RidePasses,
     ago: String,
+    isJudged: Boolean = true,
 ) {
+    val ride = passes.summarize()
     val texts = LocalTexts.current
 
     Panel {
@@ -51,12 +53,14 @@ private fun OneRide(
                 Figure(ride.rightlySilent.toString(), texts.write("app.count_silent")),
             ),
         )
-        Words(
-            texts.write(
-                "app.warnings_judged",
-                mapOf("right" to ride.right, "wrong" to ride.wrong, "unchecked" to ride.unchecked),
-            ),
-        )
+        if (isJudged) {
+            Words(
+                texts.write(
+                    "app.warnings_judged",
+                    mapOf("right" to ride.right, "wrong" to ride.wrong, "unchecked" to ride.unchecked),
+                ),
+            )
+        }
         ride.silent.forEach { (reason, count) ->
             Help(texts.write("app.silent_${reason.name.lowercase()}", mapOf("count" to count)))
         }

@@ -81,6 +81,7 @@ import platform.app.maps.TestMap
 import platform.app.privacy.OwnData
 import platform.app.privacy.PrivacyFacts
 import platform.app.privacy.readPrivacy
+import platform.app.replaying.Replays
 import platform.app.reporting.Camera
 import platform.app.reporting.FileSender
 import platform.app.reporting.LaterSending
@@ -223,6 +224,7 @@ class Parts(
     val quick: QuickSignIn,
     val privacy: PrivacyFacts,
     val ownData: OwnData,
+    val replays: Replays,
     val accidents: AccidentBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
@@ -332,6 +334,8 @@ private suspend fun Device.createParts(): Parts {
     val visits = VisitBook(safeStorage, session, app.retrySeconds)
     val realMessages = RealMessages(safeStorage, session, app.retrySeconds)
     val privacy = files.readPrivacy()
+    val replays =
+        Replays(session, ownData, settings.values::value, holeMap.copy::value) { preferences.current.value.muted }
     val ownData = OwnData(session, server, install, ownData, privacy.sources)
     val accidents =
         AccidentBook(
@@ -467,6 +471,7 @@ private suspend fun Device.createParts(): Parts {
         quick = quick,
         privacy = privacy,
         ownData = ownData,
+        replays = replays,
         accidents = accidents,
         crash = crash,
         shake = shake,
