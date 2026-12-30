@@ -3,6 +3,7 @@ namespace Platform.Payments.Application.Transfers;
 public enum CompanyAnswer
 {
     Unknown,
+    Silent,
     Started,
     Waiting,
     Paid,

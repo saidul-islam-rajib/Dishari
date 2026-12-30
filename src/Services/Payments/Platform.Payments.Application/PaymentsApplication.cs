@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Payments.Application.Book;
+using Platform.Payments.Application.Charges;
 using Platform.Payments.Application.Company;
+using Platform.Payments.Application.Refunds;
 using Platform.Payments.Application.Transfers;
 
 namespace Platform.Payments.Application;
@@ -14,5 +16,11 @@ public static class PaymentsApplication
             .AddScoped<MoneyBook>()
             .AddScoped<TransferDesk>()
             .AddScoped<TransferRound>()
-            .AddScoped<CompanyDesk>();
+            .AddScoped<CompanyDesk>()
+            .AddScoped<RefundDesk>()
+            .AddScoped<ChargeDesk>()
+            .AddScoped<ChargeAsker>()
+            .AddScoped<ChargeOpener>()
+            .AddScoped<OpenWays>()
+            .AddScoped<OwnChargeRoom>();
 }

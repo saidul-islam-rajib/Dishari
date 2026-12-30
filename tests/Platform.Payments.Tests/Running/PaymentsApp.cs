@@ -31,6 +31,8 @@ public sealed class PaymentsApp(Containers containers) : WebApplicationFactory<P
 
     public bool HasCompany { get; init; } = true;
 
+    public Guid Payer { get; set; }
+
     public HeardEvents? Heard { get; init; }
 
     public MovableClock Clock { get; } = new();

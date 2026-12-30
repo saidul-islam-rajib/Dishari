@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Platform.Payments.Application.Charges;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Domain.Transfers;
 using Platform.Payments.Infrastructure.Persistence;
@@ -22,6 +23,12 @@ public sealed class AskingOptions
 
     [Required]
     public TimeSpan? LongestPause { get; set; }
+
+    [Required]
+    public TimeSpan? SoonestAgain { get; set; }
+
+    [Required]
+    public TimeSpan? GiveUpAfter { get; set; }
 }
 
 internal sealed class Pauses(AskingOptions options) : IPauses
@@ -31,6 +38,13 @@ internal sealed class Pauses(AskingOptions options) : IPauses
     public TimeSpan After(int tries) => TimeSpan.FromTicks(Math.Min(
         options.LongestPause!.Value.Ticks,
         options.FirstPause!.Value.Ticks * (1L << Math.Clamp(tries, 0, MostDoublings))));
+}
+
+internal sealed class AskingTimes(AskingOptions options) : IAskingTimes
+{
+    public TimeSpan SoonestAgain => options.SoonestAgain!.Value;
+
+    public TimeSpan GiveUpAfter => options.GiveUpAfter!.Value;
 }
 
 internal sealed class TransferStore(PaymentsContext context) : ITransferStore

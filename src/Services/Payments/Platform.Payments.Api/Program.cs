@@ -1,3 +1,4 @@
+using Platform.Payments.Api.Charges;
 using Platform.Payments.Api.Company;
 using Platform.Payments.Api.Pretend;
 using Platform.Payments.Infrastructure;
@@ -14,6 +15,7 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapCompany();
+app.MapCharges();
 app.MapPretend();
 app.MapOwnParts();
 

@@ -26,5 +26,32 @@
         "help": "The account is used only after this money has arrived."
       }
     }
+  },
+  {
+    "key": "payments.ways_on",
+    "kind": "Text",
+    "default": "bkash, nagad, card, bank",
+    "maximumLength": 200,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Ways to pay that are open",
+        "help": "Keys with commas between them: bkash, nagad, card, bank. Take one out while it doesn't work. Cash always works."
+      }
+    }
+  },
+  {
+    "key": "payments.most_tries",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most tries to pay one order",
+        "help": "Stops somebody from trying stolen cards one after another."
+      }
+    }
   }
 ]

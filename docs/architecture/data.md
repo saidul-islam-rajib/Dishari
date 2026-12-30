@@ -844,7 +844,8 @@ erDiagram
 ```mermaid
 erDiagram
     bookings ||--|{ booking_lines : "adds up to zero"
-    charges ||--o{ bookings : books
+    charges ||--o{ charge_tries : "paid by one of"
+    charge_tries ||--o| bookings : books
     refunds ||--o{ bookings : books
     payouts ||--o{ bookings : books
     charges ||--o{ refunds : "paid back by"
@@ -870,17 +871,29 @@ erDiagram
     }
     charges {
         uuid id PK
-        string way "cash, bKash, card"
-        string subject_kind "trip, pass, price lock, school plan, fee owed"
-        uuid subject_id
+        string kind UK "trip, pass, price lock, school plan, fee owed"
+        uuid order_id UK
+        uuid payer_id UK
+        long paisa
+        string state "open, paid, expired, withdrawn"
+        time last_moment
+    }
+    charge_tries {
+        uuid id PK "sent to the company as its number"
+        uuid charge_id FK
+        string way "bKash, Nagad, card, bank"
+        string state "started, waiting, paid, refused, left"
         string company_number UK
-        string state "open, waiting, paid, refused, expired"
+        long received
+        time next_at "when we ask again"
     }
     refunds {
         uuid id PK
-        uuid asked_by
-        uuid approved_by
-        string state
+        uuid charge_id
+        uuid try_id
+        long paisa
+        string cause "paid twice, paid late, wrong amount, withdrawn"
+        string state "sending, sent, refused"
     }
     payouts {
         uuid id PK "sent to the company as its number"

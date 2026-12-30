@@ -2,7 +2,9 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Payments.Domain;
 using Platform.Payments.Domain.Book;
+using Platform.Payments.Domain.Charges;
 using Platform.Payments.Domain.Company;
+using Platform.Payments.Domain.Refunds;
 using Platform.Payments.Domain.Transfers;
 using Platform.Payments.Infrastructure.Pretend;
 using Platform.Persistence;
@@ -22,6 +24,12 @@ public sealed class PaymentsContext(DbContextOptions<PaymentsContext> options)
     internal DbSet<CompanyAccount> CompanyAccounts => Set<CompanyAccount>();
 
     internal DbSet<PretendPayment> PretendPayments => Set<PretendPayment>();
+
+    internal DbSet<Charge> Charges => Set<Charge>();
+
+    internal DbSet<ChargeTry> ChargeTries => Set<ChargeTry>();
+
+    internal DbSet<Refund> Refunds => Set<Refund>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);
