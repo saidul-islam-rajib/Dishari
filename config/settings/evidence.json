@@ -556,6 +556,184 @@
     }
   },
   {
+    "key": "training.from_rides",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Collect training pictures from the team's rides",
+        "help": "Pictures are cut from the videos of rides that arrive from now on. While this is off, new rides give no training pictures."
+      }
+    }
+  },
+  {
+    "key": "training.ride_metres",
+    "kind": "WholeNumber",
+    "default": "25",
+    "minimum": 5,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between two training pictures of a ride",
+        "help": "A smaller number gives more pictures that look alike."
+      }
+    }
+  },
+  {
+    "key": "training.pictures_a_ride",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most training pictures from one ride",
+        "help": "A longer ride gives pictures spread over the whole way. Pictures of bumps come first."
+      }
+    }
+  },
+  {
+    "key": "training.from_hour",
+    "kind": "WholeNumber",
+    "default": "0",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "First hour for training pictures",
+        "help": "The local hour, from 0 to 23. For night only, choose 18 here and 6 as the last hour. If both hours are the same, every hour counts."
+      }
+    }
+  },
+  {
+    "key": "training.to_hour",
+    "kind": "WholeNumber",
+    "default": "0",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hour at which training pictures end",
+        "help": "The local hour, from 0 to 23."
+      }
+    }
+  },
+  {
+    "key": "training.places",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 1000,
+    "mayBeEmpty": true,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Places for training pictures",
+        "help": "Latitude, longitude and metres around it, such as 23.75 90.39 500, with a semicolon between places. Leave it empty for everywhere. A place that is written wrongly gives no pictures."
+      }
+    }
+  },
+  {
+    "key": "training.rider_pictures",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Use pictures of riders to teach the model",
+        "help": "Switch this on only after the agreement for riders says so. While it is off, the model learns only from the team's own rides."
+      }
+    }
+  },
+  {
+    "key": "training.marking_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes to mark one picture",
+        "help": "After this time another person can get the picture."
+      }
+    }
+  },
+  {
+    "key": "training.second_marks_percent",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Share of pictures marked by two people, in percent",
+        "help": "The second person does not see the first marks."
+      }
+    }
+  },
+  {
+    "key": "training.agreed_percent",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 95,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How much two boxes must cover each other, in percent",
+        "help": "Two people agree when every box has a partner of the same type that covers at least this share of both together."
+      }
+    }
+  },
+  {
+    "key": "training.hidden_percent",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Share of road squares hidden from the model, in percent",
+        "help": "Dhaka is divided into squares of 500 m. A new number counts only for squares without pictures, so a square never changes sides. Hidden squares are used only to score a model."
+      }
+    }
+  },
+  {
+    "key": "training.fewest_of_type",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 100000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Fewest marks of one type on each side",
+        "help": "A set of training pictures shows a type as too rare when the learning, tuning or hidden roads have fewer marks of it."
+      }
+    }
+  },
+  {
+    "key": "training.tuning_percent",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Share of road squares for tuning, in percent",
+        "help": "Dhaka is divided into squares of 500 m. A new number counts only for squares without pictures, so a square never changes sides."
+      }
+    }
+  },
+  {
     "key": "files.view_stop_hours",
     "kind": "WholeNumber",
     "default": "24",

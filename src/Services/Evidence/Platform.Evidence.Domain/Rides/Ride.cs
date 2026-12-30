@@ -18,7 +18,7 @@ public sealed record FeltBump(long AtMs, double Speed, double Strength, bool Sta
 
 public sealed record RideBump(Guid Id, FeltBump Felt, Guid? VideoId, IReadOnlyList<RidePicture> Pictures);
 
-public sealed record PicturePlan(int PicturesABump, int MetresApart);
+public sealed record PicturePlan(int PicturesABump, int MetresApart, long LongestGapMs, LessonChoice? Lessons);
 
 public sealed record WantedPicture(Guid Id, long AtMs);
 
@@ -46,6 +46,7 @@ public sealed class Ride : AggregateRoot<RideId>
         VideoIds = [.. Parts.Select(part => part.UploadId)];
         Points = filmed.Points;
         Bumps = [.. filmed.Bumps.Select(bump => Plan(bump, plan, nextId))];
+        Lessons = plan.Lessons is { } choice ? LessonPicker.Pick(this, choice, plan.LongestGapMs, nextId) : [];
     }
 
     private Ride()
@@ -68,6 +69,8 @@ public sealed class Ride : AggregateRoot<RideId>
 
     public IReadOnlyList<RideBump> Bumps { get; private set; } = [];
 
+    public IReadOnlyList<RideLesson> Lessons { get; private set; } = [];
+
     public DateTimeOffset TimeOf(long atMs) => StartedAt.AddMilliseconds(atMs);
 
     public IReadOnlyList<WantedPicture> ListWanted(Guid videoId)
@@ -76,8 +79,12 @@ public sealed class Ride : AggregateRoot<RideId>
         return [.. Bumps
             .Where(bump => bump.VideoId == videoId)
             .SelectMany(bump => bump.Pictures)
+            .Concat(LessonsIn(videoId).Select(lesson => new RidePicture(lesson.PictureId, lesson.AtMs)))
+            .DistinctBy(picture => picture.Id)
             .Select(picture => new WantedPicture(picture.Id, picture.AtMs - part.StartedMs))];
     }
+
+    public IEnumerable<RideLesson> LessonsIn(Guid videoId) => Lessons.Where(lesson => lesson.VideoId == videoId);
 
     private RideBump Plan(FeltBump bump, PicturePlan plan, Func<Guid> nextId)
     {

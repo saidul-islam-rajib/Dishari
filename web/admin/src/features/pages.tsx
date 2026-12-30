@@ -5,6 +5,8 @@ import { HoleMapPage } from "@/features/map/HoleMapPage.tsx";
 import { RechecksPage } from "@/features/map/RechecksPage.tsx";
 import { RidesPage } from "@/features/map/RidesPage.tsx";
 import { WarningsPage } from "@/features/map/WarningsPage.tsx";
+import { DisagreementsPage } from "@/features/marking/DisagreementsPage.tsx";
+import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -19,7 +21,7 @@ import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
-export const menuGroups = ["road", "people", "team", "system"] as const;
+export const menuGroups = ["road", "model", "people", "team", "system"] as const;
 
 export type MenuGroup = (typeof menuGroups)[number];
 
@@ -114,6 +116,24 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.films_help",
     permission: "rides.record",
     content: <FilmsPage />,
+  },
+  {
+    path: "/marking",
+    group: "model",
+    icon: "tags",
+    title: "dashboard.marking",
+    help: "dashboard.marking_help",
+    permission: "pictures.mark",
+    content: <MarkingPage />,
+  },
+  {
+    path: "/disagreements",
+    group: "model",
+    icon: "scale",
+    title: "dashboard.disagreements",
+    help: "dashboard.disagreements_help",
+    permission: "pictures.settle",
+    content: <DisagreementsPage />,
   },
   {
     path: "/memberships",

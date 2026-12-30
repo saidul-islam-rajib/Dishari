@@ -2,7 +2,7 @@
 
 Dishari (দিশারী, "the one who shows the way") is a safety-first ride-sharing platform for Bangladesh. It combines bike and car rides with real-time pothole and road-hazard warnings, using computer vision, rider reports and live maps to make every trip safer, more comfortable and more trustworthy.
 
-> **Status: development of step 3, collecting and review.** The owner approved the start on 29 December 2026. Follow the tasks in [Step 3: collecting and review](docs/collecting-and-review.md).
+> **Status: development of step 4, the pothole model.** The owner approved the start on 29 December 2026. Follow the tasks in [Step 4: the pothole model](docs/pothole-model.md).
 
 ## Why it exists
 
@@ -48,6 +48,7 @@ Every choice, its reason and its replacement path are in [Technology](docs/techn
 | [Step 1: foundation](docs/foundation.md) | The 40 tasks, the solution structure and the exit check |
 | [Step 2: hole map and warnings](docs/hole-map.md) | The 40 tasks, how a warning is decided and the exit check |
 | [Step 3: collecting and review](docs/collecting-and-review.md) | The 40 tasks, the path of a file and the exit check |
+| [Step 4: the pothole model](docs/pothole-model.md) | The 20 tasks, how two models are compared, and what only the owner can bring |
 | [Step 3a: warnings in the own lane](docs/lane-warnings.md) | The ten tasks, how a lane is found and the exit check |
 | [Contributing](docs/contributing.md) | How to set up a clone, build, test and follow the rules |
 | [Requirements](docs/requirements/README.md) | Every published requirement with a story, a check and a status |

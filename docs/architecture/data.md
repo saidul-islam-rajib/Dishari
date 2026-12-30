@@ -153,7 +153,7 @@ erDiagram
 
 ## Evidence
 
-**Built.** `misuse_steps` and `wrong_warnings` are **building**.
+**Built.** `training_pictures`, `road_squares`, `training_sets` and `set_pictures` are **building**.
 
 ```mermaid
 erDiagram
@@ -170,6 +170,10 @@ erDiagram
     rides ||--o{ uploads : "filmed in"
     senders ||--o{ visits : makes
     visits ||--|| uploads : "proved by"
+    uploads ||--o| training_pictures : teaches
+    road_squares ||--o{ training_pictures : "taken in"
+    training_sets ||--o{ set_pictures : holds
+    training_pictures ||--o{ set_pictures : "copied to"
     staff_viewers ||--o{ viewed_files : opens
     senders {
         uuid account_id PK
@@ -192,6 +196,7 @@ erDiagram
         time started_at
         json points "place, time, speed"
         json bumps "become reports"
+        json lessons "become training pictures"
     }
     visits {
         uuid id PK
@@ -217,6 +222,37 @@ erDiagram
         uuid reviewer_id
         bool is_second_look
         time undone_at
+    }
+    training_pictures {
+        uuid id PK "the upload"
+        string origin "team, rider"
+        uuid sender_id
+        string state "waiting, second look, disputed, marked, unusable"
+        json marking "boxes, light, weather"
+        json second_marking
+        uuid settled_by
+        string side "learning, tuning, hidden, border"
+        uuid holder_id
+        time held_until
+    }
+    training_sets {
+        uuid id PK
+        int number "1, 2, 3"
+        json names "types and conditions"
+        json counts "for each side"
+        string fingerprint "no set twice"
+        time made_at
+    }
+    set_pictures {
+        uuid set_id PK
+        uuid picture_id PK
+        uuid sender_id
+        string side
+        json marking "never changes"
+    }
+    road_squares {
+        string key PK "500 m of Dhaka"
+        string side "never changes"
     }
     misuse_steps {
         uuid id PK

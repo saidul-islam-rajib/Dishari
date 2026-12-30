@@ -1,0 +1,164 @@
+{
+  "squares": {
+    "squareMetres": 500,
+    "borderMetres": 30
+  },
+  "mostBoxes": 60,
+  "smallestSide": 0.004,
+  "dangers": [
+    "pothole",
+    "broken_edge",
+    "bad_patch",
+    "open_manhole",
+    "speed_breaker",
+    "bridge_joint",
+    "water",
+    "construction",
+    "loose_sand",
+    "bricks"
+  ],
+  "lookalikes": [
+    {
+      "key": "shadow",
+      "texts": {
+        "en": {
+          "name": "Shadow"
+        }
+      }
+    },
+    {
+      "key": "oil",
+      "texts": {
+        "en": {
+          "name": "Oil"
+        }
+      }
+    },
+    {
+      "key": "wet_patch",
+      "texts": {
+        "en": {
+          "name": "Wet patch"
+        }
+      }
+    },
+    {
+      "key": "tar",
+      "texts": {
+        "en": {
+          "name": "Tar"
+        }
+      }
+    },
+    {
+      "key": "leaves",
+      "texts": {
+        "en": {
+          "name": "Leaves"
+        }
+      }
+    },
+    {
+      "key": "rubbish",
+      "texts": {
+        "en": {
+          "name": "Rubbish"
+        }
+      }
+    },
+    {
+      "key": "paint",
+      "texts": {
+        "en": {
+          "name": "Paint"
+        }
+      }
+    },
+    {
+      "key": "drain_cover",
+      "texts": {
+        "en": {
+          "name": "Drain cover"
+        }
+      }
+    }
+  ],
+  "lights": [
+    {
+      "key": "day",
+      "texts": {
+        "en": {
+          "name": "Day"
+        }
+      }
+    },
+    {
+      "key": "twilight",
+      "texts": {
+        "en": {
+          "name": "Morning or evening twilight"
+        }
+      }
+    },
+    {
+      "key": "night",
+      "texts": {
+        "en": {
+          "name": "Night"
+        }
+      }
+    }
+  ],
+  "weathers": [
+    {
+      "key": "dry",
+      "texts": {
+        "en": {
+          "name": "Dry"
+        }
+      }
+    },
+    {
+      "key": "rain",
+      "texts": {
+        "en": {
+          "name": "Rain"
+        }
+      }
+    },
+    {
+      "key": "fog",
+      "texts": {
+        "en": {
+          "name": "Fog"
+        }
+      }
+    }
+  ],
+  "hindrances": [
+    {
+      "key": "glare",
+      "texts": {
+        "en": {
+          "name": "Glare"
+        }
+      }
+    },
+    {
+      "key": "low_sun",
+      "texts": {
+        "en": {
+          "name": "Low sun"
+        }
+      }
+    },
+    {
+      "key": "under_flyover",
+      "texts": {
+        "en": {
+          "name": "Under a flyover or metro line"
+        }
+      }
+    }
+  ]
+}

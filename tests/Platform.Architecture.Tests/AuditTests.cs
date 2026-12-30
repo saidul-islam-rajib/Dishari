@@ -25,14 +25,14 @@ public sealed class AuditTests
     public void Only_taking_and_giving_back_work_leaves_no_record() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IReservesWork)))
             .Select(command => command.Name)
-            .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack"], ignoreOrder: true);
+            .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack", "TakePicture", "KeepPicture", "GivePictureBack"], ignoreOrder: true);
 
     [Fact]
-    public void Only_work_sent_from_the_road_needs_no_reason() =>
+    public void Only_work_sent_from_the_road_and_marks_in_pictures_need_no_reason() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IAudited)))
             .Where(command => !((IAudited)RuntimeHelpers.GetUninitializedObject(command)).Audit.NeedsReason)
             .Select(command => command.Name)
-            .ShouldBe(["SendRide", "SendVisit"], ignoreOrder: true);
+            .ShouldBe(["SendRide", "SendVisit", "AddTrainingPicture", "MarkPicture"], ignoreOrder: true);
 
     private static bool IsCommand(Type contract) =>
         contract.IsGenericType && contract.GetGenericTypeDefinition() == typeof(ICommand<>);

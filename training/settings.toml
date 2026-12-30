@@ -1,0 +1,62 @@
+[package]
+facts = "set.json"
+picture = 'pictures/[0-9a-f-]+'
+most_picture_bytes = 30000000
+most_picture_points = 60000000
+
+[result]
+facts = "model.json"
+network = "model.onnx"
+
+[score]
+shared = 0.5
+spread = 1.96
+tail = 0.025
+fewest_holes = 30
+draws = 1000
+seed = 11
+wanted_right = 0.95
+
+[learning]
+rounds = 60
+patience = 12
+batch = 8
+rate = 0.0001
+backbone_share = 0.1
+decay = 0.0001
+warmup_steps = 500
+last_rate_share = 0.05
+longest_step = 0.1
+average = 0.999
+soft_start = 10
+workers = 4
+seed = 11
+most_finds = 100
+
+[changes]
+mirrored = 0.5
+brightness = 0.3
+contrast = 0.3
+blurred = 0.2
+most_blur = 2.0
+cropped = 0.4
+smallest_crop = 0.6
+fewest_left = 0.5
+
+[[models]]
+name = "rf-detr"
+weights = "Roboflow/rf-detr-medium"
+licence = "Apache-2.0"
+source = "https://github.com/roboflow/rf-detr"
+side = 576
+mean = [0.485, 0.456, 0.406]
+deviation = [0.229, 0.224, 0.225]
+
+[[models]]
+name = "d-fine"
+weights = "ustc-community/dfine-medium-coco"
+licence = "Apache-2.0"
+source = "https://github.com/Peterande/D-FINE"
+side = 640
+mean = [0.0, 0.0, 0.0]
+deviation = [1.0, 1.0, 1.0]

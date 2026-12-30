@@ -5,6 +5,7 @@ using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Rides;
+using Platform.Evidence.Domain.Training;
 
 namespace Platform.Evidence.Application.Rides;
 
@@ -56,6 +57,8 @@ public sealed class SendRideHandler(
     RideVideos videos,
     RideLimits limits,
     ReportLimits reportLimits,
+    RoadGrid grid,
+    LocalCalendar calendar,
     ISettings settings,
     IIdentifierSource identifiers,
     ICurrentUser user,
@@ -91,10 +94,24 @@ public sealed class SendRideHandler(
 
         var values = await settings.ReadAsync(cancellationToken);
         var plan = new PicturePlan(
-            values.WholeNumber(EvidenceSettings.PicturesABump), values.WholeNumber(EvidenceSettings.PictureMetres));
+            values.WholeNumber(EvidenceSettings.PicturesABump),
+            values.WholeNumber(EvidenceSettings.PictureMetres),
+            limits.LongestGapMs,
+            ReadLessons(values));
         var ride = new Ride(id, collector, filmed, plan, identifiers.Next, clockFault, now);
         rides.Add(ride);
         await videos.AskAsync(ride, cancellationToken);
         return RideKept.Of(ride);
     }
+
+    private LessonChoice? ReadLessons(SettingValues values) => values.Switch(EvidenceSettings.LessonsFromRides)
+        ? new LessonChoice(
+            values.WholeNumber(EvidenceSettings.LessonMetres),
+            values.WholeNumber(EvidenceSettings.LessonsARide),
+            grid.BorderMetres,
+            values.WholeNumber(EvidenceSettings.LessonsFromHour),
+            values.WholeNumber(EvidenceSettings.LessonsToHour),
+            calendar.Zone,
+            LessonArea.Read(values.Text(EvidenceSettings.LessonPlaces)))
+        : null;
 }

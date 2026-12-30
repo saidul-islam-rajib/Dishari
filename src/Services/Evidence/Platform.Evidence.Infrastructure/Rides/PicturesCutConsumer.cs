@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Evidence.Application.Rides;
+using Platform.Evidence.Application.Training;
 using Platform.Vision.Contracts.Events;
 
 namespace Platform.Evidence.Infrastructure.Rides;
@@ -13,9 +14,9 @@ public sealed class PicturesCutConsumer(IServiceScopeFactory scopes) : IEventCon
         KeptPicture[] pictures =
             [.. integrationEvent.Pictures.Select(picture => new KeptPicture(picture.Id, picture.ContentType, picture.Bytes))];
 
-        foreach (var bump in await UseAsync(found => found.ListAsync(integrationEvent.UploadId, cancellationToken)))
+        foreach (var bump in await UseAsync((FoundBumps found) => found.ListAsync(integrationEvent.UploadId, cancellationToken)))
         {
-            var added = await UseAsync(found => found.AddAsync(
+            var added = await UseAsync((FoundBumps found) => found.AddAsync(
                 integrationEvent.UploadId, bump, pictures, integrationEvent.CheckedBy, cancellationToken));
 
             if (!added.Succeeded)
@@ -23,11 +24,25 @@ public sealed class PicturesCutConsumer(IServiceScopeFactory scopes) : IEventCon
                 throw new InvalidOperationException($"The bump {bump} changed meanwhile.");
             }
         }
+
+        var lessons = await UseAsync((RideLessons found) => found.ListAsync(integrationEvent.UploadId, cancellationToken));
+
+        foreach (var picture in pictures.IntersectBy(lessons, picture => picture.Id))
+        {
+            var added = await UseAsync((RideLessons found) => found.AddAsync(
+                integrationEvent.UploadId, picture, integrationEvent.CheckedBy, cancellationToken));
+
+            if (!added.Succeeded)
+            {
+                throw new InvalidOperationException($"The picture {picture.Id} changed meanwhile.");
+            }
+        }
     }
 
-    private async Task<T> UseAsync<T>(Func<FoundBumps, Task<T>> work)
+    private async Task<T> UseAsync<TPart, T>(Func<TPart, Task<T>> work)
+        where TPart : notnull
     {
         await using var scope = scopes.CreateAsyncScope();
-        return await work(scope.ServiceProvider.GetRequiredService<FoundBumps>());
+        return await work(scope.ServiceProvider.GetRequiredService<TPart>());
     }
 }

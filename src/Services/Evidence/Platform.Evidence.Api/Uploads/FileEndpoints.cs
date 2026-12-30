@@ -15,11 +15,14 @@ internal static class FileEndpoints
         endpoints.MapCommand<HideFile, Unit>(HttpMethod.Post, "/admin/uploads/hide");
         endpoints.MapQuery<ListStoppedViewers, IReadOnlyList<StoppedViewer>>("/admin/viewers/stopped");
         endpoints.MapCommand<EndViewStop, Unit>(HttpMethod.Post, "/admin/viewers/resume");
-        endpoints.MapGet("/uploads/{id:guid}/file", (Guid id, HttpContext context, IDispatcher dispatcher) =>
-            ShowAsync(new ViewOwnFile(id, ReadRange(context.Request)), context, dispatcher));
-        endpoints.MapGet("/admin/uploads/{id:guid}/file", (Guid id, HttpContext context, IDispatcher dispatcher) =>
-            ShowAsync(new ViewFile(id, ReadRange(context.Request)), context, dispatcher));
+        endpoints.MapFile("/uploads/{id:guid}/file", (id, range) => new ViewOwnFile(id, range));
+        endpoints.MapFile("/admin/uploads/{id:guid}/file", (id, range) => new ViewFile(id, range));
     }
+
+    public static void MapFile<TQuery>(this IEndpointRouteBuilder endpoints, string path, Func<Guid, WantedRange?, TQuery> ask)
+        where TQuery : class, IQuery<FileView> =>
+        endpoints.MapGet(path, (Guid id, HttpContext context, IDispatcher dispatcher) =>
+            ShowAsync(ask(id, ReadRange(context.Request)), context, dispatcher));
 
     private static async Task ShowAsync<TQuery>(TQuery query, HttpContext context, IDispatcher dispatcher)
         where TQuery : class, IQuery<FileView>

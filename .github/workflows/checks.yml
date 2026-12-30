@@ -73,6 +73,18 @@ jobs:
       - name: Check rules, format and types, test and measure coverage
         run: tools/test-vision.sh
 
+  training:
+    name: Training tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: training
+      - name: Check rules, format and types, test and measure coverage
+        run: tools/test-training.sh
+
   dashboard:
     name: Dashboard tests
     runs-on: ubuntu-latest

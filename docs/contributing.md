@@ -19,6 +19,7 @@ The first line turns on the checks before each commit. The second holds the word
 | Run everything locally | `dotnet run --project src/AppHost` |
 | Run every server test with coverage | `tools/test.sh` |
 | Run every test of the Python service | `tools/test-vision.sh` |
+| Run every test of the training tool | `tools/test-training.sh` |
 | Build every container image | `tools/images.sh` |
 | Add a database change | `tools/add-migration.sh Accounts NameOfChange` |
 | Check the format | `dotnet format --verify-no-changes` |

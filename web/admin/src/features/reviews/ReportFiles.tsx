@@ -1,10 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { callEvidence, readEvidenceFile } from "@/shared/session.ts";
 import { hasText, type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Gallery, Help } from "@/shared/ui/layout.tsx";
+import { Media } from "@/shared/ui/Media.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import type { ReportFile } from "./reviews.ts";
 
@@ -115,25 +116,5 @@ function ShownFile({ file, number, onHidden }: { file: ReportFile; number: numbe
         </>
       )}
     </Loaded>
-  );
-}
-
-function Media({ blob, isVideo, name }: { blob: Blob; isVideo: boolean; name: string }) {
-  const [address, setAddress] = useState<string>();
-
-  useEffect(() => {
-    const created = URL.createObjectURL(blob);
-    setAddress(created);
-    return () => URL.revokeObjectURL(created);
-  }, [blob]);
-
-  if (!address) {
-    return null;
-  }
-
-  return isVideo ? (
-    <video src={address} aria-label={name} controls muted loop playsInline />
-  ) : (
-    <img src={address} alt={name} />
   );
 }

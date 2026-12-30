@@ -19,7 +19,7 @@ The tools are in [Technology](technology.md), and the build order is in [Plannin
 | Mark | Colour in diagrams | Meaning |
 | --- | --- | --- |
 | **Built** | Green | The code and its tests exist. The tester and the owner still have to approve it. |
-| **Building** | Yellow | Part of the step being built now, [step 3](collecting-and-review.md). |
+| **Building** | Yellow | Part of the step being built now, [step 4](pothole-model.md). |
 | **Planned** | Grey, broken line | Designed here for a later step before the launch. It can still change when that step starts. |
 | **Later** | White, dotted line | After the launch. Only its place in the system is designed. |
 

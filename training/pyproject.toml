@@ -1,0 +1,60 @@
+[project]
+name = "training"
+version = "0.1.0"
+description = "Trains, scores and packs the pothole model"
+authors = [{ name = "Team Sober" }]
+requires-python = "==3.13.*"
+dependencies = [
+    "numpy>=2.3",
+    "onnx>=1.24.0",
+    "onnxruntime>=1.23",
+    "onnxscript>=0.7.2",
+    "pillow>=12",
+    "pydantic-settings>=2.11",
+    "scipy>=1.18.1",
+    "torch>=2.9",
+    "torchvision>=0.29.2",
+    "transformers>=5",
+]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pytest>=8.4",
+    "pytest-cov>=7.0",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = ["COM812", "CPY", "D", "ISC001", "TD", "FIX", "EM", "TRY003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "PLR0913", "PLR2004", "ANN401"]
+"training/domain/lessons.py" = ["TC003"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["training", "tests"]
+
+[[tool.mypy.overrides]]
+module = ["transformers.*", "onnxruntime.*", "onnxscript.*"]
+ignore_missing_imports = true
+follow_imports = "skip"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["--strict-markers", "--strict-config"]
+
+[tool.coverage.run]
+branch = true
+source = ["training"]

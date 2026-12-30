@@ -9,9 +9,11 @@ using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Rides;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Rides;
+using Platform.Evidence.Domain.Training;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Checks;
 using Platform.Evidence.Infrastructure.Files;
@@ -38,7 +40,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task A_bump_becomes_a_report_with_its_pictures_at_the_right_place_and_time()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides, Permissions.ReviewReports);
         var video = await SendVideoAsync(staff);
         var ride = Draw(app, [new RidePart(video, 2000, 30_000)], Bump(10_000), Bump(20_500, startsDown: false));
@@ -67,7 +69,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task A_wrong_clock_on_the_phone_changes_no_time()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         var video = await SendVideoAsync(staff);
         var wrong = TimeSpan.FromDays(40);
@@ -84,7 +86,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task A_ride_in_two_videos_asks_each_for_its_own_moments_also_when_the_ride_comes_last()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         var first = await SendVideoAsync(staff);
         var second = await SendVideoAsync(staff);
@@ -103,7 +105,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task Without_a_sure_place_or_a_picture_there_is_no_report()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         var video = await SendVideoAsync(staff);
         var ride = Draw(app, [new RidePart(video, 0, 30_000)], Bump(10_000), Bump(14_000), Bump(20_000), Bump(25_000), Bump(28_000));
@@ -126,7 +128,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task Cut_pictures_use_up_no_uploads_of_the_day()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         await app.SetAsync(EvidenceSettings.StaffADay, "2");
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         var video = await SendVideoAsync(staff);
@@ -141,7 +143,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task Videos_of_someone_else_give_no_pictures()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var owner = await app.SignInAsync(Permissions.RecordRides);
         using var other = await app.SignInAsync(Permissions.RecordRides);
         var video = await SendVideoAsync(owner);
@@ -157,7 +159,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task Only_staff_who_record_rides_can_send_one_and_nobody_can_take_its_number()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var rider = await app.SignInAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         using var other = await app.SignInAsync(Permissions.RecordRides);
@@ -170,7 +172,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task A_ride_that_can_not_be_true_is_refused()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         var good = Draw(app, [new RidePart(Guid.NewGuid(), 0, 30_000)], Bump(10_000));
         var twice = good.Parts![0];
@@ -198,7 +200,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task A_person_finds_only_their_own_rides_and_uses_the_route_for_another_camera()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         using var staff = await app.SignInAsync(Permissions.RecordRides);
         using var other = await app.SignInAsync(Permissions.RecordRides);
         var first = Draw(app, [], Bump(10_000));
@@ -236,7 +238,7 @@ public sealed class RideTests(Containers containers)
     [Fact]
     public async Task Old_rides_and_rides_of_people_who_left_are_forgotten()
     {
-        await using var app = new EvidenceApp(containers);
+        await using var app = await StartAsync();
         await app.SetAsync(EvidenceSettings.RideDays, "10");
         using var staff = app.SignIn(out var account, Permissions.RecordRides);
         var old = Draw(app, []);
@@ -250,6 +252,69 @@ public sealed class RideTests(Containers containers)
 
         await app.LeaveAsync(account);
         (await IsKeptAsync(app, recent.Id)).ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task A_changed_choice_changes_which_pictures_of_the_next_ride_teach_the_model()
+    {
+        await using var app = new EvidenceApp(containers);
+        await app.SetAsync(EvidenceSettings.LessonMetres, "100");
+        using var staff = await app.SignInAsync(Permissions.RecordRides);
+        var first = await RideAsync();
+        (await CountTaughtAsync(app, first)).ShouldBe(5);
+        (await ReadReportsAsync(staff)).Count.ShouldBe(1);
+
+        await app.SetAsync(EvidenceSettings.LessonPlaces, "10 10 500");
+        (await CountTaughtAsync(app, await RideAsync())).ShouldBe(0);
+        await app.SetAsync(EvidenceSettings.LessonPlaces, string.Empty);
+        await app.SetAsync(EvidenceSettings.LessonsARide, "3");
+        (await CountTaughtAsync(app, await RideAsync())).ShouldBe(3);
+
+        async Task<Guid[]> RideAsync()
+        {
+            var video = await SendVideoAsync(staff);
+            await CheckAsync(app, video);
+            await SendAsync(staff, Draw(app, [new RidePart(video, 0, 39_000)], Bump(10_000)));
+            Guid[] pictures = [.. ReadWanted(app, video).Pictures.Select(picture => picture.Id)];
+            await CutAsync(app, video, pictures);
+            await CutAsync(app, video, pictures);
+            return pictures;
+        }
+    }
+
+    [Fact]
+    public async Task A_picture_that_was_not_cut_or_not_asked_for_teaches_nothing()
+    {
+        await using var app = new EvidenceApp(containers);
+        using var staff = await app.SignInAsync(Permissions.RecordRides);
+        var video = await SendVideoAsync(staff);
+        await CheckAsync(app, video);
+        await SendAsync(staff, Draw(app, [new RidePart(video, 0, 39_000)]));
+        Guid[] pictures = [.. ReadWanted(app, video).Pictures.Select(picture => picture.Id)];
+        var strange = Guid.CreateVersion7();
+        await CutAsync(app, video, [pictures[0], strange]);
+        await CutAsync(app, strange, [pictures[1]]);
+        (await CountTaughtAsync(app, [.. pictures, strange])).ShouldBe(1);
+    }
+
+    private static Task<int> CountTaughtAsync(EvidenceApp app, Guid[] pictures) => app.UseAsync(async services =>
+    {
+        var training = services.GetRequiredService<ITrainingStore>();
+        var taught = 0;
+
+        foreach (var id in pictures)
+        {
+            taught += await training.FindAsync(new TrainingPictureId(id), Token) is null ? 0 : 1;
+        }
+
+        return taught;
+    });
+
+    private async Task<EvidenceApp> StartAsync()
+    {
+        var app = new EvidenceApp(containers);
+        await app.SetAsync(EvidenceSettings.LessonsFromRides, "false");
+        return app;
     }
 
     private static async Task ShouldFailAsync(HttpResponseMessage response, HttpStatusCode status, string code)

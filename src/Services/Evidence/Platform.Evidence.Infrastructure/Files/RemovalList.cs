@@ -13,6 +13,7 @@ internal sealed class RemovalList(EvidenceContext context) : IRemovalList
             || (upload.State == UploadState.Received && upload.ReceivedAt <= ages.FirstCopiesBefore)
             || ((upload.State == UploadState.Received || upload.State == UploadState.Checked)
                 && upload.ProvesHoleId == null
+                && !upload.Teaches
                 && ((upload.Plan.Kind == FileKind.Picture && upload.KeptSince <= ages.PicturesBefore)
                     || (upload.Plan.Kind == FileKind.Video && upload.KeptSince <= ages.VideosBefore))))
         .ExecuteUpdateAsync(change => change.SetProperty(upload => upload.State, UploadState.Leaving), cancellationToken);
