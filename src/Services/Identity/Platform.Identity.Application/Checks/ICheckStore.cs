@@ -12,6 +12,8 @@ public interface ICheckStore
     Task<IReadOnlyList<RiderProfile>> ListRidersAsync(
         IReadOnlyCollection<Guid> accounts, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<RiderProfile>> ListRidersAsync(RiderFilter filter, int most, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<Vehicle>> ListVehiclesAsync(IReadOnlyCollection<Guid> accounts, CancellationToken cancellationToken);
 
     Task<int> CountSameNumberAsync(Paper paper, CancellationToken cancellationToken);

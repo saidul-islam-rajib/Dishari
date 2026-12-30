@@ -39,6 +39,28 @@ internal sealed class CheckStore(IdentityContext context) : ICheckStore
         return await context.RiderProfiles.AsNoTracking().Where(rider => ids.Contains(rider.Id)).ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<RiderProfile>> ListRidersAsync(
+        RiderFilter filter, int most, CancellationToken cancellationToken)
+    {
+        var riders = context.RiderProfiles.AsNoTracking();
+        riders = filter.State is { } state ? riders.Where(rider => rider.State == state) : riders;
+        riders = filter.PlateIndex is { } plate
+            ? riders.Where(rider => context.Vehicles.Any(vehicle =>
+                vehicle.AccountId == (Guid)(object)rider.Id && vehicle.PlateIndex == plate))
+            : riders;
+
+        if (filter.After is { } after)
+        {
+            var last = new RiderProfileId(after);
+            var openedAt = context.RiderProfiles.Where(rider => rider.Id == last).Select(rider => rider.OpenedAt);
+            riders = riders.Where(rider => openedAt.Any(at => rider.OpenedAt < at
+                || (rider.OpenedAt == at && (Guid)(object)rider.Id > after)));
+        }
+
+        return await riders.OrderByDescending(rider => rider.OpenedAt).ThenBy(rider => rider.Id)
+            .Take(most).ToListAsync(cancellationToken);
+    }
+
     public async Task<IReadOnlyList<Vehicle>> ListVehiclesAsync(
         IReadOnlyCollection<Guid> accounts, CancellationToken cancellationToken) =>
         await context.Vehicles.AsNoTracking().Where(vehicle => accounts.Contains(vehicle.AccountId)).ToListAsync(cancellationToken);

@@ -78,6 +78,7 @@ const rider: TeamRider = {
   steps: [],
   goodUntil: null,
   canBeApproved: false,
+  work: null,
 };
 
 const person: TeamPerson = {

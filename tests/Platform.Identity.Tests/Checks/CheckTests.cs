@@ -51,6 +51,29 @@ public sealed class CheckTests(Containers containers)
     }
 
     [Fact]
+    public async Task Riders_are_found_by_state_and_number_plate_and_shown_in_pages()
+    {
+        await using var app = new IdentityApp(containers);
+        using var team = Team(app);
+        using var first = await RiderTests.OpenAsync(app);
+        using var second = await RiderTests.OpenAsync(app);
+        using var third = await SentAsync(app);
+        await first.DoAsync<OwnRider>(RiderTests.Vehicles, RiderTests.Bike() with { Plate = "Dhaka Metro HA 55-0001" });
+
+        var top = await team.SeeAsync<Page<RiderRow>>($"{RiderPath}?size=2");
+        var rest = await team.SeeAsync<Page<RiderRow>>($"{RiderPath}?size=2&after={top.Items[^1].AccountId}");
+
+        (top.Items.Count, top.HasMore, rest.Items.Count, rest.HasMore).ShouldBe((2, true, 1, false));
+        top.Items.Concat(rest.Items).Select(row => row.AccountId).Distinct().Count().ShouldBe(3);
+        (await team.SeeAsync<Page<RiderRow>>($"{RiderPath}?state=Waiting")).Items.ShouldHaveSingleItem().Plate.ShouldBe("Dhaka Metro LA 21-4587");
+        var found = (await team.SeeAsync<Page<RiderRow>>($"{RiderPath}?plate=dhaka%20metro%20ha%2055%200001")).Items.ShouldHaveSingleItem();
+        (found.Name, found.Vehicle, found.State, found.MayRide).ShouldBe(("Jamal Uddin", "Motorbike", RiderState.Open, false));
+        (await team.SeeAsync<Page<RiderRow>>($"{RiderPath}?plate=nothing")).Items.ShouldBeEmpty();
+        (await team.TrySeeAsync($"{RiderPath}?size=1000")).ShouldNotBeEmpty();
+        (await first.TrySeeAsync(RiderPath)).ShouldNotBeEmpty();
+    }
+
+    [Fact]
     public async Task Nothing_is_sent_before_every_step_is_done()
     {
         await using var app = new IdentityApp(containers);

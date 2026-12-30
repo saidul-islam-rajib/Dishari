@@ -20,6 +20,7 @@ internal static class CheckEndpoints
         endpoints.MapCommand<AcceptPaper, PersonForTeam>(HttpMethod.Post, $"{Path}/accept");
         endpoints.MapCommand<RefusePaper, PersonForTeam>(HttpMethod.Post, $"{Path}/refuse");
         endpoints.MapCommand<MarkWoman, PersonForTeam>(HttpMethod.Post, $"{Path}/mark");
+        endpoints.MapQuery<ListRiderAccounts, Page<RiderRow>>(RiderPath);
         endpoints.MapCommand<ApproveRider, PersonForTeam>(HttpMethod.Post, $"{RiderPath}/approve");
         endpoints.MapCommand<RefuseRider, PersonForTeam>(HttpMethod.Post, $"{RiderPath}/refuse");
         endpoints.MapCommand<StopRider, PersonForTeam>(HttpMethod.Post, $"{RiderPath}/stop");

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchIdentityFile, readIdentity } from "@/shared/session.ts";
 import { hasText, useTexts } from "@/shared/texts.ts";
 import type { Tone } from "@/shared/ui/layout.tsx";
+import { usePaged } from "@/shared/ui/paged.tsx";
 
 export type RiderState = "Open" | "Waiting" | "Refused" | "Approved" | "Stopped";
 export type PaperState = "Waiting" | "Accepted" | "Refused";
@@ -71,6 +72,44 @@ export interface TeamRider {
   steps: PaperStep[];
   goodUntil: string | null;
   canBeApproved: boolean;
+  work: WorkState | null;
+}
+
+export type WorkPhotoState = "None" | "Waiting" | "Refused" | "Accepted";
+
+export interface WorkState {
+  state: WorkPhotoState;
+  goodUntil: string;
+  offReason: string | null;
+}
+
+export interface WorkPhoto {
+  accountId: string;
+  name: string;
+  vehicle: string | null;
+  needsHelmet: boolean;
+  picture: string;
+  facePicture: string | null;
+  sentAt: string;
+  goodUntil: string;
+  note: string | null;
+  refusedInARow: number;
+}
+
+export interface WorkPhotoList {
+  waiting: WorkPhoto[];
+  refusals: (Refusal & { closesWork: boolean; onlyWithHelmet: boolean })[];
+}
+
+export interface RiderAccount {
+  accountId: string;
+  name: string;
+  vehicle: string | null;
+  plate: string | null;
+  city: string;
+  state: RiderState;
+  mayRide: boolean;
+  openedAt: string;
 }
 
 export interface TeamPerson {
@@ -89,13 +128,20 @@ export interface PaperKind {
   texts: Texts<{ name: string; help: string }>;
 }
 
+export interface Refusal {
+  key: string;
+  needsNote: boolean;
+  texts: Texts<string>;
+}
+
 export interface PaperWords {
   papers: PaperKind[];
-  refusals: { key: string; needsNote: boolean; texts: Texts<string> }[];
+  refusals: Refusal[];
 }
 
 export const papersPath = "/admin/papers";
 export const ridersPath = "/admin/riders";
+export const workPhotosPath = "/admin/work-photos";
 export const papersKey = ["papers"];
 const waitingKey = [...papersKey, "waiting"];
 const secondsBetween = 30_000;
@@ -107,6 +153,23 @@ export const useWaiting = () =>
     queryKey: waitingKey,
     queryFn: () => readIdentity<CheckRow[]>(papersPath),
     refetchInterval: secondsBetween,
+  });
+
+export const useWorkPhotos = () =>
+  useQuery({
+    queryKey: [...waitingKey, "photos"],
+    queryFn: () => readIdentity<WorkPhotoList>(workPhotosPath),
+    refetchInterval: secondsBetween,
+  });
+
+export const useRiderAccounts = (filter: Record<string, string>) =>
+  usePaged<RiderAccount>({
+    queryKey: [...waitingKey, "riders"],
+    path: ridersPath,
+    filter,
+    from: "after",
+    idOf: ({ accountId }) => accountId,
+    load: readIdentity,
   });
 
 export const usePaperWords = () =>

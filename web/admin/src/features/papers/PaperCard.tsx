@@ -1,32 +1,20 @@
 import { useState } from "react";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Problems, showDay } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, showDay } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { paperIcon } from "@/shared/ui/icons.ts";
-import { Actions, Badge, Card, Facts, Gallery, Help, type ShownFact } from "@/shared/ui/layout.tsx";
-import { Media } from "@/shared/ui/Media.tsx";
+import { Actions, Badge, Card, Facts, Help, type ShownFact } from "@/shared/ui/layout.tsx";
+import { OpenPictures } from "./OpenPictures.tsx";
 import type { Decide } from "./PersonCheck.tsx";
-import {
-  openPicture,
-  type PaperSide,
-  type PaperWords,
-  papersPath,
-  stateTones,
-  type TeamPaper,
-  usePaperNames,
-} from "./papers.ts";
+import { type PaperWords, papersPath, stateTones, type TeamPaper, usePaperNames } from "./papers.ts";
+import { RefuseDialog } from "./RefuseDialog.tsx";
 
 interface PaperCardProps {
   paper: TeamPaper;
   plate: string | undefined;
   words: PaperWords;
   decide: Decide;
-}
-
-interface OpenedPicture {
-  side: PaperSide;
-  blob: Blob;
 }
 
 export function PaperCard({ paper, plate, words, decide }: PaperCardProps) {
@@ -55,7 +43,13 @@ export function PaperCard({ paper, plate, words, decide }: PaperCardProps) {
       </Actions>
       <Facts facts={facts.filter(({ value }) => value)} />
       {refusal && <Help>{refusal.note ?? nameRefusal(refusal.reason)}</Help>}
-      <Pictures paper={paper} name={name} />
+      <OpenPictures
+        name={name}
+        pictures={paper.pictures.map(({ side, picture }) => ({
+          id: picture,
+          label: write(`dashboard.paper_side.${side}`),
+        }))}
+      />
       {state === "Waiting" && (
         <Actions>
           <Button
@@ -84,68 +78,15 @@ export function PaperCard({ paper, plate, words, decide }: PaperCardProps) {
         />
       )}
       {isRefusing && (
-        <Refuse paper={paper} name={name} words={words} decide={decide} onDone={() => setIsRefusing(false)} />
+        <RefuseDialog
+          title={write("dashboard.paper_refuse_named", { name })}
+          help="dashboard.paper_refuse_help"
+          refusals={words.refusals}
+          send={(answer) => decide(`${papersPath}/refuse`, { id: paper.id, ...answer })}
+          onDone={() => setIsRefusing(false)}
+        />
       )}
     </Card>
-  );
-}
-
-function Pictures({ paper, name }: { paper: TeamPaper; name: string }) {
-  const { write } = useTexts();
-  const [opened, setOpened] = useState<OpenedPicture[]>();
-  const [isBusy, setIsBusy] = useState(false);
-  const [error, setError] = useState<unknown>();
-
-  async function open() {
-    setIsBusy(true);
-
-    try {
-      setOpened(
-        await Promise.all(
-          paper.pictures.map(async ({ side, picture }) => ({ side, blob: await openPicture(picture) })),
-        ),
-      );
-      setError(undefined);
-    } catch (problem) {
-      setError(problem);
-    }
-
-    setIsBusy(false);
-  }
-
-  if (opened) {
-    return (
-      <Gallery label={write("dashboard.paper_pictures", { name })}>
-        {opened.map(({ side, blob }) => (
-          <li key={side}>
-            <Media
-              blob={blob}
-              isVideo={false}
-              name={write("dashboard.paper_side_named", {
-                name,
-                side: write(`dashboard.paper_side.${side}`),
-              })}
-            />
-            <Help>{write(`dashboard.paper_side.${side}`)}</Help>
-          </li>
-        ))}
-      </Gallery>
-    );
-  }
-
-  return (
-    <>
-      <Problems error={error} />
-      <Button
-        look="plain"
-        icon="eye"
-        isBusy={isBusy}
-        aria-label={write("dashboard.paper_show_named", { name })}
-        onClick={open}
-      >
-        {write("dashboard.paper_show")}
-      </Button>
-    </>
   );
 }
 
@@ -177,36 +118,6 @@ function Accept({ paper, name, hasLastDay, decide, onDone }: DecisionProps & { h
             value={paper.lastDay ?? ""}
           />
         )}
-      </Form>
-    </Dialog>
-  );
-}
-
-function Refuse({ paper, name, words, decide, onDone }: DecisionProps & { words: PaperWords }) {
-  const { write } = useTexts();
-  const { nameRefusal } = usePaperNames(words);
-
-  async function refuse({ refusal, note }: FormValues) {
-    await decide(`${papersPath}/refuse`, { id: paper.id, refusal, note: note || null });
-    onDone();
-  }
-
-  return (
-    <Dialog title={write("dashboard.paper_refuse_named", { name })} onClose={onDone}>
-      <Form action="dashboard.paper_refuse" send={refuse} isDangerous onCancel={onDone}>
-        <Help>{write("dashboard.paper_refuse_help")}</Help>
-        <Field
-          name="refusal"
-          label={write("dashboard.paper_refusal")}
-          value={words.refusals[0]?.key}
-          choices={words.refusals.map(({ key }) => ({ value: key, label: nameRefusal(key) }))}
-        />
-        <Field
-          name="note"
-          label={write("dashboard.paper_note")}
-          help={write("dashboard.paper_note_help")}
-          isLong
-        />
       </Form>
     </Dialog>
   );

@@ -31,6 +31,8 @@ import {
   type TeamRider,
   type TeamVehicle,
   usePaperNames,
+  type WorkState,
+  workPhotosPath,
 } from "./papers.ts";
 
 const womanChoices = [
@@ -112,6 +114,7 @@ function Checked({ person, words, decide }: CheckedProps) {
         </Cards>
       </Group>
       {rider && <Vehicles vehicles={rider.vehicles} />}
+      {rider?.work && <WorkCheck name={name} work={rider.work} decide={decide} />}
       {rider && <RiderDecision name={name} rider={rider} decide={decide} />}
       <Help>{write("dashboard.papers_recorded")}</Help>
     </Card>
@@ -183,6 +186,46 @@ function Vehicles({ vehicles }: { vehicles: TeamVehicle[] }) {
           }
         />
       ))}
+    </Group>
+  );
+}
+
+interface WorkCheckProps {
+  name: string;
+  work: WorkState;
+  decide: Decide;
+}
+
+function WorkCheck({ name, work, decide }: WorkCheckProps) {
+  const { write } = useTexts();
+  const canDecide = useIsAllowed("riders.decide");
+  const isOff = work.offReason !== null;
+  const send = (isOn: boolean) => (reason: string) => decide(`${workPhotosPath}/switch`, { isOn, reason });
+
+  return (
+    <Group title={write("dashboard.work_photos")}>
+      {isOff ? (
+        <Notice tone="warn">{write("dashboard.work_off", { reason: work.offReason })}</Notice>
+      ) : (
+        <Facts
+          facts={[
+            { title: "dashboard.work_until", value: showDay(work.goodUntil, write) },
+            { title: "dashboard.work_state", value: write(`dashboard.work_state.${work.state}`) },
+          ]}
+        />
+      )}
+      {canDecide && (
+        <Actions>
+          <ReasonButton
+            text={isOff ? "dashboard.work_switch_on" : "dashboard.work_switch_off"}
+            title={write(isOff ? "dashboard.work_switch_on_named" : "dashboard.work_switch_off_named", {
+              name,
+            })}
+            help={isOff ? "dashboard.work_switch_on_help" : "dashboard.work_switch_off_help"}
+            send={send(isOff)}
+          />
+        </Actions>
+      )}
     </Group>
   );
 }

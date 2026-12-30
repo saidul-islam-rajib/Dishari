@@ -14,6 +14,8 @@ import { OfficesPage } from "@/features/offices/OfficesPage.tsx";
 import { VisitsPage } from "@/features/offices/VisitsPage.tsx";
 import { PaperRulesPage } from "@/features/papers/PaperRulesPage.tsx";
 import { PapersPage } from "@/features/papers/PapersPage.tsx";
+import { RiderAccountsPage } from "@/features/papers/RiderAccountsPage.tsx";
+import { WorkPhotosPage } from "@/features/papers/WorkPhotosPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -103,6 +105,24 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.papers_help",
     permission: "papers.check",
     content: <PapersPage />,
+  },
+  {
+    path: "/work-photos",
+    group: "people",
+    icon: "hard-hat",
+    title: "dashboard.work_photos",
+    help: "dashboard.work_photos_help",
+    permission: "papers.check",
+    content: <WorkPhotosPage />,
+  },
+  {
+    path: "/rider-accounts",
+    group: "people",
+    icon: "badge-check",
+    title: "dashboard.rider_accounts",
+    help: "dashboard.rider_accounts_help",
+    permission: "papers.check",
+    content: <RiderAccountsPage />,
   },
   {
     path: "/paper-rules",
