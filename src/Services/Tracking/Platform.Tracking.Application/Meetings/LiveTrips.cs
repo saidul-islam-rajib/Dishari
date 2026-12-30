@@ -2,6 +2,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
+using Platform.Tracking.Application.Paths;
 using Platform.Tracking.Application.Places;
 using Platform.Tracking.Domain.Meetings;
 
@@ -151,7 +152,7 @@ public sealed class SendTripPlaceValidator : AbstractValidator<SendTripPlace>
 }
 
 public sealed class SendTripPlaceHandler(
-    LiveTripReader reader, MeetingFollower follower, ITrackBook tracks, IPlaceBook places, ISettings settings, ICurrentUser user, TimeProvider clock)
+    LiveTripReader reader, MeetingFollower follower, PathKeeper paths, ITrackBook tracks, IPlaceBook places, ISettings settings, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<SendTripPlace, LiveTrip>
 {
     public async Task<Result<LiveTrip>> HandleAsync(SendTripPlace request, CancellationToken cancellationToken)
@@ -195,6 +196,11 @@ public sealed class SendTripPlaceHandler(
         {
             await places.KeepAsync(
                 new PhonePlace(account, point.Place, point.IsStanding), values.Seconds(TrackingSettings.FreshSeconds), cancellationToken);
+        }
+
+        if (meeting.State == MeetingState.Riding && track.Newest == point)
+        {
+            await paths.AddAsync(meeting, point, cancellationToken);
         }
 
         if (meeting.State == MeetingState.Coming && track.Newest == point)

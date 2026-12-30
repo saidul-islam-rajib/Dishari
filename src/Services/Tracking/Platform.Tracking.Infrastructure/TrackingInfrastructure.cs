@@ -12,14 +12,19 @@ using Platform.ServiceDefaults.Configuration;
 using Platform.ServiceDefaults.Http;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
+using Platform.Support.Contracts.Events;
 using Platform.Tracking.Application;
 using Platform.Tracking.Application.Access;
 using Platform.Tracking.Application.Meetings;
+using Platform.Tracking.Application.Paths;
 using Platform.Tracking.Application.Places;
+using Platform.Tracking.Application.Shares;
 using Platform.Tracking.Contracts;
 using Platform.Tracking.Infrastructure.Meetings;
+using Platform.Tracking.Infrastructure.Paths;
 using Platform.Tracking.Infrastructure.Persistence;
 using Platform.Tracking.Infrastructure.Places;
+using Platform.Tracking.Infrastructure.Shares;
 using StackExchange.Redis;
 using Wolverine.EntityFrameworkCore;
 
@@ -36,7 +41,7 @@ public static class TrackingInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<TrackingContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<TrackingContext>();
         builder.AddMessaging<TrackingContext>(
-            [typeof(TrackingContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(TripAccepted).Assembly],
+            [typeof(TrackingContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(TripAccepted).Assembly, typeof(TripShareWanted).Assembly],
             [typeof(TrackingInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         var options = builder.Services.AddValidated<PlaceBookOptions>(builder.Configuration, PlaceBookOptions.Section);
         var places = ConfigurationOptions.Parse(builder.Configuration.ReadConnection("places"));
@@ -59,6 +64,13 @@ public static class TrackingInfrastructure
         builder.Services.AddScoped<IMeetingStore, MeetingStore>();
         builder.Services.AddValidated<MeetingOptions>(builder.Configuration, MeetingOptions.Section);
         builder.Services.AddScoped<ICleaner, MeetingCleaner>();
+        builder.Services.AddValidated<PathOptions>(builder.Configuration, PathOptions.Section);
+        builder.Services.AddSingleton<IPathBook, RedisPathBook>();
+        builder.Services.AddScoped<IPathStore, PathStore>();
+        builder.Services.AddScoped<ICleaner, PathCleaner>();
+        builder.Services.AddSingleton(new SharePage(
+            builder.Services.AddValidated<ShareOptions>(builder.Configuration, ShareOptions.Section).Page));
+        builder.Services.AddScoped<IShareStore, ShareStore>();
         builder.Services.AddOwnParts<MeetingParts>();
         builder.AddSettings<TrackingContext>(typeof(TrackingInfrastructure).Assembly);
         builder.AddAccess<TrackingContext>(PermissionNames.ReadFrom(typeof(Permissions)));

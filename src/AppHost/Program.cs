@@ -77,6 +77,7 @@ var support = builder.AddDotnetProject("support", "../Services/Support/Platform.
     .WithReference(accounts)
     .WithNewDataKeys()
     .WithEnvironment("Contacts__StopPage", $"{local.GatewayAddress}/stop-contact")
+    .WithEnvironment("Contacts__RidePage", $"{local.GatewayAddress}/ride")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
     .WithEnvironment("Messages__Pretend", "true")
     .WaitFor(supportDatabase)
@@ -133,7 +134,7 @@ var rides = builder.AddDotnetProject("rides", "../Services/Rides/Platform.Rides.
     .WaitFor(ridesDatabase)
     .WaitFor(kafka)
     .RequireLatestCode();
-tracking.WithReference(rides);
+tracking.WithReference(rides).WithEnvironment("Shares__Page", $"{local.GatewayAddress}/ride");
 
 var vision = builder.AddDockerfile("vision", "../Services/Vision")
     .WithBuildArg("SOURCE", SourceCheck.ReadOwnSource())

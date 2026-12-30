@@ -19,4 +19,7 @@ public static class TrackingSettings
     public const string FarMetres = "meeting.far_metres";
     public const string GoodAccuracy = "meeting.good_accuracy_metres";
     public const string AwayTimes = "meeting.away_times";
+    public const string PathPartPoints = "paths.part_points";
+    public const string PathDays = "paths.keep_days";
+    public const string MostLinks = "rides.most_links";
 }

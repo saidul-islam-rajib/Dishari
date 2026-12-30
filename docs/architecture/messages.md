@@ -63,6 +63,8 @@ flowchart LR
 | `FileLocked` | vision.events | Vision | Evidence | Built |
 | `EmergencyAlertRaised` | support.events | Support | Talk, later | Building |
 | `AlertMessageAsked` | support.events | Support | Support | Building |
+| `TripShareWanted` | support.events | Support | Tracking | Building |
+| `ShareMessageAsked` | support.events | Support | Support | Building |
 | `ContactCodeAsked` | support.events | Support | Support | Building |
 | `DutyWarningAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
@@ -78,7 +80,7 @@ flowchart LR
 | `EarnerFined` | orders.events | Rides | Payments | Building |
 | `EarnerFineRemoved` | orders.events | Rides | Payments | Building |
 | `EarnerFineTaken` | payments.events | Payments | Rides | Building |
-| `TripStarted` | rides.events | Rides | Tracking, and Talk later | Building |
+| `TripStarted` | rides.events | Rides | Tracking, Support, and Talk later | Building |
 | `TripFinished` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.

@@ -8,6 +8,7 @@ using Platform.Contacts;
 using Platform.Messages;
 using Platform.Messaging;
 using Platform.Persistence;
+using Platform.Rides.Contracts.Events;
 using Platform.ServiceDefaults.Configuration;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
@@ -17,6 +18,7 @@ using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
 using Platform.Support.Application.Numbers;
 using Platform.Support.Application.Offices;
+using Platform.Support.Application.Sharing;
 using Platform.Support.Application.Tickets;
 using Platform.Support.Contracts;
 using Platform.Support.Infrastructure.Alerts;
@@ -25,6 +27,7 @@ using Platform.Support.Infrastructure.Numbers;
 using Platform.Support.Infrastructure.Offices;
 using Platform.Support.Infrastructure.OwnParts;
 using Platform.Support.Infrastructure.Persistence;
+using Platform.Support.Infrastructure.Sharing;
 using Platform.Support.Infrastructure.Tickets;
 using Wolverine.EntityFrameworkCore;
 
@@ -41,7 +44,7 @@ public static class SupportInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<SupportContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<SupportContext>();
         builder.AddMessaging<SupportContext>(
-            [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly],
+            [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(TripStarted).Assembly],
             [typeof(SupportInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddScoped<INumberStore, NumberStore>();
         builder.Services.AddOwnParts<SupportParts>();
@@ -72,8 +75,13 @@ public static class SupportInfrastructure
         builder.Services.AddSingleton<IPhoneNumberReader, PhoneNumberReader>();
         builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
         builder.Services.AddSingleton<IPersonalData, PersonalData>();
-        builder.Services.AddSingleton(new StopPage(
-            builder.Services.AddValidated<ContactOptions>(builder.Configuration, ContactOptions.Section).StopPage));
+        var pages = builder.Services.AddValidated<ContactOptions>(builder.Configuration, ContactOptions.Section);
+        builder.Services.AddSingleton(new StopPage(pages.StopPage));
+        builder.Services.AddSingleton(new RidePage(pages.RidePage));
+        builder.Services.AddScoped<IShareChoiceStore, ShareChoiceStore>();
+        builder.Services.AddScoped<ShareMessages>();
+        builder.Services.AddScoped<ShareSender>();
+        builder.Services.AddScoped<ICleaner, ShareCleaner>();
         builder.AddMessages();
         builder.AddCalendar();
         builder.AddSettings<SupportContext>(typeof(SupportInfrastructure).Assembly);

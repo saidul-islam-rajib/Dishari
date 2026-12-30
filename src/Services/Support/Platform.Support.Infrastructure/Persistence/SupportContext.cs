@@ -7,6 +7,7 @@ using Platform.Support.Domain.Alerts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Domain.Numbers;
 using Platform.Support.Domain.Offices;
+using Platform.Support.Domain.Sharing;
 using Platform.Support.Domain.Tickets;
 
 namespace Platform.Support.Infrastructure.Persistence;
@@ -44,6 +45,10 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
     internal DbSet<OfficeVisit> OfficeVisits => Set<OfficeVisit>();
 
     internal DbSet<SupportMember> SupportMembers => Set<SupportMember>();
+
+    internal DbSet<ShareChoice> ShareChoices => Set<ShareChoice>();
+
+    internal DbSet<ShareMessage> ShareMessages => Set<ShareMessage>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);

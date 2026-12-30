@@ -307,12 +307,7 @@ public sealed class DutyTests(Containers containers)
 
     internal static Task LeaveAsync(SupportApp app, Guid account) => app.UseAsync(async services =>
     {
-        await new LeavingConsumer(
-            services.GetRequiredService<IContactStore>(),
-            services.GetRequiredService<IAlertStore>(),
-            services.GetRequiredService<IDutyStore>(),
-            services.GetRequiredService<ITicketStore>(),
-                services.GetRequiredService<IOfficeStore>())
+        await ActivatorUtilities.CreateInstance<LeavingConsumer>(services)
             .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
         return await services.GetRequiredService<SupportContext>().SaveChangesAsync(Token);
     });

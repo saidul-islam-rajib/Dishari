@@ -131,6 +131,111 @@ namespace Platform.Tracking.Infrastructure.Persistence.Migrations
 
                     b.ToTable("meetings");
                 });
+
+            modelBuilder.Entity("Platform.Tracking.Domain.Paths.PathPart", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("Points")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("points");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SavedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("saved_at");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_path_parts");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_path_parts_customer_id");
+
+                    b.HasIndex("RiderId")
+                        .HasDatabaseName("ix_path_parts_rider_id");
+
+                    b.HasIndex("SavedAt")
+                        .HasDatabaseName("ix_path_parts_saved_at");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_path_parts_trip_id");
+
+                    b.ToTable("path_parts");
+                });
+
+            modelBuilder.Entity("Platform.Tracking.Domain.Shares.TripShare", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<byte[]>("CodeHash")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_hash");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_trip_shares");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_trip_shares_account_id");
+
+                    b.HasIndex("CodeHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_trip_shares_code_hash");
+
+                    b.HasIndex("TripId", "AccountId")
+                        .HasDatabaseName("ix_trip_shares_trip_id_account_id");
+
+                    b.ToTable("trip_shares");
+                });
         }
     }
 }

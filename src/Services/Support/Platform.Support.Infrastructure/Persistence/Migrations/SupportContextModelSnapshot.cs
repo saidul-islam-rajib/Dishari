@@ -627,6 +627,100 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.ToTable("support_offices");
                 });
 
+            modelBuilder.Entity("Platform.Support.Domain.Sharing.ShareChoice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ChosenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("chosen_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<string>("Wish")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("wish");
+
+                    b.HasKey("Id")
+                        .HasName("pk_share_choices");
+
+                    b.ToTable("share_choices");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Sharing.ShareMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<byte[]>("CodeContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("code_content");
+
+                    b.Property<Guid>("ContactId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("contact_id");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SettledAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("settled_at");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<bool>("WasSent")
+                        .HasColumnType("boolean")
+                        .HasColumnName("was_sent");
+
+                    b.HasKey("Id")
+                        .HasName("pk_share_messages");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_share_messages_account_id");
+
+                    b.HasIndex("At")
+                        .HasDatabaseName("ix_share_messages_at");
+
+                    b.HasIndex("TripId", "ContactId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_share_messages_trip_id_contact_id");
+
+                    b.ToTable("share_messages");
+                });
+
             modelBuilder.Entity("Platform.Support.Domain.Tickets.SupportMember", b =>
                 {
                     b.Property<Guid>("Id")

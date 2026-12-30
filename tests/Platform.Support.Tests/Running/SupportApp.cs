@@ -14,6 +14,8 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
 {
     public const string StopPage = "https://platform.example/stop-contact";
 
+    public const string RidePage = "https://platform.example/ride";
+
     private static readonly string _key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
     public Containers Containers => containers;
@@ -23,6 +25,8 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
     public string Kafka { get; init; } = containers.Kafka;
 
     public IMessageSender? Sender { get; init; }
+
+    public HeardEvents? Heard { get; init; }
 
     public PretendSignIn SignedIn { get; } = new();
 
@@ -52,12 +56,18 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
         builder.UseSetting("PersonalData:Keys:test", _key);
         builder.UseSetting("PersonalData:IndexKey", _key);
         builder.UseSetting("Contacts:StopPage", StopPage);
+        builder.UseSetting("Contacts:RidePage", RidePage);
         builder.UseSetting("Messages:Pretend", "true");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
             SignedIn.Register(services);
+
+            if (Heard is not null)
+            {
+                services.Replace(ServiceDescriptor.Scoped<IEventPublisher>(_ => Heard));
+            }
 
             if (Sender is not null)
             {

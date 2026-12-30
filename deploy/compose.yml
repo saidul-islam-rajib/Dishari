@@ -189,6 +189,7 @@ services:
       PersonalData__Keys__first: ${SUPPORT_DATA_KEY}
       PersonalData__IndexKey: ${SUPPORT_DATA_INDEX_KEY}
       Contacts__StopPage: ${PUBLIC_ADDRESS}/stop-contact
+      Contacts__RidePage: ${PUBLIC_ADDRESS}/ride
       Messages__Pretend: ${PRETEND_MESSAGES:-false}
     depends_on:
       database:
@@ -265,6 +266,7 @@ services:
       ConnectionStrings__kafka: kafka:9092
       services__accounts__http__0: http://accounts:8080
       services__rides__http__0: http://rides:8080
+      Shares__Page: ${PUBLIC_ADDRESS}/ride
       ConnectionStrings__places: places:6379,password=${PLACES_PASSWORD}
       Inside__Key: ${TRACKING_CALL_KEY}
       PersonalData__CurrentKey: first

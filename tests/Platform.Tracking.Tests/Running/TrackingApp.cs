@@ -6,6 +6,8 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Platform.Application;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 using Platform.Tracking.Application.Meetings;
 using StackExchange.Redis;
@@ -47,6 +49,12 @@ public sealed class TrackingApp(Containers containers) : WebApplicationFactory<P
         return await work(scope.ServiceProvider);
     }
 
+    public Task<bool> SetAsync(string key, string value) => UseAsync(async services =>
+    {
+        await services.GetRequiredService<IKnownSettings>().KeepAsync(new SettingValueChanged("tracking", key, value, 2), CancellationToken.None);
+        return true;
+    });
+
     public Task<bool> LetAskAgainAsync(Guid tripId) => UseAsync(services =>
         services.GetRequiredService<IConnectionMultiplexer>().GetDatabase().KeyDeleteAsync($"places:meeting:{tripId}:asked"));
 
@@ -62,6 +70,7 @@ public sealed class TrackingApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("PersonalData:IndexKey", _key);
         builder.UseSetting("ConnectionStrings:places", Places ?? containers.Places);
         builder.UseSetting("Inside:Key", InsideKey);
+        builder.UseSetting("Shares:Page", "http://web.test/ride");
         builder.UseSetting("services:rides:http:0", "http://rides.test");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>

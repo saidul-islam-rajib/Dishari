@@ -2,7 +2,9 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Rides.Contracts.Events;
 using Platform.Tracking.Application.Meetings;
+using Platform.Tracking.Application.Paths;
 using Platform.Tracking.Application.Places;
+using Platform.Tracking.Application.Shares;
 
 namespace Platform.Tracking.Infrastructure.Meetings;
 
@@ -63,12 +65,14 @@ public sealed class TripRouteChangedConsumer(MeetingNews news) : IEventConsumer<
     }
 }
 
-public sealed class LeavingConsumer(IMeetingStore meetings, IPlaceBook places) : IEventConsumer<AccountDeleted>
+public sealed class LeavingConsumer(IMeetingStore meetings, IPathStore paths, IShareStore shares, IPlaceBook places) : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         await meetings.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
+        await paths.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
+        await shares.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
         await places.ForgetAsync(integrationEvent.AccountId, cancellationToken);
     }
 }

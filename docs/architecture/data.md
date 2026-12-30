@@ -401,7 +401,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices` and `share_messages`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
@@ -410,6 +410,8 @@ erDiagram
     emergency_alerts ||--o{ alert_steps : "history"
     emergency_alerts ||--o{ alert_messages : "told with"
     emergency_contacts ||--o{ alert_messages : gets
+    share_choices ||--o{ share_messages : "sent by"
+    emergency_contacts ||--o{ share_messages : receives
     chats ||--|{ chat_members : has
     chats ||--o{ chat_messages : holds
     chats ||--o{ calls : "called in"
@@ -460,6 +462,22 @@ erDiagram
         bytes number_content "encrypted"
         string state "waiting, agreed, stopped"
         time answered_at
+    }
+    share_choices {
+        uuid id PK "the account"
+        json wish "on, every ride, hours, contacts, language"
+        timestamptz chosen_at
+        int version
+    }
+    share_messages {
+        uuid id PK
+        uuid account_id
+        uuid trip_id
+        uuid contact_id
+        bytes code_content "encrypted, emptied once sent"
+        string language
+        timestamptz at "forgotten after 30 days"
+        timestamptz settled_at
     }
     contact_asks {
         uuid id PK
@@ -600,7 +618,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`, `fines`, `fine_credits`, `cancel_records`, `pauses` and, in Tracking, `meetings`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`, `fines`, `fine_credits`, `cancel_records`, `pauses` and, in Tracking, `meetings`, `path_parts` and `trip_shares`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -1010,8 +1028,8 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | Road to the pickup, distance left and state of an accepted trip | Redis. Built | When the trip starts, ends or gets a new rider, at the latest 10 minutes after the last news |
 | `meetings`, who may see whom during a trip, without a place | PostgreSQL. Built | 7 days after the last news of the trip |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
-| `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
-| `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
+| `path_parts`, the path of a trip, opened only with a right and a reason | PostgreSQL. The newest points wait in Redis. Built | After the set days, 400 at first |
+| `trip_shares`, links for family and friends, only the hash of the code | PostgreSQL. Built | With the end of the trip |
 | Newest place of each [bike with a tracker](bike-tracker.md) | PostgreSQL, in `trackers` | When the tracker is removed |
 | Visits and counts for [visited places](visited-places.md) | PostgreSQL | Visits after the set days, counts when the rider deletes them |
 
@@ -1023,6 +1041,25 @@ erDiagram
         uuid rider_id "empty while a rider is searched"
         string state "Searching, Coming, Riding or Ended"
         timestamptz last_news_at
+    }
+    meetings ||--o{ path_parts : "rode along"
+    meetings ||--o{ trip_shares : "shown through"
+    path_parts {
+        uuid id PK
+        uuid trip_id
+        uuid customer_id
+        uuid rider_id
+        json points "place, accuracy, time"
+        timestamptz saved_at
+    }
+    trip_shares {
+        uuid id PK
+        uuid trip_id
+        uuid account_id "who made the link"
+        bytes code_hash UK
+        timestamptz created_at
+        timestamptz seen_at
+        int version
     }
     tracker_models ||--o{ trackers : "kind of"
     trackers ||--o{ tracker_places : sends

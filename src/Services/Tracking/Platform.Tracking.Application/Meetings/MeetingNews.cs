@@ -1,8 +1,10 @@
+using Platform.Tracking.Application.Paths;
+using Platform.Tracking.Application.Shares;
 using Platform.Tracking.Domain.Meetings;
 
 namespace Platform.Tracking.Application.Meetings;
 
-public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks, IMeetingNotes notes)
+public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks, IMeetingNotes notes, PathSaver paths, IShareStore shares)
 {
     public Task LearnAcceptedAsync(Guid tripId, Guid customerId, Guid riderId, DateTimeOffset at, CancellationToken cancellationToken) =>
         LearnAsync(tripId, customerId, meeting => meeting.Accept(riderId, at), cancellationToken);
@@ -41,6 +43,12 @@ public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks, IMeet
         }
 
         await notes.ForgetAsync(tripId, cancellationToken);
+
+        if (meeting.State == MeetingState.Ended)
+        {
+            await paths.SaveAsync(meeting, cancellationToken);
+            await shares.ForgetTripAsync(tripId, cancellationToken);
+        }
 
         if (!meeting.Shows(MeetingSide.Customer))
         {

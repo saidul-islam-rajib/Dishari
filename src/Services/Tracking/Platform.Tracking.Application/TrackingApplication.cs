@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Tracking.Application.Meetings;
+using Platform.Tracking.Application.Paths;
+using Platform.Tracking.Application.Shares;
 
 namespace Platform.Tracking.Application;
 
@@ -10,5 +12,8 @@ public static class TrackingApplication
         services.AddUseCases(typeof(TrackingApplication).Assembly)
             .AddScoped<LiveTripReader>()
             .AddScoped<MeetingFollower>()
-            .AddScoped<MeetingNews>();
+            .AddScoped<MeetingNews>()
+            .AddScoped<PathSaver>()
+            .AddScoped<PathKeeper>()
+            .AddScoped<ShareNews>();
 }

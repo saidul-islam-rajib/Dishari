@@ -1009,5 +1009,61 @@
         "help": "What a person can write before coming."
       }
     }
+  },
+  {
+    "key": "ride_sharing.from_hour",
+    "kind": "WholeNumber",
+    "default": "21",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Night rides are shared from this hour",
+        "help": "Suggested to a person who hasn't chosen yet. Each person can change it."
+      }
+    }
+  },
+  {
+    "key": "ride_sharing.to_hour",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Night rides are shared until this hour",
+        "help": "Suggested to a person who hasn't chosen yet. Each person can change it."
+      }
+    }
+  },
+  {
+    "key": "ride_sharing.most_people",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most people who get the link of a ride by themselves",
+        "help": "Each one gets a message for each shared ride, and each message costs money."
+      }
+    }
+  },
+  {
+    "key": "ride_sharing.keep_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a sent ride link stays in the records",
+        "help": "The link itself is deleted when the message was sent."
+      }
+    }
   }
 ]

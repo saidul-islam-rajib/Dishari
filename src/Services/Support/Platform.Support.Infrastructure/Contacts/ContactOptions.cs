@@ -9,4 +9,8 @@ public sealed class ContactOptions
     [Required]
     [Url]
     public string StopPage { get; set; } = string.Empty;
+
+    [Required]
+    [Url]
+    public string RidePage { get; set; } = string.Empty;
 }

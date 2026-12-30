@@ -17,6 +17,7 @@ public static class MessageKeys
     public const string SecretAlert = "message.secret_alert";
     public const string DutyWarning = "message.duty_warning";
     public const string PracticeWarning = "message.practice_warning";
+    public const string SharedRide = "message.shared_ride";
     public const string AlertPlace = "message.alert_place";
     public const string Morning = "clock.am";
     public const string Afternoon = "clock.pm";

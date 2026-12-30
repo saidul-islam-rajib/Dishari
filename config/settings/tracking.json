@@ -236,5 +236,47 @@
         "help": "One place alone can be a GPS mistake."
       }
     }
+  },
+  {
+    "key": "paths.part_points",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 10,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Places of a ride saved together",
+        "help": "A larger number writes less often to the database. Until they are saved, the places wait in the short memory."
+      }
+    }
+  },
+  {
+    "key": "paths.keep_days",
+    "kind": "WholeNumber",
+    "default": "400",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days the path of a ride is kept",
+        "help": "The transport office and complaints may need it. Check the law before you make it shorter."
+      }
+    }
+  },
+  {
+    "key": "rides.most_links",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Links one person can share for one ride",
+        "help": "Each link shows the ride until it ends."
+      }
+    }
   }
 ]

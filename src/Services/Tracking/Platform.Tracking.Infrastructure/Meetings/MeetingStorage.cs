@@ -5,6 +5,8 @@ using Platform.Application;
 using Platform.Persistence;
 using Platform.Tracking.Application.Meetings;
 using Platform.Tracking.Domain.Meetings;
+using Platform.Tracking.Domain.Paths;
+using Platform.Tracking.Domain.Shares;
 using Platform.Tracking.Infrastructure.Persistence;
 
 namespace Platform.Tracking.Infrastructure.Meetings;
@@ -44,7 +46,7 @@ internal sealed class MeetingCleaner(TrackingContext context, MeetingOptions opt
 
 internal sealed class MeetingParts(TrackingContext context) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Meeting)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Meeting), typeof(PathPart), typeof(TripShare)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken) =>
         new Dictionary<string, object>
@@ -53,6 +55,16 @@ internal sealed class MeetingParts(TrackingContext context) : IOwnParts
                 .Where(meeting => meeting.CustomerId == accountId || meeting.RiderId == accountId)
                 .OrderBy(meeting => meeting.LastNewsAt)
                 .Select(meeting => new { meeting.State, meeting.LastNewsAt })
+                .ToListAsync(cancellationToken),
+            ["riddenPaths"] = (await context.PathParts.AsNoTracking()
+                    .Where(part => part.CustomerId == accountId || part.RiderId == accountId)
+                    .OrderBy(part => part.SavedAt)
+                    .ToListAsync(cancellationToken))
+                .Select(part => new { part.TripId, part.Points }),
+            ["sharedRides"] = await context.TripShares.AsNoTracking()
+                .Where(share => share.AccountId == accountId)
+                .OrderBy(share => share.CreatedAt)
+                .Select(share => new { share.CreatedAt, share.SeenAt })
                 .ToListAsync(cancellationToken),
         };
 }
