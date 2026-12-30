@@ -843,34 +843,28 @@ erDiagram
 
 ```mermaid
 erDiagram
-    money_accounts ||--o{ entries : "booked on"
-    bookings ||--|{ entries : "adds up to zero"
+    bookings ||--|{ booking_lines : "adds up to zero"
     charges ||--o{ bookings : books
     refunds ||--o{ bookings : books
     payouts ||--o{ bookings : books
     charges ||--o{ refunds : "paid back by"
     payouts ||--|{ payout_lines : pays
-    entries ||--o{ payout_lines : "paid in"
+    booking_lines ||--o{ payout_lines : "paid in"
     payout_ways ||--o{ payouts : "sent to"
     company_accounts ||--o{ company_account_changes : "history"
     company_accounts ||--o{ bank_lines : lists
-    money_accounts {
-        uuid id PK
-        string owner_kind "rider, passenger, company"
-        uuid owner_id
-        string purpose "see the table below"
-    }
     bookings {
         uuid id PK
-        string subject_kind UK "trip, pass, price lock, school plan, payout, refund"
+        string subject_kind UK "trip, pass, price lock, school plan, charge, payout, refund"
         uuid subject_id UK
         string kind UK
         time booked_at
     }
-    entries {
+    booking_lines {
         uuid booking_id PK
-        int line PK
-        uuid account_id FK
+        int number PK
+        string purpose "see the table below"
+        uuid owner "person or campaign"
         long paisa "plus or minus"
     }
     charges {
@@ -928,14 +922,15 @@ erDiagram
     }
 ```
 
-Money is a whole number of paisa, never a number with a decimal point.
+Money is a whole number of paisa, never a number with a decimal point. Rows of `bookings` and `booking_lines` can only be added, and the database refuses a booking whose lines don't add up to zero.
 
-| Money account | Holds |
+| Purpose | Holds |
 | --- | --- |
 | Company account | What the bank account should show |
 | On the way | Money between the payment company and the bank |
-| Owed to a rider | Company's part of free and discounted trips, digital fares and tips |
-| Owed by a rider | Our cut from cash trips |
+| Orders | What customers paid for orders, until the order is finished |
+| Owed to a person | Company's part of free and discounted trips, digital fares and tips |
+| Owed by a person | Our cut from cash trips |
 | Package sales, cuts | What we earned |
 | Campaign cost | What discounts, free rides and rewards cost, for each campaign |
 | Company charges | What the payment company takes |

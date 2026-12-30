@@ -6,7 +6,9 @@ using Platform.Application;
 using Platform.Messaging;
 using Platform.Payments.Application;
 using Platform.Payments.Application.Access;
+using Platform.Payments.Application.Book;
 using Platform.Payments.Contracts;
+using Platform.Payments.Infrastructure.Book;
 using Platform.Payments.Infrastructure.OwnParts;
 using Platform.Payments.Infrastructure.Persistence;
 using Platform.Persistence;
@@ -30,6 +32,7 @@ public static class PaymentsInfrastructure
         builder.AddMessaging<PaymentsContext>(
             [typeof(PaymentsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(PaymentsInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.Services.AddScoped<IBookStore, BookStore>();
         builder.Services.AddOwnParts<PaymentsParts>();
         builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
         builder.Services.AddSingleton<IPersonalData, PersonalData>();

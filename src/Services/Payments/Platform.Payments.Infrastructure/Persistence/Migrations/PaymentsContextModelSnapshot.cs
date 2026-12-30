@@ -61,6 +61,83 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Payments.Domain.Book.Booking", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("BookedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("booked_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<string>("SubjectKind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("subject_kind");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bookings");
+
+                    b.HasIndex("BookedAt")
+                        .HasDatabaseName("ix_bookings_booked_at");
+
+                    b.HasIndex("SubjectKind", "SubjectId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bookings_subject_kind_subject_id_kind");
+
+                    b.ToTable("bookings");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Book.BookingLine", b =>
+                {
+                    b.Property<Guid>("BookingId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("booking_id");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<Guid?>("Owner")
+                        .HasColumnType("uuid")
+                        .HasColumnName("owner");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
+
+                    b.HasKey("BookingId", "Number")
+                        .HasName("pk_booking_lines");
+
+                    b.HasIndex("Purpose", "Owner")
+                        .HasDatabaseName("ix_booking_lines_purpose_owner");
+
+                    NpgsqlIndexBuilderExtensions.IncludeProperties(b.HasIndex("Purpose", "Owner"), new[] { "Paisa" });
+
+                    b.ToTable("booking_lines");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -81,6 +158,21 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Book.BookingLine", b =>
+                {
+                    b.HasOne("Platform.Payments.Domain.Book.Booking", null)
+                        .WithMany("Lines")
+                        .HasForeignKey("BookingId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_booking_lines_bookings_booking_id");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Book.Booking", b =>
+                {
+                    b.Navigation("Lines");
                 });
         }
     }
