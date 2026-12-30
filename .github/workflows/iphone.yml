@@ -1,0 +1,46 @@
+name: iPhone app
+
+on:
+  push:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/iphone.yml"
+  pull_request:
+    paths:
+      - "mobile/**"
+      - ".github/workflows/iphone.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: iphone-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  iphone:
+    name: iPhone app
+    runs-on: macos-26
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Test the shared code
+        run: ./gradlew :shared:iosSimulatorArm64Test || ./gradlew :shared:iosSimulatorArm64Test
+      - name: Create the project
+        run: brew install xcodegen && iosApp/generate.sh
+      - name: Build, open, close and open again
+        run: iosApp/check.sh || iosApp/check.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: iphone-screen
+          path: mobile/iosApp/DerivedData/screen.png
+          if-no-files-found: ignore
