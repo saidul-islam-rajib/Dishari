@@ -81,9 +81,12 @@ flowchart LR
 | `ServiceLicenceChanged` | Identity | Rides, Payments | 6 |
 | `PickupPictureReady` | Evidence | Rides | 6 |
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
+| `TripRouteChanged` | Rides | Tracking, Talk | 6 |
+| `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
+| `FineQuestionDecided` | Support | Rides | 6 |
 | `TripStarted` | Rides | Tracking, Talk | 6 |
 | `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
-| `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts | 6 |
+| `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts, Support | 6 |
 | `TrackerSignalReceived` | The signal receiver, on `tracker.signals` | Tracking | 6 |
 | `BikeNoticeAsked` | Tracking | Talk | 6 |
 | `TripLooksUnusual` | Tracking | Support, Rides | 6 |

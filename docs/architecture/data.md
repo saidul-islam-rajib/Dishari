@@ -619,6 +619,56 @@ erDiagram
     }
 ```
 
+[Changing and cancelling](cancelling.md) adds these to Rides:
+
+```mermaid
+erDiagram
+    offers ||--o| fines : "may end in"
+    trips ||--o{ cancels : "ended by"
+    trips ||--o{ change_asks : "changed by"
+    trips |o--o{ fines : carries
+    fines ||--o| ride_credits : "passed on as"
+    cancels {
+        uuid id PK
+        uuid trip_id FK
+        uuid by_account
+        string reason
+        json shown "fault and amount that the person saw"
+        bool counts "for a pause"
+        time at
+    }
+    fines {
+        uuid id PK
+        uuid offer_id UK "one fine for each accepted offer"
+        uuid account_id
+        string side "customer or rider"
+        long paisa "frozen"
+        uuid goes_to
+        long share_paisa "frozen"
+        uuid on_trip_id "one living ride"
+        string state "open, on trip, taken, questioned, removed, paid back"
+    }
+    ride_credits {
+        uuid fine_id PK
+        uuid account_id
+        long paisa
+        string state "waiting, ready, on trip, used"
+    }
+    change_asks {
+        uuid id PK
+        uuid trip_id FK
+        json route_and_price "before and after"
+        string answers "passenger and rider"
+        time ends_at
+    }
+    ride_pauses {
+        uuid id PK
+        uuid account_id
+        time starts_at
+        time ends_at
+    }
+```
+
 The [features approved on 30 December](more-features.md) add these to Rides:
 
 ```mermaid
@@ -692,6 +742,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | --- | --- | --- |
 | Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
+| Newest place of the passenger and the rider of an accepted trip, for each other | Redis | After some seconds. The passenger's ends when the trip starts |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
@@ -773,7 +824,7 @@ erDiagram
     }
     bookings {
         uuid id PK
-        string subject_kind UK "trip, pass, price lock, school plan, payout, refund"
+        string subject_kind UK "trip, pass, price lock, school plan, fine, payout, refund"
         uuid subject_id UK
         string kind UK
         time booked_at

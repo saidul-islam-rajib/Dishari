@@ -54,7 +54,7 @@ Includes repeated, very large and useless files.
 
 ## REQ-174: Stop unnecessary requests
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Protects the server from people or programs that send too many. Costly requests such as sign-up, sign-in and ride results are also limited for each internet address, and all sign-up codes together have an hourly limit. Admin can change the limits.
 
@@ -194,7 +194,7 @@ False holes they helped to add must not stay.
 
 ## REQ-529: Nobody can break the app with false data or steal from it
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 The whole system must be safe from hackers. Suggested way: with every code change, a test copy of the system is attacked with invented sign-ins, other people's records and harmful files. The change is not accepted if an attack works. No test can prove that there is no weakness at all, so the attacks are repeated and new ones are added.
 
@@ -204,7 +204,7 @@ The whole system must be safe from hackers. Suggested way: with every code chang
 
 ## REQ-530: The app stays fast when many people use it
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Load tests are part of the work. Suggested way: the speed is tested under load with every code change, and 95 of 100 answers must come within one second. The number of test users is written with each result.
 
@@ -214,7 +214,7 @@ Load tests are part of the work. Suggested way: the speed is tested under load w
 
 ## REQ-531: Find and fix known weaknesses in the libraries we use
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 No known weakness may stay in the project. Suggested way: every library is checked with every code change and every night, and a serious one stops the change.
 

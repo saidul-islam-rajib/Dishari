@@ -7,6 +7,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | This page | The people, the services, how a service is made inside, and the design rules |
 | [Safety flows](architecture/safety-flows.md) | Sign-in, collecting, review, warnings, reports, misuse and emergency |
 | [Ride flows](architecture/ride-flows.md) | Rider profile, booking, matching, the trip, history, chat, complaints and live vehicles |
+| [Changing and cancelling](architecture/cancelling.md) | Free time, fines, who gets them, and pauses |
 | [Money flows](architecture/money.md) | Prices, ride packages, discounts, free rides, payouts and the company account |
 | [More features](architecture/more-features.md) | Help signals, friends, prices, school rides and other features approved on 30 December |
 | [Bike tracker](architecture/bike-tracker.md) | Finding a parked bike with a tracker device |
