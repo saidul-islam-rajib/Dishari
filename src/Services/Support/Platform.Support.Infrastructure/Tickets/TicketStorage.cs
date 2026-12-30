@@ -51,10 +51,11 @@ public sealed class TicketStore(SupportContext context) : ITicketStore
         (await context.Database.SqlQuery<long>($"""select nextval('ticket_numbers') as "Value" """)
             .ToListAsync(cancellationToken))[0];
 
-    public async Task<IReadOnlyList<SupportTicket>> ListOwnAsync(Guid accountId, CancellationToken cancellationToken) =>
+    public async Task<IReadOnlyList<SupportTicket>> ListOwnAsync(
+        Guid accountId, int most, CancellationToken cancellationToken) =>
         await context.Tickets.AsNoTracking().Where(ticket => ticket.AccountId == accountId)
             .OrderBy(ticket => ticket.State == TicketState.Closed).ThenByDescending(ticket => ticket.ChangedAt)
-            .ToListAsync(cancellationToken);
+            .Take(most).ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<SupportTicket>> ListAsync(int mostClosed, CancellationToken cancellationToken) =>
     [
@@ -95,6 +96,11 @@ public sealed class TicketStore(SupportContext context) : ITicketStore
 
     public async Task<IReadOnlyList<TicketMessage>> ListMessagesAsync(SupportTicketId id, CancellationToken cancellationToken) =>
         await context.TicketMessages.Where(message => message.TicketId == id).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<TicketMessage>> ListMessagesAsync(
+        IReadOnlyList<SupportTicketId> ids, CancellationToken cancellationToken) =>
+        await context.TicketMessages.AsNoTracking().Where(message => ids.Contains(message.TicketId))
+            .ToListAsync(cancellationToken);
 
     public async Task<IReadOnlyList<TicketStep>> ListStepsAsync(SupportTicketId id, CancellationToken cancellationToken) =>
         await context.TicketSteps.Where(step => step.TicketId == id).ToListAsync(cancellationToken);

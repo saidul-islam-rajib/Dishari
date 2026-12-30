@@ -56,7 +56,9 @@ public sealed class TicketTests(Containers containers)
         own.Messages.Select(message => (message.IsFromTeam, message.Name, message.Text)).ShouldBe(
             [(false, null, "The map is wrong."), (true, "Mina", "Thank you, it is fixed.")]);
         (await ReadAsync(member, asked.Ticket.Id)).Steps[^1].Kind.ShouldBe(TicketStepKind.Called);
-        (await rider.GetFromJsonAsync<OwnTicketRow[]>(Own, Responses.Format, Token))!.Single().ShouldBe(own.Ticket);
+        var listed = (await rider.GetFromJsonAsync<OwnTicket[]>(Own, Responses.Format, Token))!.Single();
+        listed.Ticket.ShouldBe(own.Ticket);
+        listed.Messages.ShouldBe(own.Messages);
     }
 
     [Fact]
@@ -205,7 +207,7 @@ public sealed class TicketTests(Containers containers)
         asked.Count(answer => answer.IsSuccessStatusCode).ShouldBe(5);
         asked.Count(answer => answer.StatusCode == HttpStatusCode.TooManyRequests).ShouldBe(3);
         (await CodesAsync(rider, Own, Start())).ShouldBe([TicketErrorCodes.TooMany]);
-        var id = (await rider.GetFromJsonAsync<OwnTicketRow[]>(Own, Responses.Format, Token))![0].Id;
+        var id = (await rider.GetFromJsonAsync<OwnTicket[]>(Own, Responses.Format, Token))![0].Ticket.Id;
 
         for (var count = 0; count < 45; count++)
         {

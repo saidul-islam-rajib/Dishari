@@ -41,11 +41,19 @@ public sealed class OwnTickets(
             ? ticket
             : new Error(TicketErrorCodes.Unknown, ErrorKind.NotFound, "id");
 
-    public async Task<IReadOnlyList<OwnTicketRow>> ListAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<OwnTicket>> ListAsync(CancellationToken cancellationToken)
     {
+        var most = (await settings.ReadAsync(cancellationToken)).WholeNumber(SupportSettings.TicketsShown);
         var names = await tickets.ReadNamesAsync(cancellationToken);
         var reopen = await ReopenWithinAsync(cancellationToken);
-        return [.. (await tickets.ListOwnAsync(AccountId, cancellationToken)).Select(ticket => RowOf(ticket, names, reopen))];
+        var own = await tickets.ListOwnAsync(AccountId, most, cancellationToken);
+        var messages = (await tickets.ListMessagesAsync([.. own.Select(ticket => ticket.Id)], cancellationToken))
+            .ToLookup(message => message.TicketId);
+        return
+        [
+            .. own.Select(ticket => new OwnTicket(
+                RowOf(ticket, names, reopen), TicketViews.Of(messages[ticket.Id], names, personalData))),
+        ];
     }
 
     public async Task<OwnTicket> ShowAsync(
@@ -253,14 +261,14 @@ public sealed class CloseOwnTicketHandler(ITicketStore tickets, TicketRoom room,
     }
 }
 
-public sealed record ListOwnTickets : IQuery<IReadOnlyList<OwnTicketRow>>
+public sealed record ListOwnTickets : IQuery<IReadOnlyList<OwnTicket>>
 {
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class ListOwnTicketsHandler(OwnTickets own) : IRequestHandler<ListOwnTickets, IReadOnlyList<OwnTicketRow>>
+public sealed class ListOwnTicketsHandler(OwnTickets own) : IRequestHandler<ListOwnTickets, IReadOnlyList<OwnTicket>>
 {
-    public async Task<Result<IReadOnlyList<OwnTicketRow>>> HandleAsync(
+    public async Task<Result<IReadOnlyList<OwnTicket>>> HandleAsync(
         ListOwnTickets request, CancellationToken cancellationToken) =>
         Result.Success(await own.ListAsync(cancellationToken));
 }

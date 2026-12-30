@@ -1,21 +1,12 @@
 package platform.app.emergency
 
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.format.char
-import kotlinx.datetime.toLocalDateTime
 import platform.app.files.AppFiles
 import platform.app.settings.SettingValues
+import platform.app.texts.clockOf
 import platform.app.texts.readTexts
-
-private val CLOCK_FORM =
-    LocalTime.Format {
-        hour()
-        char(':')
-        minute()
-    }
 
 class AlertWords(
     private val files: AppFiles,
@@ -45,7 +36,7 @@ class AlertWords(
         return texts.write(
             "message.phone_${alert.source.name.lowercase()}",
             mapOf(
-                "time" to CLOCK_FORM.format(alert.raisedAt.toLocalDateTime(zone()).time),
+                "time" to clockOf(alert.raisedAt, zone()),
                 "where" to where,
                 "emergency" to settings.value.emergencyNumber(),
             ),

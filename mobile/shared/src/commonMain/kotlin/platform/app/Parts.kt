@@ -97,6 +97,7 @@ import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
 import platform.app.support.SharedWork
+import platform.app.support.TalkBox
 import platform.app.support.Update
 import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
@@ -181,6 +182,7 @@ class Parts(
     val numbers: NumberBook,
     val contacts: ContactBook,
     val alerts: AlertBox,
+    val talks: TalkBox,
     val crash: CrashQuestion,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
@@ -267,6 +269,7 @@ private suspend fun Device.createParts(): Parts {
             later = later.share(),
             retrySeconds = app.retrySeconds,
         )
+    val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
@@ -357,6 +360,7 @@ private suspend fun Device.createParts(): Parts {
         numbers = numbers,
         contacts = contacts,
         alerts = alerts,
+        talks = talks,
         crash = crash,
         sms = sms,
         whereabouts = whereabouts,
@@ -376,6 +380,8 @@ private suspend fun Device.createParts(): Parts {
                     launch { numbers.keepFresh() }
                     launch { contacts.keepFresh() }
                     launch { alerts.keepSent() }
+                    launch { talks.keepFresh() }
+                    launch { talks.keepSent() }
                     launch { crash.run() }
                 }
             },

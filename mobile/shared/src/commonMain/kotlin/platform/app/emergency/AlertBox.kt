@@ -1,6 +1,7 @@
 package platform.app.emergency
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,7 @@ import platform.app.connection.read
 import platform.app.reporting.FINAL
 import platform.app.reporting.LaterSending
 import platform.app.settings.SettingValues
+import platform.app.shared.Sending
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 import kotlin.time.Clock
@@ -107,10 +109,17 @@ class AlertBox(
 ) {
     private val saved = Saved(safeStorage, "emergency-alert", RaisedAlert.serializer())
     private val open = MutableStateFlow(saved.read())
+    private val hasTried = MutableStateFlow(false)
 
     val right: StateFlow<SmsRight> = sms.right
 
     val current: StateFlow<RaisedAlert?> = open.asStateFlow()
+
+    val sending: Flow<Sending> =
+        combine(open, session.state, hasTried) { alert, session, hasTried ->
+            val isDone = !session.isSignedIn || alert?.mustSend != true
+            Sending(isDone, isDone || hasTried)
+        }
 
     fun raise(
         source: AlertSource,
@@ -124,6 +133,13 @@ class AlertBox(
     fun close() = keep { null }
 
     suspend fun keepSent() =
+        try {
+            keepSending()
+        } finally {
+            hasTried.value = false
+        }
+
+    private suspend fun keepSending() =
         combine(open, session.state, contacts, sms.right) { alert, session, contacts, right ->
             alert
                 ?.takeIf {
@@ -134,6 +150,7 @@ class AlertBox(
         }
 
     private suspend fun follow(id: String) {
+        hasTried.value = false
         later.ask(onFreeNetworkOnly = false)
 
         while (true) {
@@ -147,6 +164,7 @@ class AlertBox(
 
             open.value?.takeIf { it.id == id }?.let { tellByPhone(it) }
 
+            hasTried.value = true
             delay(retrySeconds.seconds)
         }
     }

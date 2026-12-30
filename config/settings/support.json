@@ -615,6 +615,34 @@
     }
   },
   {
+    "key": "tickets.longest_text",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 200,
+    "maximum": 2000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most letters in one message to support",
+        "help": "The app stops taking letters after this many."
+      }
+    }
+  },
+  {
+    "key": "tickets.look_seconds",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 600,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How often the app looks for an answer, in seconds",
+        "help": "Only while the help page is open."
+      }
+    }
+  },
+  {
     "key": "tickets.shown",
     "kind": "WholeNumber",
     "default": "50",
@@ -623,8 +651,8 @@
     "audience": "Services",
     "texts": {
       "en": {
-        "name": "Closed tickets shown on the tickets page",
-        "help": "Open tickets are always all shown."
+        "name": "Tickets shown at most",
+        "help": "Counts closed tickets on the dashboard, and all tickets of a person in the app. The dashboard always shows all open ones."
       }
     }
   }

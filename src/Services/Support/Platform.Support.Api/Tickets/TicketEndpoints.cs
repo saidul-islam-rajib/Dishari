@@ -11,7 +11,7 @@ internal static class TicketEndpoints
 
     public static void MapTickets(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapQuery<ListOwnTickets, IReadOnlyList<OwnTicketRow>>(Path);
+        endpoints.MapQuery<ListOwnTickets, IReadOnlyList<OwnTicket>>(Path);
         endpoints.MapQuery<ReadOwnTicket, OwnTicket>($"{Path}/{{id:guid}}");
         endpoints.MapCommand<StartTicket, OwnTicket>(HttpMethod.Post, Path);
         endpoints.MapCommand<WriteToSupport, OwnTicket>(HttpMethod.Post, $"{Path}/write");

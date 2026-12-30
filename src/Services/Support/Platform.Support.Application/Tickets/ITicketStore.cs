@@ -10,7 +10,7 @@ public interface ITicketStore
 
     Task<long> NextNumberAsync(CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<SupportTicket>> ListOwnAsync(Guid accountId, CancellationToken cancellationToken);
+    Task<IReadOnlyList<SupportTicket>> ListOwnAsync(Guid accountId, int most, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<SupportTicket>> ListAsync(int mostClosed, CancellationToken cancellationToken);
 
@@ -28,6 +28,9 @@ public interface ITicketStore
     Task<TicketMessage?> FindMessageAsync(TicketMessageId id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<TicketMessage>> ListMessagesAsync(SupportTicketId id, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<TicketMessage>> ListMessagesAsync(
+        IReadOnlyList<SupportTicketId> ids, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<TicketStep>> ListStepsAsync(SupportTicketId id, CancellationToken cancellationToken);
 

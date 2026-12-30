@@ -45,6 +45,7 @@ import platform.app.riding.RideScreen
 import platform.app.settings.SettingValues
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
+import platform.app.support.HelpPage
 import platform.app.support.Notices
 import platform.app.texts.LocalTexts
 
@@ -53,6 +54,7 @@ enum class Tab(
     val icon: String,
 ) {
     Map("app.map", "map"),
+    Support("app.help", "headset"),
     Account("app.account", "circle-user-round"),
     Settings("app.settings", "settings"),
 }
@@ -119,6 +121,10 @@ fun Shell(
                                     RideNotesPage(parts) { step = MapStep.Map }
                                 }
                             }
+                        }
+
+                        Tab.Support -> {
+                            HelpPage(parts, settings, onEmergency) { tab = Tab.Account }
                         }
 
                         Tab.Account -> {
