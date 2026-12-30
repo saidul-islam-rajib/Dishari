@@ -23,6 +23,7 @@ public sealed record ChargeView(
     ChargeState State,
     DateTimeOffset LastMoment,
     bool IsWaiting,
+    bool HasFailed,
     string? Way,
     DateTimeOffset? EndedAt,
     IReadOnlyList<WayView> Ways)
@@ -55,9 +56,10 @@ public sealed class OwnChargeRoom(
     public async Task<ChargeView> ShowAsync(Charge charge, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(charge);
-        var waiting = charge.State == ChargeState.Open
-            ? (await charges.ListTriesAsync(charge.Id, cancellationToken)).Where(attempt => attempt.State == TryState.Waiting).ToArray()
+        IReadOnlyList<ChargeTry> tries = charge.State == ChargeState.Open
+            ? await charges.ListTriesAsync(charge.Id, cancellationToken)
             : [];
+        var waiting = tries.Where(attempt => attempt.State == TryState.Waiting).ToArray();
         var isWaiting = waiting.Any(attempt => !attempt.ByHand);
         var open = charge.CanBePaid(clock.GetUtcNow()) && !isWaiting ? await ways.ListAsync(charge.Kind, cancellationToken) : [];
         return new ChargeView(
@@ -67,6 +69,7 @@ public sealed class OwnChargeRoom(
             charge.State,
             charge.LastMoment,
             isWaiting,
+            tries is [.., { State: TryState.Refused }],
             charge.Way,
             charge.EndedAt,
             [.. open.Select(way => new WayView(way.Key, way.Icon, way.CanSave))])
@@ -222,7 +225,11 @@ public sealed class PayChargeHandler(
                 now,
                 now.AddDays(known.WholeNumber(PaymentsSettings.BankDays)));
             charges.Add(byHand);
-            return await room.ShowAsync(charge, cancellationToken) with { Bank = await room.ShowBankAsync(byHand, cancellationToken) };
+            return await room.ShowAsync(charge, cancellationToken) with
+            {
+                Bank = await room.ShowBankAsync(byHand, cancellationToken),
+                HasFailed = false,
+            };
         }
 
         var started = new ChargeTry(new ChargeTryId(identifiers.Next()), charge.Id, way.Key, request.KeepsCard, now, now + pauses.After(0));
@@ -232,7 +239,7 @@ public sealed class PayChargeHandler(
             var page = await company.StartAsync(
                 new MoneyIn(started.Id.Value, charge.Paisa, way.Key, request.KeepsCard, code), cancellationToken);
             charges.Add(started);
-            return await room.ShowAsync(charge, cancellationToken) with { Page = page };
+            return await room.ShowAsync(charge, cancellationToken) with { Page = page, HasFailed = false };
         }
         catch (Exception exception) when (exception is HttpRequestException or TimeoutException)
         {

@@ -21,6 +21,9 @@ import platform.app.joining.JoiningRows
 import platform.app.looks.parts.IconBox
 import platform.app.looks.parts.ListRow
 import platform.app.looks.parts.Page
+import platform.app.money.MoneyPages
+import platform.app.money.MoneyPart
+import platform.app.money.MoneyRows
 import platform.app.privacy.PRIVACY_ICON
 import platform.app.privacy.PrivacyPage
 import platform.app.texts.LocalTexts
@@ -40,6 +43,7 @@ fun AccountTab(
     val account = remember { BringIntoViewRequester() }
     var isMedical by rememberSaveable { mutableStateOf(false) }
     var joining by rememberSaveable { mutableStateOf<JoiningPart?>(null) }
+    var money by rememberSaveable { mutableStateOf<MoneyPart?>(null) }
     var isPrivacy by rememberSaveable { mutableStateOf(false) }
 
     if (isMedical) {
@@ -49,6 +53,11 @@ fun AccountTab(
 
     joining?.let {
         JoiningPages(device, parts, settings, language, it) { joining = null }
+        return
+    }
+
+    money?.let {
+        MoneyPages(device, parts, it) { money = null }
         return
     }
 
@@ -71,7 +80,10 @@ fun AccountTab(
         if (session.isSignedIn) checkup()
         AccountPage(parts, language, Modifier.bringIntoViewRequester(account))
         if (!session.isSignedIn) checkup()
-        if (session.isSignedIn) JoiningRows(parts.joining) { joining = it }
+        if (session.isSignedIn) {
+            JoiningRows(parts.joining) { joining = it }
+            MoneyRows { money = it }
+        }
         ListRow(
             texts.write("app.privacy"),
             help = texts.write("app.privacy_row_help"),

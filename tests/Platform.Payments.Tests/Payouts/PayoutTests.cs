@@ -43,6 +43,8 @@ public sealed class PayoutTests(Containers containers)
         await app.SendMoneyAsync();
 
         var money = await rider.SeeAsync<OwnMoney>(Money);
+        money.Ways.Select(way => way.Key).ShouldBe(["bkash", "nagad", "bank"]);
+        money.Ways[^1].Fields.ShouldBe(["bank", "branch"]);
         var payout = money.Payouts.Items.ShouldHaveSingleItem();
         (payout.Paisa, payout.State, payout.Way, payout.LastDigits).ShouldBe((18_000, PayoutState.Sent, "bkash", "5678"));
         (money.OwedPaisa, money.FeesPaisa, money.ReadyPaisa).ShouldBe((0, 0, 0));
