@@ -11,7 +11,8 @@ from training.domain.comparison import compare
 from training.domain.lessons import LessonError
 from training.domain.scores import ScoreRules
 from training.infrastructure.detector import find_device
-from training.infrastructure.package import Result, write_package
+from training.infrastructure.live import LiveModel
+from training.infrastructure.package import Against, Result, write_package
 from training.infrastructure.runner import Runner, export
 from training.infrastructure.set_file import read_set
 from training.infrastructure.settings import ScoreSettings, Settings
@@ -25,6 +26,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
     reader = argparse.ArgumentParser(prog="training", description="Teaches every model of the settings with one set")
     reader.add_argument("set", type=Path, help="the set that was downloaded from the dashboard")
     reader.add_argument("folder", type=Path, help="where the work is kept, so that a stopped run continues")
+    reader.add_argument("--live", type=Path, help="the package of the live model, so that both are scored alike")
     chosen = reader.parse_args(arguments)
     settings = Settings()
 
@@ -32,6 +34,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
         lessons = read_set(chosen.set, chosen.folder / "pictures", settings.package)
         rules = to_rules(settings.score, lessons.dangers, lessons.lookalikes)
         _log.info("Set %d has %d pictures. Learning on %s.", lessons.number, len(lessons.lessons), find_device())
+        live = LiveModel(chosen.live, chosen.folder, settings.result) if chosen.live else None
         teacher = Teacher(settings.learning, settings.changes, rules)
 
         candidates = {}
@@ -46,9 +49,10 @@ def main(arguments: Sequence[str] | None = None) -> int:
 
         verdict = compare(list(candidates.values()))
         winner = next(model for model in settings.models if model.name == verdict.winner.name)
+        against = Against(live.sha256, live.score(lessons, rules, settings.learning.most_finds)) if live else None
         packed = write_package(
             chosen.folder,
-            Result(winner, networks[winner.name], lessons, verdict, candidates),
+            Result(winner, networks[winner.name], lessons, verdict, candidates, against),
             settings.result.facts,
             datetime.now(UTC),
         )

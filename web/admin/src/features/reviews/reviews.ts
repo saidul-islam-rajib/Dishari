@@ -10,6 +10,14 @@ export interface ReportFile {
   hidden: boolean;
 }
 
+export interface ModelFind {
+  model: number;
+  certainty: number;
+  chance: number;
+  widthMetres: number;
+  alone: boolean;
+}
+
 export interface Report {
   id: string;
   type: string;
@@ -21,6 +29,7 @@ export interface Report {
   seenAt: string;
   sentAt: string;
   files: ReportFile[];
+  find: ModelFind | null;
 }
 
 export type FraudSign =
@@ -41,9 +50,22 @@ export interface ReviewTurn {
     support: { riders: number; trips: number };
     signs: FraudSign[];
     heldUntil: string;
+    surePercent: number;
   } | null;
   waiting: number;
 }
+
+export const describeFind = (
+  { chance, widthMetres }: ModelFind,
+  surePercent: number,
+): { answer: TextKey; percent: number; width: number } => {
+  const percent = Math.round(chance * 100);
+  return {
+    answer: percent >= surePercent ? "dashboard.find_sure" : "dashboard.find_possible",
+    percent,
+    width: Math.round(widthMetres * 100),
+  };
+};
 
 export type ReviewKind = "Approve" | "Reject" | "CantTell";
 

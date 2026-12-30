@@ -24,7 +24,7 @@ public interface IReviewStore
     void Add(ReviewDecision decision);
 }
 
-public sealed record ReviewItem(ReportView Report, IReadOnlyList<ReportView> Joined, Support Support, IReadOnlyList<FraudSign> Signs, DateTimeOffset HeldUntil);
+public sealed record ReviewItem(ReportView Report, IReadOnlyList<ReportView> Joined, Support Support, IReadOnlyList<FraudSign> Signs, DateTimeOffset HeldUntil, int SurePercent);
 
 public sealed record ReviewTurn(ReviewItem? Item, int Waiting);
 
@@ -43,11 +43,12 @@ public sealed class ReviewDesk(
     public async Task<ReviewItem> HoldAsync(Report report, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(report);
-        var minutes = (await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.HoldMinutes);
+        var values = await settings.ReadAsync(cancellationToken);
+        var minutes = values.WholeNumber(EvidenceSettings.HoldMinutes);
         var until = clock.GetUtcNow().AddMinutes(minutes);
         report.Hold(ReviewerId, until);
         var view = ReportView.Of(report, await reports.ListFilesAsync(report.Files, cancellationToken));
-        var trip = TimeSpan.FromMinutes((await settings.ReadAsync(cancellationToken)).WholeNumber(EvidenceSettings.TripMinutes));
+        var trip = TimeSpan.FromMinutes(values.WholeNumber(EvidenceSettings.TripMinutes));
         var others = await reports.ListJoinedAsync(report.Id, cancellationToken);
         var joined = await ReportView.ShowAsync(others, reports, cancellationToken);
         Report[] all = [report, .. others];
@@ -56,7 +57,8 @@ public sealed class ReviewDesk(
             [.. joined.Select(other => other with { State = ReportState.Waiting })],
             Support.Of(all, trip),
             [.. all.SelectMany(other => other.Signs).Distinct().Order()],
-            until);
+            until,
+            values.WholeNumber(EvidenceSettings.SurePercent));
     }
 
     public async Task<Result<Report>> FindHeldAsync(Guid id, CancellationToken cancellationToken)

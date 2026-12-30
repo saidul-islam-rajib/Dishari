@@ -22,7 +22,8 @@ public sealed record ReportView(
     DateTimeOffset SentAt,
     ReportState State,
     Guid? JoinedTo,
-    IReadOnlyList<ReportFileView> Files)
+    IReadOnlyList<ReportFileView> Files,
+    ModelFind? Find = null)
 {
     public static ReportView Of(Report report, IReadOnlyCollection<Upload> files)
     {
@@ -40,7 +41,8 @@ public sealed record ReportView(
             report.SentAt,
             report.State,
             report.LeadId?.Value,
-            [.. report.Files.Select(id => ReportFileView.Of(id, FindOwn(report, id, files)))]);
+            [.. report.Files.Select(id => ReportFileView.Of(id, FindOwn(report, id, files)))],
+            report.Find);
     }
 
     public static async Task<IReadOnlyList<ReportView>> ShowAsync(

@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Dangers.Catalog;
 using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Domain.Finds;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Persistence;
@@ -100,6 +101,13 @@ public sealed class ReportStore(EvidenceContext context) : IReportStore
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<JudgedFind>> ListJudgedAsync(int model, CancellationToken cancellationToken) =>
+        await context.Reports
+            .Where(report => report.Find != null && report.Find.Model == model
+                && (report.State == ReportState.Approved || report.State == ReportState.Rejected))
+            .Select(report => new JudgedFind(report.Find!.Certainty, report.State == ReportState.Approved))
+            .ToListAsync(cancellationToken);
+
     public async Task ForgetReporterAsync(Guid reporterId, CancellationToken cancellationToken)
     {
         await foreach (var report in context.Reports
@@ -135,6 +143,7 @@ internal sealed class ReportMapping : IEntityTypeConfiguration<Report>
             spot.Property(place => place.Latitude).HasColumnName("spot_latitude");
             spot.Property(place => place.Longitude).HasColumnName("spot_longitude");
         });
+        builder.ComplexProperty(report => report.Find);
         builder.HasOne<Report>().WithMany().HasForeignKey(report => report.LeadId);
         builder.Property(report => report.State).HasConversion<string>();
         builder.Property(report => report.Hole!).HasJson().IsRequired(false);

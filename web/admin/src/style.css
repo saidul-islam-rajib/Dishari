@@ -317,6 +317,7 @@ ol {
 }
 
 .badge {
+  justify-self: start;
   display: inline-flex;
   align-items: center;
   gap: var(--space-tiny);

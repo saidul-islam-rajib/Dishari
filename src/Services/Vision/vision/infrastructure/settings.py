@@ -23,6 +23,7 @@ class StorageSettings(BaseModel):
     retries: NonNegativeInt
     incoming: str
     checked: str
+    models: str
 
 
 class MessageSettings(BaseModel):

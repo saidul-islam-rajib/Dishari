@@ -59,6 +59,7 @@ const report = (more: Partial<RiderReport> = {}): RiderReport => ({
   seenAt: "2027-01-01T00:00:00Z",
   sentAt: "2027-01-01T00:00:00Z",
   files: [],
+  find: null,
   state: "Waiting",
   ...more,
 });
@@ -392,6 +393,7 @@ describe("from a report to its riders", () => {
       support: { riders: 1, trips: 1 },
       signs: [],
       heldUntil: "2027-01-01T01:00:00Z",
+      surePercent: 90,
     },
     waiting: 1,
   };

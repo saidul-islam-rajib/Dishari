@@ -65,15 +65,18 @@ class ChangeSettings(Part):
     fewest_left: float = Field(gt=0, le=1)
 
 
-class ModelSettings(Part):
+class ModelInput(Part):
+    side: int = Field(ge=32)
+    mean: tuple[float, float, float]
+    deviation: tuple[float, float, float]
+
+
+class ModelSettings(ModelInput):
     name: str
     weights: str
     revision: str = "main"
     licence: str
     source: str
-    side: int = Field(ge=32)
-    mean: tuple[float, float, float]
-    deviation: tuple[float, float, float]
 
 
 class Settings(BaseSettings):

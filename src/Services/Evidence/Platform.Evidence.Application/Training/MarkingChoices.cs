@@ -22,6 +22,17 @@ public sealed record ReadMarkingChoices : IQuery<MarkingChoices>
     public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.MarkPictures);
 }
 
+public sealed record ReadModelNames : IQuery<MarkingChoices>
+{
+    public static AccessRule Access { get; } = AccessRule.WithPermission(Permissions.ManageModels);
+}
+
+public sealed class ReadModelNamesHandler(MarkingChoices choices) : IRequestHandler<ReadModelNames, MarkingChoices>
+{
+    public Task<Result<MarkingChoices>> HandleAsync(ReadModelNames request, CancellationToken cancellationToken) =>
+        Task.FromResult<Result<MarkingChoices>>(choices);
+}
+
 public sealed class ReadMarkingChoicesHandler(MarkingChoices choices) : IRequestHandler<ReadMarkingChoices, MarkingChoices>
 {
     public Task<Result<MarkingChoices>> HandleAsync(ReadMarkingChoices request, CancellationToken cancellationToken) =>

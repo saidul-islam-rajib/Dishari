@@ -2,6 +2,7 @@
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <PackageReference Include="Otp.NET" />
+    <ProjectReference Include="../../src/BuildingBlocks/Platform.Dangers/Platform.Dangers.csproj" />
     <ProjectReference Include="../Platform.Testing/Platform.Testing.csproj" />
     <Content Include="xunit.runner.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>

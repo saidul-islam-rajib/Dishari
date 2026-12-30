@@ -46,7 +46,7 @@ public sealed record ReviewPolicy(int UnsureReviewers, bool SecondLook);
 
 public sealed class Report : AggregateRoot<ReportId>
 {
-    public Report(ReportId id, Guid reporterId, Sighting sighting, IReadOnlyCollection<Guid> files, DateTimeOffset now)
+    public Report(ReportId id, Guid reporterId, Sighting sighting, IReadOnlyCollection<Guid> files, DateTimeOffset now, ModelFind? find = null)
         : base(id)
     {
         ArgumentNullException.ThrowIfNull(files);
@@ -55,6 +55,7 @@ public sealed class Report : AggregateRoot<ReportId>
         Spot = new Place(sighting.Latitude, sighting.Longitude);
         Files = [.. files.Order()];
         SentAt = now;
+        Find = find;
     }
 
     private Report()
@@ -68,6 +69,8 @@ public sealed class Report : AggregateRoot<ReportId>
     public IReadOnlyList<Guid> Files { get; private set; } = [];
 
     public IReadOnlyList<FraudSign> Signs { get; private set; } = [];
+
+    public ModelFind? Find { get; private set; }
 
     public Place Spot { get; private set; } = null!;
 
@@ -117,6 +120,9 @@ public sealed class Report : AggregateRoot<ReportId>
         ArgumentNullException.ThrowIfNull(sighting);
         return Spot.MetresTo(new Place(sighting.Latitude, sighting.Longitude));
     }
+
+    public void MeetSameHole(ModelFind? find) =>
+        Find = (Find ?? find) is { } known ? known with { Alone = Find is { Alone: true } && find is not null } : null;
 
     public void Mark(IReadOnlyList<FraudSign> signs) => Signs = signs;
 

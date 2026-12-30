@@ -40,6 +40,9 @@ class S3FileStore:
     def fetch_checked(self, key: str, target: Path) -> bool:
         return self._download(self._settings.checked, key, target)
 
+    def fetch_model(self, key: str, target: Path) -> bool:
+        return self._download(self._settings.models, key, target)
+
     def _download(self, bucket: str, key: str, target: Path) -> bool:
         try:
             self._client.download_file(bucket, key, str(target))

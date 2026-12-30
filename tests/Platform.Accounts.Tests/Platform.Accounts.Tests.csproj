@@ -10,5 +10,6 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Settings/holes-settings.json" LogicalName="settings.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/settings/**/*.json" LogicalName="every-setting/%(Filename).json" />
   </ItemGroup>
 </Project>

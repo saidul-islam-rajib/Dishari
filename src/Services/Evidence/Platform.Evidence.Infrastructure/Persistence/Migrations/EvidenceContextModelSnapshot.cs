@@ -154,6 +154,91 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("misuse_steps");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Models.LiveChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("order");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.HasKey("Id")
+                        .HasName("pk_live_changes");
+
+                    b.HasIndex("Order")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_changes_order");
+
+                    b.ToTable("live_changes");
+                });
+
+            modelBuilder.Entity("Platform.Evidence.Domain.Models.PotholeModel", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("BroughtAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("brought_at");
+
+                    b.Property<Guid>("BroughtBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("brought_by");
+
+                    b.Property<string>("Facts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("facts");
+
+                    b.Property<string>("Fingerprint")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("fingerprint");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pothole_models");
+
+                    b.HasIndex("Fingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pothole_models_fingerprint");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_pothole_models_number");
+
+                    b.ToTable("pothole_models");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Reports.Report", b =>
                 {
                     b.Property<Guid>("Id")
@@ -228,6 +313,29 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.Property<int>("UnsureReviewers")
                         .HasColumnType("integer")
                         .HasColumnName("unsure_reviewers");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Find", "Platform.Evidence.Domain.Reports.Report.Find#ModelFind", b1 =>
+                        {
+                            b1.Property<bool>("Alone")
+                                .HasColumnType("boolean")
+                                .HasColumnName("alone");
+
+                            b1.Property<double>("Certainty")
+                                .HasColumnType("double precision")
+                                .HasColumnName("certainty");
+
+                            b1.Property<double>("Chance")
+                                .HasColumnType("double precision")
+                                .HasColumnName("chance");
+
+                            b1.Property<int>("Model")
+                                .HasColumnType("integer")
+                                .HasColumnName("model");
+
+                            b1.Property<double>("WidthMetres")
+                                .HasColumnType("double precision")
+                                .HasColumnName("width_metres");
+                        });
 
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Sighting", "Platform.Evidence.Domain.Reports.Report.Sighting#Sighting", b1 =>
                         {
@@ -383,10 +491,20 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
+                    b.Property<string>("Finds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("finds");
+
                     b.Property<string>("Lessons")
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("lessons");
+
+                    b.PrimitiveCollection<Guid[]>("LookedVideos")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("looked_videos");
 
                     b.Property<string>("Parts")
                         .IsRequired()

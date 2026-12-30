@@ -194,6 +194,20 @@
     }
   },
   {
+    "key": "finds.sure_percent",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 50,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Percent from which a find of the model is sure",
+        "help": "90 means that 90 of 100 such finds were right. Finds below it are shown as possible holes."
+      }
+    }
+  },
+  {
     "key": "reports.join_metres",
     "kind": "WholeNumber",
     "default": "10",
@@ -351,6 +365,7 @@
     "key": "misuse.steps",
     "kind": "Text",
     "default": "Warning, UploadLimit, Suspension, Block",
+    "maximumLength": 100,
     "audience": "Services",
     "texts": {
       "en": {

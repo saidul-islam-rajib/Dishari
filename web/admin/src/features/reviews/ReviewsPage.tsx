@@ -15,6 +15,7 @@ import { ReportFiles } from "./ReportFiles.tsx";
 import {
   type Decision,
   decided,
+  describeFind,
   type FraudSign,
   keepEvery,
   notHeld,
@@ -76,6 +77,7 @@ function Reviews({ types }: { types: KnownType[] }) {
             joined={turn.item.joined}
             support={turn.item.support}
             signs={turn.item.signs}
+            surePercent={turn.item.surePercent}
             types={types}
             onDone={finish}
             onGiveBack={giveBack}
@@ -155,13 +157,24 @@ interface ReviewProps {
   joined: Report[];
   support: { riders: number; trips: number };
   signs: FraudSign[];
+  surePercent: number;
   types: KnownType[];
   onDone: (done: Done) => Promise<void>;
   onGiveBack: () => void;
   isLost: (id: string, problem: unknown) => boolean;
 }
 
-function Review({ report, joined, support, signs, types, onDone, onGiveBack, isLost }: ReviewProps) {
+function Review({
+  report,
+  joined,
+  support,
+  signs,
+  surePercent,
+  types,
+  onDone,
+  onGiveBack,
+  isLost,
+}: ReviewProps) {
   const { write } = useTexts();
   const { nameType, nameDanger, nameDirection } = useDangerTexts(types);
   const pins = usePins([
@@ -176,6 +189,7 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, isL
   const [refusing, setRefusing] = useState<Exclude<ReviewKind, "Approve">>();
   const points = useMemo(() => showPins(pins.pins, write("dashboard.chosen_place")), [pins.pins, write]);
   const { type, place, accuracyMetres, note } = report;
+  const find = report.find && describeFind(report.find, surePercent);
   const facts: ShownFact[] = [
     { title: "dashboard.danger_type", value: nameType(type) },
     { title: "dashboard.seen_at", value: <Moment at={report.seenAt} /> },
@@ -190,6 +204,21 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, isL
           ? write("dashboard.chosen_on_map")
           : write("dashboard.metres", { metres: Math.round(accuracyMetres) }),
     },
+    ...(find && report.find
+      ? [
+          {
+            title: "dashboard.find_model" as const,
+            value: write(find.answer, { percent: find.percent, model: report.find.model }),
+          },
+          {
+            title: "dashboard.find_width" as const,
+            value: write("dashboard.find_width_is", { width: find.width }),
+          },
+          ...(report.find.alone
+            ? [{ title: "dashboard.find_by" as const, value: write("dashboard.find_alone") }]
+            : []),
+        ]
+      : []),
     { title: "dashboard.reported_by", value: write("dashboard.riders_and_trips", support) },
     ...(signs.length > 0
       ? [

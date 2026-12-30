@@ -52,10 +52,29 @@ These twenty tasks build everything the model needs: marked pictures, training, 
 | 19 | Learn from the review | REQ-085, 087 | Approved, rejected, undone, can't tell | A decision puts the picture in line for marking |
 | 20 | Whole step in a test | REQ-084, 090 | Test model from drawn pictures, live, return, no model | A drawn hole goes from the film to the map |
 
+## Where a hole is
+
+A picture shows a hole some metres ahead of the bike, so the place of the bike is the wrong place. Our own formula corrects this from the film and the route of the ride alone:
+
+1. A point on a flat road that is seen at the angle *b* below the middle of the picture lies *h* / tan(*t* + *b*) metres ahead, where *h* is the height and *t* the tilt of the camera.
+2. A real hole stays where it is while the bike moves. The metres the bike has passed plus the metres ahead must give the same number in every picture. The height, the tilt and the side turn that fit this best over all holes of the film are the ones of the camera. Nobody has to measure the phone.
+3. A thing that moves along with the bike, such as its own shadow, breaks this rule and is dropped. So is a thing seen in fewer than three pictures while the bike moved.
+4. Near and whole views count more than far or cut ones. In a bend, the route says how far the road leaves the straight line.
+
+On drawn rides with normal GPS the place was about 1.1 m wrong, and 5.7 m with the simple way. On a road whose slope swings by three degrees it was 2.2 m against 4.3 m. The width was wrong by a few centimetres, and by 0.3 m on such a slope. Real rides must confirm these numbers. The numbers of the formula are in `config/finds.json`.
+
+## From certainty to a chance
+
+The certainty a model gives is not a chance: 0.9 can mean that 70 of 100 are right. Each decision of a reviewer about a find of this model is an example, and a curve with two numbers turns certainty into the measured share of right finds. Without decisions the curve starts at the score on the hidden roads, and a few decisions move it only a little. A surer find never gets a lower chance, and nothing ever counts as certain.
+
+## The whole way in a test
+
+`tests/models` holds a drawn road film and two drawn models that know one colour. The containers are checked with them: without a model the film gives nothing, then a model goes live, a second one replaces it, one tap brings the first back, and the drawn hole goes through the review to the map. `uv run python -m tests.drawn_ride ../../../tests/models`, run in `src/Services/Vision`, draws them again. These models can't see a real hole.
+
 ## Teaching a model
 
 1. Download a set of pictures from the dashboard, and copy it to the computer with the graphics card.
-2. In the folder `training`, run `uv run python -m training <set> <folder>`. A stopped run continues when the same command is given again.
+2. In the folder `training`, run `uv run python -m training <set> <folder>`. When a model is already live, add `--live <its package>`. Both are then scored on the same hidden pictures, and without that comparison the new one can't go live. A stopped run continues when the same command is given again.
 3. The folder then holds one model package for the dashboard and a table that compares the models. Both were scored on the hidden roads with the packed file itself, so the scores belong to exactly what will run.
 
 `training/settings.toml` names the models, their first weights and every number of the learning. The makers publish these weights under Apache 2.0, but may have used other public pictures before COCO. Check that page of the maker before the first launch.
@@ -68,7 +87,7 @@ These twenty tasks build everything the model needs: marked pictures, training, 
 
 ## Exit check
 
-- [ ] A drawn hole goes from a film through the model and the review to the map.
-- [ ] Two models are compared on the same hidden pictures, and the reason for the choice is written down.
-- [ ] A worse model can't go live, and the old one returns with one tap.
+- [x] A drawn hole goes from a film through the model and the review to the map.
+- [x] Two models are compared on the same hidden pictures, and the reason for the choice is written down.
+- [x] A worse model can't go live, and the old one returns with one tap.
 - [ ] At least 95 of 100 warnings are correct in each condition tested, on real hidden roads (REQ-084). This waits for real rides.

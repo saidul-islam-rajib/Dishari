@@ -2,6 +2,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Misuse;
+using Platform.Evidence.Application.Models;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Riders;
@@ -22,9 +23,10 @@ public static class EvidenceApplication
             .AddSingleton<StorageMeter>()
             .AddSingleton<ViewMeter>()
             .AddScoped<FileRemover>()
+            .AddScoped<FilmFinds>()
             .AddScoped<FileViewer>()
             .AddScoped<CarryBlock>()
-            .AddScoped<FoundBumps>()
+            .AddScoped<FoundHoles>()
             .AddScoped<FraudCheck>()
             .AddScoped<HoleProof>()
             .AddScoped<MarkingDesk>()
@@ -37,8 +39,10 @@ public static class EvidenceApplication
             .AddScoped<SameHole>()
             .AddScoped<SenderCheck>()
             .AddScoped<StorageRoom>()
+            .AddScoped<LiveModelDesk>()
             .AddScoped<SetPackage>()
             .AddScoped<TrainingLine>()
+            .AddScoped<ReviewLessons>()
             .AddScoped<UploadLimits>()
             .AddScoped<UploadReader>()
             .AddScoped<ViewStop>()

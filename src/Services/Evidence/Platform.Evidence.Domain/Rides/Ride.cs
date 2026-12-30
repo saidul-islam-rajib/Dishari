@@ -71,6 +71,10 @@ public sealed class Ride : AggregateRoot<RideId>
 
     public IReadOnlyList<RideLesson> Lessons { get; private set; } = [];
 
+    public IReadOnlyList<RideFind> Finds { get; private set; } = [];
+
+    public IReadOnlyList<Guid> LookedVideos { get; private set; } = [];
+
     public DateTimeOffset TimeOf(long atMs) => StartedAt.AddMilliseconds(atMs);
 
     public IReadOnlyList<WantedPicture> ListWanted(Guid videoId)
@@ -79,10 +83,19 @@ public sealed class Ride : AggregateRoot<RideId>
         return [.. Bumps
             .Where(bump => bump.VideoId == videoId)
             .SelectMany(bump => bump.Pictures)
+            .Concat(FindsIn(videoId).SelectMany(find => find.Pictures))
             .Concat(LessonsIn(videoId).Select(lesson => new RidePicture(lesson.PictureId, lesson.AtMs)))
             .DistinctBy(picture => picture.Id)
             .Select(picture => new WantedPicture(picture.Id, picture.AtMs - part.StartedMs))];
     }
+
+    public void Look(Guid videoId, IReadOnlyList<RideFind> finds)
+    {
+        LookedVideos = [.. LookedVideos, videoId];
+        Finds = [.. Finds, .. finds];
+    }
+
+    public IEnumerable<RideFind> FindsIn(Guid videoId) => Finds.Where(find => find.VideoId == videoId);
 
     public IEnumerable<RideLesson> LessonsIn(Guid videoId) => Lessons.Where(lesson => lesson.VideoId == videoId);
 

@@ -165,6 +165,10 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         return id;
     }
 
+    public static async Task<bool> KnowsSettingAsync(HttpClient client, string key) =>
+        (await SendAsync(client, HttpMethod.Get, "admin/settings"))
+            .EnumerateArray().Any(setting => setting.GetProperty("key").GetString() == key);
+
     public static async Task<JsonElement> ReadSettingAsync(HttpClient client, string key) =>
         (await SendAsync(client, HttpMethod.Get, "admin/settings"))
             .EnumerateArray().Single(setting => setting.GetProperty("key").GetString() == key);

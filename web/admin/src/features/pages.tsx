@@ -7,6 +7,8 @@ import { RidesPage } from "@/features/map/RidesPage.tsx";
 import { WarningsPage } from "@/features/map/WarningsPage.tsx";
 import { DisagreementsPage } from "@/features/marking/DisagreementsPage.tsx";
 import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
+import { ModelsPage } from "@/features/models/ModelsPage.tsx";
+import { SetsPage } from "@/features/models/SetsPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -134,6 +136,24 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.disagreements_help",
     permission: "pictures.settle",
     content: <DisagreementsPage />,
+  },
+  {
+    path: "/sets",
+    group: "model",
+    icon: "layers",
+    title: "dashboard.sets",
+    help: "dashboard.sets_help",
+    permission: "models.manage",
+    content: <SetsPage />,
+  },
+  {
+    path: "/models",
+    group: "model",
+    icon: "brain",
+    title: "dashboard.models",
+    help: "dashboard.models_help",
+    permission: "models.manage",
+    content: <ModelsPage />,
   },
   {
     path: "/memberships",

@@ -5,6 +5,7 @@ public enum FilePlace
     Incoming,
     Checked,
     Locked,
+    Models,
 }
 
 public sealed record StoredPart(int Number, string Mark);
@@ -28,6 +29,8 @@ public interface IFileStore
     Task CancelAsync(string key, string upload, CancellationToken cancellationToken);
 
     Task<OpenedFile?> OpenAsync(FilePlace place, string key, FileRange? range, CancellationToken cancellationToken);
+
+    Task KeepAsync(FilePlace place, string key, string kind, Stream content, CancellationToken cancellationToken);
 
     Task LockAsync(FilePlace from, string key, CancellationToken cancellationToken);
 

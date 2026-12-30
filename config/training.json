@@ -3,6 +3,11 @@
     "squareMetres": 500,
     "borderMetres": 30
   },
+  "packages": {
+    "mostBytes": 419430400,
+    "mostFactsBytes": 1048576,
+    "facts": "model.json"
+  },
   "mostBoxes": 60,
   "smallestSide": 0.004,
   "dangers": [

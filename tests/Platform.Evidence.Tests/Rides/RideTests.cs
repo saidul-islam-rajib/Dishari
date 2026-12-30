@@ -2,15 +2,18 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
+using Platform.Evidence.Application.Models;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Training;
 using Platform.Evidence.Application.Uploads;
+using Platform.Evidence.Contracts.Events;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Rides;
 using Platform.Evidence.Domain.Training;
@@ -18,6 +21,7 @@ using Platform.Evidence.Domain.Uploads;
 using Platform.Evidence.Infrastructure.Checks;
 using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Rides;
+using Platform.Evidence.Tests.Models;
 using Platform.Evidence.Tests.Reports;
 using Platform.Evidence.Tests.Running;
 using Platform.Evidence.Tests.Uploads;
@@ -138,6 +142,40 @@ public sealed class RideTests(Containers containers)
 
         (await new SampleFile().StartAsync(staff)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await new SampleFile().StartAsync(staff)).StatusCode.ShouldBe(HttpStatusCode.TooManyRequests);
+    }
+
+    [Fact]
+    public async Task A_checked_video_is_looked_through_by_the_model_that_is_live_then()
+    {
+        await using var app = await StartAsync();
+        using var owner = app.SignIn(
+            out var account, Permissions.ManageModels, Permissions.MarkPictures, Permissions.RecordRides);
+        await app.LearnAsync(new AgeChanged(account, null, HasGuardian: false, 1));
+        await app.MakeSetAsync(owner, account);
+        var before = await SendVideoAsync(owner);
+        await SendAsync(owner, Draw(app, [new RidePart(before, 0, 30_000)]));
+        await CheckAsync(app, before);
+        ReadLooks(app, before).ShouldBeEmpty();
+
+        var model = await owner.BringInModelAsync(1);
+        (await owner.PostAsJsonAsync($"{ModelSamples.Path}/live", new PutModelLive(model.Number, null, "First"), Token))
+            .EnsureSuccessStatusCode();
+        var video = await SendVideoAsync(owner);
+        await SendAsync(owner, Draw(app, [new RidePart(video, 0, 30_000)]));
+        ReadLooks(app, video).ShouldBeEmpty();
+        await CheckAsync(app, video);
+
+        var wanted = ReadLooks(app, video).ShouldHaveSingleItem();
+        wanted.UploadId.ShouldBe(video);
+        wanted.Model.Number.ShouldBe(model.Number);
+        wanted.Model.Sha256.ShouldBe(model.Facts.Network.Sha256);
+        Guid.TryParse(wanted.Model.FileKey, out _).ShouldBeTrue();
+        wanted.Model.Side.ShouldBe(576);
+        wanted.Model.Mean.ShouldBe([0.5, 0.5, 0.5]);
+        wanted.Model.Deviation.ShouldBe([0.25, 0.25, 0.25]);
+        wanted.Model.Dangers.ShouldBe(["pothole", "water"]);
+        wanted.Model.Lookalikes.ShouldBe(["shadow"]);
+        wanted.Model.Level.ShouldBe(0.6);
     }
 
     [Fact]
@@ -365,6 +403,10 @@ public sealed class RideTests(Containers containers)
         .Where(sent => sent.Name == "Platform.Evidence.Contracts.Events.PicturesWanted")
         .Select(sent => JsonSerializer.Deserialize<PicturesWantedBody>(sent.Body, JsonSerializerOptions.Web)!)
         .First();
+
+    private static IEnumerable<LookWanted> ReadLooks(EvidenceApp app, Guid video) => app.ReadAbout(video)
+        .Where(sent => sent.Name == typeof(LookWanted).FullName)
+        .Select(sent => JsonSerializer.Deserialize<LookWanted>(sent.Body, JsonSerializerOptions.Web)!);
 
     private static Task CheckAsync(EvidenceApp app, Guid video) => app.UseAsync(async services =>
     {

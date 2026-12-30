@@ -9,6 +9,7 @@ answer_seconds = 60
 retries = 2
 incoming = "incoming"
 checked = "checked"
+models = "models"
 
 [messages]
 service = "vision"
@@ -47,6 +48,11 @@ threads = 4
 [imaging.cut]
 quality = 90
 nearest_ms = 200
+
+[imaging.looking]
+every_ms = 250
+most_finds = 5000
+threads = 4
 
 [imaging.faces]
 model = "face_detection_yunet_2023mar.onnx"

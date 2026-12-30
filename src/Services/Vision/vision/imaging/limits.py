@@ -37,6 +37,12 @@ class VideoSettings(SizeLimits):
     threads: PositiveInt
 
 
+class LookingSettings(BaseModel):
+    every_ms: PositiveInt
+    most_finds: PositiveInt
+    threads: PositiveInt
+
+
 class CutSettings(BaseModel):
     quality: int = Field(ge=1, le=100)
     nearest_ms: PositiveInt

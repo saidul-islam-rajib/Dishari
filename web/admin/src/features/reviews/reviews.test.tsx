@@ -24,6 +24,7 @@ const report = (id: string, more: Partial<Report> = {}): Report => ({
   seenAt: "2027-01-01T00:00:00Z",
   sentAt: "2027-01-01T00:05:00Z",
   files: [],
+  find: null,
   ...more,
 });
 
@@ -35,10 +36,13 @@ const turn = (item?: Report, joined: Report[] = []) => ({
         support: { riders: joined.length + 1, trips: 5 },
         signs: joined.length > 0 ? ["TooFast", "NewRider"] : [],
         heldUntil: "2027-01-01T01:00:00Z",
+        surePercent: 90,
       }
     : null,
   waiting: item ? 1 : 0,
 });
+
+const seen = { model: 3, certainty: 0.7, chance: 0.9, widthMetres: 0.624, alone: true };
 
 const takenAway = new Refusal(409, { code: "reviews.not_held" });
 
@@ -111,6 +115,30 @@ describe("the check of reports", () => {
         size: { depthCm: 9, widthCm: null },
       },
     });
+  });
+
+  it.each([
+    [0.9, "A danger: 90 of 100 finds like this are right (model 3)"],
+    [0.89, "Possibly a danger: only 89 of 100 finds like this are right (model 3)"],
+  ])("says how sure the model is with a chance of %s", async (chance, answer) => {
+    start([report("a", { find: { ...seen, chance } })]);
+    await take();
+
+    expect(await screen.findByText(answer)).toBeVisible();
+    expect(screen.getByText("About 62 cm. The depth is not known")).toBeVisible();
+    expect(screen.getByText("Only the model. No rider has reported it and no bump was felt")).toBeVisible();
+    expect(screen.getByLabelText("Depth in centimetres")).toHaveValue(null);
+  });
+
+  it("does not say that only the model saw a hole that was also felt", async () => {
+    start([report("a", { find: { ...seen, alone: false } }), report("b")]);
+    const user = await take();
+    expect(await screen.findByText("What the model says")).toBeVisible();
+    expect(screen.queryByText(/^Only the model/)).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Approve and warn riders" }));
+    await screen.findByText(/^Approved: Pothole/);
+    expect(screen.queryByText("What the model says")).toBeNull();
   });
 
   it("shows the other reports of the same hole with their files", async () => {

@@ -207,11 +207,14 @@ interface FilePickerProps {
   label: string;
   help?: string;
   accept: string[];
-  onChoose: (file: File) => void;
+  name?: string;
+  onChoose?: (file: File) => void;
 }
 
-export function FilePicker({ label, help, accept, onChoose }: FilePickerProps) {
+export function FilePicker({ label, help, accept, name = "", onChoose }: FilePickerProps) {
   const id = useId();
+  const problems = useProblems(name);
+  const notes = [help && `${id}-help`, problems.length > 0 && `${id}-problem`].filter(Boolean).join(" ");
 
   return (
     <div className="field">
@@ -219,19 +222,26 @@ export function FilePicker({ label, help, accept, onChoose }: FilePickerProps) {
       <input
         id={id}
         type="file"
+        name={name || undefined}
         accept={accept.join(",")}
-        aria-describedby={help && `${id}-help`}
+        aria-invalid={problems.length > 0}
+        aria-describedby={notes || undefined}
         onChange={(event) => {
           const [file] = event.target.files ?? [];
 
           if (file) {
-            onChoose(file);
+            onChoose?.(file);
           }
         }}
       />
       {help && (
         <p id={`${id}-help`} className="help">
           {help}
+        </p>
+      )}
+      {problems.length > 0 && (
+        <p id={`${id}-problem`} className="problem">
+          {problems.join(" ")}
         </p>
       )}
     </div>

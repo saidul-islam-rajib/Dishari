@@ -82,6 +82,18 @@ internal sealed class S3FileStore(IAmazonS3 storage, StorageOptions options) : I
         }
     }
 
+    public Task KeepAsync(FilePlace place, string key, string kind, Stream content, CancellationToken cancellationToken) =>
+        storage.PutObjectAsync(
+            new PutObjectRequest
+            {
+                BucketName = options.Places[place],
+                Key = key,
+                ContentType = kind,
+                InputStream = content,
+                AutoCloseStream = false,
+            },
+            cancellationToken);
+
     public async Task LockAsync(FilePlace from, string key, CancellationToken cancellationToken)
     {
         var request = new CopyObjectRequest
