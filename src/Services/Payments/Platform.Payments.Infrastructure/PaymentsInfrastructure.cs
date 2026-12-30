@@ -82,6 +82,7 @@ public static class PaymentsInfrastructure
         builder.Services.AddValidated<PayoutOptions>(builder.Configuration, PayoutOptions.Section);
         builder.Services.AddRepeatedWork<PayoutWatch>();
         builder.Services.AddScoped<IStatementStore, StatementStore>();
+        builder.Services.AddScoped<IPaymentRows, PaymentRows>();
         builder.Services.AddScoped<IReceiptStore, ReceiptStore>();
         builder.Services.AddScoped<ILeavingStore, LeavingStore>();
         builder.Services.AddScoped<ICleaner, MoneyCleaner>();

@@ -9,6 +9,12 @@ import { DisagreementsPage } from "@/features/marking/DisagreementsPage.tsx";
 import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
 import { ModelsPage } from "@/features/models/ModelsPage.tsx";
 import { SetsPage } from "@/features/models/SetsPage.tsx";
+import { BankPage } from "@/features/money/BankPage.tsx";
+import { CompanyPage } from "@/features/money/CompanyPage.tsx";
+import { MoneyPage } from "@/features/money/MoneyPage.tsx";
+import { PaymentsPage } from "@/features/money/PaymentsPage.tsx";
+import { PayoutsPage } from "@/features/money/PayoutsPage.tsx";
+import { RefundsPage } from "@/features/money/RefundsPage.tsx";
 import { NumbersPage } from "@/features/numbers/NumbersPage.tsx";
 import { OfficesPage } from "@/features/offices/OfficesPage.tsx";
 import { VisitsPage } from "@/features/offices/VisitsPage.tsx";
@@ -37,7 +43,7 @@ import { LettersPage } from "./letters/LettersPage.tsx";
 import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
-export const menuGroups = ["road", "model", "help", "people", "team", "system"] as const;
+export const menuGroups = ["road", "model", "help", "people", "money", "team", "system"] as const;
 
 export type MenuGroup = (typeof menuGroups)[number];
 
@@ -303,6 +309,60 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.recoveries_help",
     permission: "accounts.recover",
     content: <RecoveriesPage />,
+  },
+  {
+    path: "/money",
+    group: "money",
+    icon: "wallet",
+    title: "dashboard.money",
+    help: "dashboard.money_help",
+    permission: "money.view",
+    content: <MoneyPage />,
+  },
+  {
+    path: "/payments",
+    group: "money",
+    icon: "file-text",
+    title: "dashboard.payments",
+    help: "dashboard.payments_help",
+    permission: "money.view",
+    content: <PaymentsPage />,
+  },
+  {
+    path: "/refunds",
+    group: "money",
+    icon: "history",
+    title: "dashboard.refunds",
+    help: "dashboard.refunds_help",
+    permission: "money.view",
+    content: <RefundsPage />,
+  },
+  {
+    path: "/payouts",
+    group: "money",
+    icon: "users",
+    title: "dashboard.payouts",
+    help: "dashboard.payouts_help",
+    permission: "money.view",
+    content: <PayoutsPage />,
+  },
+  {
+    path: "/bank-list",
+    group: "money",
+    icon: "landmark",
+    title: "dashboard.bank",
+    help: "dashboard.bank_help",
+    permission: "money.view",
+    content: <BankPage />,
+  },
+  {
+    path: "/company-account",
+    group: "money",
+    icon: "briefcase",
+    title: "dashboard.company",
+    help: "dashboard.company_help",
+    permission: "money.view",
+    content: <CompanyPage />,
   },
   {
     path: "/staff",

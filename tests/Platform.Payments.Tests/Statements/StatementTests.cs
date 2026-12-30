@@ -170,6 +170,34 @@ public sealed class StatementTests(Containers containers)
         (last.Kind, last.PaidPaisa, last.PricePaisa).ShouldBe(("pass", 50_000, null));
     }
 
+    [Fact]
+    public async Task The_team_finds_every_payment_with_what_went_back()
+    {
+        await using var app = await StartAsync();
+        var (cash, digital) = (app.Trip(new OrderParts(10_000, 0, 0, 500, 0)), app.Trip(new OrderParts(20_000, 0, 0, 0, 0), isCash: false));
+        await app.FinishAsync(cash);
+        app.Clock.Move(TimeSpan.FromMinutes(1));
+        await app.PayAsync(digital.PayerId, digital.OrderId, 20_000);
+        await app.HearAsync<ChargeWantedConsumer, ChargeWanted>(
+            new ChargeWanted("trip", Guid.NewGuid(), Guid.NewGuid(), 7_000, app.Clock.GetUtcNow().AddMinutes(30)));
+        using var team = app.SignIn(Permissions.ViewMoney, Permissions.GiveRefunds);
+        await team.DoAsync<RefundRow>("/admin/refunds", new AskRefund("trip", digital.OrderId, digital.PayerId, 700, "A long way round"));
+        await team.DoAsync<RefundRow>("/admin/refunds", new AskRefund("trip", cash.OrderId, cash.PayerId, 300, "A long way round"));
+
+        var all = await team.SeeAsync<Page<PaymentRow>>("/admin/payments");
+        all.Items.Select(row => (row.Paisa, row.BackPaisa, row.IsCash)).ShouldBe([(7_000, 0, false), (20_000, 700, false), (10_500, 300, true)]);
+        (await team.SeeAsync<Page<PaymentRow>>("/admin/payments?state=Paid")).Items.Count.ShouldBe(2);
+        (await team.SeeAsync<Page<PaymentRow>>("/admin/payments?state=Open")).Items.ShouldHaveSingleItem().Paisa.ShouldBe(7_000);
+        (await team.SeeAsync<Page<PaymentRow>>($"/admin/payments?personId={cash.PayerId}")).Items.ShouldHaveSingleItem().OrderId.ShouldBe(cash.OrderId);
+        (await team.SeeAsync<Page<PaymentRow>>($"/admin/payments?orderId={digital.OrderId}")).Items.ShouldHaveSingleItem();
+        var first = await team.SeeAsync<Page<PaymentRow>>("/admin/payments?size=1");
+        first.HasMore.ShouldBeTrue();
+        var before = Uri.EscapeDataString(first.Items[0].At.ToString("O"));
+        (await team.SeeAsync<Page<PaymentRow>>($"/admin/payments?before={before}")).Items.Count.ShouldBe(2);
+        using var customer = app.SignIn();
+        (await customer.GetAsync("/admin/payments", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+    }
+
     private static long Part(Statement statement, StatementPart part) =>
         statement.Lines.Single(line => line.Part == part).Paisa;
 

@@ -758,6 +758,43 @@ main > .field {
   overflow-wrap: anywhere;
 }
 
+.sums {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--space-normal);
+  margin: 0;
+}
+
+.sums > div {
+  display: grid;
+  align-content: start;
+  gap: var(--space-tiny);
+  padding: var(--space-wide);
+  background: var(--card);
+  border-radius: var(--corner-medium);
+}
+
+.sums dt {
+  font-weight: 600;
+}
+
+.sums dd {
+  margin: 0;
+}
+
+.sums dd:not(.help) {
+  font-size: var(--size-headline);
+  line-height: var(--line-headline);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.amount,
+.table code[title] {
+  white-space: nowrap;
+}
+
 .files {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
