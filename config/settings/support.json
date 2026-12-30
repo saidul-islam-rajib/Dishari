@@ -629,6 +629,20 @@
     }
   },
   {
+    "key": "accidents.kept_days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days an accident report stays on the rider's phone",
+        "help": "After that the app deletes the report and its pictures."
+      }
+    }
+  },
+  {
     "key": "tickets.look_seconds",
     "kind": "WholeNumber",
     "default": "20",

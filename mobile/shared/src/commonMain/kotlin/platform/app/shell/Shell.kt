@@ -124,7 +124,7 @@ fun Shell(
                         }
 
                         Tab.Support -> {
-                            HelpPage(parts, settings, onEmergency) { tab = Tab.Account }
+                            HelpPage(device, parts, settings, language, onEmergency) { tab = Tab.Account }
                         }
 
                         Tab.Account -> {

@@ -225,7 +225,7 @@ private fun ReportForm(
 
     PlaceMap(device, settings, spot, chosen) { chosen = it }
     TypeChoice(types, type, language) { type = it }
-    Shots(device, parts, settings, shots, onShots)
+    Shots(device, settings, shots, parts.guide.limits.mostFiles, onChange = onShots)
     Entry(texts.write("app.report_note"), note, isLong = true) { note = it.take(LONGEST_NOTE) }
     ActionButton(
         texts.write("app.report_send"),
@@ -328,11 +328,13 @@ private fun TypeChoice(
 }
 
 @Composable
-private fun Shots(
+internal fun Shots(
     device: Device,
-    parts: Parts,
     settings: SettingValues,
     shots: List<String>,
+    most: Int,
+    folder: ShotFolder = device.shots,
+    kinds: Set<ShotKind> = device.camera.kinds,
     onChange: (List<String>) -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -344,7 +346,7 @@ private fun Shots(
     fun take(kind: ShotKind) {
         scope.launch {
             isBusy = true
-            val shot = device.takeShot(kind, settings)
+            val shot = device.takeShot(kind, settings, folder)
             result = shot.result
             if (shot.result == ShotResult.Taken) onChange(current + shot.name)
             isBusy = false
@@ -355,15 +357,15 @@ private fun Shots(
         ActionButton(
             texts.write("app.report_remove_file", mapOf("number" to index + 1)),
             {
-                device.shots.delete(name)
+                folder.delete(name)
                 onChange(shots - name)
             },
             kind = ButtonKind.Quiet,
             icon = "trash-2",
         )
     }
-    if (shots.size < parts.guide.limits.mostFiles) {
-        device.camera.kinds.forEach { kind ->
+    if (shots.size < most) {
+        kinds.forEach { kind ->
             ActionButton(
                 texts.write("app.report_${kind.name.lowercase()}"),
                 { take(kind) },

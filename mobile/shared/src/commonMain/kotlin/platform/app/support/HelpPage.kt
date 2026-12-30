@@ -13,7 +13,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import kotlinx.coroutines.delay
+import platform.app.Device
 import platform.app.Parts
+import platform.app.accident.AccidentPages
 import platform.app.account.Problem
 import platform.app.emergency.EMERGENCY_ICON
 import platform.app.emergency.dial
@@ -46,6 +48,7 @@ import platform.app.texts.moment
 import kotlin.time.Duration.Companion.seconds
 
 private const val NEW = "new"
+private const val ACCIDENT = "accident"
 private const val SUPPORT_NUMBER = "support.number"
 
 private val TalkState.tone: Tone
@@ -58,8 +61,10 @@ private val TalkState.tone: Tone
 
 @Composable
 fun HelpPage(
+    device: Device,
     parts: Parts,
     settings: SettingValues,
+    language: String,
     onEmergency: () -> Unit,
     onAccount: () -> Unit,
 ) {
@@ -68,7 +73,7 @@ fun HelpPage(
     val talks by parts.talks.talks.collectAsState()
     val waiting by parts.talks.waiting.collectAsState()
     val close = { opened = null }
-    val chosen = opened.takeIf { session.isSignedIn }
+    val chosen = opened.takeIf { session.isSignedIn || it == ACCIDENT }
 
     if (session.isSignedIn) {
         LaunchedEffect(Unit) {
@@ -82,6 +87,10 @@ fun HelpPage(
     when (chosen) {
         null -> {
             HelpHome(parts, settings, talks, waiting, onEmergency, onAccount) { opened = it }
+        }
+
+        ACCIDENT -> {
+            AccidentPages(device, parts, settings, language, onAccount, close)
         }
 
         NEW -> {
@@ -142,6 +151,12 @@ private fun HelpHome(
                 onClick = { links.dial(number) },
             )
         }
+        ListRow(
+            texts.write("app.accident"),
+            help = texts.write("app.accident_row_help"),
+            lead = { IconBox("file-text") },
+            onClick = { onOpen(ACCIDENT) },
+        )
         if (!session.isSignedIn) {
             Help(texts.write("app.help_sign_in"))
             ActionButton(texts.write("app.help_open_account"), onAccount, Modifier.fillMaxWidth())

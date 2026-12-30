@@ -1,3 +1,4 @@
 <paths>
   <files-path name="reports" path="reports/" />
+  <files-path name="accidents" path="accidents/" />
 </paths>

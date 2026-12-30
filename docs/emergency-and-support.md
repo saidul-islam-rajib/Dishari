@@ -6,7 +6,7 @@ Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emerg
 
 | Topic | Default |
 | --- | --- |
-| Service | One new service, Support, holds alerts, contacts, checked numbers, tickets and accident reports. It is apart from Accounts and Live, so neither a flood of questions nor a fault there can stop an emergency alert. |
+| Service | One new service, Support, holds alerts, contacts, checked numbers and tickets. It is apart from Accounts and Live, so neither a flood of questions nor a fault there can stop an emergency alert. |
 | Calling | The app opens the phone's dialler with the emergency number. It never calls by itself and never waits for our server (REQ-196). The number is a setting, 999 at first. Tests use an invented number. |
 | What the app never says | That help is coming, that the ambulance is free, or that 999 can see the place (REQ-196, 200). |
 | While riding | The button works only after the bike stopped, because a rider must not use the phone while riding. The check after a fall comes by itself. |
@@ -29,7 +29,7 @@ Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emerg
 | A closed ticket | It opens again when the rider writes within 30 days, which is a setting. After that a new one is needed. |
 | "I am hurt" | It always shows the emergency number first, before any form. |
 | Support hours | A setting. The app shows the real hours and never promises an answer outside them. |
-| Accident report | The rider makes it, sees it first and sends it. It never says who was at fault. Its pictures take the same way as all others, so faces and plates are hidden (REQ-205). |
+| Accident report | The rider makes it, sees all of it first and picks who gets it, with the phone's own list of apps. It stays on the phone, so our server keeps no report, and it works without an account and without internet. The app asks the rider not to write who was at fault. Pictures go to our server only after a tap, to hide faces and plates. They come back to the phone, and the server deletes its copy (REQ-205). The phone deletes a report after 365 days, which is a setting. |
 | Government aid | A link and a reminder. Riders are told 30 days until BRTA confirms its limit. The days and the link are settings (REQ-206). |
 | How long things are kept | Alerts and tickets for 365 days after they close, places in them for 90 days. Both are settings. Everything of a person leaves with the account, unless a case is still open. |
 | Messages | The pretend sender carries them until there is an SMS company. |

@@ -8,6 +8,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.io.files.Path
+import platform.app.accident.AccidentBook
+import platform.app.accident.AccidentRules
+import platform.app.accident.NoShareSheet
+import platform.app.accident.ShareSheet
 import platform.app.account.AnswerSender
 import platform.app.account.OwnAge
 import platform.app.account.OwnNumber
@@ -126,6 +130,8 @@ class Device(
     missingParts: Set<PhonePart> = emptySet(),
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
+    val accidents: ShotFolder = ShotFolder(Path("accidents")),
+    val share: ShareSheet = NoShareSheet,
     val sms: PhoneSms = NoSms,
     val network: NetworkWatch = SteadyNetwork,
     val laterSending: LaterSending = NoLaterSending,
@@ -183,6 +189,7 @@ class Parts(
     val contacts: ContactBook,
     val alerts: AlertBox,
     val talks: TalkBox,
+    val accidents: AccidentBook,
     val crash: CrashQuestion,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
@@ -270,6 +277,16 @@ private suspend fun Device.createParts(): Parts {
             retrySeconds = app.retrySeconds,
         )
     val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
+    val accidents =
+        AccidentBook(
+            safeStorage,
+            session,
+            fileSender,
+            this.accidents,
+            AccidentRules(app.retrySeconds, sendRules.findPartBytes) {
+                settings.values.value.wholeNumber("accidents.kept_days")
+            },
+        )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
@@ -361,6 +378,7 @@ private suspend fun Device.createParts(): Parts {
         contacts = contacts,
         alerts = alerts,
         talks = talks,
+        accidents = accidents,
         crash = crash,
         sms = sms,
         whereabouts = whereabouts,
@@ -381,6 +399,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { contacts.keepFresh() }
                     launch { alerts.keepSent() }
                     launch { talks.keepFresh() }
+                    launch { accidents.keepClean() }
                     launch { talks.keepSent() }
                     launch { crash.run() }
                 }
