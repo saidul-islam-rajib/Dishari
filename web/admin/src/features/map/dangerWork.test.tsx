@@ -144,11 +144,11 @@ describe("merging", () => {
     await openWork("Merge");
     await waitFor(() => expect(screen.getAllByRole("checkbox")).toHaveLength(10));
 
-    fireEvent.click(document.querySelector('.test-map circle[data-id="far"]') as Element);
+    fireEvent.click(document.querySelector('.points [data-id="far"]') as Element);
 
     await waitFor(() => expect(screen.getAllByRole("checkbox")).toHaveLength(11));
     expect(screen.getByRole("checkbox", { checked: true }).closest("label")).toHaveTextContent("23.90000");
-    await waitFor(() => expect(document.querySelector('circle[data-id="far"]')).toHaveClass("pin"));
+    await waitFor(() => expect(document.querySelector('.points [data-id="far"]')).toHaveClass("pin"));
   });
 
   it("says when there is nothing to merge with, and shows a refusal", async () => {

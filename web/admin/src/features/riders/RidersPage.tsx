@@ -26,8 +26,7 @@ function Riders() {
   });
 
   return (
-    <Page title={write("dashboard.riders")}>
-      <p className="help">{write("dashboard.riders_help")}</p>
+    <Page title={write("dashboard.riders")} help={write("dashboard.riders_help")}>
       <StepReviews />
       <StoppedViewers />
       <h2>{write("dashboard.riders_noticed")}</h2>

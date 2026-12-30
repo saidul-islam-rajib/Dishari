@@ -4,6 +4,7 @@ import { addValues, type PageOf } from "@/shared/api.ts";
 import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
+import { Help } from "@/shared/ui/layout.tsx";
 import {
   type Danger,
   type DangerType,
@@ -21,8 +22,7 @@ export function RechecksPage() {
   const types = useDangerTypes();
 
   return (
-    <Page title={write("dashboard.rechecks")}>
-      <p className="help">{write("dashboard.rechecks_help")}</p>
+    <Page title={write("dashboard.rechecks")} help={write("dashboard.rechecks_help")}>
       <Loaded query={types}>{(known) => <Rechecks types={known} />}</Loaded>
     </Page>
   );
@@ -62,7 +62,7 @@ function Rechecks({ types }: { types: DangerType[] }) {
             keyOf={({ id }) => id}
             empty="dashboard.rechecks_none"
           />
-          {hasMore && <p className="help">{write("dashboard.rechecks_more")}</p>}
+          {hasMore && <Help>{write("dashboard.rechecks_more")}</Help>}
         </>
       )}
     </Loaded>

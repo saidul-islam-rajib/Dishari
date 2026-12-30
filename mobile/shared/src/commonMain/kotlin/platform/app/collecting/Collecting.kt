@@ -32,6 +32,8 @@ class Collecting(
 ) {
     val film: StateFlow<FilmState> get() = recorder.film
 
+    val isRecording: StateFlow<Boolean> get() = recorder.isWanted
+
     val rules: List<Agreement> = agreements.all.filter { it.permission == RECORD_RIDES }
 
     fun findState(): CollectState =

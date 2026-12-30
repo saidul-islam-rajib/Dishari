@@ -4,6 +4,7 @@ import { call } from "@/shared/session.ts";
 import { hasText, useTexts, type Write } from "@/shared/texts.ts";
 import { Button, type Column, Dialog, Loaded, Page, Table } from "@/shared/ui/basics.tsx";
 import { Checks, Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type Role, rolesKey, useRoles } from "./roles.ts";
 
@@ -37,7 +38,7 @@ export function RolesPage() {
       title: "dashboard.actions",
       show: (role) =>
         !role.isOwner && (
-          <div className="actions">
+          <Actions>
             <Button
               look="plain"
               aria-label={write("dashboard.change_named", { target: role.name })}
@@ -52,7 +53,7 @@ export function RolesPage() {
             >
               {write("dashboard.delete")}
             </Button>
-          </div>
+          </Actions>
         ),
     });
   }
@@ -62,7 +63,9 @@ export function RolesPage() {
       title={write("dashboard.roles")}
       actions={
         canChange && (
-          <Button onClick={() => setWork({ kind: "create" })}>{write("dashboard.new_role")}</Button>
+          <Button icon="plus" onClick={() => setWork({ kind: "create" })}>
+            {write("dashboard.new_role")}
+          </Button>
         )
       }
     >

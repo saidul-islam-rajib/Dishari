@@ -4,6 +4,7 @@ import { call } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Aside, Help, RowCard } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { SettingHistory } from "./SettingHistory.tsx";
 import { type Setting, type SettingRules, settingsKey, useSettingTexts } from "./settings.ts";
@@ -23,40 +24,46 @@ export function SettingCard({ setting, onWork }: { setting: Setting; onWork: (wo
   const { name, help } = describeSetting(setting);
 
   return (
-    <article className="card setting" aria-label={name}>
-      <div>
-        <h3>{name}</h3>
-        <p className="help">{help}</p>
-        <code>{setting.key}</code>
-      </div>
-      <p>
-        <strong>{showValue(setting.rules, setting.value)}</strong>
-        {setting.value !== setting.defaultValue && (
-          <span className="help">
-            {" "}
-            {write("dashboard.usual_value", { usual: showValue(setting.rules, setting.defaultValue) })}
-          </span>
-        )}
-      </p>
-      <div className="actions">
-        {canChange && (
+    <RowCard
+      title={name}
+      about={
+        <>
+          <Help>{help}</Help>
+          <code>{setting.key}</code>
+        </>
+      }
+      state={
+        <p>
+          <strong>{showValue(setting.rules, setting.value)}</strong>
+          {setting.value !== setting.defaultValue && (
+            <Aside>
+              {" "}
+              {write("dashboard.usual_value", { usual: showValue(setting.rules, setting.defaultValue) })}
+            </Aside>
+          )}
+        </p>
+      }
+      actions={
+        <>
+          {canChange && (
+            <Button
+              look="plain"
+              aria-label={write("dashboard.change_named", { target: name })}
+              onClick={() => onWork({ kind: "change", key: setting.key })}
+            >
+              {write("dashboard.change")}
+            </Button>
+          )}
           <Button
             look="plain"
-            aria-label={write("dashboard.change_named", { target: name })}
-            onClick={() => onWork({ kind: "change", key: setting.key })}
+            aria-label={write("dashboard.history_named", { target: name })}
+            onClick={() => onWork({ kind: "history", key: setting.key })}
           >
-            {write("dashboard.change")}
+            {write("dashboard.history")}
           </Button>
-        )}
-        <Button
-          look="plain"
-          aria-label={write("dashboard.history_named", { target: name })}
-          onClick={() => onWork({ kind: "history", key: setting.key })}
-        >
-          {write("dashboard.history")}
-        </Button>
-      </div>
-    </article>
+        </>
+      }
+    />
   );
 }
 

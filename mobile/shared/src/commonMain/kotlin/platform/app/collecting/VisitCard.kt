@@ -1,13 +1,6 @@
 package platform.app.collecting
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -17,15 +10,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
 import platform.app.holemap.Danger
 import platform.app.holemap.MapCopy
+import platform.app.looks.DangerSign
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.ListRow
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.Panel
+import platform.app.looks.parts.Tone
 import platform.app.reporting.DangerReport
 import platform.app.reporting.HoleVisit
-import platform.app.reporting.Notice
 import platform.app.reporting.ShotKind
 import platform.app.reporting.ShotProblem
 import platform.app.reporting.ShotResult
@@ -114,29 +113,31 @@ private fun NearDangers(
 
     if (near.isEmpty()) return
 
-    Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        if (open.size < near.size) Notice(texts.write("app.visit_kept"))
+    if (open.size < near.size) Notice(texts.write("app.visit_kept"), icon = "check")
 
-        if (open.isNotEmpty() && here.accuracyMetres > metres) {
-            Notice(texts.write("app.visit_unsure"))
-        } else {
-            open.forEach { danger ->
-                Text(
-                    texts.write("app.visit_near", mapOf("name" to parts.guide.nameOf(danger.type, map, language))),
-                    style = MaterialTheme.typography.titleMedium,
+    if (open.isNotEmpty() && here.accuracyMetres > metres) {
+        Notice(texts.write("app.visit_unsure"), tone = Tone.Warn, icon = "locate-fixed")
+    } else {
+        open.forEach { danger ->
+            val name = parts.guide.nameOf(danger.type, map, language)
+
+            Panel(tone = Tone.Sunk) {
+                ListRow(
+                    texts.write("app.visit_near", mapOf("name" to name)),
+                    lead = { DangerSign(danger.type, name, Modifier.clearAndSetSemantics {}) },
                 )
                 VisitResult.entries.forEach { seen ->
-                    OutlinedButton(
+                    ActionButton(
+                        texts.write("app.visit_${seen.name.lowercase()}"),
                         { visit(danger, seen) },
-                        Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                        enabled = !isBusy,
-                    ) { Text(texts.write("app.visit_${seen.name.lowercase()}")) }
+                        Modifier.fillMaxWidth(),
+                        if (seen == VisitResult.Found) ButtonKind.Main else ButtonKind.Quiet,
+                        "camera",
+                        !isBusy,
+                    )
                 }
             }
         }
-        ShotProblem(device, result)
     }
+    ShotProblem(device, result)
 }

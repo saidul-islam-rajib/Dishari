@@ -208,7 +208,8 @@ class RideCheckTest : ScreenTest() {
             waitForIdle()
             onNodeWithText("Test the warning").assertDoesNotExist()
             onNodeWithText("Open battery settings").assertDoesNotExist()
-            press("End ride")
+            onNodeWithText("End ride").performClick()
+            waitForIdle()
             onNodeWithText("Test the warning").assertExists()
         }
 

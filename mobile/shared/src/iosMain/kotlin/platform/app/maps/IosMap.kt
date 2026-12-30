@@ -5,7 +5,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.viewinterop.UIKitView
+import kotlinx.cinterop.BetaInteropApi
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.usePinned
+import org.jetbrains.skia.Image
+import platform.Foundation.NSData
+import platform.Foundation.create
+import platform.UIKit.UIImage
+import platform.UIKit.UIScreen
 import platform.UIKit.UIView
 
 interface MapWatcher {
@@ -15,7 +26,10 @@ interface MapWatcher {
 interface IosMap {
     val view: UIView
 
-    fun show(setUp: MapSetUp)
+    fun show(
+        setUp: MapSetUp,
+        signs: Map<String, UIImage>,
+    )
 }
 
 interface IosMapMaker {
@@ -47,6 +61,15 @@ class IosMapAdapter(
                     }
                 maker.create(setUp.place, watcher)
             }
-        UIKitView({ map.view }, modifier, update = { map.show(setUp) })
+        val signs = remember(setUp.signs) { setUp.signs.mapValues { (_, sign) -> sign.toPicture() } }
+        UIKitView({ map.view }, modifier, update = { map.show(setUp, signs) })
     }
+}
+
+@OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
+private fun ImageBitmap.toPicture(): UIImage {
+    val bytes = checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData()).bytes
+    val data = bytes.usePinned { NSData.create(bytes = it.addressOf(0), length = bytes.size.toULong()) }
+
+    return UIImage(data = data, scale = UIScreen.mainScreen.scale)
 }

@@ -162,7 +162,7 @@ function ChosenMap(props: ChosenMapProps) {
   return (
     <>
       {problem && (
-        <Notice tone="bad">
+        <Notice tone="warn">
           <p>{write(problem)}</p>
           <Button look="plain" onClick={onRetry}>
             {write("dashboard.try_again")}

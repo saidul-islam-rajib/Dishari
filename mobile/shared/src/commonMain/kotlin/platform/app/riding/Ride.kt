@@ -32,7 +32,7 @@ data class RideMoment(
     val warning: Warning? = null,
     val coverage: Coverage = Coverage.Saved,
     val view: RideView = RideView(),
-    val ahead: Set<String> = emptySet(),
+    val ahead: Map<String, Double> = emptyMap(),
 ) {
     val state: RideState
         get() =
@@ -75,7 +75,16 @@ class Ride(
                 ).partition { lanes.isInOtherLane(it, roads.match, chances) }
         val wanted = distance.metresFor(position, map.activeConditions(now), now)
         val warning = choice.choose(position, ahead, wanted, map.types, muted)
-        return RideMoment(position, warning, map.coverageAt(position.place), viewOf(position, hidden), idsOf(ahead))
+        return RideMoment(
+            position,
+            warning,
+            map.coverageAt(position.place),
+            viewOf(position, hidden),
+            ahead.associate {
+                it.danger.id to
+                    it.metres
+            },
+        )
     }
 
     private fun viewOf(

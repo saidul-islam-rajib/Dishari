@@ -4,6 +4,8 @@ import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog } from "@/shared/ui/basics.tsx";
 import { Check, Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Sign } from "@/shared/ui/Icon.tsx";
+import { Help, OnOff, RowCard } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type DangerType, dangersKey, dangerTypesPath } from "./dangers.ts";
 import { numberOf } from "./pins.ts";
@@ -22,24 +24,28 @@ export function DangerTypeCards({ types }: { types: DangerType[] }) {
         const { endsAfterMinutes: minutes, recheckAfterHours: hours } = type;
 
         return (
-          <article key={type.type.key} className="card setting" aria-label={name}>
-            <div>
-              <h3>{name}</h3>
-              <p>{warning}</p>
-              {several && <p>{several}</p>}
-              <p className="help">
-                {[
-                  minutes !== null && write("dashboard.ends_after", { minutes }),
-                  hours !== null && write("dashboard.recheck_after", { hours }),
-                  type.closedByVisit && write("dashboard.closed_by_visit"),
-                ]
-                  .filter(Boolean)
-                  .join(" ")}
-              </p>
-            </div>
-            <strong>{write(type.type.on ? "dashboard.on" : "dashboard.off")}</strong>
-            {canChange && (
-              <div className="actions">
+          <RowCard
+            key={type.type.key}
+            title={name}
+            sign={<Sign type={type.type.key} name={name} isQuiet={!type.type.on} />}
+            about={
+              <>
+                <p>{warning}</p>
+                {several && <p>{several}</p>}
+                <Help>
+                  {[
+                    minutes !== null && write("dashboard.ends_after", { minutes }),
+                    hours !== null && write("dashboard.recheck_after", { hours }),
+                    type.closedByVisit && write("dashboard.closed_by_visit"),
+                  ]
+                    .filter(Boolean)
+                    .join(" ")}
+                </Help>
+              </>
+            }
+            state={<OnOff isOn={type.type.on} />}
+            actions={
+              canChange && (
                 <Button
                   look="plain"
                   aria-label={write("dashboard.change_named", { target: name })}
@@ -47,9 +53,9 @@ export function DangerTypeCards({ types }: { types: DangerType[] }) {
                 >
                   {write("dashboard.change")}
                 </Button>
-              </div>
-            )}
-          </article>
+              )
+            }
+          />
         );
       })}
       {chosen && (

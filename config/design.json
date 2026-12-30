@@ -1,0 +1,135 @@
+{
+  "colors": {
+    "light": {
+      "page": "#FFFFFF",
+      "sunk": "#EEF2F0",
+      "card": "#FFFFFF",
+      "ink": "#0D1B15",
+      "soft": "#4C5B54",
+      "line": "#D3DBD7",
+      "main": "#00573D",
+      "onMain": "#FFFFFF",
+      "mainSoft": "#DCEDE5",
+      "mainDeep": "#003D2B",
+      "onDeep": "#FFFFFF",
+      "onMainSoft": "#B9DCCD",
+      "warn": "#FFC51C",
+      "onWarn": "#161200",
+      "warnSoft": "#FFF0C0",
+      "onWarnSoft": "#6B4A00",
+      "bad": "#BE1E16",
+      "onBad": "#FFFFFF",
+      "badSoft": "#FBE4E1",
+      "info": "#1455B3",
+      "onInfo": "#FFFFFF",
+      "infoSoft": "#E0EAF9",
+      "mapLand": "#E9EEEB",
+      "mapMinor": "#F8FAF9",
+      "mapRoad": "#FFFFFF",
+      "mapEdge": "#C6D0CB",
+      "mapWater": "#A9CFE8",
+      "mapPark": "#CBE3D2",
+      "mapLabel": "#3F4D47"
+    },
+    "dark": {
+      "page": "#0C1410",
+      "sunk": "#1B2722",
+      "card": "#141E19",
+      "ink": "#EEF4F1",
+      "soft": "#A9B9B1",
+      "line": "#31413A",
+      "main": "#54D6A4",
+      "onMain": "#03251A",
+      "mainSoft": "#143A2C",
+      "mainDeep": "#062A1E",
+      "onDeep": "#FFFFFF",
+      "onMainSoft": "#A6D9C4",
+      "warn": "#FFC51C",
+      "onWarn": "#161200",
+      "warnSoft": "#3D3006",
+      "onWarnSoft": "#FFD968",
+      "bad": "#FF9A90",
+      "onBad": "#3A0704",
+      "badSoft": "#431713",
+      "info": "#8DBBFF",
+      "onInfo": "#04204A",
+      "infoSoft": "#132B4E",
+      "mapLand": "#16211C",
+      "mapMinor": "#1E2B25",
+      "mapRoad": "#35463E",
+      "mapEdge": "#0F1814",
+      "mapWater": "#173C54",
+      "mapPark": "#1B3626",
+      "mapLabel": "#B4C4BC"
+    }
+  },
+  "letters": {
+    "usual": "Barlow",
+    "languages": {
+      "bn": "Hind Siliguri"
+    },
+    "others": [
+      "system-ui",
+      "sans-serif"
+    ]
+  },
+  "sizes": {
+    "note": {
+      "size": 14,
+      "line": 19
+    },
+    "text": {
+      "size": 15,
+      "line": 21
+    },
+    "large": {
+      "size": 17,
+      "line": 24
+    },
+    "title": {
+      "size": 20,
+      "line": 26
+    },
+    "heading": {
+      "size": 26,
+      "line": 31
+    },
+    "headline": {
+      "size": 34,
+      "line": 38
+    },
+    "number": {
+      "size": 48,
+      "line": 50
+    },
+    "sign": {
+      "size": 72,
+      "line": 70
+    },
+    "warning": {
+      "size": 96,
+      "line": 88
+    }
+  },
+  "spaces": {
+    "hair": 2,
+    "tiny": 4,
+    "small": 8,
+    "medium": 12,
+    "normal": 16,
+    "wide": 20,
+    "large": 24,
+    "huge": 32,
+    "vast": 48
+  },
+  "corners": {
+    "small": 8,
+    "medium": 14,
+    "large": 22,
+    "round": 999
+  },
+  "touch": {
+    "phone": 48,
+    "dashboard": 44
+  }
+}

@@ -29,6 +29,7 @@ data class GivenWarning(
     val dangers: Set<String>,
     val at: Instant,
     val isWrong: Boolean = false,
+    val isRight: Boolean = false,
 )
 
 @Serializable
@@ -73,6 +74,13 @@ class WrongWarnings(
         current.value.given
             .filter { it.at > now() - oldestDays.days }
             .reversed()
+
+    fun callRight(warning: GivenWarning) =
+        keep(
+            current.value.copy(
+                given = current.value.given.map { if (it == warning && !it.isWrong) it.copy(isRight = true) else it },
+            ),
+        )
 
     fun callWrong(warning: GivenWarning) {
         val notes = current.value

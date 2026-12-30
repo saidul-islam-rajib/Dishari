@@ -4,12 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -18,10 +12,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
+import platform.app.looks.Looks
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Entry
+import platform.app.looks.parts.GroupTitle
+import platform.app.looks.parts.Help
+import platform.app.looks.parts.Panel
+import platform.app.looks.parts.Words
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -45,7 +45,7 @@ fun AgeCard(
             age.readChildren()
         }
     }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Looks.spaces.medium)) {
         when {
             state == null -> {}
 
@@ -83,18 +83,19 @@ private fun BirthDateForm(
     var year by rememberSaveable { mutableStateOf("") }
 
     Title("app.birth_date")
-    Text(texts.write("app.birth_help", mapOf("years" to adultYears)))
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Help(texts.write("app.birth_help", mapOf("years" to adultYears)))
+    Row(horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small)) {
         NumberEntry("app.day", day, SHORT, Modifier.weight(1f)) { day = it }
         NumberEntry("app.month", month, SHORT, Modifier.weight(1f)) { month = it }
         NumberEntry("app.year", year, LONG, Modifier.weight(2f)) { year = it }
     }
     Problem(work)
-    Button(
+    ActionButton(
+        texts.write("app.save"),
         { work.start { age.give(year, month, day) } },
         Modifier.fillMaxWidth(),
         enabled = !work.isBusy && day.isNotEmpty() && month.isNotEmpty() && year.length == LONG,
-    ) { Text(texts.write("app.save")) }
+    )
 }
 
 @Composable
@@ -105,7 +106,7 @@ private fun GuardianForm(
     adultYears: Int,
 ) {
     Title("app.guardian")
-    Text(LocalTexts.current.write("app.guardian_help", mapOf("years" to adultYears)))
+    Help(LocalTexts.current.write("app.guardian_help", mapOf("years" to adultYears)))
     AskingForm("app.guardian_number", "app.guardian_send_code", work) { age.askGuardian(it, language) }
 }
 
@@ -115,7 +116,7 @@ private fun GuardianCodeForm(
     work: Work,
 ) {
     Title("app.guardian")
-    Text(LocalTexts.current.write("app.guardian_code_help"))
+    Help(LocalTexts.current.write("app.guardian_code_help"))
     AnsweringForm("app.guardian_agree", work, age::changeGuardian, age::confirmGuardian)
 }
 
@@ -129,10 +130,10 @@ private fun NumberCard(
 
     Title("app.confirm_number")
     if (requestId == null) {
-        Text(LocalTexts.current.write("app.confirm_number_help"))
+        Help(LocalTexts.current.write("app.confirm_number_help"))
         AskingForm("app.number", "app.send_code", work) { number.ask(it, language) }
     } else {
-        Text(LocalTexts.current.write("app.confirm_code_help"))
+        Help(LocalTexts.current.write("app.confirm_code_help"))
         AnsweringForm("app.continue", work, number::change, number::confirm)
     }
 }
@@ -147,20 +148,14 @@ private fun AskingForm(
     val texts = LocalTexts.current
     var number by rememberSaveable { mutableStateOf("") }
 
-    OutlinedTextField(
-        number,
-        { number = it },
-        Modifier.fillMaxWidth(),
-        label = { Text(texts.write(label)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone),
-        singleLine = true,
-    )
+    Entry(texts.write(label), number, keyboard = KeyboardType.Phone, content = ContentType.PhoneNumber) { number = it }
     Problem(work)
-    Button(
+    ActionButton(
+        texts.write(action),
         { work.start { onSend(number) } },
         Modifier.fillMaxWidth(),
         enabled = !work.isBusy && number.isNotBlank(),
-    ) { Text(texts.write(action)) }
+    )
 }
 
 @Composable
@@ -175,12 +170,13 @@ private fun AnsweringForm(
 
     NumberEntry("app.code", code, MOST_DIGITS, Modifier.fillMaxWidth()) { code = it }
     Problem(work)
-    Button(
+    ActionButton(
+        texts.write(action),
         { work.start { onConfirm(code) } },
         Modifier.fillMaxWidth(),
         enabled = !work.isBusy && code.isNotEmpty(),
-    ) { Text(texts.write(action)) }
-    TextButton(onChange, enabled = !work.isBusy) { Text(texts.write("app.change_number")) }
+    )
+    ActionButton(texts.write("app.change_number"), onChange, kind = ButtonKind.Plain, enabled = !work.isBusy)
 }
 
 @Composable
@@ -191,21 +187,22 @@ private fun Children(age: OwnAge) {
 
     children.forEach { child ->
         val name = child.name ?: texts.write("app.child_without_name")
-        Text(texts.write("app.child", mapOf("name" to name)))
-        TextButton({ work.start { age.leave(child) } }, enabled = !work.isBusy) {
-            Text(texts.write("app.child_stop", mapOf("name" to name)))
+
+        Panel {
+            Words(texts.write("app.child", mapOf("name" to name)))
+            ActionButton(
+                texts.write("app.child_stop", mapOf("name" to name)),
+                { work.start { age.leave(child) } },
+                kind = ButtonKind.Quiet,
+                enabled = !work.isBusy,
+            )
         }
     }
     Problem(work)
 }
 
 @Composable
-private fun Title(key: String) =
-    Text(
-        LocalTexts.current.write(key),
-        Modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleMedium,
-    )
+private fun Title(key: String) = GroupTitle(LocalTexts.current.write(key))
 
 @Composable
 private fun NumberEntry(
@@ -214,14 +211,9 @@ private fun NumberEntry(
     longest: Int,
     modifier: Modifier,
     onChange: (String) -> Unit,
-) = OutlinedTextField(
-    value,
-    { onChange(it.filter(Char::isDigit).take(longest)) },
-    modifier,
-    label = { Text(LocalTexts.current.write(label)) },
-    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-    singleLine = true,
-)
+) = Entry(LocalTexts.current.write(label), value, modifier, KeyboardType.Number) {
+    onChange(it.filter(Char::isDigit).take(longest))
+}
 
 private const val SHORT = 2
 private const val LONG = 4

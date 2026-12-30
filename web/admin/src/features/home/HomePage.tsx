@@ -1,28 +1,25 @@
-import { Link } from "react-router";
 import type { MenuPage } from "@/features/pages.tsx";
-import { usePermissions } from "@/shared/permissions.ts";
+import { useOpenPages } from "@/features/shell/Menu.tsx";
 import { useTexts } from "@/shared/texts.ts";
 import { Page } from "@/shared/ui/basics.tsx";
+import { Empty, Group, Tile, Tiles } from "@/shared/ui/layout.tsx";
 
 export function HomePage({ pages }: { pages: MenuPage[] }) {
   const { write } = useTexts();
-  const { data: permissions = [] } = usePermissions();
-  const open = pages.filter((page) => permissions.includes(page.permission));
+  const groups = useOpenPages(pages);
 
   return (
     <Page title={write("dashboard.home")}>
-      {permissions.length === 0 ? (
-        <p>{write("dashboard.no_permissions")}</p>
-      ) : (
-        <ul className="cards">
-          {open.map((page) => (
-            <li key={page.path}>
-              <Link to={page.path}>{write(page.title)}</Link>
-              <p>{write(page.help)}</p>
-            </li>
-          ))}
-        </ul>
-      )}
+      {groups.length === 0 && <Empty>{write("dashboard.no_permissions")}</Empty>}
+      {groups.map(({ group, pages: open }) => (
+        <Group key={group} title={write(`dashboard.menu.${group}`)}>
+          <Tiles>
+            {open.map(({ path, icon, title, help }) => (
+              <Tile key={path} to={path} icon={icon} title={write(title)} help={write(help)} />
+            ))}
+          </Tiles>
+        </Group>
+      ))}
     </Page>
   );
 }

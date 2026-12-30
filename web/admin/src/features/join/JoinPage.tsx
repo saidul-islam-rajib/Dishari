@@ -1,11 +1,12 @@
 import { useQuery } from "@tanstack/react-query";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
-import { Link, useLocation } from "react-router";
+import { useLocation } from "react-router";
 import { call } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Loaded, Notice, Page } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
+import { Alone, ButtonLink, Codes } from "@/shared/ui/layout.tsx";
 
 interface SecondStep {
   name: string;
@@ -31,21 +32,19 @@ export function JoinPage() {
   }
 
   return (
-    <main className="alone">
+    <Alone>
       {spareCodes ? (
         <Page title={write("dashboard.spare_codes")}>
           <Notice tone="good">{write("dashboard.joined")}</Notice>
           <p>{write("dashboard.spare_codes_help")}</p>
-          <ul className="codes">
+          <Codes>
             {spareCodes.map((code) => (
               <li key={code}>
                 <code>{code}</code>
               </li>
             ))}
-          </ul>
-          <Link className="button main" to="/">
-            {write("dashboard.sign_in")}
-          </Link>
+          </Codes>
+          <ButtonLink to="/">{write("dashboard.sign_in")}</ButtonLink>
         </Page>
       ) : (
         <Page title={write("dashboard.join")}>
@@ -53,7 +52,7 @@ export function JoinPage() {
             {(step) => (
               <>
                 <p>{write("dashboard.join_help", { person: step.name })}</p>
-                <figure className="qr">
+                <figure>
                   <QRCodeSVG
                     value={step.address}
                     size={qrSize}
@@ -84,6 +83,6 @@ export function JoinPage() {
           </Loaded>
         </Page>
       )}
-    </main>
+    </Alone>
   );
 }

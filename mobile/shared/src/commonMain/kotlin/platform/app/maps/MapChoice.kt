@@ -1,9 +1,5 @@
 package platform.app.maps
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -11,11 +7,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import platform.app.Device
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.Tone
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 
@@ -39,13 +35,15 @@ fun chooseMap(
 }
 
 @Composable
-fun MapProblem(choice: MapChoice) {
+fun MapProblem(
+    choice: MapChoice,
+    modifier: Modifier = Modifier,
+) {
     val texts = LocalTexts.current
 
-    if (choice.problem != null) {
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 8.dp)) {
-            Text(texts.write(choice.problem), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            OutlinedButton(choice.tryAgain) { Text(texts.write("app.try_again")) }
+    choice.problem?.let {
+        Notice(texts.write(it), modifier, Tone.Warn, "map") {
+            ActionButton(texts.write("app.try_again"), choice.tryAgain, kind = ButtonKind.Quiet)
         }
     }
 }

@@ -1,15 +1,5 @@
 package platform.app.account
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,10 +7,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Entry
+import platform.app.looks.parts.GroupTitle
+import platform.app.looks.parts.Panel
+import platform.app.looks.parts.Tone
+import platform.app.looks.parts.Words
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 
@@ -46,20 +39,17 @@ private fun AskForm(
     var text by rememberSaveable { mutableStateOf("") }
 
     if (!isOpen) {
-        OutlinedButton({ isOpen = true }) { Text(texts.write("app.step_ask")) }
+        ActionButton(texts.write("app.step_ask"), { isOpen = true }, kind = ButtonKind.Quiet)
         return
     }
 
-    OutlinedTextField(
-        text,
-        { text = it.take(LONGEST_QUESTION) },
-        Modifier.fillMaxWidth(),
-        label = { Text(texts.write("app.step_question")) },
-    )
+    Entry(texts.write("app.step_question"), text, isLong = true) { text = it.take(LONGEST_QUESTION) }
     Problem(work)
-    Button({ work.start { steps.ask(step, text) } }, enabled = !work.isBusy && text.isNotBlank()) {
-        Text(texts.write("app.step_send"))
-    }
+    ActionButton(
+        texts.write("app.step_send"),
+        { work.start { steps.ask(step, text) } },
+        enabled = !work.isBusy && text.isNotBlank(),
+    )
 }
 
 @Composable
@@ -69,31 +59,25 @@ private fun StepCard(
 ) {
     val texts = LocalTexts.current
 
-    Card(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(
-                texts.write(step.name),
-                Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Text(texts.write("app.step_reason", mapOf("reason" to step.reason)))
-            if (step.lifted) {
-                Text(texts.write("app.step_lifted"))
-            } else {
-                step.hoursLeft(steps.now())?.let { Text(texts.write("app.step_ends", mapOf("hours" to it))) }
-                Text(texts.write("app.step_warnings_go_on"))
+    Panel(tone = if (step.lifted) Tone.Good else Tone.Warn) {
+        GroupTitle(texts.write(step.name))
+        Words(texts.write("app.step_reason", mapOf("reason" to step.reason)))
+        if (step.lifted) {
+            Words(texts.write("app.step_lifted"))
+        } else {
+            step.hoursLeft(steps.now())?.let { Words(texts.write("app.step_ends", mapOf("hours" to it))) }
+            Words(texts.write("app.step_warnings_go_on"))
+        }
+        step.reply?.let { Words(texts.write("app.step_reply", mapOf("reply" to it))) }
+        when {
+            step.lifted || step.reply != null -> {}
+
+            step.askedAt != null -> {
+                Words(texts.write("app.step_asked"))
             }
-            step.reply?.let { Text(texts.write("app.step_reply", mapOf("reply" to it))) }
-            when {
-                step.lifted || step.reply != null -> {}
 
-                step.askedAt != null -> {
-                    Text(texts.write("app.step_asked"))
-                }
-
-                else -> {
-                    AskForm(steps, step)
-                }
+            else -> {
+                AskForm(steps, step)
             }
         }
     }

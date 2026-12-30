@@ -8,6 +8,12 @@ importers:
 
   .:
     dependencies:
+      '@fontsource/barlow':
+        specifier: 6.0.1
+        version: 6.0.1
+      '@fontsource/hind-siliguri':
+        specifier: 6.0.0
+        version: 6.0.0
       '@tanstack/react-query':
         specifier: 5.109.0
         version: 5.109.0(@types/react@19.3.4)(react@19.3.1)
@@ -72,6 +78,9 @@ importers:
       jsdom:
         specifier: 31.3.0
         version: 31.3.0(@noble/hashes@2.4.0)
+      lucide-static:
+        specifier: 1.96.0
+        version: 1.96.0
       otpauth:
         specifier: 9.6.0
         version: 9.6.0
@@ -198,6 +207,12 @@ packages:
     peerDependenciesMeta:
       '@noble/hashes':
         optional: true
+
+  '@fontsource/barlow@6.0.1':
+    resolution: {integrity: sha512-R2Ny0DEvXBv+xsdVCIC9AtH9ywYKYxKXc1pVtFNfv/3WfkMsWTIfS7sb1+qGaJYBxSDDvFv9dbnGw9361CJxXg==}
+
+  '@fontsource/hind-siliguri@6.0.0':
+    resolution: {integrity: sha512-VZmHx6SkuM2cWFfQFGa46teM5xl3iU8cy7JUkQrR9ts+PtqcobjF9BPkKuGllW2M8h5WG/ewSU5awUfzCzFmow==}
 
   '@jridgewell/resolve-uri@3.1.3':
     resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
@@ -786,6 +801,9 @@ packages:
     resolution: {integrity: sha512-i5hM0ZXY5JtjWdztpdosleuUR+K6aeGoSVFH/Z7lDjIqUnnBtE/2HtDUvlunLvWM1o/iGRUmjzV6mN1iDgtCyA==}
     engines: {node: 20 || >=22}
 
+  lucide-static@1.96.0:
+    resolution: {integrity: sha512-xjj8LLed8VFbH0iG45D7SCUkA/kZbGWP0vCwsufIeZE2TaGMJ4b8yKMY6dguauvTaNpliK1ofjAfiIuHY0USzQ==}
+
   lz-string@1.5.0:
     resolution: {integrity: sha512-h5bgJWpxJNswbU7qCrV0tIKQCaS3blPDrqKWx+QxzuzL1zGUzij9XCWLrSLsJPu5t+eWA/ycetzYAO5IOMcWAQ==}
     hasBin: true
@@ -1160,6 +1178,10 @@ snapshots:
   '@exodus/bytes@1.16.0(@noble/hashes@2.4.0)':
     optionalDependencies:
       '@noble/hashes': 2.4.0
+
+  '@fontsource/barlow@6.0.1': {}
+
+  '@fontsource/hind-siliguri@6.0.0': {}
 
   '@jridgewell/resolve-uri@3.1.3': {}
 
@@ -1575,6 +1597,8 @@ snapshots:
       lightningcss-win32-x64-msvc: 1.33.0
 
   lru-cache@11.6.8: {}
+
+  lucide-static@1.96.0: {}
 
   lz-string@1.5.0: {}
 

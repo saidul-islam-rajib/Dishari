@@ -5,6 +5,7 @@ import { callLive, readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Dialog, Moment, Table } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions, PlainList } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
@@ -101,7 +102,7 @@ export function DangerHistory({ danger, types, onClose }: DangerHistoryProps) {
           />
         )}
       </Paged>
-      <div className="actions">
+      <Actions>
         {canChange && undone === undefined && last && last.kind !== "Undone" && (
           <Button look="plain" onClick={() => setUndone(last.version)}>
             {write("dashboard.undo_last")}
@@ -111,7 +112,7 @@ export function DangerHistory({ danger, types, onClose }: DangerHistoryProps) {
         <Button look="plain" onClick={onClose}>
           {write("dashboard.close")}
         </Button>
-      </div>
+      </Actions>
     </Dialog>
   );
 }
@@ -132,13 +133,13 @@ function WhatChanged({ types, facts, before }: WhatChangedProps) {
 
   return (
     changed.length > 0 && (
-      <ul className="changes">
+      <PlainList>
         {changed.map((fact) => (
           <li key={fact.title}>
             <strong>{write(fact.title)}</strong> <FactValue {...fact} />
           </li>
         ))}
-      </ul>
+      </PlainList>
     )
   );
 }

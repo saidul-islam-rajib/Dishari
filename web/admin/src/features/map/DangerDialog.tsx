@@ -4,6 +4,7 @@ import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions, Facts } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { DangerVisits } from "./DangerVisits.tsx";
 import {
@@ -48,20 +49,20 @@ export function DangerDialog({ id, types, onWork, onShow, onClose }: DangerDialo
       <Loaded query={danger}>
         {(found) => (
           <>
-            <Facts danger={found} types={types} />
+            <DangerDetails danger={found} types={types} />
             <DangerVisits id={found.id} />
             <Steps danger={found} types={types} onWork={onWork} />
             {found.mergedInto && (
-              <div className="actions">
+              <Actions>
                 <Button look="plain" onClick={() => found.mergedInto && onShow(found.mergedInto)}>
                   {write("dashboard.merged_into")}
                 </Button>
-              </div>
+              </Actions>
             )}
           </>
         )}
       </Loaded>
-      <div className="actions">
+      <Actions>
         {danger.data && (
           <Button look="plain" onClick={() => danger.data && onWork("history", danger.data)}>
             {write("dashboard.history")}
@@ -70,7 +71,7 @@ export function DangerDialog({ id, types, onWork, onShow, onClose }: DangerDialo
         <Button look="plain" onClick={onClose}>
           {write("dashboard.close")}
         </Button>
-      </div>
+      </Actions>
     </Dialog>
   );
 }
@@ -115,7 +116,7 @@ function Steps({ danger, types, onWork }: StepsProps) {
       <ReasonField />
     </Form>
   ) : (
-    <div className="actions">
+    <Actions>
       <Button onClick={() => onWork("edit", danger)}>{write("dashboard.change")}</Button>
       <Button look="plain" onClick={() => onWork("merge", danger)}>
         {write("dashboard.merge")}
@@ -128,11 +129,11 @@ function Steps({ danger, types, onWork }: StepsProps) {
           {write(steps[step].title)}
         </Button>
       ))}
-    </div>
+    </Actions>
   );
 }
 
-function Facts({ danger, types }: { danger: Danger; types: DangerType[] }) {
+function DangerDetails({ danger, types }: { danger: Danger; types: DangerType[] }) {
   const { write } = useTexts();
   const describe = useFacts(types);
   const facts: Fact[] = [
@@ -143,21 +144,18 @@ function Facts({ danger, types }: { danger: Danger; types: DangerType[] }) {
   ];
 
   return (
-    <dl className="facts">
-      {facts
+    <Facts
+      facts={facts
         .filter(({ value }) => value)
-        .map((fact) => (
-          <div key={fact.title}>
-            <dt>{write(fact.title)}</dt>
-            <dd>
-              {fact.title === "dashboard.danger_state" && danger.ended ? (
-                write("dashboard.danger_state.Ended")
-              ) : (
-                <FactValue {...fact} />
-              )}
-            </dd>
-          </div>
-        ))}
-    </dl>
+        .map((fact) => ({
+          title: fact.title,
+          value:
+            fact.title === "dashboard.danger_state" && danger.ended ? (
+              write("dashboard.danger_state.Ended")
+            ) : (
+              <FactValue {...fact} />
+            ),
+        }))}
+    />
   );
 }

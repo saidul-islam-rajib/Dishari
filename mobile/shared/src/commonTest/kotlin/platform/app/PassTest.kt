@@ -17,8 +17,10 @@ import platform.app.riding.PassWatch
 import platform.app.riding.Position
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideMoment
+import platform.app.riding.Verdict
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
+import platform.app.riding.summarize
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import kotlin.test.Test
@@ -188,6 +190,32 @@ class PassTest : ScreenTest() {
         assertEquals(listOf("0", "1", "2"), ride.passes.map { it.dangerId })
         assertEquals(2, ride.count(PassResult.Warned))
         assertEquals(0, ride.count(PassResult.OtherLane))
+    }
+
+    @Test
+    fun every_pass_is_counted_once_and_an_unchecked_warning_is_never_right() {
+        val notes = notes()
+        notes.judge(setOf("0"), Verdict.Right)
+        notes.begin()
+        notes.note(PassResult.entries.mapIndexed { at, result -> Pass("$at", "pothole", Replay.noon, result) })
+        val before =
+            notes.rides.value
+                .single()
+                .summarize()
+        assertEquals(listOf(0, 0, 2, 2), listOf(before.right, before.wrong, before.unchecked, before.missed))
+        assertEquals(PassResult.entries.size, before.warnings + before.missed + before.silent.values.sum())
+        assertEquals(1, before.silent[PassResult.Muted])
+        assertEquals(3, before.rightlySilent)
+
+        notes.judge(setOf("0"), Verdict.Right)
+        notes.judge(setOf("1", "missing"), Verdict.Wrong)
+        val after =
+            notes()
+                .rides.value
+                .single()
+                .summarize()
+        assertEquals(listOf(1, 1, 0), listOf(after.right, after.wrong, after.unchecked))
+        assertEquals(before.silent, after.silent)
     }
 
     @Test

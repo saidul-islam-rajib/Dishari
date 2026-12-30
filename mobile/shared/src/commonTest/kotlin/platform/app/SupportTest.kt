@@ -5,6 +5,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -114,6 +115,8 @@ class SupportTest : ScreenTest() {
                 { Duration.ZERO },
             ).start()
             setContent { App(fakeDevice(storage) { throw IOException("no internet") }) }
+            waitForIdle()
+            onNodeWithContentDescription("Show the map").performClick()
             openSettings()
             onNodeWithText("Update to 9.0.0 or newer.", substring = true).assertDoesNotExist()
         }

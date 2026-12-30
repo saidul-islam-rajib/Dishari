@@ -161,9 +161,9 @@ test("a hole is put on the map, moved, undone and split", async () => {
   await expectAccessible(page);
   await page.getByRole("button", { name: "Save" }).click();
   await expect(list.getByRole("cell", { name: "Warns riders" })).toBeVisible();
-  await expect(map.locator("circle.loud")).toHaveCount(1);
+  await expect(map.locator(".points .loud")).toHaveCount(1);
 
-  await map.locator("circle.loud").click();
+  await map.locator(".points .loud").click();
   const dialog = page.getByRole("dialog");
   await expectAccessible(page);
   await dialog.getByRole("button", { name: "Change" }).click();

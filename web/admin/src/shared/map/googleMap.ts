@@ -1,7 +1,8 @@
+import design from "@config/design.json";
 import maps from "@config/maps.json";
-import theme from "@config/theme.json";
 import type { MapAdapter, MapLine, MapSetUp, ShownMap } from "./adapter.ts";
 import { MapProblem } from "./adapter.ts";
+import { drawSign } from "./signs.ts";
 
 declare global {
   interface Window {
@@ -14,9 +15,9 @@ const second = 1000;
 const arrow = "M 0 -16 L 9 8 L 0 3 L -9 8 Z";
 const quietOpacity = 0.4;
 const lineLooks: Record<MapLine["look"], google.maps.Data.StyleOptions> = {
-  known: { strokeColor: theme.light.soft, strokeWeight: 4 },
-  chosen: { strokeColor: theme.light.main, strokeWeight: 6, zIndex: 1 },
-  quiet: { strokeColor: theme.light.soft, strokeWeight: 4, strokeOpacity: quietOpacity },
+  known: { strokeColor: design.colors.light.soft, strokeWeight: 4 },
+  chosen: { strokeColor: design.colors.light.main, strokeWeight: 6, zIndex: 1 },
+  quiet: { strokeColor: design.colors.light.soft, strokeWeight: 4, strokeOpacity: quietOpacity },
 };
 
 function empty(data: google.maps.Data) {
@@ -97,7 +98,7 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
   const drawArrow = (direction: number): google.maps.Symbol => ({
     path: arrow,
     rotation: direction,
-    fillColor: theme.light.main,
+    fillColor: design.colors.light.main,
     fillOpacity: 1,
     strokeWeight: 1,
   });
@@ -116,6 +117,10 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
     choosePlace(latLng);
   });
   map.data.setStyle((feature) => ({
+    ...(typeof feature.getProperty("type") === "string" &&
+      feature.getProperty("look") !== "pin" && {
+        icon: drawSign(String(feature.getProperty("type")), feature.getProperty("look") === "quiet"),
+      }),
     ...(typeof feature.getProperty("direction") === "number" && {
       icon: drawArrow(Number(feature.getProperty("direction"))),
     }),
@@ -151,7 +156,12 @@ async function showGoogleMap(setUp: MapSetUp, load: ReturnType<typeof createLoad
         features: points.map((point) => ({
           type: "Feature",
           id: point.id,
-          properties: { title: point.title, look: point.look, direction: point.direction },
+          properties: {
+            title: point.title,
+            look: point.look,
+            direction: point.direction,
+            type: point.type,
+          },
           geometry: { type: "Point", coordinates: [point.longitude, point.latitude] },
         })),
       });

@@ -1,23 +1,34 @@
 import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
 import { explain, findProblems } from "../api.ts";
 import { type TextKey, useTexts } from "../texts.ts";
+import { Icon } from "./Icon.tsx";
+import type { IconName } from "./icons.ts";
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  look?: "main" | "plain" | "danger";
+  look?: "main" | "plain" | "danger" | "menu";
+  icon?: IconName;
   isBusy?: boolean;
 };
 
-export function Button({ look = "main", isBusy = false, type = "button", children, ...rest }: ButtonProps) {
+export function Button({
+  look = "main",
+  icon,
+  isBusy = false,
+  type = "button",
+  children,
+  ...rest
+}: ButtonProps) {
   return (
     <button {...rest} type={type} className={`button ${look}`} aria-busy={isBusy} aria-disabled={isBusy}>
+      {icon && <Icon name={icon} size="small" />}
       {children}
     </button>
   );
 }
 
-export function Notice({ tone, children }: { tone: "good" | "bad"; children: ReactNode }) {
+export function Notice({ tone, children }: { tone: "good" | "warn" | "bad"; children: ReactNode }) {
   return (
-    <div className={`notice ${tone}`} role={tone === "bad" ? "alert" : "status"} tabIndex={-1}>
+    <div className={`notice ${tone}`} role={tone === "good" ? "status" : "alert"} tabIndex={-1}>
       {children}
     </div>
   );
@@ -25,10 +36,12 @@ export function Notice({ tone, children }: { tone: "good" | "bad"; children: Rea
 
 export function Page({
   title,
+  help,
   actions,
   children,
 }: {
   title: string;
+  help?: string;
   actions?: ReactNode;
   children: ReactNode;
 }) {
@@ -50,6 +63,7 @@ export function Page({
         </h1>
         {actions && <div className="actions">{actions}</div>}
       </header>
+      {help && <p className="help">{help}</p>}
       {children}
     </>
   );
@@ -134,7 +148,9 @@ export function Dialog({ title, onClose, isWide = false, children }: DialogProps
         onClose();
       }}
     >
-      <h2 id={id}>{title}</h2>
+      <h2 id={id} className="dialog-title">
+        {title}
+      </h2>
       {children}
     </dialog>
   );

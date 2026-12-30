@@ -1,9 +1,11 @@
 import type { MapAdapter, MapPlace } from "./adapter.ts";
+import { drawSign } from "./signs.ts";
 
 const namespace = "http://www.w3.org/2000/svg";
 const size = 100;
 const lines = 10;
 const pointRadius = 1.5;
+const signSize = 5;
 const arrowLength = 8;
 const wholeWorld = 360;
 
@@ -51,7 +53,7 @@ export const showTestMap: MapAdapter = async ({
   });
   picture.addEventListener("click", (event) => {
     const target = event.target as Element;
-    const chosen = target.closest("circle")?.dataset.id;
+    const chosen = target.closest<SVGElement>(".points [data-id]")?.dataset.id;
     const line = target.closest("polyline")?.dataset.id;
 
     if (chosen) {
@@ -98,19 +100,25 @@ export const showTestMap: MapAdapter = async ({
     showPoints: (points) =>
       layer.replaceChildren(
         ...points.flatMap((point) => {
-          const circle = draw("circle", {
-            ...place(point),
-            r: pointRadius,
-            class: point.look,
-            "data-id": point.id,
-          });
-          addTitle(circle, point.title);
+          const { cx, cy } = place(point);
+          const shape = draw("g", { class: point.look, "data-id": point.id });
+          shape.append(
+            point.type && point.look !== "pin"
+              ? draw("image", {
+                  href: drawSign(point.type, point.look === "quiet"),
+                  x: cx - signSize / 2,
+                  y: cy - signSize / 2,
+                  width: signSize,
+                  height: signSize,
+                })
+              : draw("circle", { cx, cy, r: pointRadius }),
+          );
+          addTitle(shape, point.title);
 
           if (typeof point.direction !== "number") {
-            return [circle];
+            return [shape];
           }
 
-          const { cx, cy } = place(point);
           const arrow = draw("line", {
             x1: cx,
             y1: cy,
@@ -119,7 +127,7 @@ export const showTestMap: MapAdapter = async ({
             transform: `rotate(${point.direction} ${cx} ${cy})`,
             class: "arrow",
           });
-          return [arrow, circle];
+          return [arrow, shape];
         }),
       ),
     remove: () => picture.remove(),

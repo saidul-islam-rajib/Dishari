@@ -195,7 +195,7 @@ describe("the map", () => {
     await act(() => vi.advanceTimersByTimeAsync(31_000));
     await waitFor(() => expect(screen.queryByRole("alert")).toBeNull());
     expect(document.querySelectorAll(".test-map")).toHaveLength(1);
-    expect(document.querySelectorAll(".test-map circle")).toHaveLength(2);
+    expect(document.querySelectorAll(".points [data-id]")).toHaveLength(2);
 
     settings.change({ "maps.provider": "other" });
     await act(() => vi.advanceTimersByTimeAsync(31_000));
@@ -287,10 +287,14 @@ describe("the map", () => {
     act(() => window.mapIsReady?.());
     await waitFor(() => expect(google.features.size).toBe(2));
     const style = google.setStyle.mock.calls[0]?.[0];
-    const styleOf = (look: string) =>
-      style({ getProperty: (name: string) => (name === "look" ? look : "A") });
+    const styleOf = (look: string, type?: string) =>
+      style({ getProperty: (name: string) => ({ look, type, title: "A" })[name] });
 
     expect(styleOf("loud")).toEqual({ title: "A", opacity: 1, zIndex: 0 });
+    expect(styleOf("loud", "pothole").icon).toMatch(/^data:image\/svg/);
+    expect(styleOf("loud", "pothole").icon).not.toBe(styleOf("quiet", "pothole").icon);
+    expect(styleOf("loud", "pothole").icon).not.toBe(styleOf("loud", "water").icon);
+    expect(styleOf("pin", "pothole").icon).toBeUndefined();
     expect(styleOf("quiet").opacity).toBeLessThan(1);
     expect(styleOf("pin").zIndex).toBe(1);
   });
@@ -302,10 +306,10 @@ describe("the map", () => {
     const onLine = vi.fn();
     show({ onChoose, onLine, onPlace });
     const picture = await screen.findByRole("img", { name: /Test map/ });
-    await waitFor(() => expect(picture.querySelectorAll("circle")).toHaveLength(2));
+    await waitFor(() => expect(picture.querySelectorAll(".points [data-id]")).toHaveLength(2));
     vi.spyOn(picture, "getBoundingClientRect").mockReturnValue(new DOMRect(10, 20, 400, 200));
 
-    fireEvent.click(picture.querySelector("circle.quiet") as Element);
+    fireEvent.click(picture.querySelector(".points .quiet") as Element);
     fireEvent.click(picture, { clientX: 210, clientY: 120 });
     fireEvent.click(picture, { clientX: 310, clientY: 70 });
 

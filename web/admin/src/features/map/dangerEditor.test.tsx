@@ -188,8 +188,8 @@ describe("adding and changing a danger", () => {
     await user.click(await screen.findByRole("button", { name: /^Details of/ }));
     await user.click(await screen.findByRole("button", { name: "Change" }));
     expect(await screen.findByRole("region", { name: "Change this danger" })).toBeVisible();
-    await waitFor(() => expect(document.querySelectorAll(".test-map circle")).toHaveLength(1));
-    expect(document.querySelector(".test-map circle")).toHaveClass("pin");
+    await waitFor(() => expect(document.querySelectorAll(".points [data-id]")).toHaveLength(1));
+    expect(document.querySelector(".points [data-id]")).toHaveClass("pin");
     await clickMap(100, 50);
     await fill(user, { Reason: "Measured again" });
     await user.click(screen.getByRole("button", { name: "Save" }));
@@ -232,14 +232,14 @@ describe("adding and changing a danger", () => {
   it("changes nothing when it is cancelled, and other dangers don't open meanwhile", async () => {
     const server = startWithDangers([danger("a")], rights);
     const user = await openEditor();
-    await waitFor(() => expect(document.querySelector(".test-map circle.loud")).not.toBeNull());
-    fireEvent.click(document.querySelector(".test-map circle.loud") as Element);
+    await waitFor(() => expect(document.querySelector(".test-map .points .loud")).not.toBeNull());
+    fireEvent.click(document.querySelector(".test-map .points .loud") as Element);
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(screen.getByRole("button", { name: "Cancel" }));
 
     expect(await screen.findByRole("region", { name: "Holes and other dangers" })).toBeVisible();
     expect(server.sent(add)).toHaveLength(0);
-    await waitFor(() => expect(document.querySelector(".test-map circle.pin")).toBeNull());
+    await waitFor(() => expect(document.querySelector(".test-map .points .pin")).toBeNull());
   });
 
   it.each([

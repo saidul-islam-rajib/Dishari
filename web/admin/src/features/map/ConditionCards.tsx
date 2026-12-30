@@ -4,6 +4,7 @@ import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, showMoment } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Badge, RowCard } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type Condition, conditionsKey, conditionsPath } from "./dangers.ts";
 import { numberOf } from "./pins.ts";
@@ -24,30 +25,32 @@ export function ConditionCards({ conditions }: { conditions: Condition[] }) {
   return (
     <>
       {conditions.map((condition) => (
-        <article key={condition.key} className="card setting" aria-label={nameOf(condition)}>
-          <h3>{nameOf(condition)}</h3>
-          <strong>
-            {condition.on && condition.endsAt
-              ? write("dashboard.condition_on_until", { time: showMoment(condition.endsAt, language) })
-              : write("dashboard.condition_off")}
-          </strong>
-          {canChange && (
-            <div className="actions">
-              {(condition.on ? (["switch_longer", "switch_off"] as const) : (["switch_on"] as const)).map(
-                (step) => (
-                  <Button
-                    key={step}
-                    look="plain"
-                    aria-label={write(`dashboard.${step}_named`, { target: nameOf(condition) })}
-                    onClick={() => setWork({ step, condition })}
-                  >
-                    {write(`dashboard.${step}`)}
-                  </Button>
-                ),
-              )}
-            </div>
-          )}
-        </article>
+        <RowCard
+          key={condition.key}
+          title={nameOf(condition)}
+          state={
+            <Badge tone={condition.on ? "warn" : "quiet"}>
+              {condition.on && condition.endsAt
+                ? write("dashboard.condition_on_until", { time: showMoment(condition.endsAt, language) })
+                : write("dashboard.condition_off")}
+            </Badge>
+          }
+          actions={
+            canChange &&
+            (condition.on ? (["switch_longer", "switch_off"] as const) : (["switch_on"] as const)).map(
+              (step) => (
+                <Button
+                  key={step}
+                  look="plain"
+                  aria-label={write(`dashboard.${step}_named`, { target: nameOf(condition) })}
+                  onClick={() => setWork({ step, condition })}
+                >
+                  {write(`dashboard.${step}`)}
+                </Button>
+              ),
+            )
+          }
+        />
       ))}
       {work && <SwitchDialog work={work} name={nameOf(work.condition)} onClose={() => setWork(undefined)} />}
     </>

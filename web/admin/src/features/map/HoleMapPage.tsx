@@ -9,6 +9,7 @@ import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Page, Problems, Table } from "@/shared/ui/basics.tsx";
 import { Check, Chooser } from "@/shared/ui/form.tsx";
+import { Badge, Filters, Help, TextButton, Toolbar } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { DangerDialog, type DangerWork } from "./DangerDialog.tsx";
 import { DangerEditor } from "./DangerEditor.tsx";
@@ -38,7 +39,7 @@ export function HoleMapPage() {
   const types = useDangerTypes();
 
   return (
-    <Page title={write("dashboard.map")}>
+    <Page title={write("dashboard.map")} help={write("dashboard.map_help")}>
       <Loaded query={types}>{(known) => <HoleMap types={known} />}</Loaded>
     </Page>
   );
@@ -82,6 +83,7 @@ function HoleMap({ types }: { types: DangerType[] }) {
         latitude: point.latitude,
         longitude: point.longitude,
         title: nameDanger(point.type, point.latitude, point.longitude),
+        type: point.type,
         look: merged?.includes(point.id) ? "pin" : point.warns ? "loud" : "quiet",
       })),
     [points.data, nameDanger, merged],
@@ -145,21 +147,23 @@ function HoleMap({ types }: { types: DangerType[] }) {
     {
       title: "dashboard.danger_type",
       show: ({ id, details: { type: key, place } }) => (
-        <button
-          type="button"
-          className="link"
-          aria-label={write("dashboard.details_of", {
+        <TextButton
+          label={write("dashboard.details_of", {
             target: nameDanger(key, place.latitude, place.longitude),
           })}
           onClick={() => showDetails(id)}
         >
           {nameType(key)}
-        </button>
+        </TextButton>
       ),
     },
     {
       title: "dashboard.warning",
-      show: ({ warns }) => write(warns ? "dashboard.warns" : "dashboard.warns_not"),
+      show: ({ warns }) => (
+        <Badge tone={warns ? "warn" : "quiet"}>
+          {write(warns ? "dashboard.warns" : "dashboard.warns_not")}
+        </Badge>
+      ),
     },
     { title: "dashboard.direction", show: ({ details }) => nameDirection(details.direction) },
     {
@@ -172,7 +176,7 @@ function HoleMap({ types }: { types: DangerType[] }) {
   return (
     <>
       {!isEditing && (
-        <search className="filters">
+        <Filters>
           <Chooser
             label={write("dashboard.danger_type")}
             value={type}
@@ -190,25 +194,31 @@ function HoleMap({ types }: { types: DangerType[] }) {
             onChoose={(value) => choose("state", value)}
             choices={states.map((name) => ({ value: name, label: write(`dashboard.danger_state.${name}`) }))}
           />
-        </search>
+        </Filters>
       )}
-      <p role="status" className="help chosen">
-        {points.data && write("dashboard.dangers_on_map", { count: points.data.length })}
-      </p>
       <Problems error={points.error ?? (showsRoads ? roads.error : null)} />
-      {!isEditing && (
-        <Check
-          name="roads"
-          label={write("dashboard.roads_on_map")}
-          isChecked={showsRoads}
-          onChange={(isChecked) => choose("roads", isChecked ? "true" : "")}
-        />
-      )}
-      {canChange && !isEditing && (
-        <div className="actions chosen">
-          <Button onClick={add}>{write("dashboard.add_danger")}</Button>
-        </div>
-      )}
+      <Toolbar
+        end={
+          canChange &&
+          !isEditing && (
+            <Button icon="plus" onClick={add}>
+              {write("dashboard.add_danger")}
+            </Button>
+          )
+        }
+      >
+        <Help role="status">
+          {points.data && write("dashboard.dangers_on_map", { count: points.data.length })}
+        </Help>
+        {!isEditing && (
+          <Check
+            name="roads"
+            label={write("dashboard.roads_on_map")}
+            isChecked={showsRoads}
+            onChange={(isChecked) => choose("roads", isChecked ? "true" : "")}
+          />
+        )}
+      </Toolbar>
       <MapView
         points={shown}
         lines={lines}

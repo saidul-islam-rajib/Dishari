@@ -11,9 +11,10 @@ import kotlin.uuid.Uuid
 enum class ShotKind(
     val ending: String,
     val contentType: String,
+    val icon: String,
 ) {
-    Picture("jpg", "image/jpeg"),
-    Video("mp4", "video/mp4"),
+    Picture("jpg", "image/jpeg", "camera"),
+    Video("mp4", "video/mp4", "video"),
 }
 
 enum class ShotResult {

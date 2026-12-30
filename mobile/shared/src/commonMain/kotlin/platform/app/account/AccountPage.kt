@@ -2,18 +2,8 @@ package platform.app.account
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Button
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -21,17 +11,29 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentType
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import platform.app.Parts
+import platform.app.looks.LocalSymbols
+import platform.app.looks.Looks
+import platform.app.looks.Symbol
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.Avatar
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Entry
+import platform.app.looks.parts.GroupTitle
+import platform.app.looks.parts.Help
+import platform.app.looks.parts.News
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.Panel
+import platform.app.looks.parts.Strong
+import platform.app.looks.parts.Tiles
+import platform.app.looks.parts.Tone
+import platform.app.looks.parts.Words
+import platform.app.looks.parts.Wrong
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -50,12 +52,9 @@ fun AccountPage(
     val work = rememberWork(session.isSignedIn, signUp.requestId, signUp.question)
     val isConnected by parts.server.isConnected.collectAsState()
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(Looks.spaces.normal)) {
         if (!isConnected) {
-            Text(
-                LocalTexts.current.write("app.needs_internet"),
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            Notice(LocalTexts.current.write("app.needs_internet"), tone = Tone.Warn, icon = "wifi-off")
         }
         when {
             session.isSignedIn -> OwnAccount(parts, language, work)
@@ -78,8 +77,18 @@ private fun OwnAccount(
 
     LaunchedEffect(Unit) { if (state.account == null) work.run { session.readAccount() } }
     state.account?.let {
-        Text(it.name, style = MaterialTheme.typography.titleLarge)
-        listOfNotNull(it.number, it.email).forEach { contact -> Text(contact) }
+        Panel(tone = Tone.Good) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(Looks.spaces.medium),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Avatar(it.name)
+                Column(Modifier.weight(1f)) {
+                    GroupTitle(it.name)
+                    listOfNotNull(it.number, it.email).forEach { contact -> Words(contact) }
+                }
+            }
+        }
     }
     StepCards(parts.steps)
     AgeCard(
@@ -90,16 +99,21 @@ private fun OwnAccount(
         settings.wholeNumber("accounts.adult_years"),
     )
     Problem(work)
-    OutlinedButton({ work.start { session.signOut() } }, Modifier.fillMaxWidth(), enabled = !work.isBusy) {
-        Text(texts.write("app.sign_out"))
-    }
-    TextButton(
+    ActionButton(
+        texts.write("app.sign_out"),
+        { work.start { session.signOut() } },
+        Modifier.fillMaxWidth(),
+        ButtonKind.Quiet,
+        "log-out",
+        !work.isBusy,
+    )
+    ActionButton(
+        texts.write("app.sign_out_everywhere"),
         { work.start { session.signOut(everywhere = true) } },
         Modifier.fillMaxWidth(),
+        ButtonKind.Plain,
         enabled = !work.isBusy,
-    ) {
-        Text(texts.write("app.sign_out_everywhere"))
-    }
+    )
 }
 
 @Composable
@@ -120,18 +134,18 @@ private fun AddressForm(
     val send = { work.start { signUp.askCode(language, contact, state.way?.takeIf { it in open }) } }
 
     if (wasEnded) {
-        Text(texts.write("app.signed_out"), color = MaterialTheme.colorScheme.error)
+        Wrong(texts.write("app.signed_out"))
     }
-    Text(texts.write("app.sign_up_help"))
+    Help(texts.write("app.sign_up_help"))
     when (contact) {
         Contact.Number -> {
-            Entry("app.number", state.number, KeyboardType.Phone, ContentType.PhoneNumber, send) {
+            ContactEntry("app.number", state.number, KeyboardType.Phone, ContentType.PhoneNumber, send) {
                 signUp.type(number = it)
             }
         }
 
         Contact.Email -> {
-            Entry("app.email", state.email, KeyboardType.Email, ContentType.EmailAddress, send) {
+            ContactEntry("app.email", state.email, KeyboardType.Email, ContentType.EmailAddress, send) {
                 signUp.type(email = it)
             }
         }
@@ -140,13 +154,20 @@ private fun AddressForm(
         WayChoice(open, state.way?.takeIf { it in open } ?: open.first(), signUp::choose)
     }
     Problem(work)
-    Button(send, Modifier.fillMaxWidth(), enabled = isConnected && !work.isBusy && state.read(contact).isNotBlank()) {
-        Text(texts.write("app.send_code"))
-    }
+    ActionButton(
+        texts.write("app.send_code"),
+        send,
+        Modifier.fillMaxWidth(),
+        enabled = isConnected && !work.isBusy && state.read(contact).isNotBlank(),
+    )
     (ways.contacts - contact).forEach {
-        TextButton({ signUp.choose(it) }, enabled = !work.isBusy) {
-            Text(texts.write("app.use_${it.name.lowercase()}"))
-        }
+        ActionButton(
+            texts.write("app.use_${it.name.lowercase()}"),
+            { signUp.choose(it) },
+            Modifier.fillMaxWidth(),
+            ButtonKind.Plain,
+            enabled = !work.isBusy,
+        )
     }
 }
 
@@ -160,12 +181,8 @@ private fun WayChoice(
 ) {
     val texts = LocalTexts.current
 
-    Text(texts.write("app.get_code_by"))
-    FlowRow(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        ways.forEach { way ->
-            FilterChip(way == chosen, { onChoose(way) }, { Text(texts.write(nameWay(way))) })
-        }
-    }
+    Strong(texts.write("app.get_code_by"))
+    Tiles(ways, chosen, { texts.write(nameWay(it)) }, { WaySymbol(it) }, onChoose = onChoose)
 }
 
 @Composable
@@ -185,36 +202,47 @@ private fun CodeForm(
     }
     val isFilled = state.code.isNotBlank() && (state.question == NameQuestion.None || state.name.isNotBlank())
 
-    Text(explainSending(texts, state))
-    Entry("app.code", state.code, KeyboardType.Number, ContentType.SmsOtpCode, confirm) { signUp.type(code = it) }
+    Notice(explainSending(texts, state), icon = "message-circle")
+    ContactEntry(
+        "app.code",
+        state.code,
+        KeyboardType.Number,
+        ContentType.SmsOtpCode,
+        confirm,
+    ) { signUp.type(code = it) }
 
     if (state.question != NameQuestion.None) {
-        Text(
-            texts.write(explain(state.question), mapOf("address" to state.address)),
-            Modifier.semantics {
-                liveRegion =
-                    LiveRegionMode.Polite
-            },
-        )
-        Entry("app.person_name", state.name, KeyboardType.Text, ContentType.PersonFullName, confirm) {
+        News(texts.write(explain(state.question), mapOf("address" to state.address)))
+        ContactEntry("app.person_name", state.name, KeyboardType.Text, ContentType.PersonFullName, confirm) {
             signUp.type(name = it)
         }
     }
     Problem(work)
-    Button(confirm, Modifier.fillMaxWidth(), enabled = isConnected && !work.isBusy && isFilled) {
-        Text(texts.write("app.continue"))
-    }
+    ActionButton(
+        texts.write("app.continue"),
+        confirm,
+        Modifier.fillMaxWidth(),
+        enabled = isConnected && !work.isBusy && isFilled,
+    )
 
     if (state.question == NameQuestion.Owner) {
-        OutlinedButton(signUp::isNotMine, Modifier.fillMaxWidth(), enabled = !work.isBusy) {
-            Text(texts.write("app.not_my_account"))
-        }
+        ActionButton(
+            texts.write("app.not_my_account"),
+            signUp::isNotMine,
+            Modifier.fillMaxWidth(),
+            ButtonKind.Quiet,
+            enabled = !work.isBusy,
+        )
     }
 
     OtherWays(parts, state, work, language, isConnected)
-    TextButton(signUp::changeAddress, enabled = !work.isBusy) {
-        Text(texts.write("app.change_${state.sentTo.name.lowercase()}"))
-    }
+    ActionButton(
+        texts.write("app.change_${state.sentTo.name.lowercase()}"),
+        signUp::changeAddress,
+        Modifier.fillMaxWidth(),
+        ButtonKind.Plain,
+        enabled = !work.isBusy,
+    )
 }
 
 private fun explainSending(
@@ -255,52 +283,42 @@ private fun OtherWays(
     }
 
     if (wait > 0) {
-        Text(texts.write("app.code_wait", mapOf("seconds" to wait)))
+        Help(texts.write("app.code_wait", mapOf("seconds" to wait)))
         return
     }
 
-    Text(texts.write("app.code_missing"))
+    Strong(texts.write("app.code_missing"))
     state.channels.map { it to "app.code_${it.lowercase()}" }.filter { texts.knows(it.second) }.forEach { (way, name) ->
-        OutlinedButton(
+        ActionButton(
+            texts.write(name),
             { work.start { parts.signUp.askAgain(way, language) } },
             Modifier.fillMaxWidth(),
-            enabled = isConnected && !work.isBusy,
-        ) {
-            Text(texts.write(name))
-        }
+            ButtonKind.Quiet,
+            LocalSymbols.current.way(way),
+            isConnected && !work.isBusy,
+        )
     }
     settings.text(SUPPORT_NUMBER).takeIf(String::isNotBlank)?.let {
-        Text(texts.write("app.code_support", mapOf("support" to it)))
+        Help(texts.write("app.code_support", mapOf("support" to it)))
     }
 }
 
 @Composable
-private fun Entry(
+private fun WaySymbol(way: String) = Symbol(LocalSymbols.current.way(way))
+
+@Composable
+private fun ContactEntry(
     label: String,
     value: String,
     keyboard: KeyboardType,
     content: ContentType,
     onDone: () -> Unit,
     onChange: (String) -> Unit,
-) = OutlinedTextField(
-    value,
-    onChange,
-    Modifier.fillMaxWidth().semantics { contentType = content },
-    label = { Text(LocalTexts.current.write(label)) },
-    keyboardOptions = KeyboardOptions(keyboardType = keyboard, imeAction = ImeAction.Done),
-    keyboardActions = KeyboardActions(onDone = { onDone() }),
-    singleLine = true,
-)
+) = Entry(LocalTexts.current.write(label), value, Modifier, keyboard, content, onDone = onDone, onChange = onChange)
 
 @Composable
 internal fun Problem(work: Work) {
     val texts = LocalTexts.current
 
-    work.problems.forEach {
-        Text(
-            it.explain(texts),
-            Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
-            color = MaterialTheme.colorScheme.error,
-        )
-    }
+    work.problems.forEach { Wrong(it.explain(texts)) }
 }

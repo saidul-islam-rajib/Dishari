@@ -9,6 +9,7 @@ import { callEvidence, readEvidence } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
 import { Check, Field, type FormValues } from "@/shared/ui/form.tsx";
+import { Actions, Facts } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
@@ -46,14 +47,14 @@ export function RiderDetails({ id }: { id: string }) {
 
   return (
     <Page title={write("dashboard.rider_named", { id: shortId(id) })}>
-      <p className="actions">
+      <Actions>
         <Link to="/riders">{write("dashboard.riders_all")}</Link>
         <Link to={addValues("/audit", { target: id })}>{write("dashboard.audit")}</Link>
-      </p>
+      </Actions>
       <Loaded query={rider}>
         {(known) => (
           <>
-            <Facts rider={known} />
+            <RiderFacts rider={known} />
             <Steps id={id} />
             <Reports id={id} />
           </>
@@ -63,7 +64,7 @@ export function RiderDetails({ id }: { id: string }) {
   );
 }
 
-function Facts({ rider }: { rider: Rider }) {
+function RiderFacts({ rider }: { rider: Rider }) {
   const { write } = useTexts();
   const change = useChange(ridersKey);
   const { accountId, trusted, trust, approved, rejected, signs, lockedFiles } = rider;
@@ -71,33 +72,21 @@ function Facts({ rider }: { rider: Rider }) {
 
   return (
     <>
-      <dl className="facts">
-        <div>
-          <dt>{write("dashboard.trust")}</dt>
-          <dd>{trust}</dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.trusted")}</dt>
-          <dd>{write(trusted ? "dashboard.yes" : "dashboard.no")}</dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.reports_decided")}</dt>
-          <dd>{write("dashboard.approved_and_rejected", { approved, rejected })}</dd>
-        </div>
-        <div>
-          <dt>{write("dashboard.locked_files")}</dt>
-          <dd>{lockedFiles}</dd>
-        </div>
-        {signs.length > 0 && (
-          <div>
-            <dt>{write("dashboard.signs")}</dt>
-            <dd>
-              <Signs signs={signs} />
-            </dd>
-          </div>
-        )}
-      </dl>
-      <div className="actions">
+      <Facts
+        facts={[
+          { title: "dashboard.trust", value: trust },
+          { title: "dashboard.trusted", value: write(trusted ? "dashboard.yes" : "dashboard.no") },
+          {
+            title: "dashboard.reports_decided",
+            value: write("dashboard.approved_and_rejected", { approved, rejected }),
+          },
+          { title: "dashboard.locked_files", value: lockedFiles },
+          ...(signs.length > 0
+            ? [{ title: "dashboard.signs" as const, value: <Signs signs={signs} /> }]
+            : []),
+        ]}
+      />
+      <Actions>
         <ReasonButton
           key={text}
           text={text}
@@ -109,7 +98,7 @@ function Facts({ rider }: { rider: Rider }) {
             )
           }
         />
-      </div>
+      </Actions>
     </>
   );
 }
@@ -193,7 +182,7 @@ function TakeStep({ id, next }: { id: string; next: StepKind }) {
     );
 
   return (
-    <div className="actions">
+    <Actions>
       <ReasonButton
         text="dashboard.take_step"
         title={write("dashboard.take_step")}
@@ -231,7 +220,7 @@ function TakeStep({ id, next }: { id: string; next: StepKind }) {
           help={write("dashboard.very_serious_help")}
         />
       </ReasonButton>
-    </div>
+    </Actions>
   );
 }
 

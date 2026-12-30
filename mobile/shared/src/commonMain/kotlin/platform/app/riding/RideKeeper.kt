@@ -32,6 +32,7 @@ data class RideNote(
 data class RideNow(
     val startedAt: Instant,
     val moment: RideMoment,
+    val facing: Facing? = null,
 )
 
 fun interface Elapsed {
@@ -161,7 +162,7 @@ class RideKeeper(
         }
 
         note(active)
-        current.value = RideNow(active.startedAt, moment)
+        current.value = RideNow(active.startedAt, moment, current.value?.facing.next(moment))
         active.teller.take(moment.state, at, moment.warning != null)?.let(told::tryEmit)
         return moment.warning
     }

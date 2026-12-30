@@ -2,6 +2,7 @@ package platform.app.maps
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ImageBitmap
 import kotlinx.serialization.Serializable
 
 data class MapPoint(
@@ -9,6 +10,7 @@ data class MapPoint(
     val latitude: Double,
     val longitude: Double,
     val title: String,
+    val type: String = "",
 )
 
 @Serializable
@@ -24,6 +26,7 @@ data class MapSetUp(
     val showsPerson: Boolean,
     val isDark: Boolean,
     val follows: Boolean = false,
+    val signs: Map<String, ImageBitmap> = emptyMap(),
 )
 
 interface MapAdapter {

@@ -6,6 +6,7 @@ import { type RideRoute, readOwnRide, useOwnRides } from "@/shared/ownRides.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, Loaded, showMoment } from "@/shared/ui/basics.tsx";
 import { Chooser, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Card, Empty, Help } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type RoadLine, roadsKey, type Taught, teachRoads, useKnownLines } from "./roads.ts";
 import {
@@ -40,11 +41,11 @@ export function TeachRoads({ known, onDone, onCancel }: TeachRoadsProps) {
   return (
     <>
       <h2>{write("dashboard.road_teach")}</h2>
-      <p className="help">{write("dashboard.road_teach_help")}</p>
+      <Help>{write("dashboard.road_teach_help")}</Help>
       <Loaded query={rides}>
         {({ items }) =>
           items.length === 0 ? (
-            <p className="empty">{write("dashboard.road_no_rides")}</p>
+            <Empty>{write("dashboard.road_no_rides")}</Empty>
           ) : (
             <Chooser
               label={write("dashboard.road_ride")}
@@ -142,8 +143,7 @@ function Lesson({ ride, known, onDone, onCancel }: TeachRoadsProps & { ride: Rid
       {stretches.map(({ from, road, height, lanes, lane }, index) => {
         const name = write("dashboard.road_stretch", { number: index + 1 });
         return (
-          <section key={from} className="group" aria-label={name}>
-            <h3>{name}</h3>
+          <Card key={from} title={name}>
             <Chooser
               label={write("dashboard.road")}
               value={road ?? ""}
@@ -196,7 +196,7 @@ function Lesson({ ride, known, onDone, onCancel }: TeachRoadsProps & { ride: Rid
                 {write("dashboard.road_join")}
               </Button>
             )}
-          </section>
+          </Card>
         );
       })}
       <Form action="dashboard.road_send" send={send} onCancel={onCancel}>

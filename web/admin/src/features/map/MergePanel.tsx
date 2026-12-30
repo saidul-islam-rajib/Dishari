@@ -1,6 +1,8 @@
 import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Form, type FormValues, ReasonField, Tick } from "@/shared/ui/form.tsx";
+import { Empty } from "@/shared/ui/layout.tsx";
+import { Panel } from "@/shared/ui/Panel.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
   type Danger,
@@ -11,7 +13,6 @@ import {
   metresBetween,
   useDangerTexts,
 } from "./dangers.ts";
-import { Panel } from "./Panel.tsx";
 
 const mostShown = 10;
 
@@ -48,19 +49,21 @@ export function MergePanel({ danger, types, points, chosen, onToggle, onClose }:
 
   return (
     <Panel title={write("dashboard.merge")} help={write("dashboard.merge_help")}>
-      {others.length === 0 && <p className="empty">{write("dashboard.merge_none")}</p>}
+      {others.length === 0 && <Empty>{write("dashboard.merge_none")}</Empty>}
       <Form action="dashboard.merge" send={merge} onCancel={onClose}>
         {others.length > 0 && (
           <fieldset>
             <legend>{write("dashboard.nearest")}</legend>
             {listed.map(({ id, type, latitude, longitude, metres }) => (
-              <label key={id} className="check">
-                <input type="checkbox" checked={chosen.includes(id)} onChange={() => onToggle(id)} />
-                {write("dashboard.metres_away", {
+              <Tick
+                key={id}
+                isChecked={chosen.includes(id)}
+                onChange={() => onToggle(id)}
+                label={write("dashboard.metres_away", {
                   target: nameDanger(type, latitude, longitude),
                   metres: Math.round(metres),
                 })}
-              </label>
+              />
             ))}
           </fieldset>
         )}

@@ -4,6 +4,7 @@ import { call } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
+import { Actions } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 
 interface DecisionProps {
@@ -25,7 +26,7 @@ export function Decision({ path, request, target, changed }: DecisionProps) {
   }
 
   return (
-    <div className="actions">
+    <Actions>
       <Button
         look="plain"
         aria-label={write("dashboard.approve_named", { target })}
@@ -55,6 +56,6 @@ export function Decision({ path, request, target, changed }: DecisionProps) {
           </Form>
         </Dialog>
       )}
-    </div>
+    </Actions>
   );
 }

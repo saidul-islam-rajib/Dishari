@@ -2,13 +2,14 @@ import { signIn, useSession } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Notice, Page } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
+import { Alone } from "@/shared/ui/layout.tsx";
 
 export function SignInPage() {
   const { write } = useTexts();
   const { hasExpired } = useSession();
 
   return (
-    <main className="alone">
+    <Alone>
       <Page title={write("dashboard.sign_in")}>
         {hasExpired && <Notice tone="good">{write("dashboard.session_ended")}</Notice>}
         <Form
@@ -30,6 +31,6 @@ export function SignInPage() {
           />
         </Form>
       </Page>
-    </main>
+    </Alone>
   );
 }

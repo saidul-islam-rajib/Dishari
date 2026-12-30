@@ -114,8 +114,7 @@ class Signals(
 
     suspend fun play(warning: Warning): Delivery {
         val type = map.value.types[warning.type] ?: return Delivery.Lost
-        val words = type.wordsIn(findLanguage()) ?: return Delivery.Lost
-        val text = words.several?.takeIf { warning.isSeveral } ?: words.warning
+        val text = type.warningIn(findLanguage(), warning.isSeveral) ?: return Delivery.Lost
         val level = if (type.canBeMuted) VibrationLevel.Minor else VibrationLevel.Serious
 
         return when (warning.kind) {

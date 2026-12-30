@@ -3,22 +3,11 @@ package platform.app.reporting
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,29 +21,37 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.painterResource
 import platform.app.Device
 import platform.app.Parts
 import platform.app.agreements.LOCATION
 import platform.app.connection.Network
 import platform.app.holemap.Place
 import platform.app.location.Access
+import platform.app.looks.DangerSign
+import platform.app.looks.Looks
+import platform.app.looks.Symbol
+import platform.app.looks.parts.Action
+import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Entry
+import platform.app.looks.parts.Group
+import platform.app.looks.parts.Notice
+import platform.app.looks.parts.Page
+import platform.app.looks.parts.Tiles
+import platform.app.looks.parts.Tone
+import platform.app.looks.parts.Words
+import platform.app.looks.parts.Wrong
+import platform.app.looks.parts.rounded
 import platform.app.maps.MapPlace
 import platform.app.maps.MapProblem
 import platform.app.maps.MapSetUp
 import platform.app.maps.chooseMap
 import platform.app.maps.readStart
-import platform.app.resources.Res
-import platform.app.resources.map_pin
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
 import kotlin.time.Clock
@@ -62,9 +59,10 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-private const val DARK_BELOW = 0.5f
 private const val CLOSE_ZOOM = 18.0
 private const val HAND_METRES = 2.0
+private const val MAP_SHAPE = 1.6f
+private const val TYPES_AT_FIRST = 6
 private const val LONGEST_NOTE = 500
 private val LOOK_EVERY = 250.milliseconds
 private val FIX_EVERY = 1.seconds
@@ -73,12 +71,6 @@ private data class Spot(
     val place: Place,
     val standing: Whereabouts.Standing?,
 )
-
-@Composable
-fun ReportButton(onOpen: () -> Unit) =
-    ExtendedFloatingActionButton(onOpen, Modifier.heightIn(min = 64.dp)) {
-        Text(LocalTexts.current.write("app.report"), style = MaterialTheme.typography.titleLarge)
-    }
 
 @Composable
 fun ReportState(
@@ -100,7 +92,7 @@ fun ReportState(
 
     if (reports + files + problems.size == 0) return
 
-    Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(Looks.spaces.small)) {
         when {
             reports > 0 && !session.isSignedIn -> {
                 Notice(texts.write("app.reports_need_account", mapOf("count" to reports)))
@@ -112,14 +104,16 @@ fun ReportState(
 
             state.needsPerson -> {
                 Notice(state.hold?.explain(texts).orEmpty())
-                TextButton(onAccount) { Text(texts.write("app.open_account")) }
+                ActionButton(texts.write("app.open_account"), onAccount, kind = ButtonKind.Quiet)
             }
 
             files > 0 && network == Network.Paid && !preferences.filesOnMobile -> {
                 Notice(texts.write("app.files_wait_wifi", mapOf("count" to files)))
-                TextButton({ device.preferences.change(preferences.copy(filesOnMobile = true)) }) {
-                    Text(texts.write("app.files_on_mobile"))
-                }
+                ActionButton(
+                    texts.write("app.files_on_mobile"),
+                    { device.preferences.change(preferences.copy(filesOnMobile = true)) },
+                    kind = ButtonKind.Quiet,
+                )
             }
 
             files > 0 -> {
@@ -127,10 +121,10 @@ fun ReportState(
             }
         }
         if (!isSaved && reports > 0) {
-            Text(texts.write("app.phone_full"), color = MaterialTheme.colorScheme.error)
+            Wrong(texts.write("app.phone_full"))
         }
         problems.forEach {
-            Text(it.explain(texts), color = MaterialTheme.colorScheme.error)
+            Wrong(it.explain(texts))
         }
     }
 }
@@ -157,31 +151,21 @@ fun ReportPage(
             }
     }
 
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text(
-            texts.write("app.report"),
-            Modifier.semantics { heading() },
-            style = MaterialTheme.typography.headlineMedium,
-        )
+    val close = {
+        parts.reports.cleanFiles()
+        onClose()
+    }
+
+    Page(title = texts.write("app.report"), back = Action(texts.write("app.report_cancel"), close)) {
         val found = spot
 
         if (whereabouts == Whereabouts.Moving) {
-            Notice(texts.write("app.report_stop_first"))
+            Notice(texts.write("app.report_stop_first"), tone = Tone.Warn, icon = "octagon-minus")
         } else if (found == null) {
-            Notice(texts.write("app.report_finding"))
+            Notice(texts.write("app.report_finding"), icon = "locate-fixed")
         } else {
             key(found) { ReportForm(device, parts, settings, language, found, shots, { shots = it }, onClose) }
         }
-        TextButton(
-            {
-                parts.reports.cleanFiles()
-                onClose()
-            },
-            Modifier.fillMaxWidth(),
-        ) { Text(texts.write("app.report_cancel")) }
     }
 }
 
@@ -242,13 +226,9 @@ private fun ReportForm(
     PlaceMap(device, settings, spot, chosen) { chosen = it }
     TypeChoice(types, type, language) { type = it }
     Shots(device, parts, settings, shots, onShots)
-    OutlinedTextField(
-        note,
-        { note = it.take(LONGEST_NOTE) },
-        Modifier.fillMaxWidth(),
-        label = { Text(texts.write("app.report_note")) },
-    )
-    Button(
+    Entry(texts.write("app.report_note"), note, isLong = true) { note = it.take(LONGEST_NOTE) }
+    ActionButton(
+        texts.write("app.report_send"),
         {
             val target = place ?: spot.place
             val passed = parts.trail.nearestTo(target)
@@ -268,9 +248,9 @@ private fun ReportForm(
             )
             onClose()
         },
-        Modifier.fillMaxWidth().heightIn(min = 64.dp),
+        Modifier.fillMaxWidth(),
         enabled = place != null,
-    ) { Text(texts.write("app.report_send"), style = MaterialTheme.typography.titleLarge) }
+    )
 }
 
 @Composable
@@ -286,16 +266,19 @@ private fun PlaceMap(
     val start = MapPlace(spot.place.latitude, spot.place.longitude, CLOSE_ZOOM)
     var seen by remember { mutableStateOf(start) }
 
-    Text(texts.write(if (spot.standing == null) "app.report_choose_place" else "app.report_check_place"))
+    Words(texts.write(if (spot.standing == null) "app.report_choose_place" else "app.report_check_place"))
     MapProblem(choice)
-    Box(Modifier.fillMaxWidth().height(220.dp), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(MAP_SHAPE).rounded(),
+        contentAlignment = Alignment.Center,
+    ) {
         key(choice.adapter) {
             choice.adapter.Show(
                 MapSetUp(
                     place = seen,
                     points = emptyList(),
                     showsPerson = spot.standing != null,
-                    isDark = MaterialTheme.colorScheme.background.luminance() < DARK_BELOW,
+                    isDark = Looks.isDark,
                 ),
                 {
                     seen = it
@@ -305,11 +288,11 @@ private fun PlaceMap(
                 Modifier.fillMaxSize().semantics { contentDescription = texts.write("app.map") },
             )
         }
-        Icon(
-            painterResource(Res.drawable.map_pin),
-            contentDescription = null,
-            Modifier.size(48.dp).padding(bottom = 24.dp),
-            tint = MaterialTheme.colorScheme.error,
+        Symbol(
+            "map-pin",
+            Modifier.padding(bottom = Looks.spaces.huge),
+            color = Looks.colors.info,
+            size = Looks.spaces.huge,
         )
     }
 }
@@ -322,25 +305,24 @@ private fun TypeChoice(
     onChoose: (String) -> Unit,
 ) {
     val texts = LocalTexts.current
-    var isOpen by remember { mutableStateOf(false) }
-    val name = types.firstOrNull { it.key == chosen }?.nameIn(language) ?: chosen
+    var showsAll by rememberSaveable { mutableStateOf(false) }
+    val first = types.take(TYPES_AT_FIRST)
+    val isShort = !showsAll && types.size > first.size && first.any { it.key == chosen }
 
-    if (!isOpen) {
-        OutlinedButton({ isOpen = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-            Text(texts.write("app.report_type", mapOf("name" to name)))
-        }
-        return
-    }
+    Group(texts.write("app.report_what")) {
+        Tiles(
+            if (isShort) first else types,
+            types.firstOrNull { it.key == chosen },
+            { it?.nameIn(language) ?: chosen },
+            { DangerSign(it?.key ?: chosen, chosen, Modifier.clearAndSetSemantics {}) },
+        ) { it?.let { type -> onChoose(type.key) } }
 
-    Column(Modifier.fillMaxWidth()) {
-        types.forEach {
-            TextButton(
-                {
-                    onChoose(it.key)
-                    isOpen = false
-                },
-                Modifier.fillMaxWidth().heightIn(min = 48.dp),
-            ) { Text(it.nameIn(language)) }
+        if (isShort) {
+            ActionButton(
+                texts.write("app.show_all", mapOf("count" to types.size)),
+                { showsAll = true },
+                kind = ButtonKind.Plain,
+            )
         }
     }
 }
@@ -370,16 +352,26 @@ private fun Shots(
     }
 
     shots.forEachIndexed { index, name ->
-        TextButton({
-            device.shots.delete(name)
-            onChange(shots - name)
-        }) { Text(texts.write("app.report_remove_file", mapOf("number" to index + 1))) }
+        ActionButton(
+            texts.write("app.report_remove_file", mapOf("number" to index + 1)),
+            {
+                device.shots.delete(name)
+                onChange(shots - name)
+            },
+            kind = ButtonKind.Quiet,
+            icon = "trash-2",
+        )
     }
     if (shots.size < parts.guide.limits.mostFiles) {
         device.camera.kinds.forEach { kind ->
-            OutlinedButton({ take(kind) }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !isBusy) {
-                Text(texts.write("app.report_${kind.name.lowercase()}"))
-            }
+            ActionButton(
+                texts.write("app.report_${kind.name.lowercase()}"),
+                { take(kind) },
+                Modifier.fillMaxWidth(),
+                ButtonKind.Quiet,
+                kind.icon,
+                !isBusy,
+            )
         }
     }
     ShotProblem(device, result)
@@ -395,7 +387,11 @@ internal fun ShotProblem(
     when (result) {
         ShotResult.NotAllowed -> {
             Notice(texts.write("app.camera_not_allowed"))
-            TextButton(device.location::openPhoneSettings) { Text(texts.write("app.open_phone_settings")) }
+            ActionButton(
+                texts.write("app.open_phone_settings"),
+                device.location::openPhoneSettings,
+                kind = ButtonKind.Quiet,
+            )
         }
 
         ShotResult.NotPossible -> {
@@ -405,9 +401,6 @@ internal fun ShotProblem(
         ShotResult.Taken, ShotResult.Cancelled, null -> {}
     }
 }
-
-@Composable
-internal fun Notice(text: String) = Text(text, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
 
 private fun Parts.findStart(settings: SettingValues): Place =
     rides.lastPlace ?: settings.readStart().let { Place(it.latitude, it.longitude) }

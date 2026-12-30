@@ -50,8 +50,7 @@ export function RecoveriesPage() {
   ];
 
   return (
-    <Page title={write("dashboard.recoveries")}>
-      <p>{write("dashboard.recoveries_help")}</p>
+    <Page title={write("dashboard.recoveries")} help={write("dashboard.recoveries_help")}>
       <Paged query={waiting}>
         {(rows) => (
           <Table
