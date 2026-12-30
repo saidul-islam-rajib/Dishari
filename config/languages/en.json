@@ -1266,6 +1266,8 @@
   "tickets.closed": "This ticket is closed. Start a new one.",
   "tickets.unknown_member": "This person can't answer tickets.",
   "ride_areas.unknown": "This ride area doesn't exist any more.",
+  "routes.no_way": "We can't find a way between these places. Choose places that are nearer.",
+  "routes.no_answer": "The map doesn't answer right now. Try again in a moment.",
   "offices.unknown": "This support office doesn't exist any more.",
   "offices.unknown_visit": "This visit doesn't exist.",
   "offices.time_taken": "This time is not free. Choose another one.",

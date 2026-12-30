@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
 using Platform.Rides.Application.Areas;
+using Platform.Rides.Application.Routes;
 
 namespace Platform.Rides.Application;
 
@@ -11,5 +12,6 @@ public static class RidesApplication
         services
             .AddUseCases(typeof(RidesApplication).Assembly)
             .AddScoped<RideDoor>()
+            .AddScoped<RouteFinder>()
             .AddScoped<LicenceNews>();
 }

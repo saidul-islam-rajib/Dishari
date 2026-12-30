@@ -10,5 +10,61 @@
         "help": "Rides also need a valid licence and an open area. When this is switched off, trips that have started go on to their end."
       }
     }
+  },
+  {
+    "key": "routes.longest_km",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 1,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest ride in kilometres",
+        "help": "Longer rides can't be booked."
+      }
+    }
+  },
+  {
+    "key": "routes.road_percent",
+    "kind": "WholeNumber",
+    "default": "130",
+    "minimum": 100,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How much longer the road is than a straight line, in percent",
+        "help": "Used only while no map company is connected. 130 means that 10 km in a straight line count as 13 km on the road."
+      }
+    }
+  },
+  {
+    "key": "routes.bike_speed",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Usual speed of a bike in km/h",
+        "help": "Used only while no map company is connected."
+      }
+    }
+  },
+  {
+    "key": "routes.car_speed",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Usual speed of a car or CNG in km/h",
+        "help": "Used only while no map company is connected."
+      }
+    }
   }
 ]

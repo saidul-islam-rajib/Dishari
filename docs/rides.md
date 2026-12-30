@@ -11,7 +11,7 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Services | Three new ones. Rides holds services, areas, prices, trips, fines and ratings. Tracking holds live places in Redis for seconds, trip paths and share links. Talk holds chats, calls, notices and the inbox |
 | Switched off | Rides are off for the public until Identity reports a valid licence (REQ-209, 363). A pretend mode, on only in test systems, lets test accounts ride |
 | Vehicles | Bike first. CNG and car use the same rules with their own data (REQ-223, 224, 273). Which kinds are open is set for each area |
-| Route and time | Through an adapter. Until there is a map key, a pretend map company measures the straight line and a road factor from the settings |
+| Route and time | Through an adapter. Until there is a map key, a pretend map company measures the straight line and a road factor from the settings. The server gives the shortest way and one other way, and the phone counts the serious holes on both, because it already has the hole map (REQ-276) |
 | Live connection | The phone sends its place with short requests, and receives changes over one open stream. When the stream breaks, the phone asks for the whole state again |
 | Price | Base, distance, time, busy hour, tolls and extras, each on its own line, in paisa. The busy factor has a highest value that admins can't pass (REQ-267). A quote is frozen and valid for 5 minutes |
 | Search | 60 seconds, 15 seconds for each offer, one rider at a time, within 3 km. "Keep looking" goes on for up to 15 minutes (REQ-516) |
