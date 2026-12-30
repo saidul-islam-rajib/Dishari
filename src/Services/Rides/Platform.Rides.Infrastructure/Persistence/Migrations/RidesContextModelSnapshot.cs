@@ -148,6 +148,270 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.ToTable("ride_areas");
                 });
 
+            modelBuilder.Entity("Platform.Rides.Domain.Fines.CancelRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("By")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("by");
+
+                    b.Property<string>("Cause")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("cause");
+
+                    b.Property<Guid?>("CountsFor")
+                        .HasColumnType("uuid")
+                        .HasColumnName("counts_for");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<string>("Decision")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("decision");
+
+                    b.Property<long>("FinePaisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("fine_paisa");
+
+                    b.Property<bool>("HadTravelled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("had_travelled");
+
+                    b.Property<bool>("IsSamePair")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_same_pair");
+
+                    b.Property<bool>("NeedsLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_look");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_cancel_records");
+
+                    b.HasIndex("CountsFor", "At")
+                        .HasDatabaseName("ix_cancel_records_counts_for_at");
+
+                    b.HasIndex("CustomerId", "RiderId")
+                        .HasDatabaseName("ix_cancel_records_customer_id_rider_id");
+
+                    b.HasIndex(new[] { "At" }, "to_look_at")
+                        .HasDatabaseName("to_look_at")
+                        .HasFilter("needs_look");
+
+                    b.ToTable("cancel_records");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Fines.Fine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid?>("CarriedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("carried_by");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("Gift")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("gift");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<string>("Person")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("person");
+
+                    b.Property<string>("Question")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("question");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fines");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_fines_account_id");
+
+                    b.HasIndex("CarriedBy")
+                        .HasDatabaseName("ix_fines_carried_by");
+
+                    b.ToTable("fines");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Fines.FineCredit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid?>("CarriedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("carried_by");
+
+                    b.Property<Guid>("FineId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("fine_id");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<bool>("IsAdvance")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_advance");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fine_credits");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_fine_credits_account_id");
+
+                    b.HasIndex("CarriedBy")
+                        .HasDatabaseName("ix_fine_credits_carried_by");
+
+                    b.HasIndex("FineId", "Reason")
+                        .IsUnique()
+                        .HasDatabaseName("ix_fine_credits_fine_id_reason");
+
+                    b.ToTable("fine_credits");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Fines.Pause", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Times")
+                        .HasColumnType("integer")
+                        .HasColumnName("times");
+
+                    b.Property<DateTimeOffset>("Until")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("until");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_pauses");
+
+                    b.HasIndex("Until")
+                        .HasDatabaseName("ix_pauses_until");
+
+                    b.ToTable("pauses");
+                });
+
             modelBuilder.Entity("Platform.Rides.Domain.Offers.Avoidance", b =>
                 {
                     b.Property<Guid>("Id")
@@ -509,6 +773,11 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset?>("ExpectedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("expected_at");
+
+                    b.Property<string>("Extras")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("extras");
 
                     b.Property<DateTimeOffset?>("FreeUntil")
                         .HasColumnType("timestamp with time zone")

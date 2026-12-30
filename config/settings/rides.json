@@ -651,5 +651,131 @@
         "help": "Old fines keep their amount."
       }
     }
+  },
+  {
+    "key": "fines.highest_paisa",
+    "kind": "WholeNumber",
+    "default": "10000",
+    "minimum": 0,
+    "maximum": 1000000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Highest total of open fines for one person, in paisa",
+        "help": "A cancel above it adds no money, but still counts for a pause."
+      }
+    }
+  },
+  {
+    "key": "fines.share_percent",
+    "kind": "WholeNumber",
+    "default": "100",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Part of a fine that goes to the person who lost time, in percent",
+        "help": "The company keeps the rest."
+      }
+    }
+  },
+  {
+    "key": "fines.advances_a_month",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How often a month the company pays a rider's fine to the customer in advance",
+        "help": "After that, the customer waits until the fine is taken from the rider."
+      }
+    }
+  },
+  {
+    "key": "fines.same_pair_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days in which the same customer and rider cancelling again goes to the team",
+        "help": "Two people could cancel on purpose to ride for free."
+      }
+    }
+  },
+  {
+    "key": "fines.question_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days in which a person can question a fine",
+        "help": "The days count from the fine."
+      }
+    }
+  },
+  {
+    "key": "fines.answer_hours",
+    "kind": "WholeNumber",
+    "default": "48",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours in which the team answers a question about a fine",
+        "help": "A later answer shows as late on the dashboard."
+      }
+    }
+  },
+  {
+    "key": "cancelling.count_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours in which cancelled rides are counted",
+        "help": "Cancels for safety or because of the other person don't count."
+      }
+    }
+  },
+  {
+    "key": "cancelling.pause_after",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Cancelled rides until a pause",
+        "help": "The one before gives a warning. With 0, nobody is paused."
+      }
+    }
+  },
+  {
+    "key": "cancelling.pause_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 1,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hours a pause lasts",
+        "help": "The person can't book or get offers. Warnings and emergency help go on."
+      }
+    }
   }
 ]

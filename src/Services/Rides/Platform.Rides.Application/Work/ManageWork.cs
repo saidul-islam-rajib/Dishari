@@ -2,6 +2,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
+using Platform.Rides.Domain.Fines;
 using Platform.Rides.Domain.Work;
 
 namespace Platform.Rides.Application.Work;
@@ -31,6 +32,11 @@ public sealed class GoOnlineHandler(WorkDesk desk, ICurrentUser user) : IRequest
         if (!found.Succeeded)
         {
             return Result.Failure<OwnWork>(found.Errors);
+        }
+
+        if (await desk.FindPauseEndAsync(cancellationToken) is not null)
+        {
+            return new Error(FineErrorCodes.Paused, ErrorKind.Forbidden);
         }
 
         var limits = await desk.ReadLimitsAsync(cancellationToken);

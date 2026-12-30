@@ -29,7 +29,7 @@ public sealed class WorkTests(Containers containers)
 
         await app.LearnRiderAsync(account);
         (await person.SeeAsync<OwnWork>(Path)).ShouldBe(
-            new OwnWork(WorkState.Offline, Town.Bike, 0, null, new WorkChoices(), false, null, 2));
+            new OwnWork(WorkState.Offline, null, Town.Bike, 0, null, new WorkChoices(), false, null, 2));
         (await person.DoAsync<OwnWork>($"{Path}/online", new { })).State.ShouldBe(WorkState.Online);
         (await person.DoAsync<OwnWork>($"{Path}/offline", new { })).State.ShouldBe(WorkState.Offline);
     }

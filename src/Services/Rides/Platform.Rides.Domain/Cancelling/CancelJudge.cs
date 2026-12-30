@@ -40,7 +40,15 @@ public enum ApproachState
 
 public sealed record Approach(ApproachState State, DateTimeOffset Since);
 
-public sealed record CancelRule(int StandingMinutes, int LateMinutes, int MissingMinutes, int MostRiders, long FinePaisa);
+public sealed record CancelRule(int StandingMinutes, int LateMinutes, int MissingMinutes, int MostRiders, long CustomerFinePaisa, long RiderFinePaisa)
+{
+    public long FineFor(TripPerson? person) => person switch
+    {
+        TripPerson.Customer => CustomerFinePaisa,
+        TripPerson.Rider => RiderFinePaisa,
+        _ => 0,
+    };
+}
 
 public sealed record Verdict(FineCause Cause, TripPerson? Fined, bool NeedsLook = false);
 
@@ -127,7 +135,10 @@ public sealed record CancelAnswer(
     Guid Number, TripPerson Person, CancelReason Reason, Verdict Verdict, long FinePaisa, DateTimeOffset GoodUntil);
 
 public sealed record TripCancel(
-    Guid Number, TripPerson By, Guid RiderId, CancelReason Reason, Verdict Verdict, long FinePaisa, bool HadTravelled, DateTimeOffset At);
+    Guid Number, TripPerson By, Guid RiderId, CancelReason Reason, Verdict Verdict, long FinePaisa, bool HadTravelled, DateTimeOffset At)
+{
+    public TripPerson? CountsFor() => Verdict.Fined ?? (Verdict.Cause is FineCause.FreeTime or FineCause.OwnChoice ? By : null);
+}
 
 public static class CancelErrorCodes
 {

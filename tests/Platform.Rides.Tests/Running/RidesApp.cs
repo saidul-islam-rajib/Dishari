@@ -3,7 +3,9 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using Platform.Application;
 using Platform.Rides.Application.Offers;
 using Platform.Testing;
 
@@ -24,6 +26,8 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
     public PretendSignIn SignedIn { get; } = new();
 
     public PretendNearby Nearby { get; } = new();
+
+    public HeardEvents? Heard { get; init; }
 
     public MovableClock Clock { get; } = new();
 
@@ -61,6 +65,11 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
             services.AddSingleton<TimeProvider>(Clock);
             services.AddSingleton<INearbyRiders>(Nearby);
             SignedIn.Register(services);
+
+            if (Heard is not null)
+            {
+                services.Replace(ServiceDescriptor.Scoped<IEventPublisher>(_ => Heard));
+            }
         });
     }
 }

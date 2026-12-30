@@ -24,6 +24,8 @@ public sealed record RiderTrip(
     long TotalPaisa,
     long FeePaisa,
     long EarnPaisa,
+    long CollectPaisa,
+    long ToPayPaisa,
     PayWay PayWay,
     bool IsQuiet,
     PickupWay Pickup,

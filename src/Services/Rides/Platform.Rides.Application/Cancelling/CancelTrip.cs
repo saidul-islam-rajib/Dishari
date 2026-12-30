@@ -2,6 +2,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Rides.Application.Changes;
+using Platform.Rides.Application.Fines;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Contracts.Events;
@@ -11,7 +12,7 @@ using Platform.Rides.Domain.Trips;
 
 namespace Platform.Rides.Application.Cancelling;
 
-public sealed record ShownCancel(Guid Number, FineCause Cause, bool IsFinedSelf, bool IsFinedOther, long FinePaisa, DateTimeOffset GoodUntil);
+public sealed record ShownCancel(Guid Number, FineCause Cause, bool IsFinedSelf, bool IsFinedOther, long FinePaisa, DateTimeOffset GoodUntil, CancelEffect LeadsTo);
 
 public sealed record AskCancel(Guid Id, CancelReason Reason) : ICommand<ShownCancel>
 {
@@ -23,33 +24,47 @@ public sealed class AskCancelValidator : AbstractValidator<AskCancel>
     public AskCancelValidator() => RuleFor(request => request.Reason).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
 }
 
-public sealed class AskCancelHandler(TripSteps steps, ISettings settings, TimeProvider clock) : IRequestHandler<AskCancel, ShownCancel>
+public sealed class AskCancelHandler(TripSteps steps, ITripStore trips, FineDesk fines, ISettings settings, TimeProvider clock)
+    : IRequestHandler<AskCancel, ShownCancel>
 {
     public async Task<Result<ShownCancel>> HandleAsync(AskCancel request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         var values = await settings.ReadAsync(cancellationToken);
+
+        if (await trips.FindAsync(new TripId(request.Id), cancellationToken) is not { } known)
+        {
+            return new Error(TripErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
         var rule = new CancelRule(
             values.WholeNumber(RideSettings.StandingMinutes),
             values.WholeNumber(RideSettings.LateMinutes),
             values.WholeNumber(RideSettings.MissingMinutes),
             values.WholeNumber(RideSettings.MostRiders),
-            values.WholeNumber(RideSettings.FinePaisa));
+            await fines.FineForAsync(known.CustomerId, cancellationToken),
+            known.RiderId is { } rider ? await fines.FineForAsync(rider, cancellationToken) : 0);
         var now = clock.GetUtcNow();
         CancelAnswer? answer = null;
         var done = await steps.RunAsync(
             request.Id,
             (trip, account) => Task.FromResult(trip.AskCancel(account, request.Reason, rule, now + values.Seconds(RideSettings.CancelSeconds), now, out answer)),
             cancellationToken);
-        return done.Succeeded && answer is { } shown
-            ? new ShownCancel(
+
+        if (!done.Succeeded || answer is not { } shown)
+        {
+            return Result.Failure<ShownCancel>(done.Errors);
+        }
+
+        var counts = shown.Verdict.Cause is FineCause.FreeTime or FineCause.OwnChoice;
+        return new ShownCancel(
                 shown.Number,
                 shown.Verdict.Cause,
                 shown.Verdict.Fined == shown.Person,
                 shown.Verdict.Fined is { } fined && fined != shown.Person,
                 shown.FinePaisa,
-                shown.GoodUntil)
-            : Result.Failure<ShownCancel>(done.Errors);
+                shown.GoodUntil,
+                counts ? await fines.ForeseeAsync(shown.Person == TripPerson.Customer ? known.CustomerId : known.RiderId!.Value, cancellationToken) : CancelEffect.Nothing);
     }
 }
 
@@ -59,7 +74,7 @@ public sealed record CancelTrip(Guid Id, Guid Number) : ICommand<Unit>
 }
 
 public sealed class CancelTripHandler(
-    TripSteps steps, IOfferStore offers, IChangeSignals signals, IEventPublisher publisher, ISettings settings, TimeProvider clock)
+    TripSteps steps, FineDesk fines, IOfferStore offers, IChangeSignals signals, IEventPublisher publisher, ISettings settings, TimeProvider clock)
     : IRequestHandler<CancelTrip, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(CancelTrip request, CancellationToken cancellationToken)
@@ -76,7 +91,13 @@ public sealed class CancelTripHandler(
 
                 if (cancelled.Succeeded && trip.Cancels.Count > known)
                 {
+                    await fines.KeepAsync(trip, trip.Cancels[^1], cancellationToken);
                     await TellAsync(trip, trip.Cancels[^1], cancellationToken);
+
+                    if (trip.State == TripState.Cancelled)
+                    {
+                        await fines.ReleaseAsync(trip, cancellationToken);
+                    }
                 }
 
                 return cancelled;

@@ -2,6 +2,7 @@ using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Domain.Areas;
 using Platform.Rides.Domain.Routes;
+using Platform.Rides.Domain.Trips;
 
 namespace Platform.Rides.Domain.Prices;
 
@@ -21,7 +22,10 @@ public sealed record QuoteContent(
     IReadOnlyList<Place> Stops,
     IReadOnlyList<QuoteRoutes> Routes,
     IReadOnlyList<QuoteChoice> Choices,
-    IReadOnlyList<ClosedKind> Closed);
+    IReadOnlyList<ClosedKind> Closed)
+{
+    public TripExtras Extras { get; init; } = TripExtras.None;
+}
 
 public sealed class Quote : AggregateRoot<QuoteId>
 {

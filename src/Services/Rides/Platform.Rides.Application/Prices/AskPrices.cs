@@ -3,15 +3,17 @@ using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Application.Areas;
+using Platform.Rides.Application.Fines;
 using Platform.Rides.Application.Routes;
 using Platform.Rides.Domain.Areas;
 using Platform.Rides.Domain.Prices;
 using Platform.Rides.Domain.Routes;
+using Platform.Rides.Domain.Trips;
 
 namespace Platform.Rides.Application.Prices;
 
 public sealed record ChoiceView(
-    string Key, string Kind, PriceLevel Level, IReadOnlyList<PricePart> Parts, long TotalPaisa, int BusyPercent, BusyReason? BusyReason, int WaitMinutes, RoadUser User);
+    string Key, string Kind, PriceLevel Level, IReadOnlyList<PricePart> Parts, long TotalPaisa, long CreditPaisa, long ToPayPaisa, int BusyPercent, BusyReason? BusyReason, int WaitMinutes, RoadUser User);
 
 public sealed record QuoteView(
     Guid Id,
@@ -19,7 +21,8 @@ public sealed record QuoteView(
     IReadOnlyList<Place> Stops,
     IReadOnlyList<QuoteRoutes> Routes,
     IReadOnlyList<ChoiceView> Choices,
-    IReadOnlyList<ClosedKind> Closed)
+    IReadOnlyList<ClosedKind> Closed,
+    IReadOnlyList<CarriedPart> Fines)
 {
     internal static QuoteView Of(Quote quote) => new(
         quote.Id.Value,
@@ -33,12 +36,15 @@ public sealed record QuoteView(
                 choice.Level,
                 choice.Price.Parts,
                 choice.Price.Total(),
+                quote.Content.Extras.Fit(choice.Price.Total()).CreditPaisa(),
+                quote.Content.Extras.Fit(choice.Price.Total()).ToPay(choice.Price.Total()),
                 choice.Price.BusyPercent,
                 choice.Price.BusyReason,
                 choice.WaitMinutes,
                 choice.User)),
         ],
-        quote.Content.Closed);
+        quote.Content.Closed,
+        quote.Content.Extras.Fines);
 }
 
 public sealed record AskPrices(Guid Id, IReadOnlyList<Place>? Stops) : ICommand<QuoteView>
@@ -61,7 +67,7 @@ public sealed class AskPricesValidator : AbstractValidator<AskPrices>
     }
 }
 
-public sealed class AskPricesHandler(IQuoteStore quotes, QuoteMaker maker, ISettings settings, ICurrentUser user, TimeProvider clock)
+public sealed class AskPricesHandler(IQuoteStore quotes, QuoteMaker maker, FineDesk fines, ISettings settings, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<AskPrices, QuoteView>
 {
     public async Task<Result<QuoteView>> HandleAsync(AskPrices request, CancellationToken cancellationToken)
@@ -96,7 +102,7 @@ public sealed class AskPricesHandler(IQuoteStore quotes, QuoteMaker maker, ISett
             return Result.Failure<QuoteView>(content.Errors);
         }
 
-        var quote = new Quote(id, account, content.Value, now, now.AddMinutes(values.WholeNumber(RideSettings.QuoteMinutes)));
+        var quote = new Quote(id, account, content.Value with { Extras = await fines.OfferAsync(account, cancellationToken) }, now, now.AddMinutes(values.WholeNumber(RideSettings.QuoteMinutes)));
         quotes.Add(quote);
         return QuoteView.Of(quote);
     }

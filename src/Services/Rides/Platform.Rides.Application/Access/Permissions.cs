@@ -10,4 +10,5 @@ public static class Permissions
     public const string RaisePrices = "ride_prices.busy";
     public const string WarnRiders = "ride_notices.manage";
     public const string ManageChecks = "ride_checks.manage";
+    public const string DecideFines = "ride_fines.decide";
 }

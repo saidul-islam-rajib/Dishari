@@ -2,12 +2,14 @@ using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Application.Areas;
+using Platform.Rides.Application.Fines;
 using Platform.Rides.Domain.Work;
 
 namespace Platform.Rides.Application.Work;
 
 public sealed record OwnWork(
     WorkState State,
+    DateTimeOffset? PausedUntil,
     string? Kind,
     int WorkedMinutes,
     DateTimeOffset? RestsUntil,
@@ -17,7 +19,7 @@ public sealed record OwnWork(
     int TripsHomeLeft);
 
 public sealed class WorkDesk(
-    IWorkStore store, IRideKinds kinds, ISettings settings, ICurrentUser user, LocalCalendar calendar, TimeProvider clock)
+    IWorkStore store, FineDesk fines, IRideKinds kinds, ISettings settings, ICurrentUser user, LocalCalendar calendar, TimeProvider clock)
 {
     public DateTimeOffset Now { get; } = clock.GetUtcNow();
 
@@ -41,6 +43,9 @@ public sealed class WorkDesk(
             : new Error(WorkErrorCodes.NotAllowed, ErrorKind.Forbidden);
     }
 
+    public Task<DateTimeOffset?> FindPauseEndAsync(CancellationToken cancellationToken) =>
+        fines.FindPauseEndAsync(user.AccountId!.Value, cancellationToken);
+
     public async Task<OwnWork> DescribeAsync(Rider? rider, CancellationToken cancellationToken)
     {
         var limits = await ReadLimitsAsync(cancellationToken);
@@ -48,12 +53,13 @@ public sealed class WorkDesk(
 
         if (rider is null)
         {
-            return new OwnWork(WorkState.NotAllowed, null, 0, null, new WorkChoices(), false, null, most);
+            return new OwnWork(WorkState.NotAllowed, null, null, 0, null, new WorkChoices(), false, null, most);
         }
 
         var state = rider.StateAt(Now, Today, limits);
         return new OwnWork(
             state,
+            await FindPauseEndAsync(cancellationToken),
             kinds.FindKind(rider.Standing.Vehicle),
             (int)rider.WorkedAt(Now, limits).TotalMinutes,
             state == WorkState.MustRest ? rider.RestsUntil(limits) : null,

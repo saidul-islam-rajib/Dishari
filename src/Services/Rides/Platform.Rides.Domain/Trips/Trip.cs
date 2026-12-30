@@ -90,6 +90,8 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public IReadOnlyList<TripCancel> Cancels { get; private set; } = [];
 
+    public TripExtras Extras { get; private set; } = TripExtras.None;
+
     public TripEnding? Ending { get; private set; }
 
     public DateTimeOffset? RiderGotCashAt { get; private set; }
@@ -103,6 +105,14 @@ public sealed class Trip : AggregateRoot<TripId>
     public int Version { get; private set; } = 1;
 
     public bool IsOpen => OpenStates.Contains(State);
+
+    public void Carry(TripExtras extras)
+    {
+        Extras = extras;
+        Version++;
+    }
+
+    public void DropFine(Guid id) => Carry(Extras with { Fines = [.. Extras.Fines.Where(part => part.Id != id)] });
 
     public Result<Unit> StopSearch(DateTimeOffset now)
     {
@@ -504,7 +514,7 @@ public sealed class Trip : AggregateRoot<TripId>
         }
 
         var verdict = CancelJudge.Judge(this, person, reason, rule, now);
-        answer = new CancelAnswer(Guid.CreateVersion7(), person, reason, verdict, verdict.Fined is null ? 0 : rule.FinePaisa, goodUntil);
+        answer = new CancelAnswer(Guid.CreateVersion7(), person, reason, verdict, rule.FineFor(verdict.Fined), goodUntil);
         CancelAnswers = [.. CancelAnswers.Where(one => one.Person != person), answer];
         Version++;
         return Unit.Value;

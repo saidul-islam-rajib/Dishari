@@ -9,11 +9,14 @@ using Platform.Application;
 using Platform.Contacts;
 using Platform.Identity.Contracts.Events;
 using Platform.Messaging;
+using Platform.Orders.Contracts.Events;
+using Platform.Payments.Contracts.Events;
 using Platform.Persistence;
 using Platform.Rides.Application;
 using Platform.Rides.Application.Access;
 using Platform.Rides.Application.Areas;
 using Platform.Rides.Application.Changes;
+using Platform.Rides.Application.Fines;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;
 using Platform.Rides.Application.Routes;
@@ -22,6 +25,7 @@ using Platform.Rides.Application.Work;
 using Platform.Rides.Contracts;
 using Platform.Rides.Infrastructure.Areas;
 using Platform.Rides.Infrastructure.Changes;
+using Platform.Rides.Infrastructure.Fines;
 using Platform.Rides.Infrastructure.Offers;
 using Platform.Rides.Infrastructure.OwnParts;
 using Platform.Rides.Infrastructure.Persistence;
@@ -49,7 +53,7 @@ public static class RidesInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<RidesContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<RidesContext>();
         builder.AddMessaging<RidesContext>(
-            [typeof(RidesContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(ServiceLicenceChanged).Assembly, typeof(RiderApproachChanged).Assembly],
+            [typeof(RidesContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(ServiceLicenceChanged).Assembly, typeof(RiderApproachChanged).Assembly, typeof(OrderFinished).Assembly, typeof(EarnerFineTaken).Assembly],
             [typeof(RidesInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         var options = builder.Services.AddValidated<RideOptions>(builder.Configuration, RideOptions.Section);
 
@@ -86,6 +90,7 @@ public static class RidesInfrastructure
         builder.Services.AddSingleton<IChangeFeed>(services => services.GetRequiredService<ChangeFeed>());
         builder.Services.AddSingleton(new NpgsqlConnectionStringBuilder(database));
         builder.Services.AddHostedService<SignalListener>();
+        builder.Services.AddScoped<IFineStore, FineStore>();
         builder.Services.AddScoped<ITripStore, TripStore>();
         builder.Services.AddSingleton<IPhoneNumberReader, PhoneNumberReader>();
         builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);

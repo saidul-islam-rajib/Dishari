@@ -1,13 +1,14 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Rides.Application.Changes;
+using Platform.Rides.Application.Fines;
 using Platform.Rides.Contracts.Events;
 using Platform.Rides.Domain.Trips;
 
 namespace Platform.Rides.Application.Trips;
 
 public sealed class TripSteps(
-    ITripStore trips, TripWriter writer, IChangeSignals signals, IEventPublisher publisher, ICurrentUser user, TimeProvider clock)
+    ITripStore trips, FineDesk fines, TripWriter writer, IChangeSignals signals, IEventPublisher publisher, ICurrentUser user, TimeProvider clock)
 {
     public DateTimeOffset When(Trip trip, DateTimeOffset? asked)
     {
@@ -73,6 +74,7 @@ public sealed class TripSteps(
             }
 
             customer.CountRide();
+            await fines.SettleAsync(trip, cancellationToken);
             var ending = trip.Ending!;
             await publisher.PublishAsync(
                 new TripFinished(

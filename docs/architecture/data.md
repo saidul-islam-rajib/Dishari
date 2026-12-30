@@ -623,12 +623,52 @@ erDiagram
     quotes ||--o| trips : becomes
     trips ||--o{ offers : "offered in"
     trips ||--|{ trip_stops : visits
+    trips ||--o{ fines : carries
+    fines ||--o{ fine_credits : "paid on to"
+    trips ||--o{ cancel_records : "cancelled in"
     trips ||--o{ trip_changes : "history"
     trips ||--o{ ratings : "rated in"
     trips ||--o| receipts : gives
     ride_areas ||--o{ price_rules : has
     price_rules ||--o{ quotes : makes
     fee_rules ||--o{ quotes : "frozen in"
+    fines {
+        uuid id PK "the number of the cancel"
+        uuid account_id
+        string person
+        uuid trip_id "the cancelled ride"
+        bigint paisa "frozen"
+        jsonb gift "who gets the share"
+        string state
+        uuid carried_by "the ride that takes it"
+        jsonb question "words, answer and time"
+    }
+    fine_credits {
+        uuid id PK
+        uuid account_id
+        uuid fine_id
+        string reason
+        bigint paisa
+        bool is_advance
+        string state
+        uuid carried_by
+    }
+    cancel_records {
+        uuid id PK
+        uuid trip_id
+        string by
+        string reason
+        string cause
+        uuid counts_for "for the pause"
+        bool needs_look
+        jsonb decision
+    }
+    pauses {
+        uuid id PK "the account"
+        timestamp given_at
+        timestamp until
+        int times
+    }
     trips {
         uuid id PK "made by the phone"
         uuid customer_id "empty after the account is closed"
@@ -652,6 +692,7 @@ erDiagram
         int changes
         timestamp free_until "a cancel is free until then"
         jsonb approach "what the rider is doing, no place"
+        jsonb extras "fines and money off on this ride"
         jsonb cancel_answers "the fine shown before a cancel"
         jsonb cancels "who, why and the frozen fine"
         jsonb ending "reason, place, fair price and fee"

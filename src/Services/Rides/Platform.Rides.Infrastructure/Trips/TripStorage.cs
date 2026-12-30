@@ -114,6 +114,7 @@ internal sealed class TripMapping : IEntityTypeConfiguration<Trip>
         builder.Property(trip => trip.Steps).HasJson();
         builder.Property(trip => trip.Change!).HasJson().IsRequired(false);
         builder.Property(trip => trip.Approach!).HasJson().IsRequired(false);
+        builder.Property(trip => trip.Extras).HasJson();
         builder.Property(trip => trip.CancelAnswers).HasJson();
         builder.Property(trip => trip.Cancels).HasJson();
         builder.Property(trip => trip.Ending!).HasJson().IsRequired(false);

@@ -2,6 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../Platform.Rides.Domain/Platform.Rides.Domain.csproj" />
     <ProjectReference Include="../Platform.Rides.Contracts/Platform.Rides.Contracts.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Orders.Contracts/Platform.Orders.Contracts.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Contacts/Platform.Contacts.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Dangers/Platform.Dangers.csproj" />
     <ProjectReference Include="../../../BuildingBlocks/Platform.Application/Platform.Application.csproj" />

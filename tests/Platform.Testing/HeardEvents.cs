@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Platform.Application;
 
-namespace Platform.Payments.Tests.Running;
+namespace Platform.Testing;
 
 public sealed class HeardEvents : IEventPublisher
 {

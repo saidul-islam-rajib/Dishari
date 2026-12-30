@@ -1,5 +1,6 @@
 using Platform.Rides.Api.Areas;
 using Platform.Rides.Api.Cancelling;
+using Platform.Rides.Api.Fines;
 using Platform.Rides.Api.Offers;
 using Platform.Rides.Api.Prices;
 using Platform.Rides.Api.Trips;
@@ -22,6 +23,7 @@ app.MapPrices();
 app.MapTrips();
 app.MapOffers();
 app.MapCancelling();
+app.MapFines();
 app.MapWork();
 app.MapOwnParts();
 

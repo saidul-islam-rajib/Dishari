@@ -5,8 +5,10 @@ using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Application.Areas;
 using Platform.Rides.Application.Changes;
+using Platform.Rides.Application.Fines;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;
+using Platform.Rides.Domain.Fines;
 using Platform.Rides.Domain.Offers;
 using Platform.Rides.Domain.Prices;
 using Platform.Rides.Domain.Trips;
@@ -70,6 +72,7 @@ public sealed class BookTripHandler(
     IQuoteStore quotes,
     BookingGate gate,
     StreetMeeting street,
+    FineDesk fines,
     TripWriter writer,
     IPhoneNumberReader numbers,
     IPersonalData personalData,
@@ -136,6 +139,7 @@ public sealed class BookTripHandler(
             return unmet;
         }
 
+        await fines.PutOnAsync(trip, quote.Content.Extras, cancellationToken);
         trips.Add(trip);
         return writer.ForCustomer(trip);
     }
@@ -159,7 +163,7 @@ public sealed class BookTripHandler(
 public sealed record BookingAsk(Guid AccountId, QuoteChoice Choice, Place Pickup, PayWay PayWay, bool IsForOther);
 
 public sealed class BookingGate(
-    ITripStore trips, RideDoor door, ISettings settings, ICurrentUser user, LocalCalendar calendar, TimeProvider clock)
+    ITripStore trips, FineDesk fines, RideDoor door, ISettings settings, ICurrentUser user, LocalCalendar calendar, TimeProvider clock)
 {
     public async Task<Error?> FindProblemAsync(BookingAsk ask, CancellationToken cancellationToken)
     {
@@ -168,6 +172,11 @@ public sealed class BookingGate(
         if (user.PhoneNumber is null)
         {
             return new Error(TripErrorCodes.NumberNeeded, ErrorKind.Forbidden);
+        }
+
+        if (await fines.FindPauseEndAsync(ask.AccountId, cancellationToken) is not null)
+        {
+            return new Error(FineErrorCodes.Paused, ErrorKind.Forbidden);
         }
 
         var values = await settings.ReadAsync(cancellationToken);
@@ -214,7 +223,7 @@ public sealed record StopSearch(Guid Id) : ICommand<CustomerTrip>
 }
 
 public sealed class StopSearchHandler(
-    ITripStore trips, IOfferStore offers, IChangeSignals signals, TripWriter writer, ICurrentUser user, TimeProvider clock)
+    ITripStore trips, FineDesk fines, IOfferStore offers, IChangeSignals signals, TripWriter writer, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<StopSearch, CustomerTrip>
 {
     public async Task<Result<CustomerTrip>> HandleAsync(StopSearch request, CancellationToken cancellationToken)
@@ -238,6 +247,8 @@ public sealed class StopSearchHandler(
         {
             return Result.Failure<CustomerTrip>(stopped.Errors);
         }
+
+        await fines.ReleaseAsync(trip, cancellationToken);
 
         if (await offers.FindWaitingAsync(trip.Id, cancellationToken) is { } waiting)
         {
