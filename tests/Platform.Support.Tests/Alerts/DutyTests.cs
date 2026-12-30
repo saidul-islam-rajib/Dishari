@@ -9,6 +9,7 @@ using Platform.Persistence;
 using Platform.Support.Application.Access;
 using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
+using Platform.Support.Application.Offices;
 using Platform.Support.Application.Tickets;
 using Platform.Support.Domain.Alerts;
 using Platform.Support.Infrastructure.Alerts;
@@ -310,7 +311,8 @@ public sealed class DutyTests(Containers containers)
             services.GetRequiredService<IContactStore>(),
             services.GetRequiredService<IAlertStore>(),
             services.GetRequiredService<IDutyStore>(),
-            services.GetRequiredService<ITicketStore>())
+            services.GetRequiredService<ITicketStore>(),
+                services.GetRequiredService<IOfficeStore>())
             .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
         return await services.GetRequiredService<SupportContext>().SaveChangesAsync(Token);
     });

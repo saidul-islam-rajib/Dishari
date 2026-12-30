@@ -80,9 +80,10 @@ private class FakeShare(
     override suspend fun open(
         title: String,
         text: String,
-        pictures: List<Path>,
+        files: List<Path>,
+        type: String,
     ): Boolean {
-        sent += text to pictures
+        sent += text to files
         return opens
     }
 }

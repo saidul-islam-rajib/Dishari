@@ -12,6 +12,7 @@ enum class TalkKind(
     Danger("triangle-alert"),
     Account("circle-user-round"),
     App("smartphone"),
+    Fake("shield-check"),
     Other("message-circle"),
 }
 

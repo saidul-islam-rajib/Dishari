@@ -50,6 +50,13 @@ erDiagram
         string acting_as
         time ended_at
     }
+    sent_messages {
+        uuid id PK
+        bytes contact_index "protected form for search"
+        string kind "never the text or the code"
+        string channel
+        time sent_at
+    }
     memberships {
         uuid id PK
         string type
@@ -147,6 +154,14 @@ erDiagram
         float longitude
         int version
     }
+    dangers }o--o{ road_letters : "written about in"
+    road_letters {
+        uuid id PK
+        string office
+        list holes
+        uuid sent_by
+        time sent_at
+    }
     place_corrections {
         uuid id PK
         uuid account_id "empty once decided"
@@ -163,6 +178,7 @@ erDiagram
     ride_reports {
         uuid id PK "no rider, no place"
         date day
+        text vehicle "and seat, driver or passenger"
         int warnings
         int failures
     }
@@ -182,6 +198,8 @@ erDiagram
     senders ||--o{ reports : sends
     senders ||--o{ misuse_steps : gets
     senders ||--o{ wrong_warnings : says
+    senders ||--o{ sudden_moves : makes
+    sudden_places ||--o{ sudden_moves : gathers
     reports ||--o{ review_decisions : "judged in"
     reports |o--o{ reports : "same hole"
     reports }o--o{ uploads : shows
@@ -308,6 +326,21 @@ erDiagram
         uuid hole_id
         uuid rider_id
     }
+    sudden_moves {
+        uuid id PK
+        uuid rider_id
+        uuid place_id
+        string kind
+        time hour "no exact time"
+    }
+    sudden_places {
+        uuid id PK
+        float latitude
+        float longitude
+        int direction
+        string state "gathering, waiting, closed"
+        int riders
+    }
     known_holes {
         uuid hole_id PK
         int version
@@ -338,7 +371,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
@@ -414,6 +447,24 @@ erDiagram
         string roads "roads this office looks after"
         time checked_at "empty until somebody called"
     }
+    support_offices {
+        uuid id PK
+        string name
+        string address
+        json hours "day, from, to"
+        date closed_on "list"
+        int visits_at_once
+    }
+    office_visits {
+        uuid id PK
+        long number
+        uuid office_id
+        uuid account_id
+        time starts_at
+        bytes about_content "encrypted"
+        string state "booked, cancelled, came, missed"
+    }
+    support_offices ||--o{ office_visits : receives
     chats {
         uuid id PK
         string subject_kind
@@ -440,42 +491,80 @@ erDiagram
 
 ## Identity
 
-**Planned**, step 6. The unique `id_index` stops one National ID from being used by two passengers.
+**Being built** in step 6: `vehicle_rules`, `people`, `rider_profiles`, `vehicles`, `papers`, `paper_pictures`, `work_photos`. The rest is planned. The unique `held_number` stops one National ID from being used by two accounts.
 
 ```mermaid
 erDiagram
-    drivers ||--o{ papers : shows
-    drivers }o--o{ vehicles : rides
-    vehicles ||--o{ papers : has
-    drivers ||--o{ driver_checks : "judged in"
-    drivers {
-        uuid account_id PK
-        string state
-        time lesson_passed_at
+    vehicle_rules {
+        uuid id PK
+        string vehicle UK
+        bool is_offered
+        json papers "kind, needed from which day"
+        int version
     }
+    people ||--o{ papers : shows
+    people ||--o| rider_profiles : opens
+    people {
+        uuid id PK "the account"
+        bytes name_content "encrypted"
+        bool is_woman "from the National ID, may be empty"
+        jsonb standing "what other services were told"
+        int version
+    }
+    rider_profiles ||--o{ vehicles : rides
+    vehicles ||--o{ papers : has
+    rider_profiles {
+        uuid id PK "the account"
+        string city
+        string state "open, waiting, refused, approved, stopped"
+        uuid vehicle_in_use
+        jsonb standing "what other services were told"
+        timestamp standing_at "when it was last looked at"
+        int version
+    }
+    papers ||--|{ paper_pictures : shows
     papers {
         uuid id PK
+        uuid account_id
+        uuid vehicle_id
         string kind
+        string state "given, waiting, accepted, refused, replaced"
+        bytes number_content "encrypted"
+        bytes number_index "protected form of the number"
+        bytes held_number UK "only of an accepted paper"
+        date last_day
+        string refusal_reason
+    }
+    paper_pictures {
+        uuid id PK
+        uuid account_id
+        uuid paper_id
+        bool is_for_work "photo before work, deleted after the decision"
         bytes content "encrypted"
-        date ends_on
-        string state
+        time kept_at
+    }
+    rider_profiles ||--o| work_photos : "shows before work"
+    work_photos {
+        uuid id PK "the account"
+        string state "none, waiting, refused, accepted"
+        date good_until "no new trips after this day"
+        uuid picture_id "only while waiting"
+        time agreed_at
+        string off_reason "why the team asks for no photo"
     }
     vehicles {
         uuid id PK
-        string kind "bike, car, CNG"
-        string plate
-        int seats
+        uuid account_id
+        string kind "Motorbike, Cng, Car"
+        bytes plate_content "encrypted"
+        bytes plate_index "protected form of the plate"
     }
-    person_checks {
-        uuid account_id PK
-        bytes id_index UK "protected form of the National ID"
-        string state
-        time checked_at
-    }
-    company_licences {
+    company_services {
         uuid id PK
-        string service
-        date ends_on
+        string service UK
+        jsonb licence "number, who gave it, first and last day"
+        bool is_on
+        int version
     }
 ```
 
@@ -619,6 +708,56 @@ erDiagram
     }
 ```
 
+[Changing and cancelling](cancelling.md) adds these to Rides:
+
+```mermaid
+erDiagram
+    offers ||--o| fines : "may end in"
+    trips ||--o{ cancels : "ended by"
+    trips ||--o{ change_asks : "changed by"
+    trips |o--o{ fines : carries
+    fines ||--o| ride_credits : "passed on as"
+    cancels {
+        uuid id PK
+        uuid trip_id FK
+        uuid by_account
+        string reason
+        json shown "fault and amount that the person saw"
+        bool counts "for a pause"
+        time at
+    }
+    fines {
+        uuid id PK
+        uuid offer_id UK "one fine for each accepted offer"
+        uuid account_id
+        string side "customer or rider"
+        long paisa "frozen"
+        uuid goes_to
+        long share_paisa "frozen"
+        uuid on_trip_id "one living ride"
+        string state "open, on trip, taken, questioned, removed, paid back"
+    }
+    ride_credits {
+        uuid fine_id PK
+        uuid account_id
+        long paisa
+        string state "waiting, ready, on trip, used"
+    }
+    change_asks {
+        uuid id PK
+        uuid trip_id FK
+        json route_and_price "before and after"
+        string answers "passenger and rider"
+        time ends_at
+    }
+    ride_pauses {
+        uuid id PK
+        uuid account_id
+        time starts_at
+        time ends_at
+    }
+```
+
 The [features approved on 30 December](more-features.md) add these to Rides:
 
 ```mermaid
@@ -692,6 +831,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | --- | --- | --- |
 | Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
+| Newest place of the passenger and the rider of an accepted trip, for each other | Redis | After some seconds. The passenger's ends when the trip starts |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
@@ -773,7 +913,7 @@ erDiagram
     }
     bookings {
         uuid id PK
-        string subject_kind UK "trip, pass, price lock, school plan, payout, refund"
+        string subject_kind UK "trip, pass, price lock, school plan, fine, payout, refund"
         uuid subject_id UK
         string kind UK
         time booked_at

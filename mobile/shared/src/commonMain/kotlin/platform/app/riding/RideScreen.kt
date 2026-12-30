@@ -51,6 +51,7 @@ fun RideScreen(
     language: String,
     keepsScreenOn: Boolean,
     onEmergency: () -> Unit,
+    onReport: (() -> Unit)?,
     onHide: () -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -72,6 +73,7 @@ fun RideScreen(
                 if (ride.isStill(settings)) EmergencyButton(onEmergency)
                 if (facing == null) {
                     Quiet(ride.moment.state, isRecording, film, onHide)
+                    onReport?.let { ReportButton(it) }
                 } else {
                     Ahead(facing, map.types[facing.type]?.warningIn(language, facing.isSeveral) ?: facing.type)
                 }

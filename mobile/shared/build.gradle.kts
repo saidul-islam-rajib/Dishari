@@ -64,6 +64,7 @@ val gatherResources =
       from(config) {
         include(
           "branding.json",
+          "privacy.json",
           "design.json",
           "icons.json",
           "reports.json",

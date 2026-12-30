@@ -225,6 +225,26 @@ export function Brand({ name }: { name: string }) {
 
 export const PlainList = ({ children }: Inside) => <ul className="plain-list">{children}</ul>;
 
+interface SignRowProps {
+  icon: IconName;
+  text: string;
+  children?: ReactNode;
+}
+
+export function SignRow({ icon, text, children }: SignRowProps) {
+  return (
+    <li className="sign-row">
+      <Icon name={icon} />
+      <div>
+        <span>{text}</span>
+        {children}
+      </div>
+    </li>
+  );
+}
+
+export const Inset = ({ children }: Inside) => <div className="inset">{children}</div>;
+
 export const Codes = ({ children }: Inside) => <ul className="codes">{children}</ul>;
 
 export function ButtonLink({ to, children }: Inside & { to: string }) {
@@ -239,14 +259,19 @@ interface CallLinkProps extends Inside {
   number: string;
   onCall: () => void;
   isDangerous?: boolean;
+  isUnreached?: boolean;
 }
 
-export const CallLink = ({ number, onCall, isDangerous = false, children }: CallLinkProps) => (
-  <a className={`button ${isDangerous ? "danger" : "main"}`} href={`tel:${number}`} onClick={onCall}>
-    <Icon name="phone" size="small" />
-    {children}
-  </a>
-);
+export function CallLink({ number, onCall, isDangerous, isUnreached, children }: CallLinkProps) {
+  const look = isDangerous ? "danger" : isUnreached ? "unreached" : "main";
+
+  return (
+    <a className={`button ${look}`} href={`tel:${number}`} onClick={onCall}>
+      <Icon name={isUnreached ? "triangle-alert" : "phone"} size="small" />
+      {children}
+    </a>
+  );
+}
 
 export const OutsideLink = ({ to, children }: Inside & { to: string }) => (
   <a href={to} target="_blank" rel="noreferrer">
@@ -311,6 +336,35 @@ export function Person({ name = "" }: { name?: string | undefined }) {
       )}
       <span>{name}</span>
     </span>
+  );
+}
+
+export function Cards({ children }: Inside) {
+  return <div className="cards">{children}</div>;
+}
+
+interface PickRowProps {
+  name: string;
+  about: string;
+  end?: ReactNode;
+  isPicked: boolean;
+  onPick: () => void;
+}
+
+export function PickRow({ name, about, end, isPicked, onPick }: PickRowProps) {
+  return (
+    <li>
+      <button type="button" className="pick-row" aria-pressed={isPicked} onClick={onPick}>
+        <span className="avatar" aria-hidden="true">
+          {shorten(name)}
+        </span>
+        <span className="pick-row-text">
+          <strong>{name}</strong>
+          <span className="help">{about}</span>
+          {end}
+        </span>
+      </button>
+    </li>
   );
 }
 

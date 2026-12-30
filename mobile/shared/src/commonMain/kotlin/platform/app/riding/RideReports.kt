@@ -24,6 +24,8 @@ data class RideReport(
     val id: String,
     val system: String,
     val version: String,
+    val vehicle: Vehicle?,
+    val seat: Seat,
     val counts: RideCounts,
 )
 
@@ -44,9 +46,13 @@ class RideReports(
 
     val count: Int get() = waiting.value.all.size
 
-    fun add(counts: RideCounts) {
+    fun add(
+        counts: RideCounts,
+        vehicle: Vehicle?,
+        seat: Seat,
+    ) {
         if (counts.minutes == 0 || !answers.given.value.isAccepted(RIDE_COUNTS)) return
-        val report = RideReport(Uuid.random().toString(), system.header, app.version, counts)
+        val report = RideReport(Uuid.random().toString(), system.header, app.version, vehicle, seat, counts)
         keep((waiting.value.all + report).takeLast(MOST_WAITING))
     }
 

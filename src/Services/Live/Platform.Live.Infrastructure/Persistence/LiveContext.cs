@@ -6,6 +6,7 @@ using Platform.Live.Domain.Corrections;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Live.Domain.Rides;
+using Platform.Live.Domain.RoadLetters;
 using Platform.Live.Domain.Roads;
 using Platform.Persistence;
 using Platform.Settings;
@@ -30,6 +31,8 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
     internal DbSet<RoadLine> RoadLines => Set<RoadLine>();
 
     internal DbSet<Landmark> Landmarks => Set<Landmark>();
+
+    internal DbSet<RoadLetter> RoadLetters => Set<RoadLetter>();
 
     internal DbSet<RoadRide> RoadRides => Set<RoadRide>();
 

@@ -3,6 +3,7 @@ package platform.app.reporting
 import platform.app.holemap.Place
 import platform.app.riding.Fix
 import platform.app.riding.KMH_IN_METRES_PER_SECOND
+import platform.app.riding.Seat
 import platform.app.settings.SettingValues
 import kotlin.math.roundToInt
 import kotlin.time.Duration
@@ -16,16 +17,19 @@ data class StopRules(
     val stillFor: Duration,
     val fresh: Duration,
     val leastAccuracyMetres: Double,
+    val mayMove: Boolean = false,
 ) {
     companion object {
         fun from(
             settings: SettingValues,
             limits: ReportLimits,
+            seat: Seat = Seat.Driver,
         ) = StopRules(
             stillSpeed = settings.number("report.still_kmh") / KMH_IN_METRES_PER_SECOND,
             stillFor = settings.number("report.still_seconds").seconds,
             fresh = settings.number("report.wait_seconds").seconds,
             leastAccuracyMetres = limits.leastAccuracyMetres.toDouble(),
+            mayMove = seat == Seat.Passenger,
         )
     }
 }
@@ -68,7 +72,7 @@ class StopWatch(
         val since = stillSince
 
         return when {
-            since == null || at - since < rules.stillFor -> Whereabouts.Moving
+            !rules.mayMove && (since == null || at - since < rules.stillFor) -> Whereabouts.Moving
             fix.accuracyMetres > rules.leastAccuracyMetres -> Whereabouts.Unknown
             else -> Whereabouts.Standing(fix.place, fix.accuracyMetres, direction?.toWholeDegrees())
         }

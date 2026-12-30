@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { NavLink } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { NavLink, useMatch } from "react-router";
 import { type MenuPage, menuGroups } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
@@ -66,8 +66,17 @@ interface ItemProps {
 }
 
 function Item({ to, icon, title, onOpen }: ItemProps) {
+  const item = useRef<HTMLLIElement>(null);
+  const isHere = useMatch({ path: to, end: to === "/" }) !== null;
+
+  useEffect(() => {
+    if (isHere) {
+      item.current?.scrollIntoView({ block: "nearest" });
+    }
+  }, [isHere]);
+
   return (
-    <li>
+    <li ref={item}>
       <NavLink to={to} end={to === "/"} onClick={onOpen}>
         <Icon name={icon} size="small" />
         {title}

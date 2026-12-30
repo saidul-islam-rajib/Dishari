@@ -1,0 +1,10 @@
+{
+  "id": "0192f0c1-7a00-7000-8000-000000000001",
+  "kind": "Swerving",
+  "place": {
+    "latitude": 23.8,
+    "longitude": 90.4
+  },
+  "direction": 359,
+  "hour": "2026-12-28T06:00:00Z"
+}

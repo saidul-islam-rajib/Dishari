@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Identity.Domain/Platform.Identity.Domain.csproj" />
+    <ProjectReference Include="../Platform.Identity.Contracts/Platform.Identity.Contracts.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Application/Platform.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Settings.Contracts/Platform.Settings.Contracts.csproj" />
+  </ItemGroup>
+</Project>

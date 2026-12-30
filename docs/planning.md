@@ -25,13 +25,13 @@ Road warnings come first because they are the main safety goal, and rides need t
 | 3. Collecting and review | Staff video, uploads, blurring, review queue, rider reports and misuse limits | A hole filmed on a ride reaches the map after review, and no unchecked picture is visible |
 | 4. Pothole model | Labelling, training, comparing models and measuring on hidden roads | At least 95 of 100 warnings are correct in each condition tested (REQ-084) |
 | 5. Emergency and support | 999 button, crash check, emergency contacts and support tickets | Every emergency path works in a test without internet, where the requirement asks for it |
-| 6. Rides | Rider profile and checks, booking, a chosen rider, matching, fares, fees, tracking, chat, calls, profiles, ratings, ride history, saved places and safety tools. Then finding a parked bike with a [tracker](architecture/bike-tracker.md) (REQ-521 to 528) | Complete trips work with pretend people and money (REQ-343) |
-| 7. Payments and complaints | Company account first, then cash, payment partner, ride packages, payouts and refunds, then event discounts, free rides and points, and the daily money check | All test money matches at the end of each day, and a repeated message changes nothing (REQ-329, 483, 488) |
+| 6. Rides, with [rider papers](identity.md) first | Rider profile and checks, booking, a chosen rider, matching, fares, fees, tracking, changing and [cancelling](architecture/cancelling.md), chat, calls, profiles, ratings, ride history, saved places and safety tools. Then finding a parked bike with a [tracker](architecture/bike-tracker.md) (REQ-521 to 528) | Complete trips work with pretend people and money (REQ-343) |
+| 7. Payments and complaints | Company account first, then cash, payment partner, ride packages, payouts, refunds and the money of fines, then event discounts, free rides and points, and the daily money check | All test money matches at the end of each day, and a repeated message changes nothing (REQ-329, 483, 488) |
 | 8. Live vehicles | Other active rides on the map without names (REQ-494), and nearby bikes, buses, trucks and others from the front and behind | Tests with several phones warn only for real danger (REQ-116, 421) |
 | 9. Launch check | Law, privacy, security, load, battery and supported phones | The owner, the tests and the legal check all say yes |
 | After launch | Services marked Later | The owner brings them into scope |
 
-The changes to steps 1 and 2 are built right after step 3, the warnings first. The features approved on 30 December have their step in [More features](architecture/more-features.md#where-each-one-belongs). In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450).
+What steps 1 to 5 left out is built before step 6, see [Step 5a](left-over-work.md). The changes to steps 1 and 2 are built right after step 3, the warnings first. The features approved on 30 December have their step in [More features](architecture/more-features.md#where-each-one-belongs). In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450).
 
 Two rules apply to every step:
 

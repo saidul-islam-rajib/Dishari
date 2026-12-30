@@ -37,7 +37,7 @@ These alerts run beside the server. If the whole computer stops, they stop too, 
 
 ## Database connections
 
-The database accepts 200 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
+The database accepts 250 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
 
 Each service has its own database, and its own name and password for it, so one service can't read what another keeps. `create-roles.sh` makes them when the database starts for the first time. To add a service later, add its name to `DATABASE_SERVICES` and its password to the secrets file, then run:
 

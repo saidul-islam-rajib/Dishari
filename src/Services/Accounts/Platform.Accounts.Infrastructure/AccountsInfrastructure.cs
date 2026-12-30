@@ -8,6 +8,7 @@ using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Application.Audit;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Memberships;
+using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Application.Roles;
@@ -21,6 +22,7 @@ using Platform.Accounts.Infrastructure.Agreements;
 using Platform.Accounts.Infrastructure.Audit;
 using Platform.Accounts.Infrastructure.Codes;
 using Platform.Accounts.Infrastructure.Memberships;
+using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Infrastructure.PersonalParts;
 using Platform.Accounts.Infrastructure.Phones;
@@ -32,6 +34,7 @@ using Platform.Accounts.Infrastructure.Staff;
 using Platform.Application;
 using Platform.Contacts;
 using Platform.Evidence.Contracts;
+using Platform.Identity.Contracts;
 using Platform.Messages;
 using Platform.Messaging;
 using Platform.Persistence;
@@ -58,6 +61,7 @@ public static class AccountsInfrastructure
         builder.Services.AddScoped<IAccountStore, AccountStore>();
         builder.Services.AddScoped<ICodeStore, CodeStore>();
         builder.Services.AddScoped<ICodeLanguages, CodeStore>();
+        builder.Services.AddScoped<ISentMessages, SentMessages>();
         builder.Services.AddScoped<IRecoveryStore, RecoveryStore>();
         builder.Services.AddSingleton<IPhoneNumberReader, PhoneNumberReader>();
         builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
@@ -85,7 +89,7 @@ public static class AccountsInfrastructure
         builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(
-            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(EvidenceContracts).Assembly],
+            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(EvidenceContracts).Assembly, typeof(IdentityContracts).Assembly],
             [typeof(AccountsInfrastructure).Assembly]);
         builder.Services.AddHostedService<OwnSettings>();
         return builder;

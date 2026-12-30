@@ -24,7 +24,7 @@ export function SettingsPage() {
     );
 
   return (
-    <Page title={write("dashboard.settings")}>
+    <Page title={write("dashboard.settings")} help={write("dashboard.settings_help")}>
       <Search label={write("dashboard.search")} value={search} onChange={setSearch} />
       <Loaded query={settings}>
         {(all) => {

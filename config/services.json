@@ -1,0 +1,56 @@
+[
+  {
+    "key": "rides",
+    "texts": {
+      "en": {
+        "name": "Rides",
+        "help": "Trips with a motorbike, CNG or car for a price."
+      }
+    }
+  },
+  {
+    "key": "courier",
+    "texts": {
+      "en": {
+        "name": "Courier",
+        "help": "Parcels carried for customers."
+      }
+    }
+  },
+  {
+    "key": "restaurants",
+    "texts": {
+      "en": {
+        "name": "Restaurants",
+        "help": "Food brought from restaurants."
+      }
+    }
+  },
+  {
+    "key": "shop",
+    "texts": {
+      "en": {
+        "name": "Shop",
+        "help": "Goods brought from shops."
+      }
+    }
+  },
+  {
+    "key": "wallet",
+    "texts": {
+      "en": {
+        "name": "Wallet",
+        "help": "Money kept in the app."
+      }
+    }
+  },
+  {
+    "key": "tracker",
+    "texts": {
+      "en": {
+        "name": "Bike tracker",
+        "help": "The place of a parked bike from a tracker device."
+      }
+    }
+  }
+]

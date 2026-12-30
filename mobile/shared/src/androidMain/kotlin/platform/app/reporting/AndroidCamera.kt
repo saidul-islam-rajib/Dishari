@@ -12,6 +12,8 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.io.files.Path
 import java.io.File
 import kotlin.time.Duration
@@ -75,6 +77,11 @@ class AndroidCamera(
             ShotResult.NotPossible
         }
     }
+
+    override suspend fun shrink(
+        path: Path,
+        longestPixels: Int,
+    ) = withContext(Dispatchers.IO) { shrinkPicture(File(path.toString()), longestPixels) }
 
     private suspend fun wait(start: () -> Unit): Boolean {
         val next = CompletableDeferred<Boolean>()

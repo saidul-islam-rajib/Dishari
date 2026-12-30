@@ -18,6 +18,7 @@ import platform.app.looks.TextSize
 import platform.app.riding.Facing
 import platform.app.riding.Fix
 import platform.app.riding.RideMoment
+import platform.app.riding.Seat
 import platform.app.riding.Warning
 import platform.app.riding.WarningKind
 import platform.app.riding.next
@@ -149,6 +150,24 @@ class RideScreenTest : ScreenTest() {
             onNodeWithText("End ride").performClick()
             onNodeWithText("Pothole ahead, slow down").assertDoesNotExist()
             onNode(hasText("Account") and hasClickAction()).assertIsDisplayed()
+        }
+
+    @Test
+    fun only_a_passenger_can_open_a_report_during_a_ride() =
+        runComposeUiTest {
+            val device = open(this, metres = 900.0)
+            ride(device)
+            onNodeWithText("Report a danger").assertDoesNotExist()
+
+            device.preferences.change(
+                device.preferences.current.value
+                    .copy(seat = Seat.Passenger),
+            )
+            waitForIdle()
+            onNodeWithText("Report a danger").performClick()
+            waitForIdle()
+            onNodeWithText("Watch the road. The app can't know every hole.").assertDoesNotExist()
+            onNodeWithText("Back to the ride").assertExists()
         }
 
     @Test

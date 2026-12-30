@@ -17,11 +17,13 @@ import androidx.compose.ui.text.input.KeyboardType
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.DayEntry
 import platform.app.looks.parts.Entry
 import platform.app.looks.parts.GroupTitle
 import platform.app.looks.parts.Help
 import platform.app.looks.parts.Panel
 import platform.app.looks.parts.Words
+import platform.app.shared.TypedDay
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -78,23 +80,17 @@ private fun BirthDateForm(
     adultYears: Int,
 ) {
     val texts = LocalTexts.current
-    var day by rememberSaveable { mutableStateOf("") }
-    var month by rememberSaveable { mutableStateOf("") }
-    var year by rememberSaveable { mutableStateOf("") }
+    var typed by rememberSaveable(stateSaver = TypedDay.Saver) { mutableStateOf(TypedDay()) }
 
     Title("app.birth_date")
     Help(texts.write("app.birth_help", mapOf("years" to adultYears)))
-    Row(horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small)) {
-        NumberEntry("app.day", day, SHORT, Modifier.weight(1f)) { day = it }
-        NumberEntry("app.month", month, SHORT, Modifier.weight(1f)) { month = it }
-        NumberEntry("app.year", year, LONG, Modifier.weight(2f)) { year = it }
-    }
+    DayEntry(typed) { typed = it }
     Problem(work)
     ActionButton(
         texts.write("app.save"),
-        { work.start { age.give(year, month, day) } },
+        { work.start { age.give(typed.year, typed.month, typed.day) } },
         Modifier.fillMaxWidth(),
-        enabled = !work.isBusy && day.isNotEmpty() && month.isNotEmpty() && year.length == LONG,
+        enabled = !work.isBusy && typed.isFilled,
     )
 }
 
@@ -215,6 +211,4 @@ private fun NumberEntry(
     onChange(it.filter(Char::isDigit).take(longest))
 }
 
-private const val SHORT = 2
-private const val LONG = 4
 private const val MOST_DIGITS = 10

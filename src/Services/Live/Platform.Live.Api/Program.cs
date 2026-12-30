@@ -4,9 +4,11 @@ using Platform.Live.Api.Dangers;
 using Platform.Live.Api.DangerTypes;
 using Platform.Live.Api.HoleMap;
 using Platform.Live.Api.Rides;
+using Platform.Live.Api.RoadLetters;
 using Platform.Live.Api.Roads;
 using Platform.Live.Infrastructure;
 using Platform.ServiceDefaults;
+using Platform.ServiceDefaults.Http;
 using Platform.ServiceDefaults.SignIn;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,7 +24,9 @@ app.MapDangers();
 app.MapHoleMap();
 app.MapConditions();
 app.MapRoads();
+app.MapRoadLetters();
 app.MapRides();
 app.MapCorrections();
+app.MapOwnParts();
 
 await app.RunAsync();

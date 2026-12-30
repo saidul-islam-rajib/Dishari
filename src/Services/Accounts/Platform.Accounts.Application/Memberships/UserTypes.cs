@@ -6,7 +6,7 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Memberships;
 
-public sealed record UserType(string Key, bool NeedsApproval);
+public sealed record UserType(string Key, bool NeedsApproval, string? DecidedBy = null);
 
 public interface IUserTypes
 {
@@ -43,6 +43,11 @@ public sealed class OpenTypes(IUserTypes types, ISettings settings)
 
     public string Read(Session? session, IReadOnlyList<UserType> open, IReadOnlyList<Membership> memberships) =>
         open.Any(type => type.Key == session?.ActingAs && IsAllowed(type, memberships)) ? session!.ActingAs! : Default;
+
+    public Result CheckDecision(string? key) =>
+        types.All.Any(type => type.Key == key && type.DecidedBy is not null)
+            ? new Error(MembershipErrorCodes.DecidedElsewhere, ErrorKind.Conflict, "type")
+            : Result.Success();
 
     public static bool IsAllowed(UserType type, IReadOnlyList<Membership> memberships)
     {

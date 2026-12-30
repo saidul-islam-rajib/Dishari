@@ -3,6 +3,7 @@ using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Agreements;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Memberships;
+using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Application.Roles;
@@ -27,6 +28,7 @@ public static class AccountsApplication
         services.AddSingleton<CodeMeter>();
         services.AddScoped<CodeAllowance>();
         services.AddScoped<CodeCheck>();
+        services.AddScoped<MessageDelivery>();
         services.AddScoped<CodeDelivery>();
         services.AddScoped<RecoveryNotice>();
         services.AddScoped<SessionKeeper>();
@@ -38,6 +40,7 @@ public static class AccountsApplication
         services.AddScoped<AgreementCheck>();
         services.AddScoped<GuardianNumbers>();
         services.AddScoped<OpenTypes>();
+        services.AddScoped<FollowedMemberships>();
         services.AddScoped<OwnTypeReader>();
         services.AddScoped<RoleDetails>();
         services.AddScoped<RoleFinder>();

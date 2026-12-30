@@ -1,4 +1,6 @@
 <paths>
   <files-path name="reports" path="reports/" />
   <files-path name="accidents" path="accidents/" />
+  <files-path name="papers" path="papers/" />
+  <cache-path name="own-data" path="own-data/" />
 </paths>

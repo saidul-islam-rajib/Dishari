@@ -54,8 +54,10 @@ private const val NEW = "new"
 private const val ACCIDENT = "accident"
 private const val SIGNALS = "signals"
 private const val MEDICAL = "medical"
+private const val VISITS = "visits"
+private const val REAL_MESSAGES = "real-messages"
 private const val SUPPORT_NUMBER = "support.number"
-private val WITHOUT_ACCOUNT = setOf(ACCIDENT, SIGNALS, MEDICAL)
+private val WITHOUT_ACCOUNT = setOf(ACCIDENT, SIGNALS, MEDICAL, REAL_MESSAGES)
 
 private val TalkState.tone: Tone
     get() =
@@ -105,6 +107,14 @@ fun HelpPage(
 
         MEDICAL -> {
             MedicalPage(device, parts, settings, close)
+        }
+
+        REAL_MESSAGES -> {
+            RealMessagesPage(parts.realMessages, parts.talks, session.isSignedIn, onAccount, { opened = it }, close)
+        }
+
+        VISITS -> {
+            VisitPages(parts.visits, settings, close)
         }
 
         NEW -> {
@@ -185,6 +195,12 @@ private fun HelpHome(
                 onClick = { onOpen(MEDICAL) },
             )
         }
+        ListRow(
+            texts.write("app.real_messages"),
+            help = texts.write("app.real_messages_row_help"),
+            lead = { IconBox(REAL_ICON) },
+            onClick = { onOpen(REAL_MESSAGES) },
+        )
         if (!session.isSignedIn) {
             Help(texts.write("app.help_sign_in"))
             ActionButton(texts.write("app.help_open_account"), onAccount, Modifier.fillMaxWidth())
@@ -196,6 +212,14 @@ private fun HelpHome(
             Modifier.fillMaxWidth(),
             icon = "message-circle",
         )
+        if (settings.isOn("visits.are_on")) {
+            ListRow(
+                texts.write("app.visits"),
+                help = texts.write("app.visits_row_help"),
+                lead = { IconBox(VISIT_ICON) },
+                onClick = { onOpen(VISITS) },
+            )
+        }
         Group(texts.write("app.talks")) {
             if (talks.isEmpty() && unsent.isEmpty()) Help(texts.write("app.talks_none"))
             RowList(unsent) { words ->

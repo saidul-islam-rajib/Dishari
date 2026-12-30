@@ -20,7 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import platform.app.Device
 import platform.app.Parts
-import platform.app.account.AccountPage
+import platform.app.account.AccountTab
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
 import platform.app.correcting.CorrectionPage
@@ -44,6 +44,7 @@ import platform.app.riding.ReportButton
 import platform.app.riding.RideNotesPage
 import platform.app.riding.RideNow
 import platform.app.riding.RideScreen
+import platform.app.riding.Seat
 import platform.app.settings.SettingValues
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
@@ -85,7 +86,22 @@ fun Shell(
     val running = ride
 
     if (running != null && (running.facing != null || running.key != hiddenRide)) {
-        RideScreen(running, parts, language, preferences.keepsScreenOn, onEmergency) { hiddenRide = running.key }
+        val hide = { hiddenRide = running.key }
+        val report = {
+            tab = Tab.Map
+            step = MapStep.Report
+            hide()
+        }
+
+        RideScreen(
+            running,
+            parts,
+            language,
+            preferences.keepsScreenOn,
+            onEmergency,
+            report.takeIf { preferences.seat == Seat.Passenger },
+            hide,
+        )
         return
     }
 
@@ -98,11 +114,7 @@ fun Shell(
                 Tab::icon,
                 BarButton(texts.write("app.emergency_short"), EMERGENCY_ICON, onEmergency),
                 BarHold(settings.wholeNumber("secret.hold_seconds").seconds) {
-                    if (it ==
-                        Tab.Map
-                    ) {
-                        parts.silentSignal.hold()
-                    }
+                    if (it == Tab.Map) parts.silentSignal.hold()
                 },
             ) { tab = it }
         },
@@ -144,9 +156,7 @@ fun Shell(
                         }
 
                         Tab.Account -> {
-                            Page(title = texts.write(tab.title), help = texts.write("${tab.title}_help")) {
-                                AccountPage(parts, language)
-                            }
+                            AccountTab(device, parts, tab.title, language) { tab = Tab.Settings }
                         }
 
                         Tab.Settings -> {
