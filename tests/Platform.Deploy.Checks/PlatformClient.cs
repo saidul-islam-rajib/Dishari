@@ -12,6 +12,7 @@ internal static class Services
     public const string Accounts = "accounts";
     public const string Live = "live";
     public const string Evidence = "evidence";
+    public const string Support = "support";
 }
 
 internal sealed record StaffPerson(Guid Account, string Number, HttpClient Client);
@@ -124,6 +125,8 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
 
     public static async Task<string?> ReadStateAsync(HttpClient person, Guid upload) =>
         (await SendAsync(person, HttpMethod.Get, InEvidence($"uploads/{upload}"))).GetProperty("state").GetString();
+
+    public static string InSupport(string path) => $"/api/{Services.Support}/{path}";
 
     public static string InLive(string path) => $"/api/{Services.Live}/{path}";
 
@@ -266,17 +269,18 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         return new SentCode(request.GetProperty("requestId").GetGuid(), code);
     }
 
-    private static async Task<string> ReadCodeAsync(HttpClient guest, string address, int digits)
+    public static async Task<string> ReadCodeAsync(
+        HttpClient guest, string address, int digits, string inbox = "pretend/messages")
     {
         string? code = null;
         (await Eventually.IsTrueAsync(
             async () =>
             {
-                var message = (await SendAsync(guest, HttpMethod.Get, "pretend/messages")).EnumerateArray()
+                var message = (await SendAsync(guest, HttpMethod.Get, inbox)).EnumerateArray()
                     .LastOrDefault(sent => sent.GetProperty("address").GetString() == address);
                 code = message.ValueKind == JsonValueKind.Undefined
                     ? null
-                    : message.GetProperty("text").GetString()!.Split(' ')
+                    : message.GetProperty("text").GetString()!.Split(' ', '.')
                         .FirstOrDefault(word => word.Length == digits && word.All(char.IsAsciiDigit));
                 return code is not null;
             },

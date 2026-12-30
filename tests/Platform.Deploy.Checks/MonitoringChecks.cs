@@ -5,6 +5,7 @@ namespace Platform.Deploy.Checks;
 public sealed class MonitoringChecks(DeployedPlatform platform)
 {
     private static readonly string[] _parts = ["accounts", "database", "evidence", "kafka", "live", "redis", "storage", "support", "vision"];
+    private static readonly string[] _untouched = ["dashboard", "gateway"];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(5);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -12,14 +13,14 @@ public sealed class MonitoringChecks(DeployedPlatform platform)
     [Fact]
     public async Task A_stopped_part_sends_an_alert_and_its_return_sends_another()
     {
-        (await Eventually.IsTrueAsync(async () => await CountRunningAsync() == 10, Token, _limit)).ShouldBeTrue();
+        (await Eventually.IsTrueAsync(async () => await CountRunningAsync() == _parts.Length + _untouched.Length, Token, _limit)).ShouldBeTrue();
 
         await platform.ComposeAsync(["stop", "--timeout", "5", .. _parts]);
         (await Eventually.IsTrueAsync(() => HaveAllAsync("firing"), Token, _limit)).ShouldBeTrue();
 
         await platform.ComposeAsync(["start", .. _parts]);
         (await Eventually.IsTrueAsync(() => HaveAllAsync("resolved"), Token, _limit)).ShouldBeTrue();
-        platform.Alerts.Has("PartStopped", "firing", "dashboard").ShouldBeFalse();
+        _untouched.ShouldAllBe(part => !platform.Alerts.Has("PartStopped", "firing", part));
     }
 
     [Fact]
