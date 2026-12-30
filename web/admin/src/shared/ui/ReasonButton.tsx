@@ -6,7 +6,7 @@ import { Form, type FormValues, ReasonField } from "./form.tsx";
 interface ReasonButtonProps {
   text: TextKey;
   title: string;
-  send: (reason: string, values: FormValues) => Promise<unknown>;
+  send: (reason: string, values: FormValues, data: FormData) => Promise<unknown>;
   help?: TextKey;
   isDangerous?: boolean;
   children?: ReactNode;
@@ -17,8 +17,8 @@ export function ReasonButton({ text, title, send, help, isDangerous = false, chi
   const [isOpen, setIsOpen] = useState(false);
   const close = () => setIsOpen(false);
 
-  async function finish(values: FormValues) {
-    await send(values.reason ?? "", values);
+  async function finish(values: FormValues, data: FormData) {
+    await send(values.reason ?? "", values, data);
     close();
   }
 

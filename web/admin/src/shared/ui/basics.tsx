@@ -162,7 +162,7 @@ export interface Column<T> {
 }
 
 interface TableProps<T> {
-  label: string;
+  label?: string;
   rows: T[];
   columns: Column<T>[];
   keyOf: (row: T) => string;

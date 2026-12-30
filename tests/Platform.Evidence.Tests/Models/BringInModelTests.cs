@@ -6,6 +6,7 @@ using Platform.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Models;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Domain.Models;
 using Platform.Evidence.Domain.Training;
 using Platform.Evidence.Infrastructure.Persistence;
@@ -109,6 +110,9 @@ public sealed class BringInModelTests(Containers containers)
         using var owner = await app.SignInAsync(Permissions.ManageModels);
         (await marker.BringInAsync(_network)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
         (await marker.GetAsync(ModelSamples.Path, Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        (await marker.GetAsync($"{ModelSamples.Path}/names", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
+        var names = await (await owner.GetAsync($"{ModelSamples.Path}/names", Token)).ReadAsync<MarkingChoices>();
+        names.Dangers.ShouldContain(danger => danger.Key == "pothole");
         await ShouldFailAsync(owner, _network, RequestErrorCodes.Required, reason: null);
     }
 

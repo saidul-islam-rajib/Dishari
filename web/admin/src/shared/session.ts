@@ -98,6 +98,12 @@ export const putEvidence = async (path: string, body: Blob, headers: Record<stri
 export const readEvidenceFile = async (path: string) =>
   (await request("evidence", "GET", path, undefined)).blob();
 
+export const sendEvidenceFile = async <T>(path: string, file: Blob): Promise<T> =>
+  (await request("evidence", "POST", path, file)).json();
+
+export const fetchEvidenceFile = async (path: string, body: unknown) =>
+  (await request("evidence", "POST", path, body)).blob();
+
 async function callService<T>(service: Service, method: string, path: string, body: unknown): Promise<T> {
   const text = await (await request(service, method, path, body)).text();
   return (text ? JSON.parse(text) : undefined) as T;

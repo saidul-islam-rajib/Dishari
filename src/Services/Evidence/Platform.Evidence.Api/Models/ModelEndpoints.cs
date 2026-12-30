@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.WebUtilities;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Evidence.Application.Models;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Domain.Models;
 using Platform.ServiceDefaults.Http;
 
@@ -17,6 +18,7 @@ internal static class ModelEndpoints
     {
         endpoints.MapQuery<ListModels, Page<ModelView>>("/admin/models");
         endpoints.MapPost("/admin/models", BringInAsync);
+        endpoints.MapQuery<ReadModelNames, MarkingChoices>("/admin/models/names");
         endpoints.MapQuery<ReadLiveModel, LiveModelView>("/admin/models/live");
         endpoints.MapCommand<PutModelLive, LiveModelView>(HttpMethod.Post, "/admin/models/live");
         endpoints.MapCommand<ReturnToOldModel, LiveModelView>(HttpMethod.Post, "/admin/models/return");
