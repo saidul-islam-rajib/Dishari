@@ -10,6 +10,25 @@ public sealed class SettingDefiner(ISettingStore settings, ChangeStamps stamps, 
 {
     public const string KeyDetail = "key";
 
+    public static Result<SettingDefinition> ToDefinition(DeclaredSetting declared)
+    {
+        ArgumentNullException.ThrowIfNull(declared);
+        var definition = SettingDefinition.Create(
+            declared.Key,
+            new SettingRules(
+                Enum.Parse<SettingKind>(declared.Kind.ToString()),
+                declared.Minimum,
+                declared.Maximum,
+                declared.MaximumLength,
+                declared.Choices,
+                declared.MayBeEmpty),
+            declared.Default,
+            Enum.Parse<SettingAudience>(declared.Audience.ToString()),
+            declared.Texts.ToDictionary(text => text.Key, text => new SettingText(text.Value.Name, text.Value.Help)));
+
+        return definition.Succeeded ? definition : Result.Failure<SettingDefinition>(Name(definition.Errors, declared.Key));
+    }
+
     public Task<Result<Unit>> DefineAsync(
         string service,
         IReadOnlyList<DeclaredSetting> declared,
@@ -25,24 +44,6 @@ public sealed class SettingDefiner(ISettingStore settings, ChangeStamps stamps, 
                 token => StoreAsync(service, [.. definitions.Select(definition => definition.Value)], token),
                 keepChangesOnFailure: false,
                 cancellationToken);
-    }
-
-    private static Result<SettingDefinition> ToDefinition(DeclaredSetting declared)
-    {
-        var definition = SettingDefinition.Create(
-            declared.Key,
-            new SettingRules(
-                Enum.Parse<SettingKind>(declared.Kind.ToString()),
-                declared.Minimum,
-                declared.Maximum,
-                declared.MaximumLength,
-                declared.Choices,
-                declared.MayBeEmpty),
-            declared.Default,
-            Enum.Parse<SettingAudience>(declared.Audience.ToString()),
-            declared.Texts.ToDictionary(text => text.Key, text => new SettingText(text.Value.Name, text.Value.Help)));
-
-        return definition.Succeeded ? definition : Result.Failure<SettingDefinition>(Name(definition.Errors, declared.Key));
     }
 
     private static Error[] Name(IReadOnlyList<Error> errors, string key) =>

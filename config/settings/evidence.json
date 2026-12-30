@@ -365,6 +365,7 @@
     "key": "misuse.steps",
     "kind": "Text",
     "default": "Warning, UploadLimit, Suspension, Block",
+    "maximumLength": 100,
     "audience": "Services",
     "texts": {
       "en": {
