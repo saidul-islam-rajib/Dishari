@@ -87,6 +87,7 @@ import platform.app.riding.RideBackground
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
+import platform.app.riding.SafetyCheck
 import platform.app.riding.Trail
 import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
@@ -193,6 +194,7 @@ class Parts(
     val crash: CrashQuestion,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
+    val safety: SafetyCheck,
     val work: SharedWork,
 )
 
@@ -217,6 +219,7 @@ private suspend fun Device.createParts(): Parts {
     val age = OwnAge(session, server, install)
     val guide = files.readReportGuide()
     val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
+    val safety = SafetyCheck(storage, settings.values)
     val later = SharedLater(laterSending)
     val sendRules =
         SendRules(app.retrySeconds, guide.limits.oldestDays) {
@@ -254,9 +257,11 @@ private suspend fun Device.createParts(): Parts {
                 trail.take(it)
                 shelf.take(it)
                 whereabouts.take(it)
+                safety.take(it)
                 crashes.take(it)
             },
             onStart = {
+                safety.finish()
                 warnings.begin()
                 passes.begin()
             },
@@ -382,6 +387,7 @@ private suspend fun Device.createParts(): Parts {
         crash = crash,
         sms = sms,
         whereabouts = whereabouts,
+        safety = safety,
         recorder = recorder,
         rideBox = rideBox,
         work =

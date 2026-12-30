@@ -10,4 +10,6 @@ public static class LiveSettings
     public const string FailedPausedPercent = "rides.failed_paused_percent";
     public const string RideWeeks = "rides.weeks";
     public const string HoleMapRefreshSeconds = "hole_map.refresh_seconds";
+    public const string CorrectionsADay = "corrections.a_day";
+    public const string CorrectionMetres = "corrections.most_metres";
 }

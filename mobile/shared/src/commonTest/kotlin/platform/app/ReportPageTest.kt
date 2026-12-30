@@ -1,7 +1,5 @@
 package platform.app
 
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
@@ -25,9 +23,7 @@ import platform.app.agreements.AgreementKind
 import platform.app.agreements.LOCATION
 import platform.app.holemap.Place
 import platform.app.location.Access
-import platform.app.maps.MapAdapter
 import platform.app.maps.MapPlace
-import platform.app.maps.MapSetUp
 import platform.app.reporting.Camera
 import platform.app.reporting.DangerReport
 import platform.app.reporting.NoCamera
@@ -46,23 +42,6 @@ import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
-
-private class HandMap : MapAdapter {
-    var shown: MapSetUp? = null
-    var move: (MapPlace) -> Unit = {}
-
-    override fun findProblem(): String? = null
-
-    @Composable
-    override fun Show(
-        setUp: MapSetUp,
-        onMove: (MapPlace) -> Unit,
-        modifier: Modifier,
-    ) {
-        shown = setUp
-        move = onMove
-    }
-}
 
 @OptIn(ExperimentalTestApi::class)
 class ReportPageTest : ScreenTest() {

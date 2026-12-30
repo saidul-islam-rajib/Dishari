@@ -147,6 +147,19 @@ erDiagram
         float longitude
         int version
     }
+    place_corrections {
+        uuid id PK
+        uuid account_id "empty once decided"
+        string thing "danger, landmark, new landmark"
+        uuid subject_id "empty for a new landmark"
+        string name
+        float latitude
+        float longitude
+        bool other_side
+        string state "waiting, approved, refused"
+        time sent_at
+        uuid decided_by
+    }
     ride_reports {
         uuid id PK "no rider, no place"
         date day

@@ -18,6 +18,7 @@ data class Preferences(
     val muted: Set<String> = emptySet(),
     val filesOnMobile: Boolean = false,
     val keepsScreenOn: Boolean = false,
+    val checksSafety: Boolean = true,
 )
 
 interface PreferenceStore {

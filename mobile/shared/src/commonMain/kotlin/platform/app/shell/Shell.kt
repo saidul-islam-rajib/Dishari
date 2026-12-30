@@ -23,6 +23,7 @@ import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
+import platform.app.correcting.CorrectionPage
 import platform.app.emergency.EMERGENCY_ICON
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
@@ -59,7 +60,7 @@ enum class Tab(
     Settings("app.settings", "settings"),
 }
 
-enum class MapStep { Map, Report, RideNotes }
+enum class MapStep { Map, Report, Correct, RideNotes }
 
 private const val MOST_ABOVE_MAP = 0.6f
 private const val MOST_NOTICES = 0.4f
@@ -115,6 +116,12 @@ fun Shell(
 
                                 MapStep.Report -> {
                                     ReportPage(device, parts, settings, language) { step = MapStep.Map }
+                                }
+
+                                MapStep.Correct -> {
+                                    CorrectionPage(device, parts, settings, language, { tab = Tab.Account }) {
+                                        step = MapStep.Map
+                                    }
                                 }
 
                                 MapStep.RideNotes -> {
@@ -182,7 +189,14 @@ private fun MapTab(
         MapPage(device, parts, settings, language, Modifier.weight(1f).fillMaxWidth())
         Sheet(Modifier.heightIn(max = most)) {
             if (ride == null) {
-                ReadyCard(device, parts, settings, language) { onStep(MapStep.Report) }
+                ReadyCard(
+                    device,
+                    parts,
+                    settings,
+                    language,
+                    onReport = { onStep(MapStep.Report) },
+                    onCorrect = { onStep(MapStep.Correct) },
+                )
             } else {
                 ReportButton { onStep(MapStep.Report) }
             }

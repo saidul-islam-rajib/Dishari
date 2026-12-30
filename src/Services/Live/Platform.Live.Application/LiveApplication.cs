@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Live.Application.Corrections;
 using Platform.Live.Application.Dangers;
 using Platform.Live.Application.DangerTypes;
 using Platform.Live.Application.HoleMap;
@@ -20,6 +21,7 @@ public static class LiveApplication
             .AddScoped<JudgedHoles>()
             .AddScoped<VisitedHoles>()
             .AddScoped<HoleMapBuilder>()
+            .AddScoped<CorrectedPlaces>()
             .AddSingleton<RideMeter>()
             .AddSingleton<HoleMapReader>();
 }

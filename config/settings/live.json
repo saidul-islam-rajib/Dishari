@@ -956,5 +956,61 @@
         "help": "Older weeks are kept but not shown."
       }
     }
+  },
+  {
+    "key": "corrections.a_day",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Corrected places that one person may send in a day",
+        "help": "This keeps one person from filling the team's list."
+      }
+    }
+  },
+  {
+    "key": "corrections.most_metres",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 5,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Metres that a corrected place may lie from the old one",
+        "help": "A place that is further away must be sent as a new one."
+      }
+    }
+  },
+  {
+    "key": "corrections.near_metres",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 20,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Metres around the rider in which the app offers places to correct",
+        "help": "The nearest places come first."
+      }
+    }
+  },
+  {
+    "key": "safety.check_hours",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 0,
+    "maximum": 168,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours until the safety check before a ride is shown again",
+        "help": "After a check, or when the rider skipped it. 0 switches the check off for everybody."
+      }
+    }
   }
 ]

@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Live.Domain;
 using Platform.Live.Domain.Conditions;
+using Platform.Live.Domain.Corrections;
 using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Live.Domain.Rides;
@@ -31,6 +32,8 @@ public sealed class LiveContext(DbContextOptions<LiveContext> options)
     internal DbSet<Landmark> Landmarks => Set<Landmark>();
 
     internal DbSet<RoadRide> RoadRides => Set<RoadRide>();
+
+    internal DbSet<PlaceCorrection> PlaceCorrections => Set<PlaceCorrection>();
 
     internal DbSet<RideReport> RideReports => Set<RideReport>();
 
