@@ -77,6 +77,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddScoped<IMisuseStore, MisuseStore>();
         builder.Services.AddScoped<IReportStore, ReportStore>();
         builder.Services.AddSingleton(RideLimitFile.Read());
+        builder.Services.AddSingleton(FindRuleFile.Read());
         builder.Services.AddScoped<IRideStore, RideStore>();
         builder.Services.AddScoped<IRiderStore, RiderStore>();
         builder.Services.AddScoped<IRiderPastStore, RiderPastStore>();

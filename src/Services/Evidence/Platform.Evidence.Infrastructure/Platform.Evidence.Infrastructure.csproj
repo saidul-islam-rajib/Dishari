@@ -15,6 +15,7 @@
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/evidence.json" LogicalName="settings.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/reports.json" LogicalName="reports.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/rides.json" LogicalName="rides.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/finds.json" LogicalName="finds.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/training.json" LogicalName="training.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/trust-points.json" LogicalName="trust-points.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/upload-kinds.json" LogicalName="upload-kinds.json" />

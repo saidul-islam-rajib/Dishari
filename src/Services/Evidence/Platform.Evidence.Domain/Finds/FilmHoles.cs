@@ -3,7 +3,17 @@ using Platform.Evidence.Domain.Rides;
 namespace Platform.Evidence.Domain.Finds;
 
 public sealed record FilmHole(
-    string Type, double Certainty, TrackPoint Point, double WidthMetres, IReadOnlyList<Sighting> Sightings);
+    string Type, double Certainty, TrackPoint Point, double WidthMetres, IReadOnlyList<Sighting> Sightings)
+{
+    public IReadOnlyList<Sighting> Best(FindRules rules)
+    {
+        ArgumentNullException.ThrowIfNull(rules);
+        return [.. Sightings
+            .OrderBy(sighting => sighting.Box.IsCut(rules.EdgeShare))
+            .ThenBy(sighting => Math.Abs(Math.Abs(sighting.Spot.Ahead) - rules.ClearAheadMetres))
+            .Take(rules.PicturesAHole)];
+    }
+}
 
 public sealed class FilmHoles(FindRules rules, long longestGapMs)
 {

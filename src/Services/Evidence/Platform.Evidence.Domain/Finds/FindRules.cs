@@ -26,4 +26,5 @@ public sealed record FindRules(
     double SameSpotShare,
     double EdgeShare,
     double DirectionMetres,
+    int PicturesAHole,
     ChanceRules Chance);

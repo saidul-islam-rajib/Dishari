@@ -32,7 +32,8 @@ public sealed class RiderConfirmation(
         }
 
         var joined = await reports.ListJoinedAsync(lead.Id, cancellationToken);
-        Report[] all = [.. joined.Append(lead).Append(added).DistinctBy(report => report.Id).Where(report => report.Signs.Count == 0)];
+        Report[] all = [.. joined.Append(lead).Append(added).DistinctBy(report => report.Id)
+            .Where(report => report is { Signs.Count: 0, Find: not { Alone: true } })];
         var support = Support.Of(all, TimeSpan.FromMinutes(values.WholeNumber(EvidenceSettings.TripMinutes)));
 
         if (support.Riders < values.WholeNumber(EvidenceSettings.RidersNeeded)

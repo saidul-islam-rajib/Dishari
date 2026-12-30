@@ -24,6 +24,7 @@
   "sameSpotShare": 0.5,
   "edgeShare": 0.01,
   "directionMetres": 6,
+  "picturesAHole": 2,
   "chance": {
     "shiftDoubt": 1,
     "slopeDoubt": 0.5,

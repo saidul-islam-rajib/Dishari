@@ -1,3 +1,4 @@
+using Platform.Evidence.Domain.Finds;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Uploads;
 
@@ -22,6 +23,8 @@ public interface IReportStore
     Task<IReadOnlyList<Upload>> ListFilesAsync(IReadOnlyCollection<Guid> files, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<Report>> ListOfAsync(Guid reporterId, Guid? after, int size, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<JudgedFind>> ListJudgedAsync(int model, CancellationToken cancellationToken);
 
     Task ForgetReporterAsync(Guid reporterId, CancellationToken cancellationToken);
 

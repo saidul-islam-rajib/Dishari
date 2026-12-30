@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Dangers.Catalog;
 using Platform.Evidence.Application.Rides;
+using Platform.Evidence.Domain.Finds;
 using Platform.Evidence.Domain.Rides;
 using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Persistence;
@@ -53,6 +54,13 @@ internal static class RideLimitFile
     public static RideLimits Read() => CatalogFiles.Read<RideLimits>(Assembly.GetExecutingAssembly(), Resource);
 }
 
+internal static class FindRuleFile
+{
+    private const string Resource = "finds.json";
+
+    public static FindRules Read() => CatalogFiles.Read<FindRules>(Assembly.GetExecutingAssembly(), Resource);
+}
+
 internal sealed class RideMapping : IEntityTypeConfiguration<Ride>
 {
     public void Configure(EntityTypeBuilder<Ride> builder)
@@ -61,6 +69,8 @@ internal sealed class RideMapping : IEntityTypeConfiguration<Ride>
         builder.Property(ride => ride.Points).HasJson();
         builder.Property(ride => ride.Bumps).HasJson();
         builder.Property(ride => ride.Lessons).HasJson();
+        builder.Property(ride => ride.Finds).HasJson();
+        builder.PrimitiveCollection(ride => ride.LookedVideos);
         builder.PrimitiveCollection(ride => ride.VideoIds);
         builder.HasIndex(ride => ride.VideoIds).HasMethod("gin");
         builder.HasIndex(ride => new { ride.CollectorId, ride.SentAt });

@@ -16,6 +16,7 @@ public static class EvidenceSettings
     public const string WrongWarningsADay = "warnings.wrong_a_day";
     public const string ReportsADay = "reports.a_day";
     public const string JoinMetres = "reports.join_metres";
+    public const string SurePercent = "finds.sure_percent";
     public const string RidersNeeded = "reports.riders_needed";
     public const string TripMinutes = "reports.trip_minutes";
     public const string FarMetres = "reports.far_metres";

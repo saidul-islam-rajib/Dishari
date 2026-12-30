@@ -29,12 +29,16 @@ public sealed class HoleTrack(FindRules rules, Sighting first)
     public double? DistanceTo(Sighting sighting)
     {
         ArgumentNullException.ThrowIfNull(sighting);
+
+        if (sighting.Passed - _sightings[^1].Passed > rules.LongestGapMetres)
+        {
+            return null;
+        }
+
         var ahead = Math.Abs(sighting.Metres - Metres)
             / (rules.AheadGateMetres + (rules.AheadGateShare * Math.Abs(sighting.Spot.Ahead)));
         var side = Math.Abs(sighting.Spot.Side - Side) / rules.SideGateMetres;
-        return ahead > 1 || side > 1 || sighting.Passed - _sightings[^1].Passed > rules.LongestGapMetres
-            ? null
-            : double.Hypot(ahead, side);
+        return ahead > 1 || side > 1 ? null : double.Hypot(ahead, side);
     }
 
     public string FindType() => _sightings

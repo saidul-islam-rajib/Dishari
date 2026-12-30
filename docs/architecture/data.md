@@ -199,6 +199,7 @@ erDiagram
         json points "place, time, speed"
         json bumps "become reports"
         json lessons "become training pictures"
+        json finds "what the model saw, become reports"
     }
     visits {
         uuid id PK
@@ -214,6 +215,7 @@ erDiagram
         json sighting "type, place, time"
         string state
         uuid lead_id FK
+        int find_model "with its chance and width"
         uuid holder_id
         time held_until
     }

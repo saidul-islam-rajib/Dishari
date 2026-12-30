@@ -14,14 +14,14 @@ public sealed class PicturesCutConsumer(IServiceScopeFactory scopes) : IEventCon
         KeptPicture[] pictures =
             [.. integrationEvent.Pictures.Select(picture => new KeptPicture(picture.Id, picture.ContentType, picture.Bytes))];
 
-        foreach (var bump in await UseAsync((FoundBumps found) => found.ListAsync(integrationEvent.UploadId, cancellationToken)))
+        foreach (var hole in await UseAsync((FoundHoles found) => found.ListAsync(integrationEvent.UploadId, cancellationToken)))
         {
-            var added = await UseAsync((FoundBumps found) => found.AddAsync(
-                integrationEvent.UploadId, bump, pictures, integrationEvent.CheckedBy, cancellationToken));
+            var added = await UseAsync((FoundHoles found) => found.AddAsync(
+                integrationEvent.UploadId, hole, pictures, integrationEvent.CheckedBy, cancellationToken));
 
             if (!added.Succeeded)
             {
-                throw new InvalidOperationException($"The bump {bump} changed meanwhile.");
+                throw new InvalidOperationException($"The hole {hole} changed meanwhile.");
             }
         }
 

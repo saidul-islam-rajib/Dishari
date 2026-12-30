@@ -314,6 +314,29 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("unsure_reviewers");
 
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Find", "Platform.Evidence.Domain.Reports.Report.Find#ModelFind", b1 =>
+                        {
+                            b1.Property<bool>("Alone")
+                                .HasColumnType("boolean")
+                                .HasColumnName("alone");
+
+                            b1.Property<double>("Certainty")
+                                .HasColumnType("double precision")
+                                .HasColumnName("certainty");
+
+                            b1.Property<double>("Chance")
+                                .HasColumnType("double precision")
+                                .HasColumnName("chance");
+
+                            b1.Property<int>("Model")
+                                .HasColumnType("integer")
+                                .HasColumnName("model");
+
+                            b1.Property<double>("WidthMetres")
+                                .HasColumnType("double precision")
+                                .HasColumnName("width_metres");
+                        });
+
                     b.ComplexProperty(typeof(Dictionary<string, object>), "Sighting", "Platform.Evidence.Domain.Reports.Report.Sighting#Sighting", b1 =>
                         {
                             b1.IsRequired();
@@ -468,10 +491,20 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
+                    b.Property<string>("Finds")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("finds");
+
                     b.Property<string>("Lessons")
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("lessons");
+
+                    b.PrimitiveCollection<Guid[]>("LookedVideos")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("looked_videos");
 
                     b.Property<string>("Parts")
                         .IsRequired()
