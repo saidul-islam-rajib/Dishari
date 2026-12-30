@@ -1,13 +1,8 @@
 package platform.app.reporting
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -19,11 +14,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import platform.app.Device
@@ -34,7 +26,6 @@ import platform.app.holemap.Place
 import platform.app.location.Access
 import platform.app.looks.DangerSign
 import platform.app.looks.Looks
-import platform.app.looks.Symbol
 import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
@@ -46,11 +37,7 @@ import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.parts.Wrong
-import platform.app.looks.parts.rounded
-import platform.app.maps.MapPlace
-import platform.app.maps.MapProblem
-import platform.app.maps.MapSetUp
-import platform.app.maps.chooseMap
+import platform.app.maps.PinMap
 import platform.app.maps.readStart
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
@@ -59,9 +46,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlin.uuid.Uuid
 
-private const val CLOSE_ZOOM = 18.0
-private const val HAND_METRES = 2.0
-private const val MAP_SHAPE = 1.6f
 private const val TYPES_AT_FIRST = 6
 private const val LONGEST_NOTE = 500
 private val LOOK_EVERY = 250.milliseconds
@@ -225,7 +209,7 @@ private fun ReportForm(
 
     PlaceMap(device, settings, spot, chosen) { chosen = it }
     TypeChoice(types, type, language) { type = it }
-    Shots(device, parts, settings, shots, onShots)
+    Shots(device, settings, shots, parts.guide.limits.mostFiles, onChange = onShots)
     Entry(texts.write("app.report_note"), note, isLong = true) { note = it.take(LONGEST_NOTE) }
     ActionButton(
         texts.write("app.report_send"),
@@ -262,39 +246,9 @@ private fun PlaceMap(
     onChoose: (Place?) -> Unit,
 ) {
     val texts = LocalTexts.current
-    val choice = chooseMap(device, settings)
-    val start = MapPlace(spot.place.latitude, spot.place.longitude, CLOSE_ZOOM)
-    var seen by remember { mutableStateOf(start) }
 
     Words(texts.write(if (spot.standing == null) "app.report_choose_place" else "app.report_check_place"))
-    MapProblem(choice)
-    Box(
-        Modifier.fillMaxWidth().aspectRatio(MAP_SHAPE).rounded(),
-        contentAlignment = Alignment.Center,
-    ) {
-        key(choice.adapter) {
-            choice.adapter.Show(
-                MapSetUp(
-                    place = seen,
-                    points = emptyList(),
-                    showsPerson = spot.standing != null,
-                    isDark = Looks.isDark,
-                ),
-                {
-                    seen = it
-                    val place = Place(it.latitude, it.longitude)
-                    onChoose(place.takeIf { chosen != null || place.metresTo(spot.place) > HAND_METRES })
-                },
-                Modifier.fillMaxSize().semantics { contentDescription = texts.write("app.map") },
-            )
-        }
-        Symbol(
-            "map-pin",
-            Modifier.padding(bottom = Looks.spaces.huge),
-            color = Looks.colors.info,
-            size = Looks.spaces.huge,
-        )
-    }
+    PinMap(device, settings, spot.place, spot.standing != null, chosen != null, onChoose)
 }
 
 @Composable
@@ -328,11 +282,13 @@ private fun TypeChoice(
 }
 
 @Composable
-private fun Shots(
+internal fun Shots(
     device: Device,
-    parts: Parts,
     settings: SettingValues,
     shots: List<String>,
+    most: Int,
+    folder: ShotFolder = device.shots,
+    kinds: Set<ShotKind> = device.camera.kinds,
     onChange: (List<String>) -> Unit,
 ) {
     val texts = LocalTexts.current
@@ -344,7 +300,7 @@ private fun Shots(
     fun take(kind: ShotKind) {
         scope.launch {
             isBusy = true
-            val shot = device.takeShot(kind, settings)
+            val shot = device.takeShot(kind, settings, folder)
             result = shot.result
             if (shot.result == ShotResult.Taken) onChange(current + shot.name)
             isBusy = false
@@ -355,15 +311,15 @@ private fun Shots(
         ActionButton(
             texts.write("app.report_remove_file", mapOf("number" to index + 1)),
             {
-                device.shots.delete(name)
+                folder.delete(name)
                 onChange(shots - name)
             },
             kind = ButtonKind.Quiet,
             icon = "trash-2",
         )
     }
-    if (shots.size < parts.guide.limits.mostFiles) {
-        device.camera.kinds.forEach { kind ->
+    if (shots.size < most) {
+        kinds.forEach { kind ->
             ActionButton(
                 texts.write("app.report_${kind.name.lowercase()}"),
                 { take(kind) },
@@ -402,7 +358,7 @@ internal fun ShotProblem(
     }
 }
 
-private fun Parts.findStart(settings: SettingValues): Place =
+internal fun Parts.findStart(settings: SettingValues): Place =
     rides.lastPlace ?: settings.readStart().let { Place(it.latitude, it.longitude) }
 
 private fun Parts.findDirection(): Int? =

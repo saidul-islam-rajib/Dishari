@@ -23,10 +23,12 @@ import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
+import platform.app.correcting.CorrectionPage
 import platform.app.emergency.EMERGENCY_ICON
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.BarButton
+import platform.app.looks.parts.BarHold
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
@@ -45,19 +47,22 @@ import platform.app.riding.RideScreen
 import platform.app.settings.SettingValues
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
+import platform.app.support.HelpPage
 import platform.app.support.Notices
 import platform.app.texts.LocalTexts
+import kotlin.time.Duration.Companion.seconds
 
 enum class Tab(
     val title: String,
     val icon: String,
 ) {
     Map("app.map", "map"),
+    Support("app.help", "headset"),
     Account("app.account", "circle-user-round"),
     Settings("app.settings", "settings"),
 }
 
-enum class MapStep { Map, Report, RideNotes }
+enum class MapStep { Map, Report, Correct, RideNotes }
 
 private const val MOST_ABOVE_MAP = 0.6f
 private const val MOST_NOTICES = 0.4f
@@ -92,6 +97,13 @@ fun Shell(
                 { texts.write(it.title) },
                 Tab::icon,
                 BarButton(texts.write("app.emergency_short"), EMERGENCY_ICON, onEmergency),
+                BarHold(settings.wholeNumber("secret.hold_seconds").seconds) {
+                    if (it ==
+                        Tab.Map
+                    ) {
+                        parts.silentSignal.hold()
+                    }
+                },
             ) { tab = it }
         },
     ) { space ->
@@ -115,10 +127,20 @@ fun Shell(
                                     ReportPage(device, parts, settings, language) { step = MapStep.Map }
                                 }
 
+                                MapStep.Correct -> {
+                                    CorrectionPage(device, parts, settings, language, { tab = Tab.Account }) {
+                                        step = MapStep.Map
+                                    }
+                                }
+
                                 MapStep.RideNotes -> {
                                     RideNotesPage(parts) { step = MapStep.Map }
                                 }
                             }
+                        }
+
+                        Tab.Support -> {
+                            HelpPage(device, parts, settings, language, onEmergency) { tab = Tab.Account }
                         }
 
                         Tab.Account -> {
@@ -176,7 +198,14 @@ private fun MapTab(
         MapPage(device, parts, settings, language, Modifier.weight(1f).fillMaxWidth())
         Sheet(Modifier.heightIn(max = most)) {
             if (ride == null) {
-                ReadyCard(device, parts, settings, language) { onStep(MapStep.Report) }
+                ReadyCard(
+                    device,
+                    parts,
+                    settings,
+                    language,
+                    onReport = { onStep(MapStep.Report) },
+                    onCorrect = { onStep(MapStep.Correct) },
+                )
             } else {
                 ReportButton { onStep(MapStep.Report) }
             }

@@ -38,6 +38,7 @@ enum class Tone {
     Bad,
     Deep,
     Alarm,
+    Danger,
 }
 
 internal val Tone.back: Color
@@ -52,6 +53,7 @@ internal val Tone.back: Color
             Tone.Bad -> Looks.colors.badSoft
             Tone.Deep -> Looks.colors.mainDeep
             Tone.Alarm -> Looks.colors.warn
+            Tone.Danger -> Looks.colors.bad
         }
 
 internal val Tone.ink: Color
@@ -64,6 +66,7 @@ internal val Tone.ink: Color
             Tone.Bad -> Looks.colors.bad
             Tone.Deep -> Looks.colors.onDeep
             Tone.Alarm -> Looks.colors.onWarn
+            Tone.Danger -> Looks.colors.onBad
         }
 
 @Composable

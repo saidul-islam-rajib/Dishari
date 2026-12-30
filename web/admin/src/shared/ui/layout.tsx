@@ -110,6 +110,33 @@ export interface ShownFact {
   value: ReactNode;
 }
 
+interface SpeechProps {
+  by: string;
+  at: ReactNode;
+  isOwn: boolean;
+  children: string;
+}
+
+export function Speech({ by, at, isOwn, children }: SpeechProps) {
+  return (
+    <article className={isOwn ? "speech own" : "speech"} aria-label={by}>
+      <strong>{by}</strong>
+      <p>{children}</p>
+      <span className="help">{at}</span>
+    </article>
+  );
+}
+
+export function ReadOut({ title, words, children }: Inside & { title: string; words: string }) {
+  return (
+    <section className="read-out" aria-label={title}>
+      <h3>{title}</h3>
+      <p>{words}</p>
+      <Actions>{children}</Actions>
+    </section>
+  );
+}
+
 export function Facts({ facts }: { facts: ShownFact[] }) {
   const { write } = useTexts();
 
@@ -207,6 +234,25 @@ export function ButtonLink({ to, children }: Inside & { to: string }) {
     </Link>
   );
 }
+
+interface CallLinkProps extends Inside {
+  number: string;
+  onCall: () => void;
+  isDangerous?: boolean;
+}
+
+export const CallLink = ({ number, onCall, isDangerous = false, children }: CallLinkProps) => (
+  <a className={`button ${isDangerous ? "danger" : "main"}`} href={`tel:${number}`} onClick={onCall}>
+    <Icon name="phone" size="small" />
+    {children}
+  </a>
+);
+
+export const OutsideLink = ({ to, children }: Inside & { to: string }) => (
+  <a href={to} target="_blank" rel="noreferrer">
+    {children}
+  </a>
+);
 
 export function OnOff({ isOn }: { isOn: boolean }) {
   const { write } = useTexts();

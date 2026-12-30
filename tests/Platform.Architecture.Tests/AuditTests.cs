@@ -33,7 +33,7 @@ public sealed class AuditTests
                 ignoreOrder: true);
 
     [Fact]
-    public void Only_work_from_the_road_marks_in_pictures_and_emergencies_need_no_reason() =>
+    public void Only_work_from_the_road_marks_in_pictures_emergencies_and_tickets_need_no_reason() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IAudited)))
             .Where(command => !((IAudited)RuntimeHelpers.GetUninitializedObject(command)).Audit.NeedsReason)
             .Select(command => command.Name)
@@ -41,6 +41,7 @@ public sealed class AuditTests
                 [
                     "SendRide", "SendVisit", "AddTrainingPicture", "MarkPicture",
                     "TakeAlert", "NoteAlertCall", "CloseAlert", "StartPractice",
+                    "AnswerTicket", "NoteTicketCall", "GiveTicket", "CloseTicket", "ChangeSupportName",
                 ],
                 ignoreOrder: true);
 

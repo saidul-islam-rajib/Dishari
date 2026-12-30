@@ -12,6 +12,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocaleList
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.flow.map
 import platform.app.agreements.FirstUse
 import platform.app.emergency.CrashPage
 import platform.app.emergency.CrashStep
@@ -30,6 +34,8 @@ fun App(device: Device) {
     val preferences by device.preferences.current.collectAsState()
     val parts by produceState<Parts?>(null, device) { value = device.open() }
 
+    val owner = LocalLifecycleOwner.current
+
     parts?.let { ready ->
         val language = chooseLanguage(preferences.language, ready.languages.keys)
         val texts by produceState<Texts?>(null, device, language) { value = device.files.readTexts(language) }
@@ -38,6 +44,9 @@ fun App(device: Device) {
         val access by device.location.state.collectAsState()
 
         LaunchedEffect(ready) { ready.work.run() }
+        LaunchedEffect(ready, owner) {
+            owner.repeatOnLifecycle(Lifecycle.State.STARTED) { ready.shake.run(ready.rides.now.map { it != null }) }
+        }
         LaunchedEffect(given, access) { device.prepareRide() }
         AppTheme(ready.design, preferences.look, preferences.textSize, ready.symbols, language) {
             Surface {
@@ -61,14 +70,24 @@ private fun Opening(
 
     val crash by parts.crash.step.collectAsState()
     val step = crash
+    val shaken by parts.shakeQuestion.step.collectAsState()
+    val shake = shaken
 
     when {
         step is CrashStep.Asking -> {
-            CrashPage(parts, step.secondsLeft)
+            CrashPage(parts, parts.crash, "app.crash", step.secondsLeft)
+        }
+
+        shake is CrashStep.Asking -> {
+            CrashPage(parts, parts.shakeQuestion, "app.shaken", shake.secondsLeft)
         }
 
         step == CrashStep.Unanswered -> {
             EmergencyPage(device, parts, language, parts.crash::answer)
+        }
+
+        shake == CrashStep.Unanswered -> {
+            EmergencyPage(device, parts, language, parts.shakeQuestion::answer)
         }
 
         isEmergency -> {

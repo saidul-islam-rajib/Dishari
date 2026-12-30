@@ -2,18 +2,18 @@ package platform.app.android
 
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.lifecycleScope
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import platform.app.App
 import platform.app.Device
 import platform.app.collecting.AndroidFilmCamera
 import platform.app.emergency.AndroidSms
-import platform.app.emergency.CrashStep
+import platform.app.emergency.AndroidVolumeKeys
+import platform.app.emergency.isHelpNeeded
 import platform.app.location.AndroidLocationAccess
 import platform.app.reporting.AndroidCamera
 
@@ -36,14 +36,18 @@ class MainActivity : ComponentActivity() {
         (device.filmCamera as AndroidFilmCamera).attach(this)
         (application as PhoneApplication).background.attach(this)
         lifecycleScope.launch {
-            device
-                .open()
-                .crash.step
-                .map { it is CrashStep.Asking }
-                .distinctUntilChanged()
-                .collect(::showOverLock)
+            val parts = device.open()
+            isHelpNeeded(parts.crash.step, parts.shakeQuestion.step).collect(::showOverLock)
         }
         setContent { App(device) }
+    }
+
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        (device.volumeKeys as AndroidVolumeKeys).take(event)
+        return super.onKeyDown(keyCode, event)
     }
 
     private fun showOverLock(isNeeded: Boolean) {

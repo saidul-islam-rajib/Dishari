@@ -20,16 +20,19 @@ import platform.app.looks.officeIcon
 import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.CallTile
 import platform.app.looks.parts.Group
-import platform.app.looks.parts.Help
 import platform.app.looks.parts.IconBox
 import platform.app.looks.parts.ListRow
+import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
+import platform.app.looks.parts.Panel
 import platform.app.looks.parts.RowList
+import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
-import platform.app.looks.parts.Wrong
 import platform.app.texts.LocalTexts
 import platform.app.texts.Texts
+import platform.app.texts.clock
 
 const val EMERGENCY_ICON = "siren"
 
@@ -58,48 +61,69 @@ fun EmergencyPage(
     val contacts by parts.contacts.all.collectAsState()
     val offices by parts.numbers.offices.collectAsState()
     var undialled by rememberSaveable { mutableStateOf<String?>(null) }
+    val isLoud by parts.siren.isOn.collectAsState()
+    val card by parts.medical.card.collectAsState()
     val number = settings.emergencyNumber()
     val call = { chosen: String -> undialled = chosen.takeUnless(phone::dial) }
 
-    Box(Modifier.fillMaxSize().background(Looks.colors.page).safeDrawingPadding()) {
-        Page(title = texts.write("app.emergency"), back = Action(texts.write("app.back"), onClose)) {
-            Words(texts.write("app.emergency_help"))
-            ActionButton(
+    Box(Modifier.fillMaxSize().background(Looks.colors.bad).safeDrawingPadding()) {
+        Page(
+            title = texts.write("app.emergency"),
+            back = Action(texts.write("app.back"), onClose),
+            tone = Tone.Danger,
+        ) {
+            if (isLoud) {
+                ActionButton(
+                    texts.write("app.siren_stop"),
+                    parts.siren::stop,
+                    Modifier.fillMaxWidth(),
+                    ButtonKind.Warn,
+                    "bell-off",
+                    isLarge = true,
+                )
+            }
+            CallTile(
                 texts.write("app.emergency_call", mapOf("number" to number)),
+                texts.write("app.emergency_answers"),
                 { call(number) },
-                Modifier.fillMaxWidth(),
-                ButtonKind.Bad,
-                "phone",
             )
-            undialled?.let { Wrong(texts.write("app.emergency_no_dialler", mapOf("number" to it))) }
-            Help(texts.write("app.emergency_dialler"))
-            AlertCard(parts, settings, language, call)
+            undialled?.let {
+                Notice(texts.write("app.emergency_no_dialler", mapOf("number" to it)), tone = Tone.Bad, icon = "phone")
+            }
+            Words(texts.write("app.emergency_help"))
             SpotCard(device, parts, settings)
+            card?.takeIf { settings.isOn("medical.is_on") }?.let { MedicalPanel(it) }
+            AlertCard(parts, settings, language, call)
             val agreed = contacts.filter { it.state == ContactState.Agreed }
             if (agreed.isNotEmpty()) {
-                Group(texts.write("app.contacts")) {
-                    RowList(agreed) { contact ->
-                        ListRow(
-                            contact.name,
-                            help = contact.number,
-                            lead = { IconBox("phone") },
-                            onClick = { call(contact.number) },
-                        )
+                Panel {
+                    Group(texts.write("app.contacts")) {
+                        RowList(agreed) { contact ->
+                            ListRow(
+                                contact.name,
+                                help = contact.number,
+                                lead = { IconBox("phone") },
+                                onClick = { call(contact.number) },
+                            )
+                        }
                     }
                 }
             }
             if (offices.isNotEmpty()) {
-                Group(texts.write("app.emergency_offices")) {
-                    RowList(offices) { office ->
-                        ListRow(
-                            office.office,
-                            help = texts.about(office, office.daysSinceCheck(parts.numbers.now())),
-                            lead = { IconBox(officeIcon(office.kind)) },
-                            onClick = { call(office.number) },
-                        )
+                Panel {
+                    Group(texts.write("app.emergency_offices")) {
+                        RowList(offices) { office ->
+                            ListRow(
+                                office.office,
+                                help = texts.about(office, office.daysSinceCheck(parts.numbers.now())),
+                                lead = { IconBox(officeIcon(office.kind)) },
+                                onClick = { call(office.number) },
+                            )
+                        }
                     }
                 }
             }
+            Words(texts.write("app.emergency_dialler"))
         }
     }
 }
@@ -111,7 +135,7 @@ private fun Texts.about(
     listOf(
         office.number,
         office.hours
-            ?.let { write("app.office_hours", mapOf("from" to it.opens, "to" to it.closes)) }
+            ?.let { write("app.office_hours", mapOf("from" to clock(it.opens), "to" to clock(it.closes))) }
             ?: write("app.office_always"),
         if (days == 0) write("app.office_checked_today") else write("app.office_checked", mapOf("days" to days)),
     ).joinToString("\n")

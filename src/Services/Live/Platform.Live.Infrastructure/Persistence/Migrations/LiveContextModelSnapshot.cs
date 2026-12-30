@@ -97,6 +97,80 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("conditions");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.Corrections.PlaceCorrection", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid?>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<bool>("OtherSide")
+                        .HasColumnType("boolean")
+                        .HasColumnName("other_side");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid?>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<string>("Thing")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("thing");
+
+                    b.HasKey("Id")
+                        .HasName("pk_place_corrections");
+
+                    b.HasIndex("AccountId", "SentAt")
+                        .HasDatabaseName("ix_place_corrections_account_id_sent_at");
+
+                    b.HasIndex("State", "SentAt")
+                        .HasDatabaseName("ix_place_corrections_state_sent_at");
+
+                    b.ToTable("place_corrections");
+                });
+
             modelBuilder.Entity("Platform.Live.Domain.DangerTypes.DangerType", b =>
                 {
                     b.Property<Guid>("Id")

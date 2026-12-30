@@ -15,6 +15,7 @@ export interface EmergencyNumber {
   source: string;
   hours: OpenHours | null;
   place: number;
+  roads: string[];
   checkedAt: string | null;
   needsCheck: boolean;
   version: number;

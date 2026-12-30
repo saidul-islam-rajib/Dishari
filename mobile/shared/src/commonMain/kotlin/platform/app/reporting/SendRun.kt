@@ -19,11 +19,16 @@ class SendRun(
             scope.launch {
                 val parts = open()
                 val work = launch { parts.work.run() }
-                val states =
+                val files =
                     combine(parts.reports.state, parts.rideBox.state) { reports, rides -> listOf(reports, rides) }
-                val ended = states.first { all -> all.all { it.isResting } }
+                val words = combine(parts.alerts.sending, parts.talks.sending) { alert, talks -> listOf(alert, talks) }
+                val (fileStates, wordStates) =
+                    combine(files, words) { files, words -> files to words }.first { (files, words) ->
+                        files.all { it.isResting } && words.all { it.isResting }
+                    }
                 work.cancel()
-                onEnd((parts.reports.isDone && parts.rideBox.isDone) || ended.any { it.needsPerson })
+                val isSent = parts.reports.isDone && parts.rideBox.isDone
+                onEnd((isSent || fileStates.any { it.needsPerson }) && wordStates.all { it.isDone })
             }
     }
 

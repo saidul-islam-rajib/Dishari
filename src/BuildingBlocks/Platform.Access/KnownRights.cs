@@ -53,7 +53,7 @@ public interface IKnownRights
 }
 
 public sealed class KnownRights<TContext>(TContext context, AccessOptions options, TimeProvider clock)
-    : IKnownRights, IPermissionChecker, IOpenSessions
+    : IKnownRights, IPermissionChecker, IStaffFinder, IOpenSessions
     where TContext : DbContext
 {
     public async Task KeepAsync(StaffRightsChanged change, CancellationToken cancellationToken)
@@ -93,9 +93,13 @@ public sealed class KnownRights<TContext>(TContext context, AccessOptions option
     }
 
     public async Task<bool> IsAllowedAsync(Guid accountId, string permission, CancellationToken cancellationToken) =>
+        (await ListAllowedAsync(permission, cancellationToken)).Contains(accountId);
+
+    public async Task<IReadOnlyList<Guid>> ListAllowedAsync(string permission, CancellationToken cancellationToken) =>
         await context.Set<RightsCopy>().AsNoTracking().SingleOrDefaultAsync(cancellationToken) is { } known
-        && known.Roles.Any(role =>
-            role.Accounts.Contains(accountId) && (role.HoldsAll || role.Permissions.Contains(permission)));
+            ? [.. known.Roles.Where(role => role.HoldsAll || role.Permissions.Contains(permission))
+                .SelectMany(role => role.Accounts).Distinct()]
+            : [];
 
     public async Task<bool> IsOpenAsync(Guid sessionId, CancellationToken cancellationToken) =>
         !await context.Set<EndedSession>().AnyAsync(session => session.SessionId == sessionId, cancellationToken);

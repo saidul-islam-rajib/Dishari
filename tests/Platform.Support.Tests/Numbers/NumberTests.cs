@@ -131,6 +131,37 @@ public sealed class NumberTests(Containers containers)
 
     private static HttpClient SignIn(SupportApp app) => app.SignIn(Permissions.ViewNumbers, Permissions.ChangeNumbers);
 
+    [Fact]
+    public async Task A_road_office_names_its_roads_and_a_change_needs_a_new_check()
+    {
+        await using var app = new SupportApp(containers);
+        using var team = SignIn(app);
+        using var phone = app.CreateClient();
+        var office = Create() with { Kind = NumberKind.RoadOffice, Roads = [" Invented Road ", "invented road", "Drawn Street"] };
+        var saved = await CheckAsync(team, await SaveAsync(team, office));
+        saved.Roads.ShouldBe(["Invented Road", "Drawn Street"]);
+        (await ReadAsync(phone)).ShouldHaveSingleItem().Roads.ShouldBe(saved.Roads);
+
+        var same = Create(saved) with { Kind = NumberKind.RoadOffice, Roads = saved.Roads };
+        (await SaveAsync(team, same)).CheckedAt.ShouldNotBeNull();
+        (await SaveAsync(team, same with { Version = same.Version + 1, Roads = ["Drawn Street"] })).CheckedAt.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Wrong_roads_are_refused()
+    {
+        await using var app = new SupportApp(containers);
+        using var team = SignIn(app);
+        var office = Create() with { Kind = NumberKind.RoadOffice };
+        (await CodesAsync(PutAsync(team, office with { Roads = [" "] }))).ShouldBe([RequestErrorCodes.WrongFormat]);
+        (await CodesAsync(PutAsync(team, office with { Roads = [new string('a', SaveNumberValidator.LongestText + 1)] })))
+            .ShouldBe([RequestErrorCodes.TooLong]);
+        (await CodesAsync(PutAsync(team, office with { Roads = [.. Enumerable.Range(0, SaveNumberValidator.MostRoads + 1).Select(road => $"{road}")] })))
+            .ShouldBe([RequestErrorCodes.TooLong]);
+        (await CodesAsync(PutAsync(team, office with { Kind = NumberKind.Police, Roads = ["Invented Road"] })))
+            .ShouldBe([RequestErrorCodes.WrongFormat]);
+    }
+
     private static SaveNumber Create(NumberForTeam? known = null) => new()
     {
         Id = known?.Id ?? Guid.CreateVersion7(),

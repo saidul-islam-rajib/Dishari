@@ -4,6 +4,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.datetime.LocalTime
 import kotlinx.io.IOException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.builtins.ListSerializer
@@ -19,15 +20,15 @@ import kotlin.time.Instant
 
 const val SUPPORT = "support"
 
-private const val CLOCK_LETTERS = 5
+private const val ROAD_OFFICE = "RoadOffice"
 
 @Serializable
 data class OpenHours(
     val from: String,
     val to: String,
 ) {
-    val opens: String get() = from.take(CLOCK_LETTERS)
-    val closes: String get() = to.take(CLOCK_LETTERS)
+    val opens: LocalTime get() = LocalTime.parse(from)
+    val closes: LocalTime get() = LocalTime.parse(to)
 }
 
 @Serializable
@@ -38,8 +39,15 @@ data class OfficeNumber(
     val number: String,
     val hours: OpenHours? = null,
     val checkedAt: Instant,
+    val roads: List<String> = emptyList(),
 ) {
     fun daysSinceCheck(now: Instant): Int = (now - checkedAt).inWholeDays.toInt().coerceAtLeast(0)
+}
+
+fun List<OfficeNumber>.officesFor(road: String?): List<OfficeNumber> {
+    val offices = filter { it.kind == ROAD_OFFICE }
+    val named = offices.filter { office -> road != null && office.roads.any { it.equals(road, ignoreCase = true) } }
+    return named.ifEmpty { offices.filter { it.roads.isEmpty() } }
 }
 
 class NumberBook(

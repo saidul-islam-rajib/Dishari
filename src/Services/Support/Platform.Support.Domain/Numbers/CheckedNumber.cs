@@ -38,6 +38,8 @@ public sealed record NumberDetails
     public OpenHours? Hours { get; init; }
 
     public int Place { get; init; }
+
+    public IReadOnlyList<string> Roads { get; init; } = [];
 }
 
 public sealed class CheckedNumber : AggregateRoot<CheckedNumberId>
@@ -61,6 +63,8 @@ public sealed class CheckedNumber : AggregateRoot<CheckedNumberId>
 
     public int Place { get; private set; }
 
+    public IReadOnlyList<string> Roads { get; private set; } = [];
+
     public DateTimeOffset? CheckedAt { get; private set; }
 
     public Guid? CheckedBy { get; private set; }
@@ -71,7 +75,8 @@ public sealed class CheckedNumber : AggregateRoot<CheckedNumberId>
     {
         ArgumentNullException.ThrowIfNull(details);
 
-        if ((Kind, Office, Number, Source, Hours) != (details.Kind, details.Office, details.Number, details.Source, details.Hours))
+        if ((Kind, Office, Number, Source, Hours) != (details.Kind, details.Office, details.Number, details.Source, details.Hours)
+            || !Roads.SequenceEqual(details.Roads))
         {
             CheckedAt = null;
             CheckedBy = null;
@@ -99,5 +104,6 @@ public sealed class CheckedNumber : AggregateRoot<CheckedNumberId>
         Source = details.Source;
         Hours = details.Hours;
         Place = details.Place;
+        Roads = [.. details.Roads];
     }
 }

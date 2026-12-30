@@ -1,11 +1,15 @@
 package platform.app
 
 import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.request.HttpRequestData
 import io.ktor.client.request.HttpResponseData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.encodedPath
+import io.ktor.http.headersOf
 import kotlinx.io.IOException
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
@@ -27,6 +31,9 @@ class FakeEvidence {
     val visits = mutableMapOf<String, String>()
     val rides = mutableMapOf<String, String>()
     val asked = mutableListOf<String>()
+    val deleted = mutableListOf<String>()
+    var stateAfter = "Received"
+    var refusal: String? = null
     var isOnline = true
     var age = """{ "stated": true, "needsGuardian": false }"""
     var account = "a1"
@@ -73,6 +80,8 @@ class FakeEvidence {
             path == "evidence/visits" -> json("{}").also { visits[readId(body)] = body.decodeToString() }
             path == "evidence/rides" -> json("{}").also { rides[readId(body)] = body.decodeToString() }
             path == "evidence/uploads" -> json(start(body))
+            path == "evidence/uploads/delete" -> json("{}").also { deleted += readId(body) }
+            request.method == HttpMethod.Get && path.startsWith("evidence/uploads/") -> show(path.split('/'))
             path == "evidence/uploads/finish" -> json(finish(readId(body)))
             path.startsWith("evidence/uploads/") -> keepPart(path.split('/'), body, request)
             else -> json("{}")
@@ -103,6 +112,14 @@ class FakeEvidence {
         return json("""{ "number": ${path.last()} }""")
     }
 
+    private fun MockRequestHandleScope.show(path: List<String>): HttpResponseData {
+        val upload =
+            uploads[path[2]]
+                ?: return json("""{ "errors": [{ "code": "uploads.unknown" }] }""", HttpStatusCode.NotFound)
+        if (path.size == 3) return json(describe(upload))
+        return respond(HIDDEN, headers = headersOf(HttpHeaders.ContentType, "image/webp"))
+    }
+
     private fun finish(id: String): String {
         val upload = uploads.getValue(id)
         val print =
@@ -116,7 +133,7 @@ class FakeEvidence {
                 .getValue("fingerprint")
                 .jsonPrimitive.content == print,
         )
-        upload.state = "Received"
+        upload.state = stateAfter
         return describe(upload)
     }
 
@@ -130,6 +147,10 @@ class FakeEvidence {
                 .getValue("partBytes")
                 .jsonPrimitive.int
         return """{ "state": "${upload.state}", "parts": ${(bytes + partBytes - 1) / partBytes},
-            "kept": ${upload.parts.keys.sorted()} }"""
+            "kept": ${upload.parts.keys.sorted()}, "refusal": ${refusal?.let { "\"$it\"" }} }"""
+    }
+
+    companion object {
+        const val HIDDEN = "hidden faces"
     }
 }

@@ -11,6 +11,7 @@ const hospital: EmergencyNumber = {
   source: "Called by the team",
   hours: { from: "09:00:00", to: "17:00:00" },
   place: 2,
+  roads: [],
   checkedAt: "2027-01-01T00:00:00Z",
   needsCheck: false,
   version: 4,
@@ -98,9 +99,28 @@ describe("emergency numbers", () => {
       source: "Its own page",
       hours: null,
       place: 0,
+      roads: [],
       version: 0,
       reason: "New",
     });
+  });
+
+  it("hold the roads of a road office", async () => {
+    const office: EmergencyNumber = { ...hospital, kind: "RoadOffice", roads: ["Invented Road"] };
+    const server = start([office]);
+    const user = await open("/numbers");
+    await user.click((await card()).getByRole("button", { name: "Change Invented hospital" }));
+    await user.type(screen.getByLabelText("Roads it looks after"), "{Enter} Drawn Street {Enter}{Enter}");
+    await user.type(screen.getByLabelText("Reason"), "New road");
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(server.sent("PUT /admin/numbers")[0]?.body).toMatchObject({
+      roads: ["Invented Road", "Drawn Street"],
+    });
+
+    await user.click((await card()).getByRole("button", { name: "Change Invented hospital" }));
+    await user.selectOptions(screen.getByLabelText("Kind"), "Police");
+    expect(screen.queryByLabelText("Roads it looks after")).toBeNull();
   });
 
   it("are changed, and a refusal is shown at its field", async () => {

@@ -166,6 +166,7 @@ class AlertTest : ScreenTest() {
         runComposeUiTest {
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             assertTrue(sent.isEmpty())
             press("Send the alert")
@@ -175,6 +176,7 @@ class AlertTest : ScreenTest() {
             onNodeWithText("Your alert arrived.", substring = true).assertExists()
             onNodeWithText("Told").assertExists()
             onNodeWithText("Nobody from our team", substring = true).assertDoesNotExist()
+            onNodeWithText("Close this alert").performScrollTo()
             press("Close this alert")
             onNodeWithText("Tell my contacts and the team").assertExists()
         }
@@ -195,11 +197,56 @@ class AlertTest : ScreenTest() {
     }
 
     @Test
+    fun a_secret_alert_leaves_by_internet_only_and_ends_by_itself() =
+        runTest {
+            sms.right.value = SmsRight.Given
+            val session = signIn()
+            val box = box(session)
+            isOnline = false
+            box.raise(AlertSource.Secret, place, "en")
+            box.raise(AlertSource.Secret, place, "en")
+            follow(box)
+            wait(60)
+            assertNull(box.current.value)
+            assertEquals(ReadyMessage.NotSent, box.openReady())
+            assertTrue(sms.sent.isEmpty())
+            assertNull(box(session).current.value)
+
+            isOnline = true
+            wait(60)
+            assertEquals(1, sent.size)
+            assertTrue("\"Secret\"" in sent.single())
+            assertEquals(null, asked.last())
+            box.raise(AlertSource.Secret, place, "en")
+            wait(20)
+            assertEquals(2, sent.size)
+        }
+
+    @Test
+    fun a_refused_secret_alert_shows_nothing_and_an_open_one_never_stops_the_button() =
+        runTest {
+            refusal = HttpStatusCode.BadRequest to "wrong_format"
+            val box = box()
+            box.raise(AlertSource.Secret, place, "en")
+            box.raise(AlertSource.Button, place, "en")
+            assertEquals(AlertSource.Button, box.current.value?.source)
+            box.raise(AlertSource.Secret, place, "en")
+            assertEquals(AlertSource.Button, box.current.value?.source)
+            box.close()
+            box.raise(AlertSource.Secret, place, "en")
+            follow(box)
+            wait(30)
+            assertNull(box.current.value)
+            assertEquals(null, asked.last())
+        }
+
+    @Test
     fun the_rider_learns_at_once_that_nobody_is_on_duty() =
         runComposeUiTest {
             isTeamThere = false
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             waitUntil { sent.isNotEmpty() }
@@ -212,6 +259,7 @@ class AlertTest : ScreenTest() {
         runComposeUiTest {
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Not now")
             onNodeWithText("Send an alert now?").assertDoesNotExist()
@@ -224,6 +272,7 @@ class AlertTest : ScreenTest() {
             state = "Failed"
             runTest { ContactBook(safe, signIn(), 1).refresh() }
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             waitUntil { sent.isNotEmpty() }
@@ -246,6 +295,7 @@ class AlertTest : ScreenTest() {
             hasContact = false
             signIn()
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             waitUntil { sent.isNotEmpty() }
@@ -444,6 +494,7 @@ class AlertTest : ScreenTest() {
             runTest { ContactBook(safe, signIn(), 1).refresh() }
             isOnline = false
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             onNodeWithText("Not told yet: Tuli.").assertExists()
@@ -461,6 +512,7 @@ class AlertTest : ScreenTest() {
             runTest { ContactBook(safe, signIn(), 1).refresh() }
             isOnline = false
             open()
+            onNodeWithText("Tell my contacts and the team").performScrollTo()
             press("Tell my contacts and the team")
             press("Send the alert")
             pressBelow("Open a ready message")
@@ -478,7 +530,7 @@ class AlertTest : ScreenTest() {
             val alert = RaisedAlert("1", AlertSource.Button, time, "en", place)
             val text = words.write(alert)
 
-            assertTrue("at 06:00" in text)
+            assertTrue("at 6:00 am" in text)
             assertTrue("On Invented Road" in text)
             assertTrue("query=23.75000,90.39000" in text)
             assertFalse("{" in text)

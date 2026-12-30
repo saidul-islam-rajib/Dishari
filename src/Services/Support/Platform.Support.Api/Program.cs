@@ -4,6 +4,7 @@ using Platform.ServiceDefaults.SignIn;
 using Platform.Support.Api.Alerts;
 using Platform.Support.Api.Contacts;
 using Platform.Support.Api.Numbers;
+using Platform.Support.Api.Tickets;
 using Platform.Support.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -17,6 +18,7 @@ app.UseOpenSessions();
 app.MapNumbers();
 app.MapContacts();
 app.MapAlerts();
+app.MapTickets();
 app.MapPretendMessages();
 
 await app.RunAsync();

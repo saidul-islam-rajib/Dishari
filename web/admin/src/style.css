@@ -246,6 +246,40 @@ ol {
   min-width: 0;
 }
 
+.read-out {
+  display: grid;
+  gap: var(--space-small);
+  padding: var(--space-wide);
+  border-radius: var(--corner-medium);
+  background: var(--badSoft);
+}
+
+.read-out > p {
+  font-size: var(--size-heading);
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.speech {
+  display: grid;
+  gap: var(--space-tiny);
+  max-width: 80%;
+  padding: var(--space-normal);
+  border: 1px solid var(--line);
+  border-radius: var(--corner-medium);
+}
+
+.speech.own {
+  justify-self: end;
+  background: var(--mainSoft);
+}
+
+.speech p {
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
 .group,
 .steps {
   display: grid;

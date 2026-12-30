@@ -16,6 +16,8 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
+import platform.app.accident.NoShareSheet
+import platform.app.accident.ShareSheet
 import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
@@ -31,7 +33,9 @@ import platform.app.connection.PhoneSystem
 import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.emergency.NoSms
+import platform.app.emergency.NoVolumeKeys
 import platform.app.emergency.PhoneSms
+import platform.app.emergency.VolumeKeys
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -115,7 +119,10 @@ fun fakeDevice(
     laterSending: LaterSending = NoLaterSending,
     filmCamera: FilmCamera = NoFilmCamera,
     motion: MotionSource = NoMotion,
+    volumeKeys: VolumeKeys = NoVolumeKeys,
     shelf: RideShelf = RideShelf(Path("rides")),
+    accidents: ShotFolder = ShotFolder(Path("accidents")),
+    share: ShareSheet = NoShareSheet,
     sms: PhoneSms = NoSms,
     answer: Answer = { json("{}") },
 ): Device {
@@ -145,10 +152,13 @@ fun fakeDevice(
         camera = camera,
         shots = shots,
         network = network,
+        accidents = accidents,
+        share = share,
         sms = sms,
         laterSending = laterSending,
         filmCamera = filmCamera,
         motion = motion,
+        volumeKeys = volumeKeys,
         shelf = shelf,
         files = files,
     )

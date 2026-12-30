@@ -2,6 +2,7 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
+using Platform.Support.Application.Tickets;
 using Platform.Support.Contracts.Events;
 using Platform.Support.Domain.Alerts;
 
@@ -16,13 +17,15 @@ public sealed class ContactCodeConsumer(ContactMessages messages) : IEventConsum
     }
 }
 
-public sealed class LeavingConsumer(IContactStore contacts, IAlertStore alerts, IDutyStore duty) : IEventConsumer<AccountDeleted>
+public sealed class LeavingConsumer(IContactStore contacts, IAlertStore alerts, IDutyStore duty, ITicketStore tickets)
+    : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         await contacts.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
         await alerts.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
+        await tickets.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
 
         if (await duty.FindAsync(new DutyMemberId(integrationEvent.AccountId), cancellationToken) is { } member)
         {

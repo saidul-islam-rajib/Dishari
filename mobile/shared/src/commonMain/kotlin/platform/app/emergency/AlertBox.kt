@@ -1,6 +1,7 @@
 package platform.app.emergency
 
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -19,6 +20,7 @@ import platform.app.connection.read
 import platform.app.reporting.FINAL
 import platform.app.reporting.LaterSending
 import platform.app.settings.SettingValues
+import platform.app.shared.Sending
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 import kotlin.time.Clock
@@ -30,7 +32,7 @@ import kotlin.uuid.Uuid
 
 private const val ALERTS = "alerts"
 
-enum class AlertSource { Button, Crash }
+enum class AlertSource { Button, Crash, Shake, Secret }
 
 enum class MessageState { Waiting, Sent, ByPhone, Failed }
 
@@ -80,6 +82,7 @@ data class RaisedAlert(
     val refusals: List<Problem> = emptyList(),
     val isTeamThere: Boolean = true,
 ) {
+    val isSecret: Boolean get() = source == AlertSource.Secret
     val isReceived: Boolean get() = reported != null
     val isRefused: Boolean get() = refusals.isNotEmpty()
     val mustSend: Boolean get() = !isRefused && reported != toldByPhone
@@ -94,6 +97,8 @@ data class RaisedAlert(
     }
 }
 
+private fun RaisedAlert?.unlessSecret() = this?.takeUnless { it.isSecret }
+
 class AlertBox(
     safeStorage: Storage,
     private val session: Session,
@@ -107,23 +112,46 @@ class AlertBox(
 ) {
     private val saved = Saved(safeStorage, "emergency-alert", RaisedAlert.serializer())
     private val open = MutableStateFlow(saved.read())
+    private val shown = MutableStateFlow(open.value.unlessSecret())
+    private val hasTried = MutableStateFlow(false)
 
     val right: StateFlow<SmsRight> = sms.right
 
-    val current: StateFlow<RaisedAlert?> = open.asStateFlow()
+    val current: StateFlow<RaisedAlert?> = shown.asStateFlow()
+
+    val sending: Flow<Sending> =
+        combine(open, session.state, hasTried) { alert, session, hasTried ->
+            val isDone = !session.isSignedIn || alert?.mustSend != true
+            Sending(isDone, isDone || hasTried)
+        }
 
     fun raise(
         source: AlertSource,
         place: AlertPlace?,
         language: String,
     ) {
-        if (open.value?.let { source == AlertSource.Button || it.isFresh() } == true) return
+        val before = open.value
+        val belongs =
+            when {
+                before == null -> false
+                before.isSecret -> source == AlertSource.Secret && before.isFresh()
+                source == AlertSource.Button || source == AlertSource.Secret -> true
+                else -> before.isFresh()
+            }
+        if (belongs) return
         keep { RaisedAlert(Uuid.random().toString(), source, now(), language, place) }
     }
 
     fun close() = keep { null }
 
     suspend fun keepSent() =
+        try {
+            keepSending()
+        } finally {
+            hasTried.value = false
+        }
+
+    private suspend fun keepSending() =
         combine(open, session.state, contacts, sms.right) { alert, session, contacts, right ->
             alert
                 ?.takeIf {
@@ -134,6 +162,7 @@ class AlertBox(
         }
 
     private suspend fun follow(id: String) {
+        hasTried.value = false
         later.ask(onFreeNetworkOnly = false)
 
         while (true) {
@@ -147,6 +176,7 @@ class AlertBox(
 
             open.value?.takeIf { it.id == id }?.let { tellByPhone(it) }
 
+            hasTried.value = true
             delay(retrySeconds.seconds)
         }
     }
@@ -154,11 +184,13 @@ class AlertBox(
     private fun RaisedAlert.isFresh() =
         now() - raisedAt < settings.value.wholeNumber("crash.same_alert_minutes").minutes
 
+    private fun RaisedAlert.isSettledSecret() = isSecret && !mustSend && !mustAsk
+
     private fun RaisedAlert.isTooOld() =
         !isReceived && now() - raisedAt > settings.value.wholeNumber("emergency.alert_hours").hours
 
     suspend fun openReady(): ReadyMessage {
-        val alert = open.value ?: return ReadyMessage.NotSent
+        val alert = shown.value ?: return ReadyMessage.NotSent
         val untold = alert.untold(contacts.value)
         if (untold.isEmpty()) return ReadyMessage.NotSent
         val result = sms.open(untold.map { it.number }, write(alert))
@@ -174,7 +206,7 @@ class AlertBox(
     private fun RaisedAlert.isForPhone(
         contacts: List<EmergencyContact>,
         right: SmsRight,
-    ) = right == SmsRight.Given && untold(contacts).isNotEmpty()
+    ) = !isSecret && right == SmsRight.Given && untold(contacts).isNotEmpty()
 
     private suspend fun tellByPhone(alert: RaisedAlert) {
         if (!alert.isForPhone(contacts.value, sms.right.value)) return
@@ -235,7 +267,8 @@ class AlertBox(
     ) = keep { alert -> if (alert?.id == id) next(alert) else alert }
 
     private fun keep(next: (RaisedAlert?) -> RaisedAlert?) {
-        open.update(next)
+        open.update { alert -> next(alert)?.takeUnless { it.isSettledSecret() } }
+        shown.value = open.value.unlessSecret()
 
         try {
             saved.write(open.value)

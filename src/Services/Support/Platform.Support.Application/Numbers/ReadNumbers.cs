@@ -6,7 +6,7 @@ using Platform.Support.Domain.Numbers;
 namespace Platform.Support.Application.Numbers;
 
 public sealed record EmergencyNumber(
-    Guid Id, NumberKind Kind, string Office, string Number, OpenHours? Hours, DateTimeOffset CheckedAt);
+    Guid Id, NumberKind Kind, string Office, string Number, OpenHours? Hours, DateTimeOffset CheckedAt, IReadOnlyList<string> Roads);
 
 public sealed record NumberForTeam(
     Guid Id,
@@ -16,6 +16,7 @@ public sealed record NumberForTeam(
     string Source,
     OpenHours? Hours,
     int Place,
+    IReadOnlyList<string> Roads,
     DateTimeOffset? CheckedAt,
     bool NeedsCheck,
     int Version)
@@ -28,6 +29,7 @@ public sealed record NumberForTeam(
         number.Source,
         number.Hours,
         number.Place,
+        number.Roads,
         number.CheckedAt,
         number.NeedsCheck(days, now),
         number.Version);
@@ -47,7 +49,7 @@ public sealed class ReadNumbersHandler(INumberStore numbers) : IRequestHandler<R
         ]);
 
     private static EmergencyNumber? Show(CheckedNumber number) => number.CheckedAt is { } checkedAt
-        ? new EmergencyNumber(number.Id.Value, number.Kind, number.Office, number.Number, number.Hours, checkedAt)
+        ? new EmergencyNumber(number.Id.Value, number.Kind, number.Office, number.Number, number.Hours, checkedAt, number.Roads)
         : null;
 }
 

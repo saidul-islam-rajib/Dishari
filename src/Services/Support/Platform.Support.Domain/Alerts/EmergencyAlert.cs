@@ -27,6 +27,8 @@ public enum AlertSource
 {
     Button,
     Crash,
+    Shake,
+    Secret,
 }
 
 public enum AlertState

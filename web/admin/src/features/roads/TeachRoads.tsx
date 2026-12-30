@@ -29,7 +29,7 @@ interface TeachRoadsProps {
 }
 
 export function TeachRoads({ known, onDone, onCancel }: TeachRoadsProps) {
-  const { write, language } = useTexts();
+  const { write } = useTexts();
   const rides = useOwnRides();
   const [chosen, setChosen] = useState("");
   const route = useQuery({
@@ -55,7 +55,7 @@ export function TeachRoads({ known, onDone, onCancel }: TeachRoadsProps) {
                 { value: "", label: write("dashboard.road_ride_choose") },
                 ...items.map(({ id, startedAt }) => ({
                   value: id,
-                  label: write("dashboard.film_route_ride", { at: showMoment(startedAt, language) }),
+                  label: write("dashboard.film_route_ride", { at: showMoment(startedAt, write) }),
                 })),
               ]}
             />

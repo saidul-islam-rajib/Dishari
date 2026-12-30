@@ -32,6 +32,7 @@ class IosVoice : Voice {
     private val session = AVAudioSession.sharedInstance()
     private var speech: AVSpeechSynthesizer? = null
     private var beeper: AVAudioPlayer? = null
+    private var siren: AVAudioPlayer? = null
     private var chosen: AVSpeechSynthesisVoice? = null
     private var current: AVSpeechUtterance? = null
     private var hasStarted: CompletableDeferred<Boolean>? = null
@@ -77,13 +78,7 @@ class IosVoice : Voice {
 
     override fun prepare(language: String) {
         release()
-        session.setCategory(
-            AVAudioSessionCategoryPlayback,
-            AVAudioSessionModeVoicePrompt,
-            AVAudioSessionCategoryOptionDuckOthers or
-                AVAudioSessionCategoryOptionInterruptSpokenAudioAndMixWithOthers,
-            null,
-        )
+        playOverOthers()
         chosen =
             AVSpeechSynthesisVoice
                 .speechVoices()
@@ -128,6 +123,32 @@ class IosVoice : Voice {
         return player.play()
     }
 
+    override fun startSiren(): Boolean {
+        stopSiren()
+        playOverOthers()
+        if (!session.setActive(true, null)) return false
+        val player = AVAudioPlayer(SirenTune.wave.toData(), null).apply { numberOfLoops = FOREVER }
+        siren = player
+        return player.play()
+    }
+
+    override fun stopSiren() {
+        if (siren == null) return
+        siren?.stop()
+        siren = null
+        letOthersPlay()
+    }
+
+    private fun playOverOthers() {
+        session.setCategory(
+            AVAudioSessionCategoryPlayback,
+            AVAudioSessionModeVoicePrompt,
+            AVAudioSessionCategoryOptionDuckOthers or
+                AVAudioSessionCategoryOptionInterruptSpokenAudioAndMixWithOthers,
+            null,
+        )
+    }
+
     override fun release() {
         if (speech == null) return
         current = null
@@ -147,7 +168,12 @@ class IosVoice : Voice {
     }
 
     private fun letOthersPlay() {
+        if (siren != null) return
         session.setActive(false, AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation, null)
+    }
+
+    private companion object {
+        const val FOREVER = -1L
     }
 }
 
