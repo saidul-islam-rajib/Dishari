@@ -103,7 +103,7 @@ sequenceDiagram
     D->>D: Feels movement and wakes up
     D->>T: Motion signal at once, without waiting for GPS
     T->>N: BikeNoticeAsked, high alert
-    N->>App: Loud notification: "Your bike is moving"
+    N->>App: Loud notification: "Your bike was moved or touched"
     loop While it moves
         D->>T: New places, every few seconds
         T-->>App: Bike on the map
@@ -114,7 +114,7 @@ sequenceDiagram
 - One signal is enough. The app doesn't wait for a second one or for a place.
 - One movement gives one alert. It sounds again only when the bike moves again after standing still, or when nobody has opened the alert after the set time.
 - Movement of the place alone, without a motion signal, gives no high alert, because GPS drifts while a bike stands still.
-- Somebody who only bumps the bike also starts the alert. The app says "moving" and never "stolen", until the owner decides.
+- Somebody who only bumps the bike also starts the alert. So the app says "moved or touched", and never "stolen" until the owner decides. How sensitive the sensor is stays a setting.
 - The notification uses the loudest kind that each phone allows. A sound that also breaks through silent mode on an iPhone needs Apple's permission, so it is asked for early.
 - Without mobile internet at the bike, no alert can arrive. Then the notice about silence is the second protection.
 
