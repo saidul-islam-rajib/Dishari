@@ -4,10 +4,14 @@ on:
   push:
     paths:
       - "mobile/**"
+      - "config/**"
+      - "tests/phone-samples/**"
       - ".github/workflows/iphone.yml"
   pull_request:
     paths:
       - "mobile/**"
+      - "config/**"
+      - "tests/phone-samples/**"
       - ".github/workflows/iphone.yml"
 
 permissions:
