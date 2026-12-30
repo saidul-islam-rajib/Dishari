@@ -22,6 +22,10 @@ public static class EvidenceSettings
     public const string ReportsADay = "reports.a_day";
     public const string JoinMetres = "reports.join_metres";
     public const string SurePercent = "finds.sure_percent";
+
+    public const string AskAfterRides = "finds.asked_after_rides";
+
+    public const string FindsAsked = "finds.asked_at_once";
     public const string RidersNeeded = "reports.riders_needed";
     public const string TripMinutes = "reports.trip_minutes";
     public const string FarMetres = "reports.far_metres";

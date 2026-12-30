@@ -25,6 +25,7 @@ const report = (id: string, more: Partial<Report> = {}): Report => ({
   sentAt: "2027-01-01T00:05:00Z",
   files: [],
   find: null,
+  answer: null,
   ...more,
 });
 
@@ -115,6 +116,18 @@ describe("the check of reports", () => {
         size: { depthCm: 9, widthCm: null },
       },
     });
+  });
+
+  it.each([
+    ["Yes", "It is a danger"],
+    ["No", "It is not a danger"],
+    ["NotSure", "Not sure"],
+  ] as const)("shows what the person who filmed says: %s", async (answer, text) => {
+    start([report("a", { find: seen, answer })]);
+    await take();
+
+    expect(await screen.findByText("The person who filmed says")).toBeVisible();
+    expect(screen.getByText(text)).toBeVisible();
   });
 
   it.each([

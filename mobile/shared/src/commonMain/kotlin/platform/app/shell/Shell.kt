@@ -22,6 +22,7 @@ import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountTab
 import platform.app.collecting.CollectCard
+import platform.app.collecting.FindCard
 import platform.app.collecting.VisitCard
 import platform.app.correcting.CorrectionPage
 import platform.app.emergency.EMERGENCY_ICON
@@ -220,6 +221,7 @@ private fun MapTab(
                 ReportButton { onStep(MapStep.Report) }
             }
             VisitCard(device, parts, settings, language)
+            if (ride == null) FindCard(parts, language)
             ReportState(device, parts, onAccount)
             MapState(parts.holeMap)
             CollectCard(parts, settings, language)

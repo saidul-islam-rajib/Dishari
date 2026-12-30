@@ -28,6 +28,7 @@ import platform.app.agreements.LOCATION
 import platform.app.agreements.readAgreements
 import platform.app.collecting.Collecting
 import platform.app.collecting.FilmCamera
+import platform.app.collecting.FindBox
 import platform.app.collecting.MotionSource
 import platform.app.collecting.NoFilmCamera
 import platform.app.collecting.NoMotion
@@ -211,6 +212,7 @@ class Parts(
     val talks: TalkBox,
     val visits: VisitBook,
     val realMessages: RealMessages,
+    val finds: FindBox,
     val privacy: PrivacyFacts,
     val ownData: OwnData,
     val accidents: AccidentBook,
@@ -332,6 +334,7 @@ private suspend fun Device.createParts(): Parts {
             },
         )
     val rights = OwnRights(storage, session, app.retrySeconds)
+    val finds = FindBox(safeStorage, session, rights.all, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
@@ -449,6 +452,7 @@ private suspend fun Device.createParts(): Parts {
         talks = talks,
         visits = visits,
         realMessages = realMessages,
+        finds = finds,
         privacy = privacy,
         ownData = ownData,
         accidents = accidents,
@@ -481,6 +485,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { talks.keepFresh() }
                     launch { visits.keepFresh() }
                     launch { realMessages.keepFresh() }
+                    launch { finds.keepFresh() }
                     launch { accidents.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }

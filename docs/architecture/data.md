@@ -255,6 +255,7 @@ erDiagram
         string state
         uuid lead_id FK
         int find_model "with its chance and width"
+        string answer "of the person who filmed"
         uuid holder_id
         time held_until
     }

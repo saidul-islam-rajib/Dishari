@@ -208,6 +208,32 @@
     }
   },
   {
+    "key": "finds.asked_after_rides",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Ask the person who filmed about each find",
+        "help": "After parking, the app shows the pictures of the model's finds and asks if each is a danger. The team still decides."
+      }
+    }
+  },
+  {
+    "key": "finds.asked_at_once",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Finds the app asks about at once",
+        "help": "The newest come first. The next ones follow when these are answered."
+      }
+    }
+  },
+  {
     "key": "reports.join_metres",
     "kind": "WholeNumber",
     "default": "10",
