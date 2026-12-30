@@ -1,6 +1,6 @@
 # Requirements
 
-Dishari has 545 requirements. This folder holds 534 of them, copied from the master list on 30 December 2026. The other 11 stay in the owner's private list. The owner has agreed to all of them.
+Dishari has 547 requirements. This folder holds 536 of them, copied from the master list on 30 December 2026. The other 11 stay in the owner's private list. The owner has agreed to all of them.
 
 The master list is the only place where requirements are added or changed. If this copy and the master list differ, the master list is right.
 
@@ -14,7 +14,7 @@ The master list is the only place where requirements are added or changed. If th
 | 4 | [Finding holes](04-finding-holes.md) | 11 | 3 | 4 | 4 | 0 |
 | 5 | [Dhaka roads and conditions](05-dhaka-roads-and-conditions.md) | 15 | 2 | 10 | 3 | 0 |
 | 6 | [AI model](06-ai-model.md) | 19 | 0 | 11 | 8 | 0 |
-| 7 | [Offline and updates](07-offline-and-updates.md) | 8 | 0 | 3 | 5 | 0 |
+| 7 | [Offline and updates](07-offline-and-updates.md) | 10 | 2 | 3 | 5 | 0 |
 | 8 | [Admin and team](08-admin-and-team.md) | 8 | 0 | 4 | 4 | 0 |
 | 9 | [Riders and languages](09-riders-and-languages.md) | 11 | 0 | 7 | 4 | 0 |
 | 10 | [Live vehicles](10-live-vehicles.md) | 7 | 7 | 0 | 0 | 0 |
@@ -40,7 +40,7 @@ The master list is the only place where requirements are added or changed. If th
 | 30 | [Technology](30-technology.md) | 6 | 1 | 2 | 3 | 0 |
 | 31 | [Discounts and company money](31-discounts-and-company-money.md) | 10 | 8 | 1 | 1 | 0 |
 | 32 | [Bike tracker](32-bike-tracker.md) | 10 | 10 | 0 | 0 | 0 |
-| | **All areas** | **534** | **202** | **123** | **126** | **83** |
+| | **All areas** | **536** | **204** | **123** | **126** | **83** |
 
 ## How to read a requirement
 
