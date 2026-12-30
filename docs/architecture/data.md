@@ -147,6 +147,19 @@ erDiagram
         float longitude
         int version
     }
+    place_corrections {
+        uuid id PK
+        uuid account_id "empty once decided"
+        string thing "danger, landmark, new landmark"
+        uuid subject_id "empty for a new landmark"
+        string name
+        float latitude
+        float longitude
+        bool other_side
+        string state "waiting, approved, refused"
+        time sent_at
+        uuid decided_by
+    }
     ride_reports {
         uuid id PK "no rider, no place"
         date day
@@ -325,11 +338,12 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
     tickets ||--o{ ticket_steps : "history"
+    tickets ||--|{ ticket_messages : holds
     emergency_alerts ||--o{ alert_steps : "history"
     emergency_alerts ||--o{ alert_messages : "told with"
     emergency_contacts ||--o{ alert_messages : gets
@@ -338,16 +352,35 @@ erDiagram
     chats ||--o{ calls : "called in"
     tickets {
         uuid id PK
+        int number "shown to people"
+        uuid account_id
         string kind
-        uuid subject_id "trip or payment"
-        uuid person_in_charge
+        bytes number_content "encrypted, only for a call back"
+        uuid in_charge
         time answer_by
-        string state
+        string state "open, answered, closed"
+    }
+    ticket_messages {
+        uuid id PK
+        uuid ticket_id
+        uuid by
+        bytes text_content "encrypted"
+    }
+    ticket_steps {
+        uuid id PK
+        uuid ticket_id
+        string kind "given, passed on late, called, closed, opened again"
+        uuid by
+        uuid to
+    }
+    support_members {
+        uuid id PK "the account"
+        string name "shown to riders"
     }
     emergency_alerts {
         uuid id PK
         uuid account_id
-        string source "button or crash"
+        string source "button, crash, shake or secret"
         json place
         string state
     }
@@ -378,6 +411,7 @@ erDiagram
         string office
         string number
         string source
+        string roads "roads this office looks after"
         time checked_at "empty until somebody called"
     }
     chats {

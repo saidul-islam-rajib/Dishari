@@ -16,11 +16,13 @@ using Platform.Support.Application.Access;
 using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
 using Platform.Support.Application.Numbers;
+using Platform.Support.Application.Tickets;
 using Platform.Support.Contracts;
 using Platform.Support.Infrastructure.Alerts;
 using Platform.Support.Infrastructure.Contacts;
 using Platform.Support.Infrastructure.Numbers;
 using Platform.Support.Infrastructure.Persistence;
+using Platform.Support.Infrastructure.Tickets;
 using Wolverine.EntityFrameworkCore;
 
 namespace Platform.Support.Infrastructure;
@@ -49,6 +51,13 @@ public static class SupportInfrastructure
         builder.Services.AddValidated<AlertOptions>(builder.Configuration, AlertOptions.Section);
         builder.Services.AddRepeatedWork<AlertWatch>();
         builder.Services.AddScoped<ICleaner, AlertCleaner>();
+        builder.Services.AddScoped<ITicketStore, TicketStore>();
+        builder.Services.AddScoped<TicketRoom>();
+        builder.Services.AddScoped<TicketDesk>();
+        builder.Services.AddScoped<OwnTickets>();
+        builder.Services.AddValidated<TicketOptions>(builder.Configuration, TicketOptions.Section);
+        builder.Services.AddRepeatedWork<TicketWatch>();
+        builder.Services.AddScoped<ICleaner, TicketCleaner>();
         builder.Services.AddValidated<CleaningOptions>(builder.Configuration, CleaningOptions.Section);
         builder.Services.AddRepeatedWork<CleaningService>();
         builder.Services.AddScoped<AlertMessages>();

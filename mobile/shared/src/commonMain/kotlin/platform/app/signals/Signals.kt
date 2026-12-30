@@ -44,6 +44,10 @@ interface Voice {
     fun beLoud(share: Double) = Unit
 
     fun beNormal() = Unit
+
+    fun startSiren(): Boolean = false
+
+    fun stopSiren() = Unit
 }
 
 interface Vibration {

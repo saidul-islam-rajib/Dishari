@@ -3,6 +3,7 @@ package platform.app.android
 import android.Manifest
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.view.KeyEvent
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -12,6 +13,10 @@ import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -21,6 +26,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import platform.app.emergency.AndroidVolumeKeys
 
 @RunWith(RobolectricTestRunner::class)
 class MainActivityTest {
@@ -50,6 +56,26 @@ class MainActivityTest {
         )
 
         screen.onNodeWithText("Open the phone's settings").performScrollTo().assertIsDisplayed()
+    }
+
+    @Test
+    fun `only new presses of volume down count for the secret sign`() {
+        val keys = AndroidVolumeKeys()
+        var presses = 0
+        val listening = CoroutineScope(Dispatchers.Unconfined)
+        listening.launch { keys.presses.collect { presses++ } }
+        keys.take(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN))
+        keys.take(KeyEvent(0, 0, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN, 1))
+        keys.take(KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_UP))
+        listening.cancel()
+        assertEquals(1, presses)
+    }
+
+    @Test
+    fun `volume down still changes the volume`() {
+        val key = KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN)
+        screen.activityRule.scenario.onActivity { it.onKeyDown(key.keyCode, key) }
+        tab("Map").assertIsDisplayed()
     }
 
     @Test

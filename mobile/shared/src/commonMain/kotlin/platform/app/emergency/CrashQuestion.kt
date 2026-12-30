@@ -28,6 +28,15 @@ sealed interface CrashStep {
     data object Unanswered : CrashStep
 }
 
+data class QuestionRules(
+    val savedAs: String,
+    val answerSeconds: String,
+)
+
+val CRASH_RULES = QuestionRules("crash-question", "crash.answer_seconds")
+
+val SHAKE_RULES = QuestionRules("shake-question", "shake.answer_seconds")
+
 class CrashAlarm(
     val sound: suspend () -> Unit,
     val rest: () -> Unit,
@@ -41,9 +50,10 @@ class CrashQuestion(
     private val elapsed: Elapsed,
     private val alarm: CrashAlarm,
     private val now: () -> Instant = Clock.System::now,
+    private val rules: QuestionRules = CRASH_RULES,
     private val raise: suspend () -> Unit,
 ) {
-    private val asked = Saved(storage, "crash-question", serializer<Instant>())
+    private val asked = Saved(storage, rules.savedAs, serializer<Instant>())
     private val until = MutableStateFlow<Duration?>(null)
     private val current = MutableStateFlow<CrashStep?>(null)
 
@@ -83,7 +93,7 @@ class CrashQuestion(
     }
 
     private fun begin() {
-        val time = settings.value.wholeNumber("crash.answer_seconds").seconds
+        val time = settings.value.wholeNumber(rules.answerSeconds).seconds
         current.value = CrashStep.Asking(time.inWholeSeconds.toInt())
         until.value = elapsed.now() + time
     }

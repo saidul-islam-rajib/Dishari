@@ -13,14 +13,18 @@ import platform.app.Parts
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.Countdown
 import platform.app.looks.parts.Headline
 import platform.app.looks.parts.Page
+import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.texts.LocalTexts
 
 @Composable
 fun CrashPage(
     parts: Parts,
+    question: CrashQuestion,
+    words: String,
     secondsLeft: Int,
 ) {
     val texts = LocalTexts.current
@@ -29,31 +33,34 @@ fun CrashPage(
     val names = contacts.filter { it.state == ContactState.Agreed }.joinToString { it.name }
     val next =
         when {
-            !session.isSignedIn -> "app.crash_opens_help"
-            names.isEmpty() -> "app.crash_tells_team"
-            else -> "app.crash_tells"
+            !session.isSignedIn -> "${words}_opens_help"
+            names.isEmpty() -> "${words}_tells_team"
+            else -> "${words}_tells"
         }
 
-    Box(Modifier.fillMaxSize().background(Looks.colors.page).safeDrawingPadding()) {
+    Box(Modifier.fillMaxSize().background(Looks.colors.bad).safeDrawingPadding()) {
         Page(
+            tone = Tone.Danger,
             foot = {
                 ActionButton(
-                    texts.write("app.crash_okay"),
-                    parts.crash::answer,
+                    texts.write("${words}_okay"),
+                    question::answer,
                     Modifier.fillMaxWidth(),
-                    icon = "check",
+                    ButtonKind.Quiet,
+                    "check",
                     isLarge = true,
                 )
                 ActionButton(
-                    texts.write("app.crash_help"),
-                    parts.crash::askForHelp,
+                    texts.write("${words}_help"),
+                    question::askForHelp,
                     Modifier.fillMaxWidth(),
-                    ButtonKind.Bad,
+                    ButtonKind.BadEdge,
                     EMERGENCY_ICON,
                 )
             },
         ) {
-            Headline(texts.write("app.crash_question"))
+            Headline(texts.write("${words}_question"))
+            Countdown(secondsLeft)
             Words(texts.write(next, mapOf("names" to names, "seconds" to secondsLeft)))
         }
     }

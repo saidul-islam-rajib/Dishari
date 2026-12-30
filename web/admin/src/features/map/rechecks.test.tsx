@@ -14,7 +14,7 @@ describe("dangers to check again", () => {
     const server = start().on("POST /admin/dangers/confirm", () => old);
     const user = await open("/rechecks");
     const rows = within(await screen.findByRole("region", { name: "Check again" })).getAllByRole("row");
-    expect(rows[1]).toHaveTextContent(/Jan 2, 2027.*2.*Jan 1, 2027.*Yes/);
+    expect(rows[1]).toHaveTextContent(/2 January.*2.*1 January.*Yes/);
     await user.click(screen.getByRole("link", { name: /^Pothole at/ }));
     const dialog = await screen.findByRole("dialog", { name: /^Pothole at/ });
     expect(await within(dialog).findByText("Riders who called the warning wrong")).toBeVisible();

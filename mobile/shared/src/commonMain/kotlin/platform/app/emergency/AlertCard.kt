@@ -55,7 +55,7 @@ fun AlertCard(
         }
 
         else -> {
-            Help(texts.write("app.alert_need_account"))
+            Words(texts.write("app.alert_need_account"))
         }
     }
     if (isAsked) {

@@ -1,6 +1,6 @@
-import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef } from "react";
+import { type ButtonHTMLAttributes, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { explain, findProblems } from "../api.ts";
-import { type TextKey, useTexts } from "../texts.ts";
+import { type TextKey, useTexts, type Write } from "../texts.ts";
 import { Icon } from "./Icon.tsx";
 import type { IconName } from "./icons.ts";
 
@@ -204,10 +204,57 @@ export function Table<T>({ label, rows, columns, keyOf, empty }: TableProps<T>) 
   );
 }
 
-export const showMoment = (at: string, language: string) =>
-  new Intl.DateTimeFormat(language, { dateStyle: "medium", timeStyle: "short" }).format(new Date(at));
+const noon = 12;
+const twoDigits = (value: number) => String(value).padStart(2, "0");
 
-export function Moment({ at }: { at: string }) {
-  const { language } = useTexts();
-  return <time dateTime={at}>{showMoment(at, language)}</time>;
+export function showMoment(at: string, write: Write, isExact = false) {
+  const time = new Date(at);
+  const hour = time.getHours();
+  const parts = [hour % noon || noon, twoDigits(time.getMinutes())];
+  const clock = [...parts, ...(isExact ? [twoDigits(time.getSeconds())] : [])].join(":");
+
+  return write(time.getFullYear() === new Date().getFullYear() ? "app.moment" : "app.moment_year", {
+    day: time.getDate(),
+    month: write(`month.${time.getMonth() + 1}` as TextKey),
+    year: time.getFullYear(),
+    clock: write(hour < noon ? "clock.am" : "clock.pm", { clock }),
+  });
+}
+
+export function Moment({ at, isExact = false }: { at: string; isExact?: boolean }) {
+  const { write } = useTexts();
+  return <time dateTime={at}>{showMoment(at, write, isExact)}</time>;
+}
+
+const second = 1000;
+const minute = 60;
+
+export function Since({ at, text }: { at: string; text: TextKey }) {
+  const { write } = useTexts();
+  const [now, setNow] = useState(Date.now);
+
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), second);
+    return () => clearInterval(timer);
+  }, []);
+
+  const seconds = Math.max(0, Math.floor((now - Date.parse(at)) / second));
+  const minutes = Math.floor(seconds / minute);
+  const shown = [
+    ...(minutes >= minute ? [Math.floor(minutes / minute), twoDigits(minutes % minute)] : [minutes]),
+    twoDigits(seconds % minute),
+  ];
+
+  return <span role="timer">{write(text, { time: shown.join(":") })}</span>;
+}
+
+export function CopyButton({ text, label, done }: { text: string; label: TextKey; done: TextKey }) {
+  const { write } = useTexts();
+  const [isCopied, setIsCopied] = useState(false);
+
+  return (
+    <Button look="plain" onClick={() => navigator.clipboard.writeText(text).then(() => setIsCopied(true))}>
+      {write(isCopied ? done : label)}
+    </Button>
+  );
 }

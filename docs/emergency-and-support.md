@@ -1,12 +1,12 @@
 # Step 5: emergency and support
 
-Step 5 is 20 tasks, one commit each, pushed in two groups of ten. It ends with an emergency button that works without internet, a check after a hard fall, contacts who are told, and a team that answers alerts and questions.
+Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emergency button that works without internet, a check after a hard fall, contacts who are told, and a team that answers alerts and questions.
 
 ## Defaults
 
 | Topic | Default |
 | --- | --- |
-| Service | One new service, Support, holds alerts, contacts, checked numbers, tickets and accident reports. It is apart from Accounts and Live, so neither a flood of questions nor a fault there can stop an emergency alert. |
+| Service | One new service, Support, holds alerts, contacts, checked numbers and tickets. It is apart from Accounts and Live, so neither a flood of questions nor a fault there can stop an emergency alert. |
 | Calling | The app opens the phone's dialler with the emergency number. It never calls by itself and never waits for our server (REQ-196). The number is a setting, 999 at first. Tests use an invented number. |
 | What the app never says | That help is coming, that the ambulance is free, or that 999 can see the place (REQ-196, 200). |
 | While riding | The button works only after the bike stopped, because a rider must not use the phone while riding. The check after a fall comes by itself. |
@@ -23,17 +23,27 @@ Step 5 is 20 tasks, one commit each, pushed in two groups of ten. It ends with a
 | On duty | A team member says on the dashboard that they are on duty. When nobody is, the app says so at once (REQ-204). Duty ends by itself after 12 hours, so nobody stays on the list by mistake. |
 | Steps for an alert | Take it, call the rider, call a contact, call 999, close with a result. Every step is recorded with its person and time. An alert that nobody takes within 2 minutes warns everybody on duty again, with a message to their phone. Only the person who took the alert sees the phone numbers. A second person can take it over, which is recorded too. No reason is asked for, because typing one costs time. |
 | Practice alerts | The team can start one. It takes the same way, is marked as practice, and never reaches a real contact. |
-| Tickets | Each has a number, a kind, a state, a person in charge and a time to answer by. A new ticket goes to the member on duty with the fewest open ones. A late one goes to a senior (REQ-126, 199, 333). |
+| Tickets | Each has a number, a kind, a state, a person in charge and a time to answer by. A new ticket goes to the member on duty with the fewest open ones. A late one goes to a senior (REQ-126, 199, 333). When nobody is on duty, it goes to the one with the fewest open tickets of all who may answer. |
+| Time to answer a ticket | 8 support hours, and 30 minutes at any hour for somebody who is hurt. Both are settings. |
+| Name of the person who answers | Each member chooses the name that riders see, and can't answer before that. |
+| A closed ticket | It opens again when the rider writes within 30 days, which is a setting. After that a new one is needed. |
 | "I am hurt" | It always shows the emergency number first, before any form. |
 | Support hours | A setting. The app shows the real hours and never promises an answer outside them. |
-| Accident report | The rider makes it, sees it first and sends it. It never says who was at fault. Its pictures take the same way as all others, so faces and plates are hidden (REQ-205). |
-| Government aid | A link and a reminder. Riders are told 30 days until BRTA confirms its limit. The days and the link are settings (REQ-206). |
+| Accident report | The rider makes it, sees all of it first and picks who gets it, with the phone's own list of apps. It stays on the phone, so our server keeps no report, and it works without an account and without internet. The app asks the rider not to write who was at fault. Pictures go to our server only after a tap, to hide faces and plates. They come back to the phone, and the server deletes its copy (REQ-205). The phone deletes a report after 365 days, which is a setting. |
+| Government aid | A link and a reminder. Riders are told 30 days until BRTA confirms its limit. The app shows the last day in the accident report and reminds the rider 10 days before it. The days and the link are settings (REQ-206). A [newspaper](https://www.jugantor.com/national/1180512) of 7 November 2026 says 90 days, so after 30 days the app sends the rider to BRTA instead of saying that it is too late. |
+| The right road office | The team writes on each road office which roads it looks after. An office without roads is shown for all other roads (REQ-191). |
 | How long things are kept | Alerts and tickets for 365 days after they close, places in them for 90 days. Both are settings. Everything of a person leaves with the account, unless a case is still open. |
+| Shake alert | Off until a person switches it on. It works only while the app is on the screen and rests during a ride, so that a bad road starts nothing. A countdown of 10 seconds comes first, and one tap stops it. The limits are settings. |
+| Siren | Starts after the countdown of a shake alert, ends after 5 minutes or with a tap, and can be switched off. |
+| Secret signal | Off until a person picks a sign: hold the Map button for 3 seconds, or press volume down five times, which only an Android phone allows. A trial sends nothing. |
+| Who hears of a secret alert | The team and the contacts. Both are asked not to call. The phone shows nothing and rings nothing. It needs internet and never sends an SMS from the phone, because that would stay visible there. |
+| Medical card | A person's own choice, with a name, blood group, allergies and medicines. It is locked on the phone, left out of phone backups and never sent. It stays after signing out or closing the account, and goes when somebody else signs in. |
+| Who can read the medical card | Whoever opens the emergency page. After an unanswered crash or shake question, an Android phone shows that page while it is locked. An iPhone doesn't allow this, so the app points to Apple's Medical ID. |
 | Messages | The pretend sender carries them until there is an SMS company. |
 
 ## Left for later steps
 
-Sharing a trip, the safety line during a trip, the question after a trip and the trip video need trips, so they come with step 6 (REQ-202, 392, 393, 500). Suggestions that the owner hasn't approved are not built (REQ-498, 499, 501, 512, 514).
+Sharing a trip, the safety line during a trip, the question after a trip and the trip video need trips, so they come with step 6 (REQ-202, 392, 393, 500). The owner approved the waiting suggestions on 30 December 2026. The shake alert, the secret signal and the medical card are tasks 20 and 21 (REQ-498, 501, 514). The helper that answers questions comes with step 7 (REQ-512). Sound recording is not built until the law is checked (REQ-499).
 
 ## Tasks
 
@@ -58,7 +68,9 @@ Sharing a trip, the safety line during a trip, the question after a trip and the
 | 17 | Accident report | REQ-191, 205 | No picture, no place, not sent, account closed | Nothing leaves before the rider taps Send |
 | 18 | Government aid and the right road office | REQ-191, 206 | Unknown road, last day, date passed | The right office and the last date are shown |
 | 19 | Safety check before a ride and a wrong place on the map | REQ-207, 208 | Skipped, already riding, correction refused | The check takes under 10 seconds and never shows while moving |
-| 20 | Whole step in a test | REQ-190, 198, 204 | No internet, server away, nobody on duty | An alert goes from a phone to a contact and the team, and is closed |
+| 20 | Shake alert with a siren, and a secret help signal | REQ-498, 514 | Bumpy road, dropped phone, switched off, made by mistake | Recorded bumpy rides start nothing, and a secret alert shows and rings nothing on the phone |
+| 21 | Medical card | REQ-501 | Empty card, locked screen, account closed | It is saved only on the phone, and a helper can read it |
+| 22 | Whole step in a test | REQ-190, 198, 204 | No internet, server away, nobody on duty | An alert goes from a phone to a contact and the team, and is closed |
 
 ## Only the owner can bring
 

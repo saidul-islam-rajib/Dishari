@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,9 +42,11 @@ fun ReadyCard(
     settings: SettingValues,
     language: String,
     onReport: () -> Unit,
+    onCorrect: () -> Unit,
 ) {
     val texts = LocalTexts.current
     val scope = rememberCoroutineScope()
+    val preferences by device.preferences.current.collectAsState()
     var isTrying by remember { mutableStateOf(false) }
     var check by remember { mutableStateOf(device.checkRide(parts)) }
 
@@ -73,6 +76,7 @@ fun ReadyCard(
             icon = "volume-2",
             enabled = !isTrying,
         )
+        ActionButton(texts.write("app.correct"), onCorrect, kind = ButtonKind.Quiet, icon = "map-pin")
     }
     check.listener?.let { Help(texts.write("app.sound_goes_to", mapOf("device" to it))) }
     check.troubles.forEach { trouble ->
@@ -87,6 +91,7 @@ fun ReadyCard(
             }
         }
     }
+    SafetyCard(parts.safety, preferences.checksSafety)
 }
 
 @Composable

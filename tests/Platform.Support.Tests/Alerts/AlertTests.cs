@@ -130,6 +130,22 @@ public sealed class AlertTests(Containers containers)
     }
 
     [Fact]
+    public async Task A_secret_alert_asks_the_contacts_not_to_call()
+    {
+        await using var app = new SupportApp(containers);
+        var (rider, account) = SignIn(app);
+        await AddContactAsync(app, account, "Sister", Sister);
+        var alert = Alert(app) with { Source = AlertSource.Secret };
+
+        await RaiseAsync(rider, alert);
+        await WaitAsync(rider, alert.Id);
+
+        var text = Inbox(app).ShouldHaveSingleItem().Text;
+        text.ShouldContain("DON'T call or write to them");
+        text.ShouldNotContain("Call them now");
+    }
+
+    [Fact]
     public async Task Wrong_alerts_and_alerts_of_others_are_refused()
     {
         await using var app = new SupportApp(containers);
@@ -175,18 +191,10 @@ public sealed class AlertTests(Containers containers)
         var (rider, account) = SignIn(app);
         await RaiseAsync(rider, Alert(app));
 
-        var left = await app.UseAsync(async services =>
-        {
-            var context = services.GetRequiredService<SupportContext>();
-            await new LeavingConsumer(
-                services.GetRequiredService<IContactStore>(),
-                services.GetRequiredService<IAlertStore>(),
-                services.GetRequiredService<IDutyStore>())
-                .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
-            await context.SaveChangesAsync(Token);
-            return await context.Set<EmergencyAlert>().AsNoTracking().SingleAsync(alert => alert.AccountId == account, Token);
-        });
+        await DutyTests.LeaveAsync(app, account);
 
+        var left = await app.UseAsync(services => services.GetRequiredService<SupportContext>()
+            .Set<EmergencyAlert>().AsNoTracking().SingleAsync(alert => alert.AccountId == account, Token));
         left.HasLeft.ShouldBeTrue();
     }
 

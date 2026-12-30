@@ -20,6 +20,9 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("ticket_numbers")
+                .StartsAt(1001L);
+
             modelBuilder.Entity("Platform.Access.EndedSession", b =>
                 {
                     b.Property<Guid>("SessionId")
@@ -476,6 +479,11 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("place");
 
+                    b.PrimitiveCollection<string[]>("Roads")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("roads");
+
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -512,6 +520,194 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.ToTable("checked_numbers");
                 });
 
+            modelBuilder.Entity("Platform.Support.Domain.Tickets.SupportMember", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_support_members");
+
+                    b.ToTable("support_members");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Tickets.SupportTicket", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("AnswerBy")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answer_by");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<bool>("HasLeft")
+                        .HasColumnType("boolean")
+                        .HasColumnName("has_left");
+
+                    b.Property<Guid?>("InCharge")
+                        .HasColumnType("uuid")
+                        .HasColumnName("in_charge");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset?>("LateAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("late_at");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint")
+                        .HasColumnName("number");
+
+                    b.Property<byte[]>("NumberContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_tickets");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tickets_number");
+
+                    b.HasIndex("AccountId", "OpenedAt")
+                        .HasDatabaseName("ix_tickets_account_id_opened_at");
+
+                    b.HasIndex("State", "AnswerBy")
+                        .HasDatabaseName("ix_tickets_state_answer_by");
+
+                    b.ToTable("tickets");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Tickets.TicketMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<bool>("IsFromTeam")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_from_team");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<byte[]>("TextContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("text_content");
+
+                    b.Property<Guid>("TicketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ticket_messages");
+
+                    b.HasIndex("TicketId")
+                        .HasDatabaseName("ix_ticket_messages_ticket_id");
+
+                    b.HasIndex("By", "At")
+                        .HasDatabaseName("ix_ticket_messages_by_at");
+
+                    b.ToTable("ticket_messages");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Tickets.TicketStep", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid?>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("TicketId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ticket_id");
+
+                    b.Property<Guid?>("To")
+                        .HasColumnType("uuid")
+                        .HasColumnName("to");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ticket_steps");
+
+                    b.HasIndex("TicketId", "At")
+                        .HasDatabaseName("ix_ticket_steps_ticket_id_at");
+
+                    b.ToTable("ticket_steps");
+                });
+
             modelBuilder.Entity("Platform.Support.Domain.Alerts.AlertMessage", b =>
                 {
                     b.HasOne("Platform.Support.Domain.Alerts.EmergencyAlert", null)
@@ -530,6 +726,26 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_alert_steps_emergency_alerts_alert_id");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Tickets.TicketMessage", b =>
+                {
+                    b.HasOne("Platform.Support.Domain.Tickets.SupportTicket", null)
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ticket_messages_tickets_ticket_id");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Tickets.TicketStep", b =>
+                {
+                    b.HasOne("Platform.Support.Domain.Tickets.SupportTicket", null)
+                        .WithMany()
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_ticket_steps_tickets_ticket_id");
                 });
         }
     }

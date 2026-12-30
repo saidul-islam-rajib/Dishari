@@ -2,9 +2,11 @@ package platform.app.looks.parts
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -30,6 +32,7 @@ enum class ButtonKind {
     Quiet,
     Plain,
     Bad,
+    BadEdge,
     Deep,
 }
 
@@ -42,7 +45,7 @@ private val ButtonKind.back: Color
             ButtonKind.Soft -> Looks.colors.mainSoft
             ButtonKind.Quiet -> Looks.colors.card
             ButtonKind.Plain -> Color.Transparent
-            ButtonKind.Bad -> Looks.colors.bad
+            ButtonKind.Bad, ButtonKind.BadEdge -> Looks.colors.bad
             ButtonKind.Deep -> Looks.colors.mainDeep
         }
 
@@ -54,7 +57,7 @@ private val ButtonKind.ink: Color
             ButtonKind.Warn -> Looks.colors.onWarn
             ButtonKind.Soft, ButtonKind.Quiet -> Looks.colors.ink
             ButtonKind.Plain -> Looks.colors.main
-            ButtonKind.Bad -> Looks.colors.onBad
+            ButtonKind.Bad, ButtonKind.BadEdge -> Looks.colors.onBad
             ButtonKind.Deep -> Looks.colors.onDeep
         }
 
@@ -64,6 +67,7 @@ private val ButtonKind.edge: BorderStroke?
         when (this) {
             ButtonKind.Quiet -> BorderStroke(Looks.spaces.hair, Looks.colors.line)
             ButtonKind.Deep -> BorderStroke(Looks.spaces.hair, Looks.colors.onMainSoft)
+            ButtonKind.BadEdge -> BorderStroke(Looks.spaces.hair, Looks.colors.onBad)
             else -> null
         }
 
@@ -103,6 +107,29 @@ fun ActionButton(
             style = if (isLarge) Looks.letters.heading else MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
+    }
+}
+
+@Composable
+fun CallTile(
+    label: String,
+    help: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = Button(
+    onClick,
+    modifier.fillMaxWidth(),
+    shape = MaterialTheme.shapes.large,
+    colors = ButtonDefaults.buttonColors(containerColor = Looks.colors.card, contentColor = Looks.colors.bad),
+    contentPadding = PaddingValues(Looks.spaces.wide),
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(Looks.spaces.small),
+    ) {
+        Symbol("phone", size = Looks.touch.phone)
+        Text(label, style = Looks.letters.number, textAlign = TextAlign.Center)
+        Text(help, style = Looks.letters.large, textAlign = TextAlign.Center)
     }
 }
 

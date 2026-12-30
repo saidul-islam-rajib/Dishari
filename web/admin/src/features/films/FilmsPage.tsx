@@ -88,7 +88,7 @@ function NewFilm({ onSent }: { onSent: (marks: number) => void }) {
 }
 
 function RoutePicker({ onChoose }: { onChoose: (route: Route | undefined) => void }) {
-  const { write, language } = useTexts();
+  const { write } = useTexts();
   const [source, setSource] = useState("");
   const [problem, setProblem] = useState<unknown>();
   const rides = useOwnRides();
@@ -136,7 +136,7 @@ function RoutePicker({ onChoose }: { onChoose: (route: Route | undefined) => voi
               { value: fromFile, label: write("dashboard.film_route_file") },
               ...items.map(({ id, startedAt }) => ({
                 value: id,
-                label: write("dashboard.film_route_ride", { at: showMoment(startedAt, language) }),
+                label: write("dashboard.film_route_ride", { at: showMoment(startedAt, write) }),
               })),
             ]}
           />

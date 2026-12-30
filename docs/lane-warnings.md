@@ -12,7 +12,7 @@ These ten tasks change the warning rules of [step 2](hole-map.md), as the owner 
 | Lanes of a road | Staff say on the road page how many lanes a ridden stretch has and which lane they kept to. The road line is then moved to the middle of its lanes. |
 | Lane of the rider | The phone compares its place with the road line and works out how likely each lane is. The likelihood uses the phone's own error and the error of the line, which gets smaller with every ride that said its lane. |
 | Hiding other lanes | A danger is silent only when the phone is surer than a set share that the rider isn't in its lane. In every other case it warns. The share is a setting. |
-| Unclear lane | The app warns for the whole side of the road. A missed hole is worse than an extra warning. Admins can switch this off, and then the most likely lane decides. This is a suggestion that waits for the owner. |
+| Unclear lane | The app warns for the whole side of the road. A missed hole is worse than an extra warning. Admins can switch this off, and then the most likely lane decides. The owner agreed on 30 December 2026. |
 | Words | A warning still names no side and no lane, because a rider could swerve (REQ-004). |
 | What to expect | A lane is about 3 m wide and phone GPS is often wrong by 5 m or more. Most phones will therefore be unsure on most roads. Test rides measure how often the lane is right. |
 

@@ -19,9 +19,12 @@ import { RolesPage } from "@/features/roles/RolesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { SignUpPage } from "@/features/sign-up/SignUpPage.tsx";
 import { StaffPage } from "@/features/staff/StaffPage.tsx";
+import { TicketsPage } from "@/features/tickets/TicketsPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
+import { AlertsPage } from "./alerts/AlertsPage.tsx";
+import { CorrectionsPage } from "./corrections/CorrectionsPage.tsx";
 import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
@@ -122,6 +125,15 @@ export const menuPages: MenuPage[] = [
     content: <LandmarksPage />,
   },
   {
+    path: "/corrections",
+    group: "road",
+    icon: "map-pin",
+    title: "dashboard.corrections",
+    help: "dashboard.corrections_help",
+    permission: "corrections.decide",
+    content: <CorrectionsPage />,
+  },
+  {
     path: "/films",
     group: "road",
     icon: "video",
@@ -165,6 +177,24 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.models_help",
     permission: "models.manage",
     content: <ModelsPage />,
+  },
+  {
+    path: "/alerts",
+    group: "help",
+    icon: "bell",
+    title: "dashboard.alerts",
+    help: "dashboard.alerts_help",
+    permission: "emergency_alerts.answer",
+    content: <AlertsPage />,
+  },
+  {
+    path: "/tickets",
+    group: "help",
+    icon: "headset",
+    title: "dashboard.tickets",
+    help: "dashboard.tickets_help",
+    permission: "support_tickets.answer",
+    content: <TicketsPage />,
   },
   {
     path: "/numbers",

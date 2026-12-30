@@ -4,26 +4,18 @@ import kotlin.math.PI
 import kotlin.math.min
 import kotlin.math.sin
 
-object Beep {
-    const val RATE = 44_100
-    private const val SECONDS = 0.25
-    private const val LOUDNESS = 0.9
-    private const val FADE = 0.01
-    private const val HEADER_SIZE = 44
-    private const val SAMPLE_SIZE = 2
-    private const val FORMAT_SIZE = 16
-    private const val PLAIN = 1
-    private const val BYTE = 8
-    private val tones = listOf(1_400.0, 1_800.0)
+private const val HEADER_SIZE = 44
+private const val SAMPLE_SIZE = 2
+private const val FORMAT_SIZE = 16
+private const val PLAIN = 1
+private const val BYTE = 8
 
+open class Tune(
+    seconds: Double,
+    draw: (second: Double) -> Double,
+) {
     val samples: ShortArray by lazy {
-        val count = (RATE * SECONDS).toInt()
-        ShortArray(count) { at ->
-            val second = at.toDouble() / RATE
-            val tone = tones[at * tones.size / count]
-            val fade = min(1.0, min(second, SECONDS - second) / FADE)
-            (sin(2 * PI * tone * second) * fade * LOUDNESS * Short.MAX_VALUE).toInt().toShort()
-        }
+        ShortArray((RATE * seconds).toInt()) { (draw(it.toDouble() / RATE) * Short.MAX_VALUE).toInt().toShort() }
     }
 
     val bytes: ByteArray by lazy {
@@ -48,4 +40,27 @@ object Beep {
         value: Int,
         count: Int,
     ) = ByteArray(count) { (value shr (it * BYTE)).toByte() }
+
+    companion object {
+        const val RATE = 44_100
+    }
 }
+
+private const val BEEP_SECONDS = 0.25
+private const val BEEP_LOUDNESS = 0.9
+private const val FADE = 0.01
+private val tones = listOf(1_400.0, 1_800.0)
+
+object Beep : Tune(BEEP_SECONDS, { second ->
+    val tone = tones[(second / BEEP_SECONDS * tones.size).toInt()]
+    val fade = min(1.0, min(second, BEEP_SECONDS - second) / FADE)
+    sin(2 * PI * tone * second) * fade * BEEP_LOUDNESS
+})
+
+private const val SWEEP_SECONDS = 1.0
+private const val MIDDLE_TONE = 1_100.0
+private const val TONE_SWING = 400.0
+
+object SirenTune : Tune(SWEEP_SECONDS, { second ->
+    sin(2 * PI * MIDDLE_TONE * second - TONE_SWING * sin(2 * PI * second))
+})

@@ -20,6 +20,7 @@ import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
 import platform.app.signals.SignalWay
 import platform.app.signals.Signals
+import platform.app.signals.Tune
 import platform.app.signals.Vibration
 import platform.app.signals.Voice
 import kotlin.math.abs
@@ -31,7 +32,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
-class FakeVoice(
+open class FakeVoice(
     override var canSpeak: Boolean = true,
     var startsInTime: Boolean = true,
     var canBeep: Boolean = true,
@@ -344,7 +345,7 @@ class SignalsTest : ScreenTest() {
 
     @Test
     fun the_beep_is_short_loud_and_starts_and_ends_softly() {
-        assertEquals(Beep.RATE / 4, Beep.samples.size)
+        assertEquals(Tune.RATE / 4, Beep.samples.size)
         assertEquals(0, Beep.samples.first())
         assertTrue(abs(Beep.samples.last().toInt()) < 3000)
         assertTrue(Beep.samples.maxOf { it.toInt() } > 28_000)

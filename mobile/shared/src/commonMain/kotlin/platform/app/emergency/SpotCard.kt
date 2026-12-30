@@ -13,8 +13,8 @@ import platform.app.Parts
 import platform.app.holemap.MapCopy
 import platform.app.looks.parts.Help
 import platform.app.looks.parts.Notice
+import platform.app.looks.parts.PageTitle
 import platform.app.looks.parts.Panel
-import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.settings.SettingValues
@@ -62,8 +62,8 @@ fun SpotCard(
     }
 
     Panel(Modifier.semantics(mergeDescendants = true) {}) {
-        Strong(texts.write("app.place_read_out"))
-        texts.nameNear(known, map, settings).forEach { Words(it) }
+        Help(texts.write("app.place_read_out"))
+        texts.nameNear(known, map, settings).forEach { PageTitle(it) }
         Words(
             texts.write(
                 "app.place_numbers",

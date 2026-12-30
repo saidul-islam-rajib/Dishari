@@ -168,7 +168,7 @@ class RideCheckTest : ScreenTest() {
             phone.troubles = emptySet()
             mainClock.advanceTimeBy(3500)
             waitForIdle()
-            onNodeWithText("Ready. Warnings start when you ride.").assertIsDisplayed()
+            onNodeWithText("Ready. Warnings start when you ride.").performScrollTo().assertIsDisplayed()
         }
 
     @Test

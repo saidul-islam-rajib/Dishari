@@ -23,4 +23,13 @@ public static class SupportSettings
     public const string AlertPlaceDays = "emergency.alert_place_days";
     public const string AlertsShown = "emergency.alerts_shown";
     public const string MapLink = "emergency.map_link";
+    public const string OpensAt = "support.opens_at";
+    public const string ClosesAt = "support.closes_at";
+    public const string TicketsADay = "tickets.a_day";
+    public const string TicketMessagesADay = "tickets.messages_a_day";
+    public const string TicketAnswerHours = "tickets.answer_hours";
+    public const string HurtAnswerMinutes = "tickets.hurt_answer_minutes";
+    public const string TicketReopenDays = "tickets.reopen_days";
+    public const string TicketDays = "tickets.days";
+    public const string TicketsShown = "tickets.shown";
 }

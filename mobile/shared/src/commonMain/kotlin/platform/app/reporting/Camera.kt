@@ -69,6 +69,14 @@ class ShotFolder(
             it.readByteArray(minOf(partBytes.toLong(), sizeOf(name) - part.toLong() * partBytes).toInt())
         }
 
+    fun write(
+        name: String,
+        content: ByteArray,
+    ) {
+        files.createDirectories(folder)
+        files.sink(find(name)).buffered().use { it.write(content) }
+    }
+
     fun keepOnly(names: Set<String>) {
         if (!files.exists(folder)) return
         files

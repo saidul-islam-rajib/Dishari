@@ -37,7 +37,8 @@ public sealed class AlertMessages(
     LocalCalendar calendar,
     TimeProvider clock)
 {
-    private const string TimeForm = "HH:mm";
+    private const int NoonHour = 12;
+    private const string TimeForm = "h:mm";
 
     public async Task SendAsync(Guid messageId, CancellationToken cancellationToken)
     {
@@ -62,7 +63,11 @@ public sealed class AlertMessages(
     private string Write(EmergencyAlert alert, AlertMessage message, SettingValues values)
     {
         var place = alert.Place;
-        var time = TimeZoneInfo.ConvertTime(alert.RaisedAt, calendar.Zone).ToString(TimeForm, CultureInfo.InvariantCulture);
+        var raised = TimeZoneInfo.ConvertTime(alert.RaisedAt, calendar.Zone);
+        var time = texts.Write(
+            alert.Language,
+            raised.Hour < NoonHour ? MessageKeys.Morning : MessageKeys.Afternoon,
+            ("clock", raised.ToString(TimeForm, CultureInfo.InvariantCulture)));
         var where = place is null
             ? texts.Write(alert.Language, MessageKeys.AlertWithoutPlace)
             : texts.Write(
@@ -73,7 +78,12 @@ public sealed class AlertMessages(
 
         return texts.Write(
             alert.Language,
-            alert.Source == AlertSource.Crash ? MessageKeys.CrashAlert : MessageKeys.ButtonAlert,
+            alert.Source switch
+            {
+                AlertSource.Crash => MessageKeys.CrashAlert,
+                AlertSource.Secret => MessageKeys.SecretAlert,
+                _ => MessageKeys.ButtonAlert,
+            },
             ("number", personalData.Reveal(alert.NumberContent)),
             ("time", time),
             ("where", where),

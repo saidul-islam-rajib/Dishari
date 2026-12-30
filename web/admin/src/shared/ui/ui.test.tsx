@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/shared/api.ts";
-import { Button, type Column, Dialog, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
+import { Button, type Column, Dialog, Loaded, Moment, Since, Table } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
 import { Icon, Sign } from "@/shared/ui/Icon.tsx";
 import { dangerIcon } from "@/shared/ui/icons.ts";
@@ -187,8 +187,20 @@ describe("a form", () => {
   });
 });
 
-it("shows a moment in the person's language", () => {
-  render(<Moment at="2027-01-01T06:00:00Z" />);
+describe("Moment", () => {
+  const thisYear = new Date().getFullYear();
 
-  expect(screen.getByText(/2027/)).toHaveAttribute("datetime", "2027-01-01T06:00:00Z");
+  it.each([
+    [new Date(2020, 0, 2, 0, 5, 9), false, "2 January 2020, 12:05 am"],
+    [new Date(2020, 11, 31, 12, 0, 9), true, "31 December 2020, 12:00:09 pm"],
+    [new Date(thisYear, 5, 1, 18, 17, 0), false, "1 June, 6:17 pm"],
+  ])("shows %s", (at, isExact, text) => {
+    render(<Moment at={at.toISOString()} isExact={isExact} />);
+    expect(screen.getByText(text)).toHaveAttribute("datetime", at.toISOString());
+  });
+
+  it("never counts below zero when the clocks differ", () => {
+    render(<Since at={new Date(Date.now() + 60_000).toISOString()} text="dashboard.open_for" />);
+    expect(screen.getByRole("timer")).toHaveTextContent("Open for 0:00");
+  });
 });

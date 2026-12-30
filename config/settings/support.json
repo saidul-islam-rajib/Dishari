@@ -389,6 +389,20 @@
     }
   },
   {
+    "key": "duty.look_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How often the dashboard looks for new alerts, in seconds",
+        "help": "The dashboard also rings again this often until somebody takes the alert."
+      }
+    }
+  },
+  {
     "key": "duty.hours",
     "kind": "WholeNumber",
     "default": "12",
@@ -485,6 +499,392 @@
       "en": {
         "name": "Days the place of a closed alert is kept",
         "help": "After that only the place is deleted."
+      }
+    }
+  },
+  {
+    "key": "support.opens_at",
+    "kind": "WholeNumber",
+    "default": "9",
+    "minimum": 0,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hour the support team starts",
+        "help": "From 0 to 24, on every day. The apps show it. The same hour for start and end means the whole day."
+      }
+    }
+  },
+  {
+    "key": "support.closes_at",
+    "kind": "WholeNumber",
+    "default": "21",
+    "minimum": 0,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hour the support team stops",
+        "help": "From 0 to 24. The apps show it and never promise an answer outside these hours."
+      }
+    }
+  },
+  {
+    "key": "tickets.a_day",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most new tickets of one person in a day",
+        "help": "This stops floods of tickets."
+      }
+    }
+  },
+  {
+    "key": "tickets.messages_a_day",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 5,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most messages of one person in a day",
+        "help": "Counts all tickets of the person together."
+      }
+    }
+  },
+  {
+    "key": "tickets.answer_hours",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Support hours until a ticket is late",
+        "help": "Only hours in which the support team works are counted. A late ticket goes to a senior."
+      }
+    }
+  },
+  {
+    "key": "tickets.hurt_answer_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes until a ticket of a hurt person is late",
+        "help": "Counts at every hour of the day."
+      }
+    }
+  },
+  {
+    "key": "tickets.reopen_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days in which a closed ticket can go on",
+        "help": "After that the person starts a new ticket."
+      }
+    }
+  },
+  {
+    "key": "tickets.days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a ticket is kept after it was closed",
+        "help": "After that the ticket and its messages are deleted."
+      }
+    }
+  },
+  {
+    "key": "tickets.longest_text",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 200,
+    "maximum": 2000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most letters in one message to support",
+        "help": "The app stops taking letters after this many."
+      }
+    }
+  },
+  {
+    "key": "aid.days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days to ask for government aid after an accident",
+        "help": "The apps show the last day to apply. Keep the shortest number until BRTA has confirmed its limit."
+      }
+    }
+  },
+  {
+    "key": "aid.remind_days",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days before the last day when the app reminds the rider",
+        "help": "The reminder stays until the rider closes it or the last day has passed. 0 reminds only on the last day."
+      }
+    }
+  },
+  {
+    "key": "aid.link",
+    "kind": "Text",
+    "default": "https://file-khulna.portal.gov.bd/uploads/e4207ee9-1ed5-4293-ba0b-1fc3ba270eec//659/e80/b29/659e80b2900c2556926015.pdf",
+    "maximumLength": 300,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Link to the form for government aid",
+        "help": "Form 32 of the BRTA Trustee Board. Use only an official page. Leave it empty to hide the button."
+      }
+    }
+  },
+  {
+    "key": "accidents.kept_days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days an accident report stays on the rider's phone",
+        "help": "After that the app deletes the report and its pictures."
+      }
+    }
+  },
+  {
+    "key": "tickets.look_seconds",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 600,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How often the app looks for an answer, in seconds",
+        "help": "Only while the help page is open."
+      }
+    }
+  },
+  {
+    "key": "tickets.shown",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Tickets shown at most",
+        "help": "Counts closed tickets on the dashboard, and all tickets of a person in the app. The dashboard always shows all open ones."
+      }
+    }
+  },
+  {
+    "key": "shake.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Offer to ask for help by shaking the phone",
+        "help": "Each person switches it on in the app. It rests during a ride, so that a bad road starts nothing."
+      }
+    }
+  },
+  {
+    "key": "shake.strength",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 8,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Weakest swing that counts as shaking, in metres per second squared",
+        "help": "A higher number needs harder shaking."
+      }
+    }
+  },
+  {
+    "key": "shake.swings",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 3,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Swings to and fro in a row that ask for help",
+        "help": "Six swings are three times to and fro."
+      }
+    }
+  },
+  {
+    "key": "shake.answer_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 5,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to stop an alert after shaking",
+        "help": "Without an answer the alert is sent."
+      }
+    }
+  },
+  {
+    "key": "shake.siren_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes until the siren stops by itself",
+        "help": "The person can stop it at any time."
+      }
+    }
+  },
+  {
+    "key": "shake.siren_loudness",
+    "kind": "Number",
+    "default": "1",
+    "minimum": 0.3,
+    "maximum": 1,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Loudness of the siren, as a share of the loudest sound",
+        "help": "Android phones are raised to this loudness and go back afterwards. An iPhone keeps the person's own loudness."
+      }
+    }
+  },
+  {
+    "key": "secret.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Offer a secret help signal",
+        "help": "Each person chooses a sign in the app. The phone shows nothing and rings nothing."
+      }
+    }
+  },
+  {
+    "key": "secret.hold_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to hold the Map button as a secret sign",
+        "help": "A longer time makes a mistake less likely."
+      }
+    }
+  },
+  {
+    "key": "secret.presses",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Presses of volume down that are the secret sign",
+        "help": "Only on Android phones, while the app is open."
+      }
+    }
+  },
+  {
+    "key": "secret.press_seconds",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 2,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds in which all presses of the secret sign must come",
+        "help": "Slower presses only turn the sound down."
+      }
+    }
+  },
+  {
+    "key": "emergency.place_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest wait for the newest place before an alert is sent, in seconds",
+        "help": "If the phone finds no place in this time, the alert carries the last known one."
+      }
+    }
+  },
+  {
+    "key": "medical.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Medical card on the phones",
+        "help": "A person writes it for helpers. It stays on the phone and never reaches the server. Switched off, a saved card is hidden, not deleted."
+      }
+    }
+  },
+  {
+    "key": "medical.most_letters",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 20,
+    "maximum": 1000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most letters in one field of the medical card",
+        "help": "Short words are read faster by a helper."
       }
     }
   }

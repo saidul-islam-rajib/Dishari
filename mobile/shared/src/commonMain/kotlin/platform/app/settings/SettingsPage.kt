@@ -69,6 +69,13 @@ fun SettingsPage(
             ) {
                 store.change(preferences.copy(keepsScreenOn = it))
             }
+            SwitchRow(
+                texts.write("app.safety_wanted"),
+                preferences.checksSafety,
+                help = texts.write("app.safety_wanted_help"),
+            ) {
+                store.change(preferences.copy(checksSafety = it))
+            }
             parts.agreements.firstUse.firstOrNull { it.key == RIDE_COUNTS }?.let { agreement ->
                 SwitchRow(texts.write("app.ride_counts"), given.isAccepted(RIDE_COUNTS)) {
                     device.answer(agreement, it, language)

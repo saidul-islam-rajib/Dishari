@@ -29,6 +29,7 @@ public static class AccessRegistration
         builder.Services.AddValidated<AccessOptions>(builder.Configuration, AccessOptions.Section);
         builder.Services.AddScoped<IKnownRights, KnownRights<TContext>>();
         builder.Services.AddScoped<IPermissionChecker, KnownRights<TContext>>();
+        builder.Services.AddScoped<IStaffFinder, KnownRights<TContext>>();
         builder.Services.AddScoped<IOpenSessions, KnownRights<TContext>>();
         builder.Services.AddScoped<IAuditTrail, SharedAuditTrail>();
         builder.Services.AddSingleton(new OwnPermissions(permissions));

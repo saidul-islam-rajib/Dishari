@@ -25,6 +25,8 @@ public sealed record SaveNumber : ICommand<NumberForTeam>, IAudited
 
     public int Place { get; init; }
 
+    public IReadOnlyList<string?>? Roads { get; init; }
+
     public int Version { get; init; }
 
     public string? Reason { get; init; }
@@ -39,12 +41,15 @@ public sealed record SaveNumber : ICommand<NumberForTeam>, IAudited
         Source = Source!.Trim(),
         Hours = Hours,
         Place = Place,
+        Roads = [.. (Roads ?? []).Select(road => road!.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)],
     };
 }
 
 public sealed partial class SaveNumberValidator : AbstractValidator<SaveNumber>
 {
     public const int LongestText = 200;
+
+    public const int MostRoads = 200;
 
     private const int LastPlace = 1000;
 
@@ -62,6 +67,13 @@ public sealed partial class SaveNumberValidator : AbstractValidator<SaveNumber>
             .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
             .Must(number => Callable().IsMatch(number!.Trim())).WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(request => request.Place).InclusiveBetween(0, LastPlace).WithErrorCode(RequestErrorCodes.OutOfRange);
+        RuleFor(request => request.Roads).Cascade(CascadeMode.Stop)
+            .Must(roads => roads is null || roads.Count <= MostRoads).WithErrorCode(RequestErrorCodes.TooLong)
+            .Must(roads => roads is null || roads.All(road => !string.IsNullOrWhiteSpace(road)))
+            .WithErrorCode(RequestErrorCodes.WrongFormat)
+            .Must(roads => roads is null || roads.All(road => road!.Length <= LongestText)).WithErrorCode(RequestErrorCodes.TooLong)
+            .Must((request, roads) => roads is not { Count: > 0 } || request.Kind == NumberKind.RoadOffice)
+            .WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(request => request.Hours).Must(hours => hours is null || hours.From != hours.To)
             .WithErrorCode(RequestErrorCodes.WrongFormat);
     }

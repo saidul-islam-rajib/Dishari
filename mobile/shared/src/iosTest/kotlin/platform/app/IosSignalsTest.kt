@@ -34,6 +34,15 @@ class IosSignalsTest {
         }
 
     @Test
+    fun the_siren_can_be_stopped_at_any_time() {
+        val voice = IosVoice()
+        voice.stopSiren()
+        voice.startSiren()
+        voice.stopSiren()
+        voice.stopSiren()
+    }
+
+    @Test
     fun the_beep_reaches_the_phone_whole() = assertEquals(Beep.wave.size.toULong(), Beep.wave.toData().length)
 
     @Test

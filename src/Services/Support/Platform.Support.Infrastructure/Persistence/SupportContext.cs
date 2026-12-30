@@ -6,12 +6,16 @@ using Platform.Support.Domain;
 using Platform.Support.Domain.Alerts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Domain.Numbers;
+using Platform.Support.Domain.Tickets;
 
 namespace Platform.Support.Infrastructure.Persistence;
 
 public sealed class SupportContext(DbContextOptions<SupportContext> options)
     : ServiceContext(options, SupportDomain.Assembly, typeof(SupportContext).Assembly)
 {
+    private const string TicketNumbers = "ticket_numbers";
+    private const long FirstTicketNumber = 1001;
+
     internal DbSet<CheckedNumber> CheckedNumbers => Set<CheckedNumber>();
 
     internal DbSet<EmergencyContact> EmergencyContacts => Set<EmergencyContact>();
@@ -26,11 +30,20 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
 
     internal DbSet<DutyMember> DutyMembers => Set<DutyMember>();
 
+    internal DbSet<SupportTicket> Tickets => Set<SupportTicket>();
+
+    internal DbSet<TicketMessage> TicketMessages => Set<TicketMessage>();
+
+    internal DbSet<TicketStep> TicketSteps => Set<TicketStep>();
+
+    internal DbSet<SupportMember> SupportMembers => Set<SupportMember>();
+
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        modelBuilder.HasSequence<long>(TicketNumbers).StartsAt(FirstTicketNumber);
         modelBuilder.HasKnownSettings().HasKnownRights();
         base.OnModelCreating(modelBuilder);
     }

@@ -23,6 +23,7 @@ import platform.Security.errSecSuccess
 import platform.Security.kSecRandomDefault
 import platform.UIKit.UIApplicationDidBecomeActiveNotification
 import platform.UIKit.UIViewController
+import platform.app.accident.IosShareSheet
 import platform.app.collecting.IosFilmCamera
 import platform.app.collecting.IosMotion
 import platform.app.collecting.RideShelf
@@ -109,6 +110,8 @@ fun createIosDevice(
             filmCamera = IosFilmCamera(),
             motion = IosMotion(),
             shelf = RideShelf(Path(findSupportFolder(), "rides")),
+            accidents = ShotFolder(Path(findSupportFolder(), "accidents")),
+            share = IosShareSheet(),
             sms = IosSms(),
             network = IosNetworkWatch(),
             laterSending = laterSending,
