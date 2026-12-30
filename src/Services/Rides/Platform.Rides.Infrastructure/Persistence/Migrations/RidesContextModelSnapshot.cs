@@ -463,6 +463,14 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("booked_at");
 
+                    b.Property<string>("Change")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("change");
+
+                    b.Property<int>("Changes")
+                        .HasColumnType("integer")
+                        .HasColumnName("changes");
+
                     b.Property<DateTimeOffset?>("ClosedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
@@ -526,6 +534,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("RiderId")
                         .HasColumnType("uuid")
                         .HasColumnName("rider_id");
+
+                    b.Property<int>("Riders")
+                        .HasColumnType("integer")
+                        .HasColumnName("riders");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()

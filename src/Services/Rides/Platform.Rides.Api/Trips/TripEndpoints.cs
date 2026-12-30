@@ -18,6 +18,9 @@ internal static class TripEndpoints
         endpoints.MapCommand<StopSearch, CustomerTrip>(HttpMethod.Post, $"{Trips}/stop-search");
         endpoints.MapCommand<TakeAnotherRider, CustomerTrip>(HttpMethod.Post, $"{Trips}/another-rider");
         endpoints.MapCommand<RenewTripCode, CustomerTrip>(HttpMethod.Post, $"{Trips}/new-code");
+        endpoints.MapCommand<AskChange, CustomerTrip>(HttpMethod.Post, $"{Trips}/change");
+        endpoints.MapCommand<DropChange, CustomerTrip>(HttpMethod.Post, $"{Trips}/drop-change");
+        endpoints.MapCommand<AnswerChange, RiderTrip>(HttpMethod.Post, $"{Work}/change");
         endpoints.MapCommand<EndOwnTrip, CustomerTrip>(HttpMethod.Post, $"{Trips}/end");
         endpoints.MapCommand<ConfirmCash, Unit>(HttpMethod.Post, $"{Trips}/cash");
         endpoints.MapQuery<ReadRiderTrip, RiderTripAnswer>(Work);

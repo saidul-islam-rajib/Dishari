@@ -20,7 +20,6 @@ namespace Platform.Rides.Tests.Offers;
 
 public sealed class OfferTests(Containers containers)
 {
-    private const string Trips = "/trips";
 
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -46,7 +45,7 @@ public sealed class OfferTests(Containers containers)
 
         (await rider.DoAsync<TripAnswer>(OfferPath, new AnswerOffer(offer.Id, true))).TripId.ShouldBe(trip.Id);
         (await rider.DoAsync<TripAnswer>(OfferPath, new AnswerOffer(offer.Id, true))).TripId.ShouldBe(trip.Id);
-        var accepted = await customer.SeeAsync<CustomerTrip>($"{Trips}/{trip.Id}");
+        var accepted = await customer.SeeAsync<CustomerTrip>($"{TripPath}/{trip.Id}");
         (accepted.State, accepted.RiderId).ShouldBe((TripState.Accepted, account));
         accepted.Code.ShouldNotBeNullOrEmpty();
         accepted.ExpectedAt.ShouldNotBeNull();
@@ -82,7 +81,7 @@ public sealed class OfferTests(Containers containers)
             : second.TryAsync(OfferPath, new AnswerOffer(current.Id, true))));
 
         answers.Count(codes => codes.Contains(OfferErrorCodes.Gone)).ShouldBe(10);
-        (await customer.SeeAsync<CustomerTrip>($"{Trips}/{trip.Id}")).RiderId.ShouldBe(secondAccount);
+        (await customer.SeeAsync<CustomerTrip>($"{TripPath}/{trip.Id}")).RiderId.ShouldBe(secondAccount);
         firstAccount.ShouldNotBe(secondAccount);
     }
 
@@ -146,13 +145,13 @@ public sealed class OfferTests(Containers containers)
         using var customer = await StartAsync(app);
         var trip = await customer.BookAsync();
         await LookAsync(app);
-        (await customer.SeeAsync<CustomerTrip>($"{Trips}/{trip.Id}")).State.ShouldBe(TripState.Searching);
+        (await customer.SeeAsync<CustomerTrip>($"{TripPath}/{trip.Id}")).State.ShouldBe(TripState.Searching);
 
         app.Clock.Move(TimeSpan.FromSeconds(61));
         await LookAsync(app);
 
-        (await customer.SeeAsync<CustomerTrip>($"{Trips}/{trip.Id}")).State.ShouldBe(TripState.NotFound);
-        (await customer.TryAsync($"{Trips}/any-rider", new TakeAnyRider(trip.Id))).ShouldBe([TripErrorCodes.StateChanged]);
+        (await customer.SeeAsync<CustomerTrip>($"{TripPath}/{trip.Id}")).State.ShouldBe(TripState.NotFound);
+        (await customer.TryAsync($"{TripPath}/any-rider", new TakeAnyRider(trip.Id))).ShouldBe([TripErrorCodes.StateChanged]);
     }
 
     [Fact]
@@ -193,7 +192,7 @@ public sealed class OfferTests(Containers containers)
         await LookAsync(app);
 
         (await near.SeeAsync<OfferAnswer>(OfferPath)).Offer!.IsChosen.ShouldBeFalse();
-        (await customer.SeeAsync<CustomerTrip>($"{Trips}/{trip.Id}")).Hints.ShouldBe([SearchHint.ChosenRiderGone]);
+        (await customer.SeeAsync<CustomerTrip>($"{TripPath}/{trip.Id}")).Hints.ShouldBe([SearchHint.ChosenRiderGone]);
     }
 
     [Fact]
@@ -209,9 +208,9 @@ public sealed class OfferTests(Containers containers)
 
         await LookAsync(app);
         (await man.SeeAsync<OfferAnswer>(OfferPath)).Offer.ShouldBeNull();
-        (await customer.SeeAsync<CustomerTrip>($"{Trips}/{trip.Id}")).Hints.ShouldBe([SearchHint.NoWomanNearby]);
+        (await customer.SeeAsync<CustomerTrip>($"{TripPath}/{trip.Id}")).Hints.ShouldBe([SearchHint.NoWomanNearby]);
 
-        (await customer.DoAsync<CustomerTrip>($"{Trips}/any-rider", new TakeAnyRider(trip.Id))).Hints.ShouldBeEmpty();
+        (await customer.DoAsync<CustomerTrip>($"{TripPath}/any-rider", new TakeAnyRider(trip.Id))).Hints.ShouldBeEmpty();
         await LookAsync(app);
         (await man.SeeAsync<OfferAnswer>(OfferPath)).Offer.ShouldNotBeNull();
     }
@@ -241,17 +240,17 @@ public sealed class OfferTests(Containers containers)
         using var customer = await StartAsync(app);
         var (rider, riderAccount) = await AddRiderAsync(app, Near);
         var trip = await customer.BookAsync();
-        (await rider.TryAsync($"{Trips}/avoid", new AvoidPerson(trip.Id, true))).ShouldBe([TripErrorCodes.Unknown]);
+        (await rider.TryAsync($"{TripPath}/avoid", new AvoidPerson(trip.Id, true))).ShouldBe([TripErrorCodes.Unknown]);
         await AcceptAsync(app, rider);
 
-        (await customer.TryAsync($"{Trips}/avoid", new AvoidPerson(trip.Id, true))).ShouldBeEmpty();
-        (await customer.TryAsync($"{Trips}/avoid", new AvoidPerson(trip.Id, true))).ShouldBeEmpty();
+        (await customer.TryAsync($"{TripPath}/avoid", new AvoidPerson(trip.Id, true))).ShouldBeEmpty();
+        (await customer.TryAsync($"{TripPath}/avoid", new AvoidPerson(trip.Id, true))).ShouldBeEmpty();
         await FinishAsync(app, trip.Id);
         await customer.BookAsync();
         await LookAsync(app);
         (await ListOffersAsync(app)).Count.ShouldBe(1);
 
-        (await customer.TryAsync($"{Trips}/avoid", new AvoidPerson(trip.Id, false))).ShouldBeEmpty();
+        (await customer.TryAsync($"{TripPath}/avoid", new AvoidPerson(trip.Id, false))).ShouldBeEmpty();
         await LookAsync(app);
         (await ListOffersAsync(app)).Count(offer => offer.RiderId == riderAccount).ShouldBe(2);
     }
@@ -266,7 +265,7 @@ public sealed class OfferTests(Containers containers)
         await LookAsync(app);
         var offer = (await rider.SeeAsync<OfferAnswer>(OfferPath)).Offer!;
 
-        await customer.DoAsync<CustomerTrip>($"{Trips}/stop-search", new StopSearch(trip.Id));
+        await customer.DoAsync<CustomerTrip>($"{TripPath}/stop-search", new StopSearch(trip.Id));
 
         (await rider.TryAsync(OfferPath, new AnswerOffer(offer.Id, true))).ShouldBe([OfferErrorCodes.Gone]);
         await customer.BookAsync();
@@ -343,7 +342,7 @@ public sealed class OfferTests(Containers containers)
     }
 
     private static async Task<CustomerTrip> BookAsync(HttpClient customer, TripWishes wishes) =>
-        await customer.DoAsync<CustomerTrip>(Trips, Customers.Book(await customer.AskAsync()) with { Wishes = wishes });
+        await customer.DoAsync<CustomerTrip>(TripPath, Customers.Book(await customer.AskAsync()) with { Wishes = wishes });
 
     private static Task<bool> FinishAsync(RidesApp app, Guid trip) => app.UseAsync(async services =>
         await services.GetRequiredService<RidesContext>().Database.ExecuteSqlAsync(

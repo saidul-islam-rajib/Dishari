@@ -71,6 +71,7 @@ flowchart LR
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
 | `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 | `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
+| `TripRouteChanged` | rides.events | Rides | Tracking and Talk, later | Building |
 | `TripStarted` | rides.events | Rides | Tracking and Talk, later | Building |
 | `TripFinished` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 
@@ -86,7 +87,6 @@ flowchart LR
 | `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
 | `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
-| `TripRouteChanged` | Rides | Tracking, Talk | 6 |
 | `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
 | `FineQuestionDecided` | Support | Rides | 6 |
 | `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts, Support | 6 |

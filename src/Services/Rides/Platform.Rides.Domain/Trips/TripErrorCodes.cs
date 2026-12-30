@@ -11,6 +11,9 @@ public static class TripErrorCodes
     public const string CodeNeeded = "trips.code_needed";
     public const string TooEarly = "trips.too_early_for_another_rider";
     public const string NoMoreRiders = "trips.no_more_riders";
+    public const string PickupPassed = "trips.pickup_passed";
+    public const string TooManyChanges = "trips.too_many_changes";
+    public const string ChangeGone = "trips.change_gone";
     public const string NoCash = "trips.no_cash";
     public const string UnknownPrice = "booking.unknown_price";
     public const string OldPrice = "booking.old_price";

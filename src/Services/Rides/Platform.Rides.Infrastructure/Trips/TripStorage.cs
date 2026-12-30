@@ -112,6 +112,7 @@ internal sealed class TripMapping : IEntityTypeConfiguration<Trip>
         builder.Property(trip => trip.Wishes).HasJson();
         builder.Property(trip => trip.Traveller!).HasJson().IsRequired(false);
         builder.Property(trip => trip.Steps).HasJson();
+        builder.Property(trip => trip.Change!).HasJson().IsRequired(false);
         builder.Property(trip => trip.Ending!).HasJson().IsRequired(false);
         builder.HasIndex(trip => trip.RiderGotCashAt, "unsettled").HasFilter("state = 'Finished'");
         builder.HasIndex(trip => trip.RematchAt, "late").HasFilter("state = 'Accepted'");

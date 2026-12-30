@@ -525,5 +525,47 @@
         "help": "After that the rider shows a new one."
       }
     }
+  },
+  {
+    "key": "trips.most_changes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most changes of one ride",
+        "help": "How often a customer can ask for another pickup, destination or stop."
+      }
+    }
+  },
+  {
+    "key": "trips.change_seconds",
+    "kind": "WholeNumber",
+    "default": "120",
+    "minimum": 15,
+    "maximum": 900,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds a rider has to answer a change",
+        "help": "A moving rider answers after standing still."
+      }
+    }
+  },
+  {
+    "key": "trips.same_pickup_metres",
+    "kind": "WholeNumber",
+    "default": "100",
+    "minimum": 10,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How far a pickup can move and still count as the same, in metres",
+        "help": "Farther away, a waiting rider has to come to the new place."
+      }
+    }
   }
 ]

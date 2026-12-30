@@ -75,6 +75,12 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public int NewCodes { get; private set; }
 
+    public int Riders { get; private set; }
+
+    public TripChange? Change { get; private set; }
+
+    public int Changes { get; private set; }
+
     public TripEnding? Ending { get; private set; }
 
     public DateTimeOffset? RiderGotCashAt { get; private set; }
@@ -140,12 +146,14 @@ public sealed class Trip : AggregateRoot<TripId>
         AcceptedAt = now;
         ExpectedAt = now.AddSeconds(way.Seconds);
         PickupMetres = way.Metres;
+        Riders++;
         Move(TripState.Accepted, TripPerson.Rider, now);
     }
 
     public void MeetOnStreet(Guid riderId, DateTimeOffset now)
     {
         (RiderId, AcceptedAt, ExpectedAt, ArrivedAt) = (riderId, now, now, now);
+        Riders++;
         Move(TripState.Accepted, TripPerson.Customer, now);
         Move(TripState.Arrived, TripPerson.Customer, now);
     }
@@ -322,25 +330,125 @@ public sealed class Trip : AggregateRoot<TripId>
             return Unit.Value;
         }
 
-        if (State != TripState.Accepted)
+        var isRefused = Change is { } change && change.StateAt(now) != ChangeState.Asked;
+
+        if (State != TripState.Accepted && !(isRefused && State == TripState.Arrived))
         {
             return Changed();
         }
 
-        if (Steps.Count(step => step.What == nameof(TripState.Accepted)) >= rule.MostRiders)
+        if (Riders >= rule.MostRiders)
         {
             return new Error(TripErrorCodes.NoMoreRiders, ErrorKind.Limited);
         }
 
-        if (now < AcceptedAt!.Value.AddMinutes(rule.AfterMinutes) && now < ExpectedAt)
+        if (!isRefused && now < AcceptedAt!.Value.AddMinutes(rule.AfterMinutes) && now < ExpectedAt)
         {
             return new Error(TripErrorCodes.TooEarly, ErrorKind.Conflict);
         }
 
-        (RiderId, AcceptedAt, ExpectedAt, RematchAt, SearchUntil) = (null, null, null, null, until);
+        if (isRefused)
+        {
+            Use(Change!);
+        }
+
+        Change = null;
+        (RiderId, AcceptedAt, ExpectedAt, ArrivedAt, RematchAt, SearchUntil) = (null, null, null, null, null, until);
         Wishes = Wishes with { RiderId = null };
         Hints = [];
         Move(TripState.Searching, TripPerson.Customer, now);
+        return Unit.Value;
+    }
+
+    public Result<Unit> AskChange(TripChange change, ChangeRule rule, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        ArgumentNullException.ThrowIfNull(rule);
+
+        if (!IsOpen)
+        {
+            return Changed();
+        }
+
+        if (State == TripState.Riding && change.Plan.Pickup() != Plan.Pickup())
+        {
+            return new Error(TripErrorCodes.PickupPassed, ErrorKind.Conflict);
+        }
+
+        if (Changes >= rule.MostChanges)
+        {
+            return new Error(TripErrorCodes.TooManyChanges, ErrorKind.Limited);
+        }
+
+        Changes++;
+        Version++;
+
+        if (State == TripState.Searching)
+        {
+            Use(change);
+            return Unit.Value;
+        }
+
+        Change = change;
+        return Unit.Value;
+    }
+
+    public Price PriceOf(TripChange change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return change.Plan.Price with
+        {
+            Parts = [.. change.Plan.Price.Parts, .. Plan.Price.Parts.Where(part => part.Kind == PricePartKind.Waiting)],
+        };
+    }
+
+    public void DropChange()
+    {
+        if (Change is not null)
+        {
+            Change = null;
+            Version++;
+        }
+    }
+
+    public Result<Unit> AnswerChange(Guid quoteId, bool accepts, int samePickupMetres, DateTimeOffset now)
+    {
+        if (QuoteId == quoteId && accepts)
+        {
+            return Unit.Value;
+        }
+
+        if (!IsOpen || Change is not { } change || change.QuoteId != quoteId || change.StateAt(now) == ChangeState.Silent
+            || (change.IsRefused && accepts) || (State == TripState.Riding && change.Plan.Pickup() != Plan.Pickup()))
+        {
+            return new Error(TripErrorCodes.ChangeGone, ErrorKind.Conflict);
+        }
+
+        if (!accepts)
+        {
+            if (!change.IsRefused)
+            {
+                Change = change with { IsRefused = true };
+                Version++;
+            }
+
+            return Unit.Value;
+        }
+
+        var isSamePickup = change.Plan.Pickup().MetresTo(Plan.Pickup()) <= samePickupMetres;
+        Use(change);
+        Change = null;
+
+        if (State == TripState.Arrived && !isSamePickup)
+        {
+            ArrivedAt = null;
+            Move(TripState.Accepted, TripPerson.Rider, now);
+        }
+        else
+        {
+            Version++;
+        }
+
         return Unit.Value;
     }
 
@@ -366,6 +474,7 @@ public sealed class Trip : AggregateRoot<TripId>
         CustomerId = Guid.Empty;
         Traveller = null;
         CodeContent = [];
+        Change = null;
         Wishes = new TripWishes();
         Plan = Plan with
         {
@@ -377,6 +486,12 @@ public sealed class Trip : AggregateRoot<TripId>
         };
         Ending = Ending is null ? null : Ending with { Place = Blur(Ending.Place) };
         Version++;
+    }
+
+    private void Use(TripChange change)
+    {
+        QuoteId = change.QuoteId;
+        Plan = change.Plan with { Price = PriceOf(change) };
     }
 
     private static Error Changed() => new(TripErrorCodes.StateChanged, ErrorKind.Conflict);
@@ -410,6 +525,7 @@ public sealed class Trip : AggregateRoot<TripId>
     private void Move(TripState state, TripPerson by, DateTimeOffset now)
     {
         State = state;
+        Change = OpenStates.Contains(state) ? Change : null;
         Steps = [.. Steps, new TripStep(now, by, state.ToString())];
         Version++;
     }

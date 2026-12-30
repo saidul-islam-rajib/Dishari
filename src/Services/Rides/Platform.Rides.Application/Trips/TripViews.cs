@@ -24,6 +24,7 @@ public sealed record CustomerTrip(
     Guid? RiderId,
     DateTimeOffset? ExpectedAt,
     string? Code,
+    ShownChange? Change,
     DateTimeOffset? ArrivedAt,
     DateTimeOffset? StartedAt,
     TripEnding? Ending,
@@ -31,7 +32,7 @@ public sealed record CustomerTrip(
     DateTimeOffset? RiderGotCashAt,
     int Version);
 
-public sealed class TripWriter(IPersonalData personalData)
+public sealed class TripWriter(IPersonalData personalData, TimeProvider clock)
 {
     public CustomerTrip ForCustomer(Trip trip)
     {
@@ -55,6 +56,7 @@ public sealed class TripWriter(IPersonalData personalData)
             trip.RiderId,
             trip.ExpectedAt,
             trip.State is TripState.Accepted or TripState.Arrived or TripState.Riding ? personalData.Reveal(trip.CodeContent) : null,
+            Show(trip),
             trip.ArrivedAt,
             trip.StartedAt,
             trip.Ending,
@@ -91,10 +93,23 @@ public sealed class TripWriter(IPersonalData personalData)
             trip.ArrivedAt,
             trip.StartedAt,
             trip.RiderGotCashAt,
+            Show(trip),
             trip.Ending,
             trip.WrongCodes,
             trip.Version);
     }
+
+    private ShownChange? Show(Trip trip) => trip.Change is not { } change
+        ? null
+        : new ShownChange(
+            change.QuoteId,
+            change.StateAt(clock.GetUtcNow()),
+            change.Plan.Stops,
+            change.Plan.Route.Metres,
+            change.Plan.Route.Seconds,
+            trip.PriceOf(change).Total(),
+            trip.PriceOf(change).Total() - change.Plan.FeePaisa,
+            change.EndsAt);
 }
 
 public sealed record ReadTrip(Guid Id) : IQuery<CustomerTrip>

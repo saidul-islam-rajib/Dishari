@@ -38,7 +38,7 @@ public sealed record BookTrip : ICommand<CustomerTrip>
 
 public sealed class BookTripValidator : AbstractValidator<BookTrip>
 {
-    private const int LongestName = 200;
+    internal const int LongestName = 200;
     private const int LongestPersonName = 60;
     private const int LongestHint = 100;
     private const int LongestCode = 20;
@@ -117,23 +117,12 @@ public sealed class BookTripHandler(
             return problem;
         }
 
-        var route = quote.Content.Routes.First(one => one.User == choice.User).Ways[0];
-        var plan = new TripPlan(
-            [.. quote.Content.Stops.Select((stop, index) => new TripStop(stop, request.StopNames?.ElementAtOrDefault(index)?.Trim()))],
-            choice.Kind,
-            choice.Level,
-            choice.AreaId,
-            route,
-            choice.User,
-            choice.Price,
-            choice.FeePaisa,
-            choice.WaitMinutes);
         var wishes = request.Wishes ?? new TripWishes();
         var search = values.Seconds(RideSettings.SearchSeconds) + TimeSpan.FromMinutes(choice.WaitMinutes);
         var trip = new Trip(id, new NewTrip(
             account,
             request.QuoteId,
-            plan,
+            quote.PlanFor(choice, request.StopNames),
             wishes with { FindMe = string.IsNullOrWhiteSpace(wishes.FindMe) ? null : wishes.FindMe.Trim() },
             request.PayWay,
             traveller.Value.Found,

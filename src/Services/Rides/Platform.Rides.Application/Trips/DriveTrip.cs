@@ -32,6 +32,7 @@ public sealed record RiderTrip(
     DateTimeOffset? ArrivedAt,
     DateTimeOffset? StartedAt,
     DateTimeOffset? RiderGotCashAt,
+    ShownChange? Change,
     TripEnding? Ending,
     int WrongCodes,
     int Version);

@@ -17,6 +17,7 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Search | 60 seconds, 15 seconds for each offer, one rider at a time, within 3 km. "Keep looking" goes on for up to 15 minutes (REQ-516) |
 | Trip code | 4 digits, shown to the customer, typed by the rider at the start. A code that is wrong 5 times is locked, and the customer gets a new one in the app, at most 3 times. After the start, a new code is shown for an early end (REQ-379) |
 | Early end | The driven part of the road decides the price. Waiting is paid in full, and a customer who gets off by choice pays at least the start price. An accident or feeling unsafe needs no code, and a person looks at it (REQ-265) |
+| A change of the trip | The customer asks for a price for the new way and sends its number. The rider has 2 minutes to answer. Without a yes, the old trip stays, or another rider gets the new way at once (REQ-263) |
 | Late steps | A phone without internet keeps each step with its time and sends it later. The server never takes a time before the last step or after now (REQ-266) |
 | Missing passenger | Built with cancelling and fines, in task 11, because it gives a fine |
 | SMS to the other traveller | Sent by Talk, once Identity has told the plate of the rider (REQ-261) |

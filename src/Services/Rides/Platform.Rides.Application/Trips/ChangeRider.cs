@@ -26,7 +26,7 @@ public sealed class TakeAnotherRiderHandler(
             request.Id,
             async trip =>
             {
-                var rider = trip.RiderId;
+                var (rider, quote) = (trip.RiderId, trip.QuoteId);
                 var left = trip.LookAgain(
                     new AgainRule(values.WholeNumber(RideSettings.AnotherRiderMinutes), values.WholeNumber(RideSettings.MostRiders)),
                     now + values.Seconds(RideSettings.SearchSeconds),
@@ -42,6 +42,11 @@ public sealed class TakeAnotherRiderHandler(
 
                     await publisher.PublishAsync(new TripRiderLeft(trip.Id.Value, trip.CustomerId, gone, now), trip.Id.Value.ToString());
                     await signals.TellAsync(gone, cancellationToken);
+                }
+
+                if (left.Succeeded && quote != trip.QuoteId)
+                {
+                    await publisher.PublishAsync(new TripRouteChanged(trip.Id.Value, trip.CustomerId, null, now), trip.Id.Value.ToString());
                 }
 
                 return left;

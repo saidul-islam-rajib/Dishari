@@ -18,6 +18,9 @@ public static class RideSettings
     public const string AnotherRiderMinutes = "trips.another_rider_minutes";
     public const string MostRiders = "trips.most_riders";
     public const string RematchLateMinutes = "trips.rematch_late_minutes";
+    public const string MostChanges = "trips.most_changes";
+    public const string ChangeSeconds = "trips.change_seconds";
+    public const string SamePickupMetres = "trips.same_pickup_metres";
     public const string SettleHours = "trips.settle_hours";
     public const string StreetCodeDigits = "work.street_code_digits";
     public const string StreetCodeMinutes = "work.street_code_minutes";

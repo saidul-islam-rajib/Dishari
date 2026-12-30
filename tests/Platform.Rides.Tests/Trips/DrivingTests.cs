@@ -20,8 +20,6 @@ namespace Platform.Rides.Tests.Trips;
 
 public sealed class DrivingTests(Containers containers)
 {
-    private const string Trips = "/trips";
-
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
@@ -40,10 +38,10 @@ public sealed class DrivingTests(Containers containers)
         (finished.State, finished.TotalPaisa, finished.Stops.Count).ShouldBe((TripState.Finished, trip.TotalPaisa, 0));
         finished.Ending!.Reason.ShouldBe(EndReason.Arrived);
 
-        (await rider.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
-        (await rider.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
+        (await rider.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
+        (await rider.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
         (await SeeAsync(customer, trip.Id)).State.ShouldBe(TripState.Finished);
-        (await customer.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
+        (await customer.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
         (await SeeAsync(customer, trip.Id)).State.ShouldBe(TripState.Closed);
         (await rider.SeeAsync<RiderTripAnswer>(WorkPath)).Trip.ShouldBeNull();
         (await app.UseAsync(services => services.GetRequiredService<RidesContext>().Set<Customer>().SingleAsync(Token))).Rides.ShouldBe(1);
@@ -63,8 +61,8 @@ public sealed class DrivingTests(Containers containers)
         second.Version.ShouldBe(first.Version);
         (await rider.TryAsync($"{WorkPath}/arrive", new ArriveAtPickup(trip.Id, null))).ShouldBe([TripErrorCodes.StateChanged]);
         (await rider.TryAsync($"{WorkPath}/start", new StartTrip(trip.Id, "0", null))).ShouldBe([TripErrorCodes.StateChanged]);
-        (await customer.TryAsync($"{Trips}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.StateChanged]);
-        (await customer.TryAsync($"{Trips}/new-code", new RenewTripCode(trip.Id))).ShouldBe([TripErrorCodes.StateChanged]);
+        (await customer.TryAsync($"{TripPath}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.StateChanged]);
+        (await customer.TryAsync($"{TripPath}/new-code", new RenewTripCode(trip.Id))).ShouldBe([TripErrorCodes.StateChanged]);
     }
 
     [Fact]
@@ -126,9 +124,9 @@ public sealed class DrivingTests(Containers containers)
         (await rider.TryAsync($"{WorkPath}/start", new StartTrip(trip.Id, "wrong", null))).ShouldBe([TripErrorCodes.WrongCode]);
         (await rider.TryAsync($"{WorkPath}/start", new StartTrip(trip.Id, "wrong", null))).ShouldBe([TripErrorCodes.CodeLocked]);
         (await rider.TryAsync($"{WorkPath}/start", new StartTrip(trip.Id, code, null))).ShouldBe([TripErrorCodes.CodeLocked]);
-        (await customer.DoAsync<CustomerTrip>($"{Trips}/new-code", new RenewTripCode(trip.Id))).Code.ShouldNotBeNull();
+        (await customer.DoAsync<CustomerTrip>($"{TripPath}/new-code", new RenewTripCode(trip.Id))).Code.ShouldNotBeNull();
         await DriveOffAsync(customer, rider, trip.Id);
-        (await customer.TryAsync($"{Trips}/new-code", new RenewTripCode(trip.Id))).ShouldBe([TripErrorCodes.NoMoreCodes]);
+        (await customer.TryAsync($"{TripPath}/new-code", new RenewTripCode(trip.Id))).ShouldBe([TripErrorCodes.NoMoreCodes]);
     }
 
     [Fact]
@@ -177,10 +175,10 @@ public sealed class DrivingTests(Containers containers)
         await using var app = new RidesApp(containers);
         var (customer, _, trip) = await RidingAsync(app);
 
-        var ended = await customer.DoAsync<CustomerTrip>($"{Trips}/end", new EndOwnTrip(trip.Id, EndReason.CustomerWish, Town.Pickup, null));
+        var ended = await customer.DoAsync<CustomerTrip>($"{TripPath}/end", new EndOwnTrip(trip.Id, EndReason.CustomerWish, Town.Pickup, null));
 
         ended.Ending!.TotalPaisa.ShouldBe(Town.Details.StartPaisa);
-        (await customer.TryAsync($"{Trips}/end", new EndOwnTrip(trip.Id, EndReason.Arrived, Town.Pickup, null))).ShouldBe([RequestErrorCodes.WrongFormat]);
+        (await customer.TryAsync($"{TripPath}/end", new EndOwnTrip(trip.Id, EndReason.Arrived, Town.Pickup, null))).ShouldBe([RequestErrorCodes.WrongFormat]);
     }
 
     [Fact]
@@ -197,9 +195,9 @@ public sealed class DrivingTests(Containers containers)
             (await person.TryAsync($"{WorkPath}/finish", new FinishTrip(trip.Id, Town.Goal, null))).ShouldBe([TripErrorCodes.Unknown]);
         }
 
-        (await stranger.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBe([TripErrorCodes.Unknown]);
-        (await rider.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBe([TripErrorCodes.NoCash]);
-        (await rider.TryAsync($"{Trips}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.Unknown]);
+        (await stranger.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBe([TripErrorCodes.Unknown]);
+        (await rider.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBe([TripErrorCodes.NoCash]);
+        (await rider.TryAsync($"{TripPath}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.Unknown]);
         (await rider.TryAsync($"{WorkPath}/arrive", new ArriveAtPickup(Guid.NewGuid(), null))).ShouldBe([TripErrorCodes.Unknown]);
         (await rider.TryAsync($"{WorkPath}/finish", new FinishTrip(trip.Id, new Place(200, 0), null))).ShouldBe([RequestErrorCodes.OutOfRange]);
     }
@@ -210,10 +208,10 @@ public sealed class DrivingTests(Containers containers)
         await using var app = new RidesApp(containers);
         await Town.SetAsync(app, RideSettings.MostRiders, "2");
         var (customer, first, trip) = await AcceptedAsync(app, Farther);
-        (await customer.TryAsync($"{Trips}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.TooEarly]);
+        (await customer.TryAsync($"{TripPath}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.TooEarly]);
         app.Clock.Move(TimeSpan.FromMinutes(4));
 
-        var again = await customer.DoAsync<CustomerTrip>($"{Trips}/another-rider", new TakeAnotherRider(trip.Id));
+        var again = await customer.DoAsync<CustomerTrip>($"{TripPath}/another-rider", new TakeAnotherRider(trip.Id));
         (again.State, again.RiderId, again.TotalPaisa).ShouldBe((TripState.Searching, null, trip.TotalPaisa));
         (await first.SeeAsync<RiderTripAnswer>(WorkPath)).Trip.ShouldBeNull();
         (await first.TryAsync($"{WorkPath}/arrive", new ArriveAtPickup(trip.Id, null))).ShouldBe([TripErrorCodes.Unknown]);
@@ -224,7 +222,7 @@ public sealed class DrivingTests(Containers containers)
         await AcceptAsync(app, second);
         (await SeeAsync(customer, trip.Id)).RiderId.ShouldBe(account);
         app.Clock.Move(TimeSpan.FromMinutes(4));
-        (await customer.TryAsync($"{Trips}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.NoMoreRiders]);
+        (await customer.TryAsync($"{TripPath}/another-rider", new TakeAnotherRider(trip.Id))).ShouldBe([TripErrorCodes.NoMoreRiders]);
     }
 
     [Fact]
@@ -275,14 +273,14 @@ public sealed class DrivingTests(Containers containers)
         var shown = await rider.DoAsync<ShownStreetCode>("/work/street-code", new ShowStreetCode());
         var booking = Customers.Book(await customer.AskAsync()) with { RiderCode = shown.Code };
 
-        (await customer.TryAsync(Trips, booking with { RiderCode = "none" })).ShouldBe([TripErrorCodes.UnknownRider]);
-        var trip = await customer.DoAsync<CustomerTrip>(Trips, booking);
+        (await customer.TryAsync(TripPath, booking with { RiderCode = "none" })).ShouldBe([TripErrorCodes.UnknownRider]);
+        var trip = await customer.DoAsync<CustomerTrip>(TripPath, booking);
 
         (trip.State, trip.RiderId).ShouldBe((TripState.Arrived, account));
         await DriveOffAsync(customer, rider, trip.Id);
         (await rider.TryAsync("/work/street-code", new ShowStreetCode())).ShouldBe([WorkErrorCodes.NotFree]);
         using var other = app.SignInCustomer(out _);
-        (await other.TryAsync(Trips, Customers.Book(await other.AskAsync()) with { RiderCode = shown.Code })).ShouldBe([TripErrorCodes.UnknownRider]);
+        (await other.TryAsync(TripPath, Customers.Book(await other.AskAsync()) with { RiderCode = shown.Code })).ShouldBe([TripErrorCodes.UnknownRider]);
     }
 
     [Fact]
@@ -293,11 +291,11 @@ public sealed class DrivingTests(Containers containers)
         var (rider, _) = await AddRiderAsync(app, Near);
         var old = await rider.DoAsync<ShownStreetCode>("/work/street-code", new ShowStreetCode());
         app.Clock.Move(TimeSpan.FromMinutes(11));
-        (await customer.TryAsync(Trips, Customers.Book(await customer.AskAsync()) with { RiderCode = old.Code })).ShouldBe([TripErrorCodes.UnknownRider]);
+        (await customer.TryAsync(TripPath, Customers.Book(await customer.AskAsync()) with { RiderCode = old.Code })).ShouldBe([TripErrorCodes.UnknownRider]);
 
         var fresh = await rider.DoAsync<ShownStreetCode>("/work/street-code", new ShowStreetCode());
         await rider.DoAsync<OwnWork>("/work/offline", new GoOffline());
-        (await customer.TryAsync(Trips, Customers.Book(await customer.AskAsync()) with { RiderCode = fresh.Code })).ShouldBe([TripErrorCodes.UnknownRider]);
+        (await customer.TryAsync(TripPath, Customers.Book(await customer.AskAsync()) with { RiderCode = fresh.Code })).ShouldBe([TripErrorCodes.UnknownRider]);
     }
 
     [Fact]
@@ -309,7 +307,7 @@ public sealed class DrivingTests(Containers containers)
         app.Clock.Move(TimeSpan.FromHours(25));
         await CleanAsync(app);
         (await SeeAsync(customer, trip.Id)).State.ShouldBe(TripState.Finished);
-        (await rider.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
+        (await rider.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
         await CleanAsync(app);
         (await SeeAsync(customer, trip.Id)).State.ShouldBe(TripState.Finished);
 
@@ -317,34 +315,9 @@ public sealed class DrivingTests(Containers containers)
         await CleanAsync(app);
 
         (await SeeAsync(customer, trip.Id)).State.ShouldBe(TripState.Closed);
-        (await customer.TryAsync($"{Trips}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
+        (await customer.TryAsync($"{TripPath}/cash", new ConfirmCash(trip.Id))).ShouldBeEmpty();
         (await SeeAsync(customer, trip.Id)).State.ShouldBe(TripState.Closed);
     }
-
-    private static async Task<(HttpClient Customer, HttpClient Rider, CustomerTrip Trip)> AcceptedAsync(
-        RidesApp app, Place? place = null, TripWishes? wishes = null)
-    {
-        var customer = await StartAsync(app);
-        var (rider, _) = await AddRiderAsync(app, place ?? Near);
-        var trip = await customer.DoAsync<CustomerTrip>(Trips, Customers.Book(await customer.AskAsync()) with { Wishes = wishes });
-        await AcceptAsync(app, rider);
-        return (customer, rider, trip);
-    }
-
-    private static async Task<(HttpClient Customer, HttpClient Rider, CustomerTrip Trip)> RidingAsync(RidesApp app)
-    {
-        var (customer, rider, trip) = await AcceptedAsync(app);
-        await rider.DoAsync<RiderTrip>($"{WorkPath}/arrive", new ArriveAtPickup(trip.Id, null));
-        await DriveOffAsync(customer, rider, trip.Id);
-        return (customer, rider, trip);
-    }
-
-    private static async Task DriveOffAsync(HttpClient customer, HttpClient rider, Guid trip) =>
-        (await rider.DoAsync<RiderTrip>($"{WorkPath}/start", new StartTrip(trip, await CodeAsync(customer, trip), null))).State.ShouldBe(TripState.Riding);
-
-    private static async Task<string> CodeAsync(HttpClient customer, Guid trip) => (await SeeAsync(customer, trip)).Code!;
-
-    private static Task<CustomerTrip> SeeAsync(HttpClient customer, Guid trip) => customer.SeeAsync<CustomerTrip>($"{Trips}/{trip}");
 
     private static Task<List<Offer>> ListWaitingAsync(RidesApp app) => app.UseAsync(services =>
         services.GetRequiredService<RidesContext>().Set<Offer>().Where(offer => offer.State == OfferState.Waiting).ToListAsync(Token));

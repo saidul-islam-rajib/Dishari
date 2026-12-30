@@ -647,6 +647,9 @@ erDiagram
         timestamp started_at
         int wrong_codes
         int new_codes
+        int riders "how many had this booking"
+        jsonb change "asked by the customer, answered by the rider"
+        int changes
         jsonb ending "reason, place, fair price and fee"
         timestamp rider_got_cash_at
         timestamp customer_paid_at
