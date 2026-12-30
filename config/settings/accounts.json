@@ -347,8 +347,8 @@
     "audience": "Services",
     "texts": {
       "en": {
-        "name": "Wrong sign-ins before a pause",
-        "help": "After this many wrong tries a team member has to wait."
+        "name": "Wrong codes before a pause",
+        "help": "After this many wrong codes with the right password a team member has to wait. Wrong passwords never cause a pause, so that a stranger can't lock out the team. The gateway limits how often one address can try."
       }
     }
   },
@@ -362,7 +362,7 @@
     "texts": {
       "en": {
         "name": "Minutes of the pause",
-        "help": "How long a team member waits after too many wrong tries."
+        "help": "How long a team member waits after too many wrong codes. The sign-in page never says that a number is paused."
       }
     }
   },

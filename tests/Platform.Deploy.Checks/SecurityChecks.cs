@@ -30,9 +30,17 @@ public sealed class SecurityChecks(DeployedPlatform platform)
         "admin/audit",
         "admin/recoveries",
         PlatformClient.InLive("admin/dangers"),
+        PlatformClient.InLive("admin/corrections"),
+        PlatformClient.InLive("admin/ride-speeds"),
+        PlatformClient.InLive("admin/ride-weeks"),
+        PlatformClient.InLive("admin/road-letters"),
         PlatformClient.InEvidence("admin/riders"),
+        PlatformClient.InEvidence("admin/sudden-places"),
+        PlatformClient.InEvidence("admin/training/guide"),
         PlatformClient.InEvidence("admin/training/sets"),
         PlatformClient.InSupport("admin/alerts"),
+        PlatformClient.InSupport("admin/office-visits"),
+        PlatformClient.InSupport("admin/offices"),
         PlatformClient.InSupport("admin/tickets"),
     ];
 

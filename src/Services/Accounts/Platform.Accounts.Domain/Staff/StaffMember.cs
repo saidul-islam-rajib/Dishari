@@ -25,7 +25,6 @@ public static class StaffErrorCodes
     public const string WrongPassword = "staff.wrong_password";
     public const string WrongSecondStep = "staff.wrong_second_step";
     public const string WrongSignIn = "staff.wrong_sign_in";
-    public const string Locked = "staff.locked";
     public const string NotActive = "staff.not_active";
     public const string IsOwner = "staff.is_owner";
     public const string IsSelf = "staff.is_self";
