@@ -10,15 +10,16 @@ namespace Platform.Support.Application.Alerts;
 public sealed record AlertMessageView(Guid ContactId, string Name, AlertMessageState State);
 
 public sealed record AlertView(
-    Guid Id, AlertSource Source, DateTimeOffset RaisedAt, AlertState State, IReadOnlyList<AlertMessageView> Messages)
+    Guid Id, AlertSource Source, DateTimeOffset RaisedAt, AlertState State, IReadOnlyList<AlertMessageView> Messages, bool IsTeamThere)
 {
-    internal static AlertView Of(EmergencyAlert alert, IEnumerable<AlertMessage> messages) => new(
+    internal static AlertView Of(EmergencyAlert alert, IEnumerable<AlertMessage> messages, bool isTeamThere) => new(
         alert.Id.Value,
         alert.Source,
         alert.RaisedAt,
         alert.State,
         [.. messages.OrderBy(message => message.Name, StringComparer.Ordinal)
-            .Select(message => new AlertMessageView(message.ContactId.Value, message.Name, message.State))]);
+            .Select(message => new AlertMessageView(message.ContactId.Value, message.Name, message.State))],
+        isTeamThere);
 }
 
 public sealed record RaiseAlert(
@@ -59,6 +60,7 @@ public sealed class RaiseAlertValidator : AbstractValidator<RaiseAlert>
 public sealed class RaiseAlertHandler(
     IAlertStore alerts,
     IContactStore contacts,
+    DutyRoom room,
     ISettings settings,
     IPersonalData personalData,
     ICurrentUser user,
@@ -74,12 +76,13 @@ public sealed class RaiseAlertHandler(
         var id = new EmergencyAlertId(request.Id);
         var told = request.ToldByPhone ?? [];
         var now = clock.GetUtcNow();
+        var isTeamThere = (await room.ListAsync(cancellationToken)).Count > 0;
         await contacts.LockAsync(account, cancellationToken);
 
         if (await alerts.FindAsync(id, cancellationToken) is { } known)
         {
             return known.AccountId == account
-                ? AlertView.Of(known, await SettleAsync(id, told, now, cancellationToken))
+                ? AlertView.Of(known, await SettleAsync(id, told, now, cancellationToken), isTeamThere)
                 : new Error(AlertErrorCodes.Unknown, ErrorKind.NotFound, "id");
         }
 
@@ -122,7 +125,7 @@ public sealed class RaiseAlertHandler(
             messages.Add(message);
         }
 
-        return AlertView.Of(alert, messages);
+        return AlertView.Of(alert, messages, isTeamThere);
     }
 
     private async Task<IReadOnlyList<AlertMessage>> SettleAsync(
@@ -144,14 +147,17 @@ public sealed record ReadOwnAlert(Guid Id) : IQuery<AlertView>
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class ReadOwnAlertHandler(IAlertStore alerts, ICurrentUser user) : IRequestHandler<ReadOwnAlert, AlertView>
+public sealed class ReadOwnAlertHandler(IAlertStore alerts, DutyRoom room, ICurrentUser user) : IRequestHandler<ReadOwnAlert, AlertView>
 {
     public async Task<Result<AlertView>> HandleAsync(ReadOwnAlert request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         var id = new EmergencyAlertId(request.Id);
         return await alerts.FindAsync(id, cancellationToken) is { } alert && alert.AccountId == user.AccountId
-            ? AlertView.Of(alert, await alerts.ListMessagesAsync(id, cancellationToken))
+            ? AlertView.Of(
+                alert,
+                await alerts.ListMessagesAsync(id, cancellationToken),
+                (await room.ListAsync(cancellationToken)).Count > 0)
             : new Error(AlertErrorCodes.Unknown, ErrorKind.NotFound, "id");
     }
 }

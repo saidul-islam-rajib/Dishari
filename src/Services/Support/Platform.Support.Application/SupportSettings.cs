@@ -15,5 +15,12 @@ public static class SupportSettings
     public const string MessageWay = "emergency.message_way";
     public const string AlertsADay = "emergency.alerts_a_day";
     public const string AlertMessageTries = "emergency.alert_message_tries";
+    public const string DutyHours = "duty.hours";
+    public const string TakeMinutes = "duty.take_minutes";
+    public const string MostWarnings = "duty.most_warnings";
+    public const string DutyMessageWay = "duty.message_way";
+    public const string AlertDays = "emergency.alert_days";
+    public const string AlertPlaceDays = "emergency.alert_place_days";
+    public const string AlertsShown = "emergency.alerts_shown";
     public const string MapLink = "emergency.map_link";
 }

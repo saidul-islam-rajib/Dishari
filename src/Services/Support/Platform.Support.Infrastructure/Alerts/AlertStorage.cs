@@ -21,7 +21,7 @@ public sealed class AlertStore(SupportContext context) : IAlertStore
         await context.AlertMessages.Where(message => message.AlertId == id).ToListAsync(cancellationToken);
 
     public Task<int> CountAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken) =>
-        context.EmergencyAlerts.CountAsync(alert => alert.AccountId == accountId && alert.ReceivedAt > since, cancellationToken);
+        context.EmergencyAlerts.CountAsync(alert => alert.AccountId == accountId && !alert.IsPractice && alert.ReceivedAt > since, cancellationToken);
 
     public async Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken)
     {
@@ -35,6 +35,30 @@ public sealed class AlertStore(SupportContext context) : IAlertStore
             alert.Leave();
         }
     }
+
+    public Task LockAsync(EmergencyAlertId id, CancellationToken cancellationToken) =>
+        context.LockAsync(id.Value, cancellationToken);
+
+    public async Task<IReadOnlyList<EmergencyAlert>> ListAsync(int mostClosed, CancellationToken cancellationToken) =>
+    [
+        .. await context.EmergencyAlerts.AsNoTracking()
+            .Where(alert => alert.State == AlertState.Open).OrderBy(alert => alert.ReceivedAt).ToListAsync(cancellationToken),
+        .. await context.EmergencyAlerts.AsNoTracking()
+            .Where(alert => alert.State == AlertState.Closed)
+            .OrderByDescending(alert => alert.ClosedAt).Take(mostClosed).ToListAsync(cancellationToken),
+    ];
+
+    public async Task<IReadOnlyList<EmergencyAlertId>> ListUnansweredAsync(
+        DateTimeOffset before, int mostWarnings, CancellationToken cancellationToken) =>
+        await context.EmergencyAlerts
+            .Where(alert => alert.State == AlertState.Open && alert.TakenBy == null
+                && alert.Warnings < mostWarnings && (alert.WarnedAt ?? alert.ReceivedAt) <= before)
+            .OrderBy(alert => alert.ReceivedAt).Select(alert => alert.Id).ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<AlertStep>> ListStepsAsync(EmergencyAlertId id, CancellationToken cancellationToken) =>
+        await context.AlertSteps.Where(step => step.AlertId == id).ToListAsync(cancellationToken);
+
+    public void Add(AlertStep step) => context.AlertSteps.Add(step);
 
     public void Add(EmergencyAlert alert) => context.EmergencyAlerts.Add(alert);
 
@@ -50,6 +74,15 @@ public sealed class AlertMessageConsumer(AlertMessages messages) : IEventConsume
     }
 }
 
+public sealed class DutyWarningConsumer(DutyMessages messages) : IEventConsumer<DutyWarningAsked>
+{
+    public Task HandleAsync(DutyWarningAsked integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return messages.SendAsync(integrationEvent.AlertId, integrationEvent.MemberId, cancellationToken);
+    }
+}
+
 internal sealed class EmergencyAlertMapping : IEntityTypeConfiguration<EmergencyAlert>
 {
     public void Configure(EntityTypeBuilder<EmergencyAlert> builder)
@@ -57,7 +90,9 @@ internal sealed class EmergencyAlertMapping : IEntityTypeConfiguration<Emergency
         builder.Property(alert => alert.Source).HasConversion<string>();
         builder.Property(alert => alert.State).HasConversion<string>();
         builder.Property(alert => alert.Place!).HasJson().IsRequired(false);
+        builder.Property(alert => alert.Result).HasConversion<string>();
         builder.HasIndex(alert => new { alert.AccountId, alert.ReceivedAt });
+        builder.HasIndex(alert => new { alert.State, alert.ClosedAt });
     }
 }
 
@@ -68,5 +103,15 @@ internal sealed class AlertMessageMapping : IEntityTypeConfiguration<AlertMessag
         builder.Property(message => message.State).HasConversion<string>();
         builder.HasOne<EmergencyAlert>().WithMany().HasForeignKey(message => message.AlertId).OnDelete(DeleteBehavior.Cascade);
         builder.HasIndex(message => new { message.AlertId, message.ContactId }).IsUnique();
+    }
+}
+
+internal sealed class AlertStepMapping : IEntityTypeConfiguration<AlertStep>
+{
+    public void Configure(EntityTypeBuilder<AlertStep> builder)
+    {
+        builder.Property(step => step.Kind).HasConversion<string>();
+        builder.HasOne<EmergencyAlert>().WithMany().HasForeignKey(step => step.AlertId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(step => new { step.AlertId, step.At });
     }
 }

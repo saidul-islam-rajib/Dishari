@@ -41,6 +41,16 @@ public static class SupportInfrastructure
         builder.Services.AddScoped<INumberStore, NumberStore>();
         builder.Services.AddScoped<IContactStore, ContactStore>();
         builder.Services.AddScoped<IAlertStore, AlertStore>();
+        builder.Services.AddScoped<IDutyStore, DutyStore>();
+        builder.Services.AddScoped<DutyRoom>();
+        builder.Services.AddScoped<AlertDesk>();
+        builder.Services.AddScoped<AlertWarnings>();
+        builder.Services.AddScoped<DutyMessages>();
+        builder.Services.AddValidated<AlertOptions>(builder.Configuration, AlertOptions.Section);
+        builder.Services.AddRepeatedWork<AlertWatch>();
+        builder.Services.AddScoped<ICleaner, AlertCleaner>();
+        builder.Services.AddValidated<CleaningOptions>(builder.Configuration, CleaningOptions.Section);
+        builder.Services.AddRepeatedWork<CleaningService>();
         builder.Services.AddScoped<AlertMessages>();
         builder.Services.AddScoped<ContactAsking>();
         builder.Services.AddScoped<ContactMessages>();

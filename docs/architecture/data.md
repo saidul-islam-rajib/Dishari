@@ -325,7 +325,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram

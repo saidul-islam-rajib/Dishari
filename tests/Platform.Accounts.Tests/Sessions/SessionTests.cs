@@ -9,10 +9,10 @@ using Microsoft.IdentityModel.Tokens;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Sessions;
-using Platform.Accounts.Infrastructure.Cleaning;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Persistence;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Sessions;
@@ -219,7 +219,7 @@ public sealed class SessionTests(AccountsApp app) : IClassFixture<AccountsApp>
         var before = await CountTokensAsync();
         app.Clock.Move(TimeSpan.FromDays(2));
 
-        await app.Services.GetRequiredService<CleaningService>().CleanAsync(Token);
+        await app.Services.GetRequiredService<CleaningService>().RunOnceAsync(Token);
 
         (await CountTokensAsync()).ShouldBeLessThan(before);
     }

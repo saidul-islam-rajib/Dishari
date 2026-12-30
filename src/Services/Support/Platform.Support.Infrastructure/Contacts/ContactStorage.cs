@@ -9,8 +9,7 @@ namespace Platform.Support.Infrastructure.Contacts;
 public sealed class ContactStore(SupportContext context) : IContactStore
 {
     public Task LockAsync(Guid accountId, CancellationToken cancellationToken) =>
-        context.Database.ExecuteSqlAsync(
-            $"select pg_advisory_xact_lock(hashtextextended({accountId.ToString()}, 0))", cancellationToken);
+        context.LockAsync(accountId, cancellationToken);
 
     public async Task<IReadOnlyList<EmergencyContact>> ListAsync(Guid accountId, CancellationToken cancellationToken) =>
         await context.EmergencyContacts

@@ -37,7 +37,6 @@ public sealed class AlertMessages(
     LocalCalendar calendar,
     TimeProvider clock)
 {
-    private const string CoordinateForm = "0.00000";
     private const string TimeForm = "HH:mm";
 
     public async Task SendAsync(Guid messageId, CancellationToken cancellationToken)
@@ -64,17 +63,13 @@ public sealed class AlertMessages(
     {
         var place = alert.Place;
         var time = TimeZoneInfo.ConvertTime(alert.RaisedAt, calendar.Zone).ToString(TimeForm, CultureInfo.InvariantCulture);
-        var latitude = place?.Latitude.ToString(CoordinateForm, CultureInfo.InvariantCulture) ?? string.Empty;
-        var longitude = place?.Longitude.ToString(CoordinateForm, CultureInfo.InvariantCulture) ?? string.Empty;
         var where = place is null
             ? texts.Write(alert.Language, MessageKeys.AlertWithoutPlace)
             : texts.Write(
                 alert.Language,
                 MessageKeys.AlertPlace,
-                ("place", string.IsNullOrWhiteSpace(place.Words) ? $"{latitude}, {longitude}" : place.Words),
-                ("link", values.Text(SupportSettings.MapLink)
-                    .Replace("{latitude}", latitude, StringComparison.Ordinal)
-                    .Replace("{longitude}", longitude, StringComparison.Ordinal)));
+                ("place", string.IsNullOrWhiteSpace(place.Words) ? place.WriteCoordinates(", ") : place.Words),
+                ("link", place.LinkTo(values)));
 
         return texts.Write(
             alert.Language,

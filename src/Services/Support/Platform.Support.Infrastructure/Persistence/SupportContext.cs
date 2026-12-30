@@ -22,6 +22,13 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
 
     internal DbSet<AlertMessage> AlertMessages => Set<AlertMessage>();
 
+    internal DbSet<AlertStep> AlertSteps => Set<AlertStep>();
+
+    internal DbSet<DutyMember> DutyMembers => Set<DutyMember>();
+
+    public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
+        Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasKnownSettings().HasKnownRights();

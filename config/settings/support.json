@@ -387,5 +387,105 @@
         "help": "If the phone closed the app during the question, it is asked again from the start. An older one is dropped."
       }
     }
+  },
+  {
+    "key": "duty.hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 24,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Longest time on duty, in hours",
+        "help": "A member who forgets to go off duty is taken off after this time."
+      }
+    }
+  },
+  {
+    "key": "duty.take_minutes",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes until everybody on duty is warned again",
+        "help": "Counted from the arrival of an alert that nobody has taken, and again after each warning."
+      }
+    }
+  },
+  {
+    "key": "duty.most_warnings",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most warnings for one alert",
+        "help": "After these, the alert stays at the top of the alerts page without more messages."
+      }
+    }
+  },
+  {
+    "key": "duty.message_way",
+    "kind": "Choice",
+    "default": "Sms",
+    "choices": [
+      "Sms",
+      "WhatsApp"
+    ],
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How the team on duty is warned",
+        "help": "Used when nobody takes an alert in time. The message goes to the confirmed phone number of each member on duty."
+      }
+    }
+  },
+  {
+    "key": "emergency.alerts_shown",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Closed alerts shown on the alerts page",
+        "help": "Open alerts are always all shown."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days an alert is kept after it was closed",
+        "help": "After that the alert and its steps are deleted."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_place_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days the place of a closed alert is kept",
+        "help": "After that only the place is deleted."
+      }
+    }
   }
 ]

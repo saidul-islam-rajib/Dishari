@@ -179,7 +179,9 @@ public sealed class AlertTests(Containers containers)
         {
             var context = services.GetRequiredService<SupportContext>();
             await new LeavingConsumer(
-                services.GetRequiredService<IContactStore>(), services.GetRequiredService<IAlertStore>())
+                services.GetRequiredService<IContactStore>(),
+                services.GetRequiredService<IAlertStore>(),
+                services.GetRequiredService<IDutyStore>())
                 .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
             await context.SaveChangesAsync(Token);
             return await context.Set<EmergencyAlert>().AsNoTracking().SingleAsync(alert => alert.AccountId == account, Token);
@@ -188,10 +190,10 @@ public sealed class AlertTests(Containers containers)
         left.HasLeft.ShouldBeTrue();
     }
 
-    private static RaiseAlert Alert(SupportApp app) =>
+    internal static RaiseAlert Alert(SupportApp app) =>
         new(Guid.CreateVersion7(), AlertSource.Button, app.Clock.GetUtcNow(), _place, "en", null);
 
-    private static (HttpClient Client, Guid Account) SignIn(SupportApp app)
+    internal static (HttpClient Client, Guid Account) SignIn(SupportApp app)
     {
         var client = app.CreateClient();
         var account = app.SignedIn.Add(client);
@@ -199,7 +201,7 @@ public sealed class AlertTests(Containers containers)
         return (client, account);
     }
 
-    private static Task<Guid> AddContactAsync(
+    internal static Task<Guid> AddContactAsync(
         SupportApp app, Guid account, string name, string number, bool isAgreed = true) =>
         app.UseAsync(async services =>
         {
@@ -226,7 +228,7 @@ public sealed class AlertTests(Containers containers)
             return contact.Id.Value;
         });
 
-    private static IReadOnlyList<PretendMessage> Inbox(SupportApp app) =>
+    internal static IReadOnlyList<PretendMessage> Inbox(SupportApp app) =>
         app.Services.GetRequiredService<PretendInbox>().Messages;
 
     private static async Task<AlertView> WaitAsync(HttpClient rider, Guid id)
@@ -242,10 +244,10 @@ public sealed class AlertTests(Containers containers)
         return view!;
     }
 
-    private static Task<HttpResponseMessage> RaiseAsync(HttpClient client, RaiseAlert alert) =>
+    internal static Task<HttpResponseMessage> RaiseAsync(HttpClient client, RaiseAlert alert) =>
         client.PostAsJsonAsync(Path, alert, Responses.Format, Token);
 
-    private static async Task<string[]> CodesOfAsync(Task<HttpResponseMessage> answer) => [.. await (await answer).ReadCodesAsync()];
+    internal static async Task<string[]> CodesOfAsync(Task<HttpResponseMessage> answer) => [.. await (await answer).ReadCodesAsync()];
 
     private sealed class BrokenSender : IMessageSender
     {

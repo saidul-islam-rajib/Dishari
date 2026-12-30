@@ -217,7 +217,10 @@ public sealed partial class ContactTests(Containers containers)
 
         await app.UseAsync(async services =>
         {
-            await new LeavingConsumer(services.GetRequiredService<IContactStore>(), services.GetRequiredService<IAlertStore>())
+            await new LeavingConsumer(
+                services.GetRequiredService<IContactStore>(),
+                services.GetRequiredService<IAlertStore>(),
+                services.GetRequiredService<IDutyStore>())
                 .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
             return true;
         });

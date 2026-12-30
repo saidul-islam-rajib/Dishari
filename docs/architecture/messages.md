@@ -64,6 +64,7 @@ flowchart LR
 | `EmergencyAlertRaised` | support.events | Support | Talk, later | Building |
 | `AlertMessageAsked` | support.events | Support | Support | Building |
 | `ContactCodeAsked` | support.events | Support | Support | Building |
+| `DutyWarningAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
 
 ## Planned

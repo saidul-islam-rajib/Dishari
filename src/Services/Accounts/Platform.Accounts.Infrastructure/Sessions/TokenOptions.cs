@@ -22,9 +22,6 @@ public sealed class TokenOptions : IValidatableObject
     public TimeSpan? ReuseLeeway { get; set; }
 
     [Required]
-    public TimeSpan? CleaningInterval { get; set; }
-
-    [Required]
     public TimeSpan? KeepUsedFor { get; set; }
 
     public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
