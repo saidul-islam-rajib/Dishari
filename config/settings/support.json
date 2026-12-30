@@ -861,5 +861,31 @@
         "help": "If the phone finds no place in this time, the alert carries the last known one."
       }
     }
+  },
+  {
+    "key": "medical.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Medical card on the phones",
+        "help": "A person writes it for helpers. It stays on the phone and never reaches the server. Switched off, a saved card is hidden, not deleted."
+      }
+    }
+  },
+  {
+    "key": "medical.most_letters",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 20,
+    "maximum": 1000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most letters in one field of the medical card",
+        "help": "Short words are read faster by a helper."
+      }
+    }
   }
 ]

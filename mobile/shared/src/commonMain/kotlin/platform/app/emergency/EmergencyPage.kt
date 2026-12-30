@@ -59,6 +59,7 @@ fun EmergencyPage(
     val offices by parts.numbers.offices.collectAsState()
     var undialled by rememberSaveable { mutableStateOf<String?>(null) }
     val isLoud by parts.siren.isOn.collectAsState()
+    val card by parts.medical.card.collectAsState()
     val number = settings.emergencyNumber()
     val call = { chosen: String -> undialled = chosen.takeUnless(phone::dial) }
 
@@ -84,6 +85,7 @@ fun EmergencyPage(
             )
             undialled?.let { Wrong(texts.write("app.emergency_no_dialler", mapOf("number" to it))) }
             Help(texts.write("app.emergency_dialler"))
+            card?.takeIf { settings.isOn("medical.is_on") }?.let { MedicalPanel(it) }
             AlertCard(parts, settings, language, call)
             SpotCard(device, parts, settings)
             val agreed = contacts.filter { it.state == ContactState.Agreed }

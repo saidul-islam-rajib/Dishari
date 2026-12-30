@@ -19,6 +19,8 @@ import platform.app.accident.AccidentPages
 import platform.app.account.Problem
 import platform.app.emergency.EMERGENCY_ICON
 import platform.app.emergency.HelpSignalsPage
+import platform.app.emergency.MEDICAL_ICON
+import platform.app.emergency.MedicalPage
 import platform.app.emergency.dial
 import platform.app.looks.Looks
 import platform.app.looks.parts.Action
@@ -51,7 +53,9 @@ import kotlin.time.Duration.Companion.seconds
 private const val NEW = "new"
 private const val ACCIDENT = "accident"
 private const val SIGNALS = "signals"
+private const val MEDICAL = "medical"
 private const val SUPPORT_NUMBER = "support.number"
+private val WITHOUT_ACCOUNT = setOf(ACCIDENT, SIGNALS, MEDICAL)
 
 private val TalkState.tone: Tone
     get() =
@@ -75,7 +79,7 @@ fun HelpPage(
     val talks by parts.talks.talks.collectAsState()
     val waiting by parts.talks.waiting.collectAsState()
     val close = { opened = null }
-    val chosen = opened.takeIf { session.isSignedIn || it == ACCIDENT || it == SIGNALS }
+    val chosen = opened.takeIf { session.isSignedIn || it in WITHOUT_ACCOUNT }
 
     if (session.isSignedIn) {
         LaunchedEffect(Unit) {
@@ -97,6 +101,10 @@ fun HelpPage(
 
         SIGNALS -> {
             HelpSignalsPage(device, parts, settings, onAccount, close)
+        }
+
+        MEDICAL -> {
+            MedicalPage(device, parts, settings, close)
         }
 
         NEW -> {
@@ -169,6 +177,14 @@ private fun HelpHome(
             lead = { IconBox("bell") },
             onClick = { onOpen(SIGNALS) },
         )
+        if (settings.isOn("medical.is_on")) {
+            ListRow(
+                texts.write("app.medical"),
+                help = texts.write("app.medical_row_help"),
+                lead = { IconBox(MEDICAL_ICON) },
+                onClick = { onOpen(MEDICAL) },
+            )
+        }
         if (!session.isSignedIn) {
             Help(texts.write("app.help_sign_in"))
             ActionButton(texts.write("app.help_open_account"), onAccount, Modifier.fillMaxWidth())

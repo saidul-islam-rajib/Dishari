@@ -51,6 +51,7 @@ import platform.app.emergency.CrashQuestion
 import platform.app.emergency.CrashWatch
 import platform.app.emergency.NoSms
 import platform.app.emergency.NoVolumeKeys
+import platform.app.emergency.MedicalBook
 import platform.app.emergency.NumberBook
 import platform.app.emergency.PhoneSms
 import platform.app.emergency.SHAKE_RULES
@@ -207,6 +208,7 @@ class Parts(
     val shakeQuestion: CrashQuestion,
     val silentSignal: SecretSignal,
     val siren: Siren,
+    val medical: MedicalBook,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
     val safety: SafetyCheck,
@@ -296,6 +298,7 @@ private suspend fun Device.createParts(): Parts {
             later = later.share(),
             retrySeconds = app.retrySeconds,
         )
+    val medical = MedicalBook(safeStorage, session)
     val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
     val accidents =
         AccidentBook(
@@ -428,6 +431,7 @@ private suspend fun Device.createParts(): Parts {
         shake = shake,
         shakeQuestion = shakeQuestion,
         silentSignal = silentSignal,
+        medical = medical,
         siren = siren,
         sms = sms,
         whereabouts = whereabouts,
@@ -450,6 +454,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { alerts.keepSent() }
                     launch { talks.keepFresh() }
                     launch { accidents.keepClean() }
+                    launch { medical.keepClean() }
                     launch { talks.keepSent() }
                     launch { crash.run() }
                     launch { shakeQuestion.run() }

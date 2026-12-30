@@ -37,6 +37,8 @@ Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emerg
 | Siren | Starts after the countdown of a shake alert, ends after 5 minutes or with a tap, and can be switched off. |
 | Secret signal | Off until a person picks a sign: hold the Map button for 3 seconds, or press volume down five times, which only an Android phone allows. A trial sends nothing. |
 | Who hears of a secret alert | The team and the contacts. Both are asked not to call. The phone shows nothing and rings nothing. It needs internet and never sends an SMS from the phone, because that would stay visible there. |
+| Medical card | A person's own choice, with a name, blood group, allergies and medicines. It is locked on the phone, left out of phone backups and never sent. It stays after signing out or closing the account, and goes when somebody else signs in. |
+| Who can read the medical card | Whoever opens the emergency page. After an unanswered crash or shake question, an Android phone shows that page while it is locked. An iPhone doesn't allow this, so the app points to Apple's Medical ID. |
 | Messages | The pretend sender carries them until there is an SMS company. |
 
 ## Left for later steps
