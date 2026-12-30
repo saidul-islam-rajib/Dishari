@@ -1,0 +1,20 @@
+using Platform.Identity.Domain.Riders;
+
+namespace Platform.Identity.Application.Riders;
+
+public interface IRiderStore
+{
+    Task LockAsync(Guid accountId, CancellationToken cancellationToken);
+
+    Task<RiderProfile?> FindAsync(Guid accountId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<Vehicle>> ListVehiclesAsync(Guid accountId, CancellationToken cancellationToken);
+
+    Task<bool> IsVehicleKnownAsync(VehicleId id, CancellationToken cancellationToken);
+
+    void Add(RiderProfile profile);
+
+    void Add(Vehicle vehicle);
+
+    void Remove(Vehicle vehicle);
+}

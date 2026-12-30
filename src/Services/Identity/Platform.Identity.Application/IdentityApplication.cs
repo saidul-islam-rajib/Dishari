@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Identity.Application.Riders;
 using Platform.Identity.Application.Rules;
 
 namespace Platform.Identity.Application;
@@ -9,5 +10,6 @@ public static class IdentityApplication
     public static IServiceCollection AddIdentityApplication(this IServiceCollection services) =>
         services
             .AddUseCases(typeof(IdentityApplication).Assembly)
-            .AddScoped<VehicleNeedsReader>();
+            .AddScoped<VehicleNeedsReader>()
+            .AddScoped<OwnRiderRoom>();
 }

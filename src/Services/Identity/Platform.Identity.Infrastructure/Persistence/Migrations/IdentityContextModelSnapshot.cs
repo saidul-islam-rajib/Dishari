@@ -61,6 +61,121 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Identity.Domain.Riders.RiderProfile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("City")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("city");
+
+                    b.Property<string>("InvitedBy")
+                        .HasColumnType("text")
+                        .HasColumnName("invited_by");
+
+                    b.Property<byte[]>("NameContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("name_content");
+
+                    b.Property<DateTimeOffset>("OpenedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("opened_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid?>("VehicleInUse")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_in_use");
+
+                    b.HasKey("Id")
+                        .HasName("pk_rider_profiles");
+
+                    b.ToTable("rider_profiles");
+                });
+
+            modelBuilder.Entity("Platform.Identity.Domain.Riders.Vehicle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<string>("Brand")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("brand");
+
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("color");
+
+                    b.Property<bool>("IsOwn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_own");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Model")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("model");
+
+                    b.Property<byte[]>("PlateContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("plate_content");
+
+                    b.Property<byte[]>("PlateIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("plate_index");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Year")
+                        .HasColumnType("integer")
+                        .HasColumnName("year");
+
+                    b.HasKey("Id")
+                        .HasName("pk_vehicles");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_vehicles_account_id");
+
+                    b.HasIndex("PlateIndex")
+                        .HasDatabaseName("ix_vehicles_plate_index");
+
+                    b.ToTable("vehicles");
+                });
+
             modelBuilder.Entity("Platform.Identity.Domain.Rules.VehicleRule", b =>
                 {
                     b.Property<Guid>("Id")

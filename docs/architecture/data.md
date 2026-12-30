@@ -483,7 +483,7 @@ erDiagram
 
 ## Identity
 
-**Being built** in step 6: `vehicle_rules`. The rest is planned. The unique `id_index` stops one National ID from being used by two passengers.
+**Being built** in step 6: `vehicle_rules`, `rider_profiles`, `vehicles`. The rest is planned. The unique `id_index` stops one National ID from being used by two passengers.
 
 ```mermaid
 erDiagram
@@ -494,14 +494,15 @@ erDiagram
         json papers "kind, needed from which day"
         int version
     }
-    drivers ||--o{ papers : shows
-    drivers }o--o{ vehicles : rides
+    rider_profiles ||--o{ papers : shows
+    rider_profiles ||--o{ vehicles : rides
     vehicles ||--o{ papers : has
-    drivers ||--o{ driver_checks : "judged in"
-    drivers {
-        uuid account_id PK
-        string state
-        time lesson_passed_at
+    rider_profiles {
+        uuid id PK "the account"
+        string city
+        bytes name_content "encrypted"
+        string state "open, waiting, refused, approved, stopped"
+        uuid vehicle_in_use
     }
     papers {
         uuid id PK
@@ -512,9 +513,10 @@ erDiagram
     }
     vehicles {
         uuid id PK
-        string kind "bike, car, CNG"
-        string plate
-        int seats
+        uuid account_id
+        string kind "Motorbike, Cng, Car"
+        bytes plate_content "encrypted"
+        bytes plate_index "protected form of the plate"
     }
     person_checks {
         uuid account_id PK

@@ -13,6 +13,20 @@
     }
   },
   {
+    "key": "riders.most_vehicles",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most vehicles of one rider",
+        "help": "A rider works with one of them at a time, and each needs its own papers."
+      }
+    }
+  },
+  {
     "key": "papers.remind_days",
     "kind": "WholeNumber",
     "default": "30",
