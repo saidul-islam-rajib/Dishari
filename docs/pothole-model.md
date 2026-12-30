@@ -52,6 +52,14 @@ These twenty tasks build everything the model needs: marked pictures, training, 
 | 19 | Learn from the review | REQ-085, 087 | Approved, rejected, undone, can't tell | A decision puts the picture in line for marking |
 | 20 | Whole step in a test | REQ-084, 090 | Test model from drawn pictures, live, return, no model | A drawn hole goes from the film to the map |
 
+## Teaching a model
+
+1. Download a set of pictures from the dashboard, and copy it to the computer with the graphics card.
+2. In the folder `training`, run `uv run python -m training <set> <folder>`. A stopped run continues when the same command is given again.
+3. The folder then holds one model package for the dashboard and a table that compares the models. Both were scored on the hidden roads with the packed file itself, so the scores belong to exactly what will run.
+
+`training/settings.toml` names the models, their first weights and every number of the learning. The makers publish these weights under Apache 2.0, but may have used other public pictures before COCO. Check that page of the maker before the first launch.
+
 ## Only the owner can bring
 
 - Rides filmed by day in dry weather, on roads that may be used for learning and on roads that stay hidden.

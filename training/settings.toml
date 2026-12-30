@@ -4,6 +4,10 @@ picture = 'pictures/[0-9a-f-]+'
 most_picture_bytes = 30000000
 most_picture_points = 60000000
 
+[result]
+facts = "model.json"
+network = "model.onnx"
+
 [score]
 shared = 0.5
 spread = 1.96

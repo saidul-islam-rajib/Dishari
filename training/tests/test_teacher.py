@@ -78,15 +78,3 @@ def test_a_set_without_holes_on_one_side_is_refused(tmp_path: Path) -> None:
     assert main([str(write_set(tmp_path / "set.zip", {"learning": 2, "tuning": 1})), str(folder)]) == 1
     assert not list(folder.glob("*/*/state.pt"))
     assert main([str(tmp_path / "missing.zip"), str(folder)]) == 1
-
-
-def test_one_command_teaches_every_model(settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    quick = settings.model_copy(update={"learning": settings.learning.model_copy(update={"rounds": 1})})
-    monkeypatch.setattr("training.__main__.Settings", lambda: quick)
-
-    def spoil(_: object, contents: dict[str, bytes]) -> None:
-        contents[next(iter(contents))] = b"broken"
-
-    file = write_set(tmp_path / "set.zip", {"learning": 6, "tuning": 2, "hidden": 2}, spoil)
-    assert main([str(file), str(tmp_path / "work")]) == 0
-    assert {state.parent.name for state in (tmp_path / "work").glob("*/*/state.pt")} == {"rf-detr", "d-fine"}

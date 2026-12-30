@@ -47,7 +47,7 @@ plugins = ["pydantic.mypy"]
 files = ["training", "tests"]
 
 [[tool.mypy.overrides]]
-module = ["transformers.*", "onnxruntime.*"]
+module = ["transformers.*", "onnxruntime.*", "onnxscript.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

@@ -22,6 +22,11 @@ class PackageSettings(Part):
     most_picture_points: int = Field(gt=0)
 
 
+class ResultSettings(Part):
+    facts: str
+    network: str
+
+
 class ScoreSettings(Part):
     shared: float = Field(gt=0, le=1)
     spread: float = Field(gt=0)
@@ -75,6 +80,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(toml_file=FILE, env_prefix="TRAINING_", env_nested_delimiter="__", frozen=True)
 
     package: PackageSettings
+    result: ResultSettings
     score: ScoreSettings
     learning: LearningSettings
     changes: ChangeSettings

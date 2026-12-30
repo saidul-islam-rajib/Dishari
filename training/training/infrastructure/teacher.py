@@ -25,6 +25,7 @@ _log = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class Taught:
     detector: Detector
+    folder: Path
     rounds: int
     best_round: int
     score: float
@@ -85,7 +86,7 @@ class Teacher:
             _log.info("%s round %d: loss %.3f, tuning score %.3f", model.name, number, loss, score)
 
         detector.load_state_dict(load_weights(best, self._device))
-        return Taught(detector.eval(), progress.done, progress.best_round, progress.best)
+        return Taught(detector.eval(), folder, progress.done, progress.best_round, progress.best)
 
     def find(self, detector: Detector, model: ModelSettings, lessons: Sequence[Lesson]) -> list[Judged]:
         views = DataLoader(
