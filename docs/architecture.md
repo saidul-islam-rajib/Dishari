@@ -11,6 +11,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | [Money flows](architecture/money.md) | Prices, ride packages, discounts, free rides, payouts and the company account |
 | [More features](architecture/more-features.md) | Help signals, friends, prices, school rides and other features approved on 30 December |
 | [Bike tracker](architecture/bike-tracker.md) | Finding a parked bike with a tracker device |
+| [Visited places](architecture/visited-places.md) | Districts and thanas a rider has visited, and where they ride most |
 | [Data](architecture/data.md) | The database of each service, with its tables and links |
 | [Messages](architecture/messages.md) | Every Kafka message, who sends it and who reads it |
 | [Security](architecture/security.md) | Attacks, false data, limits, closed parts, phones and load |

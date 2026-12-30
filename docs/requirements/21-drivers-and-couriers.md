@@ -4,7 +4,7 @@
 
 ## REQ-277: Rider sign up with clear steps
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Follows the way Uber and Pathao do it in Bangladesh. Suggested order: 1. City and an optional code from a friend. 2. Bike, CNG or car, with brand, model and number plate. 3. Clear face photo. 4. National ID and driving licence. 5. Vehicle registration and tax token, plus fitness and insurance papers where needed. 6. The BRTA certificate for the vehicle (REQ-209). 7. The safety lesson (REQ-278). 8. The team checks and approves. The app shows what is missing, what is being checked and why something was refused. It can be corrected and sent again. Admin can change the steps and papers for each vehicle type.
 
@@ -14,7 +14,7 @@ Follows the way Uber and Pathao do it in Bangladesh. Suggested order: 1. City an
 
 ## REQ-278: Safety and app lesson before the first trip
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Short, with a few questions at the end. Covers helmets, holes, passengers and emergencies. Pathao has this.
 
@@ -34,7 +34,7 @@ Rides, food or parcels, together or alone. Pathao and Uber have this.
 
 ## REQ-280: Check that the real rider is using the account
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 A face check from time to time, only while stopped. Needs consent and another way for people who can't use it.
 
@@ -224,7 +224,7 @@ Riders buy a package and keep the full price of each trip. Admin creates, prices
 
 ## REQ-483: Pay for a ride package by mobile banking or bank
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Mobile banking (MFS) such as bKash or Nagad, or a bank account. Suggested way: the package starts by itself when the payment is confirmed, and the rider gets a receipt. A failed payment gives no package. A payment made twice is returned. Admin sees every sale. Agents make the app ready to connect, see REQ-215.
 
@@ -244,7 +244,7 @@ A checked rider with an active package gets ride requests and can accept them. W
 
 ## REQ-497: Helmet photo before going online
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Uber has this in India. Suggested way: the app asks for a photo from time to time, only while the rider has stopped. Without a helmet in the photo, the rider can't go online. If the check is wrong, a person looks at it. Admin sets how often.
 
@@ -284,7 +284,7 @@ Uber and DiDi have this. REQ-272 is the same choice for customers. Suggested way
 
 ## REQ-515: Check the customer's identity for some cash trips
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Cabify and inDrive have this. Asked only in cases that admin sets, for example a new account late at night. The app gives the reason and another way to pass, such as paying digitally. Riders are checked in REQ-280.
 
