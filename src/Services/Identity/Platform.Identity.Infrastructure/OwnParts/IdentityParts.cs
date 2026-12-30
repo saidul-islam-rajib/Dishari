@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Application;
 using Platform.Identity.Domain.Papers;
+using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Infrastructure.Persistence;
 
@@ -8,11 +9,12 @@ namespace Platform.Identity.Infrastructure.OwnParts;
 
 internal sealed class IdentityParts(IdentityContext context, IPersonalData personalData) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(RiderProfile), typeof(Vehicle), typeof(Paper), typeof(PaperPicture)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Person), typeof(RiderProfile), typeof(Vehicle), typeof(Paper), typeof(PaperPicture)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken)
     {
         var id = new RiderProfileId(accountId);
+        var personId = new PersonId(accountId);
         return new Dictionary<string, object>
         {
             ["riderAccount"] = (await context.RiderProfiles.AsNoTracking()
@@ -21,12 +23,18 @@ internal sealed class IdentityParts(IdentityContext context, IPersonalData perso
                 .Select(profile => new
                 {
                     profile.City,
-                    Name = personalData.Reveal(profile.NameContent),
                     profile.InvitedBy,
                     profile.State,
                     profile.OpenedAt,
                     profile.LessonPassedAt,
+                    profile.SentAt,
+                    profile.DecidedAt,
+                    profile.Reason,
                 }),
+            ["person"] = (await context.People.AsNoTracking()
+                    .Where(person => person.Id == personId)
+                    .ToListAsync(cancellationToken))
+                .Select(person => new { Name = personalData.Reveal(person.NameContent), person.IsWoman }),
             ["vehicles"] = (await context.Vehicles.AsNoTracking()
                     .Where(vehicle => vehicle.AccountId == accountId)
                     .OrderBy(vehicle => vehicle.AddedAt)

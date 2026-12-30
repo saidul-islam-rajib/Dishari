@@ -11,6 +11,7 @@ public static class RuleErrorCodes
 {
     public const string UnknownVehicle = "papers.unknown_vehicle";
     public const string UnknownPaper = "papers.unknown_paper";
+    public const string UnknownRefusal = "papers.unknown_refusal";
 }
 
 public sealed record PaperNeed(string Paper, DateOnly? From = null)

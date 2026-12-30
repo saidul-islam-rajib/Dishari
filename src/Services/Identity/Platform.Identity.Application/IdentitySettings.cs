@@ -6,5 +6,6 @@ public static class IdentitySettings
     public const string MostVehicles = "riders.most_vehicles";
     public const string PicturesADay = "papers.pictures_a_day";
     public const string RightAnswers = "lesson.right_answers";
+    public const string ChecksShown = "papers.checks_shown";
     public const string RemindDays = "papers.remind_days";
 }

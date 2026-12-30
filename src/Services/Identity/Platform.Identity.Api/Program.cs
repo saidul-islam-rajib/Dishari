@@ -1,3 +1,4 @@
+using Platform.Identity.Api.Checks;
 using Platform.Identity.Api.Lessons;
 using Platform.Identity.Api.Papers;
 using Platform.Identity.Api.Riders;
@@ -19,6 +20,7 @@ app.MapRules();
 app.MapRiders();
 app.MapPapers();
 app.MapLesson();
+app.MapChecks();
 app.MapOwnParts();
 
 await app.RunAsync();

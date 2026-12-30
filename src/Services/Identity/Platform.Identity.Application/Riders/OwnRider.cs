@@ -1,6 +1,7 @@
 using Platform.Application;
 using Platform.Domain;
 using Platform.Identity.Application.Papers;
+using Platform.Identity.Application.People;
 using Platform.Identity.Application.Rules;
 using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.Riders;
@@ -8,7 +9,25 @@ using Platform.Identity.Domain.Riders;
 namespace Platform.Identity.Application.Riders;
 
 public sealed record OwnVehicle(
-    Guid Id, string Kind, string Brand, string Model, string Color, int Year, string Plate, bool IsOwn, bool IsInUse);
+    Guid Id, string Kind, string Brand, string Model, string Color, int Year, string Plate, bool IsOwn, bool IsInUse)
+{
+    public static OwnVehicle Of(Vehicle vehicle, RiderProfile rider, IPersonalData personalData)
+    {
+        ArgumentNullException.ThrowIfNull(vehicle);
+        ArgumentNullException.ThrowIfNull(rider);
+        ArgumentNullException.ThrowIfNull(personalData);
+        return new OwnVehicle(
+            vehicle.Id.Value,
+            vehicle.Kind,
+            vehicle.Brand,
+            vehicle.Model,
+            vehicle.Color,
+            vehicle.Year,
+            personalData.Reveal(vehicle.PlateContent),
+            vehicle.IsOwn,
+            vehicle.Id == rider.VehicleInUse);
+    }
+}
 
 public sealed record OwnPaper(
     Guid Id, string Kind, Guid? VehicleId, PaperState State, DateOnly? LastDay, DateTimeOffset GivenAt, PaperRefusal? Refusal)
@@ -26,6 +45,7 @@ public sealed record OwnRider(
     string Name,
     string? InvitedBy,
     RiderState State,
+    string? Reason,
     bool HasPassedLesson,
     IReadOnlyList<OwnVehicle> Vehicles,
     IReadOnlyList<OwnPaper> Papers,
@@ -48,7 +68,12 @@ public sealed class ReadinessReader(VehicleNeedsReader needs, IPaperCatalog cata
 }
 
 public sealed class OwnRiderRoom(
-    IRiderStore riders, IPaperStore papers, ReadinessReader readiness, IPersonalData personalData, ICurrentUser user)
+    IRiderStore riders,
+    IPaperStore papers,
+    IPersonStore people,
+    ReadinessReader readiness,
+    IPersonalData personalData,
+    ICurrentUser user)
 {
     public Guid AccountId => user.AccountId!.Value;
 
@@ -77,20 +102,13 @@ public sealed class OwnRiderRoom(
         var ready = await readiness.ReadAsync(profile, vehicles, own, cancellationToken);
         return new OwnRider(
             profile.City,
-            personalData.Reveal(profile.NameContent),
+            personalData.Reveal((await people.FindAsync(profile.AccountId, cancellationToken))!.NameContent),
             profile.InvitedBy,
             profile.State,
+            profile.Reason,
             profile.LessonPassedAt is not null,
-            [.. vehicles.OrderBy(vehicle => vehicle.AddedAt).ThenBy(vehicle => vehicle.Id.Value).Select(vehicle => new OwnVehicle(
-                vehicle.Id.Value,
-                vehicle.Kind,
-                vehicle.Brand,
-                vehicle.Model,
-                vehicle.Color,
-                vehicle.Year,
-                personalData.Reveal(vehicle.PlateContent),
-                vehicle.IsOwn,
-                vehicle.Id == profile.VehicleInUse))],
+            [.. vehicles.OrderBy(vehicle => vehicle.AddedAt).ThenBy(vehicle => vehicle.Id.Value)
+                .Select(vehicle => OwnVehicle.Of(vehicle, profile, personalData))],
             [.. own.Where(paper => paper.State != PaperState.Replaced).OrderBy(paper => paper.GivenAt).Select(OwnPaper.Of)],
             ready?.Steps ?? [],
             ready?.GoodUntil);

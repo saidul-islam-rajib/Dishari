@@ -13,7 +13,9 @@ public static class RiderErrorCodes
     public const string NumberNeeded = "riders.number_needed";
     public const string UnknownCity = "riders.unknown_city";
     public const string BeingChecked = "riders.being_checked";
-    public const string NameFixed = "riders.name_fixed";
+    public const string NotReady = "riders.not_ready";
+    public const string PapersOpen = "riders.papers_open";
+    public const string WrongState = "riders.wrong_state";
     public const string UnknownVehicle = "riders.unknown_vehicle";
     public const string TooManyVehicles = "riders.too_many_vehicles";
     public const string VehicleFixed = "riders.vehicle_fixed";
@@ -29,15 +31,14 @@ public enum RiderState
     Stopped,
 }
 
-public sealed record RiderDetails(string City, byte[] NameContent, string? InvitedBy);
-
 public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 {
-    public RiderProfile(RiderProfileId id, RiderDetails details, DateTimeOffset now)
+    public RiderProfile(RiderProfileId id, string city, string? invitedBy, DateTimeOffset now)
         : base(id)
     {
         OpenedAt = now;
-        Take(details);
+        City = city;
+        InvitedBy = invitedBy;
     }
 
     private RiderProfile()
@@ -48,11 +49,11 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 
     public string City { get; private set; } = string.Empty;
 
-    public byte[] NameContent { get; private set; } = [];
-
     public string? InvitedBy { get; private set; }
 
     public RiderState State { get; private set; }
+
+    public string? Reason { get; private set; }
 
     public VehicleId? VehicleInUse { get; private set; }
 
@@ -60,25 +61,25 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 
     public DateTimeOffset? LessonPassedAt { get; private set; }
 
+    public DateTimeOffset? SentAt { get; private set; }
+
+    public DateTimeOffset? DecidedAt { get; private set; }
+
+    public Guid? DecidedBy { get; private set; }
+
     public bool IsBeingChecked => State == RiderState.Waiting;
 
     public bool WasApproved => State is RiderState.Approved or RiderState.Stopped;
 
-    public Result Change(RiderDetails details, bool isSameName)
+    public Result Change(string city, string? invitedBy)
     {
-        ArgumentNullException.ThrowIfNull(details);
-
         if (IsBeingChecked)
         {
             return new Error(RiderErrorCodes.BeingChecked, ErrorKind.Conflict);
         }
 
-        if (WasApproved && !isSameName)
-        {
-            return new Error(RiderErrorCodes.NameFixed, ErrorKind.Conflict, "name");
-        }
-
-        Take(details);
+        City = city;
+        InvitedBy = invitedBy;
         return Result.Success();
     }
 
@@ -86,11 +87,48 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 
     public void Use(VehicleId vehicle) => VehicleInUse = vehicle;
 
-    private void Take(RiderDetails details)
+    public Result Send(bool areAllGiven, DateTimeOffset now)
     {
-        ArgumentNullException.ThrowIfNull(details);
-        City = details.City;
-        NameContent = details.NameContent;
-        InvitedBy = details.InvitedBy;
+        if (State is not (RiderState.Open or RiderState.Refused))
+        {
+            return new Error(RiderErrorCodes.WrongState, ErrorKind.Conflict);
+        }
+
+        if (!areAllGiven || LessonPassedAt is null)
+        {
+            return new Error(RiderErrorCodes.NotReady, ErrorKind.Conflict);
+        }
+
+        State = RiderState.Waiting;
+        Reason = null;
+        SentAt = now;
+        return Result.Success();
+    }
+
+    public Result Approve(bool areAllGood, Guid by, DateTimeOffset now) => areAllGood && LessonPassedAt is not null
+        ? Decide(RiderState.Waiting, RiderState.Approved, null, by, now)
+        : new Error(RiderErrorCodes.PapersOpen, ErrorKind.Conflict);
+
+    public Result Refuse(string reason, Guid by, DateTimeOffset now) =>
+        Decide(RiderState.Waiting, RiderState.Refused, reason, by, now);
+
+    public Result Stop(string reason, Guid by, DateTimeOffset now) =>
+        Decide(RiderState.Approved, RiderState.Stopped, reason, by, now);
+
+    public Result Resume(Guid by, DateTimeOffset now) =>
+        Decide(RiderState.Stopped, RiderState.Approved, null, by, now);
+
+    private Result Decide(RiderState from, RiderState to, string? reason, Guid by, DateTimeOffset now)
+    {
+        if (State != from)
+        {
+            return new Error(RiderErrorCodes.WrongState, ErrorKind.Conflict);
+        }
+
+        State = to;
+        Reason = reason;
+        DecidedBy = by;
+        DecidedAt = now;
+        return Result.Success();
     }
 }

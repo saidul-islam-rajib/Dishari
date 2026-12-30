@@ -53,6 +53,7 @@ internal sealed class PaperMapping : IEntityTypeConfiguration<Paper>
         builder.Ignore(paper => paper.Refusal);
         builder.HasIndex(paper => new { paper.AccountId, paper.Kind });
         builder.HasIndex(paper => new { paper.Kind, paper.NumberIndex });
+        builder.HasIndex(paper => new { paper.Kind, paper.HeldNumber }).IsUnique();
         builder.HasIndex(paper => new { paper.State, paper.GivenAt });
         builder.HasIndex(paper => paper.VehicleId);
     }

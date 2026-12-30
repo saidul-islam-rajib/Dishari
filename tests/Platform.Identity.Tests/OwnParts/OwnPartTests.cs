@@ -25,7 +25,7 @@ public sealed class OwnPartTests(Containers containers)
 
         var parts = await ReadAsync(rider);
 
-        parts.GetProperty("riderAccount")[0].GetProperty("name").GetString().ShouldBe("Jamal Uddin");
+        parts.GetProperty("person")[0].GetProperty("name").GetString().ShouldBe("Jamal Uddin");
         parts.GetProperty("vehicles")[0].GetProperty("plate").GetString().ShouldBe("Dhaka Metro LA 21-4587");
         (await ReadAsync(other)).EnumerateObject().ShouldAllBe(part => part.Value.GetArrayLength() == 0);
     }

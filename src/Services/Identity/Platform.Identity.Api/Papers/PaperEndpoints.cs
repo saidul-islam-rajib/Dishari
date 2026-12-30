@@ -15,20 +15,16 @@ internal static class PaperEndpoints
     {
         endpoints.MapCommand<GivePaper, OwnRider>(HttpMethod.Post, "/rider/papers");
         endpoints.MapPut(PicturePath, KeepAsync);
-        endpoints.MapPicture(PicturePath, id => new ViewOwnPicture(id));
+        endpoints.MapGet(PicturePath, async (Guid id, HttpContext context, IDispatcher dispatcher) =>
+            (await dispatcher.SendAsync<ViewOwnPicture, PictureView>(new ViewOwnPicture(id), context.RequestAborted)).ToPicture(context));
     }
 
-    public static void MapPicture<TRequest>(this IEndpointRouteBuilder endpoints, string path, Func<Guid, TRequest> ask)
-        where TRequest : class, IRequest<PictureView> =>
-        endpoints.MapGet(path, async (Guid id, HttpContext context, IDispatcher dispatcher) =>
-        {
-            var result = await dispatcher.SendAsync<TRequest, PictureView>(ask(id), context.RequestAborted);
-            context.Response.Headers.CacheControl = "no-store";
-            context.Response.Headers.XContentTypeOptions = "nosniff";
-            return result.Succeeded
-                ? Results.Bytes(result.Value.Content, result.Value.Format)
-                : result.ToResponse();
-        });
+    public static IResult ToPicture(this Result<PictureView> result, HttpContext context)
+    {
+        context.Response.Headers.CacheControl = "no-store";
+        context.Response.Headers.XContentTypeOptions = "nosniff";
+        return result.Succeeded ? Results.Bytes(result.Value.Content, result.Value.Format) : result.ToResponse();
+    }
 
     private static async Task<IResult> KeepAsync(
         Guid id, HttpRequest request, ICurrentUser user, IDispatcher dispatcher, CancellationToken cancellationToken)

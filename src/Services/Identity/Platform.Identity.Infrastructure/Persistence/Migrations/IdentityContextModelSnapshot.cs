@@ -71,6 +71,14 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("account_id");
 
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
                     b.Property<DateTimeOffset?>("EndedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
@@ -78,6 +86,10 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("GivenAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("given_at");
+
+                    b.Property<byte[]>("HeldNumber")
+                        .HasColumnType("bytea")
+                        .HasColumnName("held_number");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -132,6 +144,10 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("AccountId", "Kind")
                         .HasDatabaseName("ix_papers_account_id_kind");
+
+                    b.HasIndex("Kind", "HeldNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_papers_kind_held_number");
 
                     b.HasIndex("Kind", "NumberIndex")
                         .HasDatabaseName("ix_papers_kind_number_index");
@@ -188,6 +204,33 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                     b.ToTable("paper_pictures");
                 });
 
+            modelBuilder.Entity("Platform.Identity.Domain.People.Person", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool?>("IsWoman")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_woman");
+
+                    b.Property<byte[]>("NameContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("name_content");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_people");
+
+                    b.ToTable("people");
+                });
+
             modelBuilder.Entity("Platform.Identity.Domain.Riders.RiderProfile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -199,6 +242,14 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("city");
 
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
                     b.Property<string>("InvitedBy")
                         .HasColumnType("text")
                         .HasColumnName("invited_by");
@@ -207,20 +258,23 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("lesson_passed_at");
 
-                    b.Property<byte[]>("NameContent")
-                        .IsRequired()
-                        .HasColumnType("bytea")
-                        .HasColumnName("name_content");
-
                     b.Property<DateTimeOffset>("OpenedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("opened_at");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("xid")
                         .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
 
                     b.Property<string>("State")
                         .IsRequired()

@@ -483,7 +483,7 @@ erDiagram
 
 ## Identity
 
-**Being built** in step 6: `vehicle_rules`, `rider_profiles`, `vehicles`, `papers`, `paper_pictures`. The rest is planned. The unique `id_index` stops one National ID from being used by two passengers.
+**Being built** in step 6: `vehicle_rules`, `people`, `rider_profiles`, `vehicles`, `papers`, `paper_pictures`. The rest is planned. The unique `held_number` stops one National ID from being used by two accounts.
 
 ```mermaid
 erDiagram
@@ -494,13 +494,18 @@ erDiagram
         json papers "kind, needed from which day"
         int version
     }
-    rider_profiles ||--o{ papers : shows
+    people ||--o{ papers : shows
+    people ||--o| rider_profiles : opens
+    people {
+        uuid id PK "the account"
+        bytes name_content "encrypted"
+        bool is_woman "from the National ID, may be empty"
+    }
     rider_profiles ||--o{ vehicles : rides
     vehicles ||--o{ papers : has
     rider_profiles {
         uuid id PK "the account"
         string city
-        bytes name_content "encrypted"
         string state "open, waiting, refused, approved, stopped"
         uuid vehicle_in_use
     }
@@ -513,6 +518,7 @@ erDiagram
         string state "given, waiting, accepted, refused, replaced"
         bytes number_content "encrypted"
         bytes number_index "protected form of the number"
+        bytes held_number UK "only of an accepted paper"
         date last_day
         string refusal_reason
     }
@@ -529,12 +535,6 @@ erDiagram
         string kind "Motorbike, Cng, Car"
         bytes plate_content "encrypted"
         bytes plate_index "protected form of the plate"
-    }
-    person_checks {
-        uuid account_id PK
-        bytes id_index UK "protected form of the National ID"
-        string state
-        time checked_at
     }
     company_licences {
         uuid id PK

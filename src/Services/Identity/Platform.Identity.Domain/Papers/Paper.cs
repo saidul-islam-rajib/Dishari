@@ -22,6 +22,8 @@ public static class PaperErrorCodes
     public const string TooLarge = "papers.too_large";
     public const string TooManyPictures = "papers.too_many_pictures";
     public const string UsedElsewhere = "papers.used_elsewhere";
+    public const string HeldElsewhere = "papers.held_elsewhere";
+    public const string Decided = "papers.decided";
 }
 
 public enum PaperState
@@ -85,6 +87,8 @@ public sealed class Paper : AggregateRoot<PaperId>
 
     public byte[]? NumberIndex { get; private set; }
 
+    public byte[]? HeldNumber { get; private set; }
+
     public DateOnly? LastDay { get; private set; }
 
     public IReadOnlyList<SidePicture> Pictures { get; private set; } = [];
@@ -92,6 +96,10 @@ public sealed class Paper : AggregateRoot<PaperId>
     public DateTimeOffset GivenAt { get; private set; }
 
     public DateTimeOffset? EndedAt { get; private set; }
+
+    public DateTimeOffset? DecidedAt { get; private set; }
+
+    public Guid? DecidedBy { get; private set; }
 
     public string? RefusalReason { get; private set; }
 
@@ -109,9 +117,38 @@ public sealed class Paper : AggregateRoot<PaperId>
         }
     }
 
+    public void GiveBack()
+    {
+        if (State == PaperState.Waiting)
+        {
+            State = PaperState.Given;
+        }
+    }
+
     public void Replace(DateTimeOffset now)
     {
         State = PaperState.Replaced;
+        HeldNumber = null;
+        EndedAt = now;
+    }
+
+    public void Accept(DateOnly? lastDay, bool holdsNumber, Guid by, DateTimeOffset now)
+    {
+        State = PaperState.Accepted;
+        LastDay = lastDay;
+        HeldNumber = holdsNumber ? NumberIndex : null;
+        DecidedBy = by;
+        DecidedAt = now;
+    }
+
+    public void Refuse(PaperRefusal refusal, Guid by, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(refusal);
+        State = PaperState.Refused;
+        RefusalReason = refusal.Reason;
+        RefusalNote = refusal.Note;
+        DecidedBy = by;
+        DecidedAt = now;
         EndedAt = now;
     }
 

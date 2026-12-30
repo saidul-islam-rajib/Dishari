@@ -8,6 +8,8 @@ public interface IPaperCatalog
 
     IReadOnlyList<VehicleNeeds> Vehicles { get; }
 
+    IReadOnlyList<RefusalReason> Refusals { get; }
+
     PaperKind? Find(string? key);
 }
 

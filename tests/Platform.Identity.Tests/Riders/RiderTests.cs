@@ -60,7 +60,7 @@ public sealed class RiderTests(Containers containers)
         await using var connection = new NpgsqlConnection(app.Database);
         await connection.OpenAsync(Token);
         await using var command = new NpgsqlCommand(
-            "select name_content, plate_content from rider_profiles, vehicles", connection);
+            "select name_content, plate_content from people, vehicles", connection);
         await using var row = await command.ExecuteReaderAsync(Token);
         await row.ReadAsync(Token);
 

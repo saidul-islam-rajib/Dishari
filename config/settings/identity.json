@@ -67,5 +67,19 @@
         "help": "The lesson has five questions. A higher number than the lesson has means that all must be right."
       }
     }
+  },
+  {
+    "key": "papers.checks_shown",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 20,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most people on the page with papers to check",
+        "help": "The ones who have waited longest are shown first."
+      }
+    }
   }
 ]

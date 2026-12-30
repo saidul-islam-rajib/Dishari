@@ -175,5 +175,49 @@
         "ride_certificate"
       ]
     }
+  ],
+  "refusals": [
+    {
+      "key": "unclear",
+      "needsNote": false,
+      "texts": {
+        "en": "The picture is hard to read. Take it again in good light."
+      }
+    },
+    {
+      "key": "cut_off",
+      "needsNote": false,
+      "texts": {
+        "en": "A part of the paper is missing. All four corners must be in the picture."
+      }
+    },
+    {
+      "key": "ended",
+      "needsNote": false,
+      "texts": {
+        "en": "This paper has ended. Send a valid one."
+      }
+    },
+    {
+      "key": "wrong_paper",
+      "needsNote": false,
+      "texts": {
+        "en": "This is another paper. Send the one we ask for."
+      }
+    },
+    {
+      "key": "not_matching",
+      "needsNote": false,
+      "texts": {
+        "en": "The name, face or number doesn't match your other papers."
+      }
+    },
+    {
+      "key": "other",
+      "needsNote": true,
+      "texts": {
+        "en": "Something else is wrong."
+      }
+    }
   ]
 }

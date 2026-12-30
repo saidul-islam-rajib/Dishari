@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Identity.Domain;
 using Platform.Identity.Domain.Papers;
+using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Domain.Rules;
 using Platform.Persistence;
@@ -15,6 +16,8 @@ public sealed class IdentityContext(DbContextOptions<IdentityContext> options)
     internal DbSet<VehicleRule> VehicleRules => Set<VehicleRule>();
 
     internal DbSet<RiderProfile> RiderProfiles => Set<RiderProfile>();
+
+    internal DbSet<Person> People => Set<Person>();
 
     internal DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
