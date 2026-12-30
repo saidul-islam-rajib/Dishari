@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Application;
+using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Infrastructure.Persistence;
 
@@ -7,7 +8,7 @@ namespace Platform.Identity.Infrastructure.OwnParts;
 
 internal sealed class IdentityParts(IdentityContext context, IPersonalData personalData) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(RiderProfile), typeof(Vehicle)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(RiderProfile), typeof(Vehicle), typeof(Paper), typeof(PaperPicture)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken)
     {
@@ -40,6 +41,25 @@ internal sealed class IdentityParts(IdentityContext context, IPersonalData perso
                     vehicle.IsOwn,
                     vehicle.AddedAt,
                 }),
+            ["papers"] = (await context.Papers.AsNoTracking()
+                    .Where(paper => paper.AccountId == accountId)
+                    .OrderBy(paper => paper.GivenAt)
+                    .ToListAsync(cancellationToken))
+                .Select(paper => new
+                {
+                    paper.Kind,
+                    paper.State,
+                    Number = paper.NumberContent is null ? null : personalData.Reveal(paper.NumberContent),
+                    paper.LastDay,
+                    paper.GivenAt,
+                    paper.Refusal,
+                    paper.Pictures,
+                }),
+            ["paperPictures"] = await context.PaperPictures
+                .Where(picture => picture.AccountId == accountId)
+                .OrderBy(picture => picture.KeptAt)
+                .Select(picture => new { Id = picture.Id.Value, picture.Format, picture.KeptAt })
+                .ToListAsync(cancellationToken),
         };
     }
 }

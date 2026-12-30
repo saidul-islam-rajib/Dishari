@@ -62,6 +62,13 @@ public sealed class Vehicle : AggregateRoot<VehicleId>
 
     public void Change(VehicleDetails details) => Take(details);
 
+    public bool LooksLike(VehicleDetails details)
+    {
+        ArgumentNullException.ThrowIfNull(details);
+        return (Kind, Brand, Model, Year, IsOwn) == (details.Kind, details.Brand, details.Model, details.Year, details.IsOwn)
+            && PlateIndex.AsSpan().SequenceEqual(details.PlateIndex);
+    }
+
     private void Take(VehicleDetails details)
     {
         ArgumentNullException.ThrowIfNull(details);

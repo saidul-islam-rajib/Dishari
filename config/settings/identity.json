@@ -27,6 +27,20 @@
     }
   },
   {
+    "key": "papers.pictures_a_day",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most pictures of papers from one person in a day",
+        "help": "Stops somebody from filling our storage. A new rider needs about 12."
+      }
+    }
+  },
+  {
     "key": "papers.remind_days",
     "kind": "WholeNumber",
     "default": "30",

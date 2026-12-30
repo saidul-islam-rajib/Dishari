@@ -61,6 +61,133 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Identity.Domain.Papers.Paper", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<DateTimeOffset>("GivenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("given_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<DateOnly?>("LastDay")
+                        .HasColumnType("date")
+                        .HasColumnName("last_day");
+
+                    b.Property<byte[]>("NumberContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<byte[]>("NumberIndex")
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<string>("Pictures")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("pictures");
+
+                    b.Property<string>("RefusalNote")
+                        .HasColumnType("text")
+                        .HasColumnName("refusal_note");
+
+                    b.Property<string>("RefusalReason")
+                        .HasColumnType("text")
+                        .HasColumnName("refusal_reason");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid?>("VehicleId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("vehicle_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_papers");
+
+                    b.HasIndex("VehicleId")
+                        .HasDatabaseName("ix_papers_vehicle_id");
+
+                    b.HasIndex("AccountId", "Kind")
+                        .HasDatabaseName("ix_papers_account_id_kind");
+
+                    b.HasIndex("Kind", "NumberIndex")
+                        .HasDatabaseName("ix_papers_kind_number_index");
+
+                    b.HasIndex("State", "GivenAt")
+                        .HasDatabaseName("ix_papers_state_given_at");
+
+                    b.ToTable("papers");
+                });
+
+            modelBuilder.Entity("Platform.Identity.Domain.Papers.PaperPicture", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("format");
+
+                    b.Property<DateTimeOffset>("KeptAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("kept_at");
+
+                    b.Property<Guid?>("PaperId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("paper_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_paper_pictures");
+
+                    b.HasIndex("PaperId")
+                        .HasDatabaseName("ix_paper_pictures_paper_id");
+
+                    b.HasIndex("AccountId", "KeptAt")
+                        .HasDatabaseName("ix_paper_pictures_account_id_kept_at");
+
+                    b.ToTable("paper_pictures");
+                });
+
             modelBuilder.Entity("Platform.Identity.Domain.Riders.RiderProfile", b =>
                 {
                     b.Property<Guid>("Id")

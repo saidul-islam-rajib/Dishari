@@ -59,7 +59,7 @@ public sealed class SaveRiderHandler(
         {
             var profile = new RiderProfile(new RiderProfileId(room.AccountId), details, clock.GetUtcNow());
             riders.Add(profile);
-            return room.Show(profile, []);
+            return await room.ShowAsync(profile, [], cancellationToken);
         }
 
         var changed = known.Change(details, personalData.Reveal(known.NameContent) == name);

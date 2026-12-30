@@ -1,7 +1,9 @@
 using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
+using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.Rules;
+using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.Riders;
 
 namespace Platform.Identity.Application.Riders;
@@ -58,6 +60,7 @@ public sealed class SaveVehicleValidator : AbstractValidator<SaveVehicle>
 
 public sealed class SaveVehicleHandler(
     IRiderStore riders,
+    IPaperStore papers,
     OwnRiderRoom room,
     VehicleNeedsReader needs,
     ISettings settings,
@@ -102,8 +105,13 @@ public sealed class SaveVehicleHandler(
 
         if (known is not null)
         {
+            if (!known.LooksLike(details) && await IsFixedAsync(known, cancellationToken))
+            {
+                return new Error(RiderErrorCodes.VehicleFixed, ErrorKind.Conflict);
+            }
+
             known.Change(details);
-            return room.Show(found.Value, vehicles);
+            return await room.ShowAsync(found.Value, vehicles, cancellationToken);
         }
 
         if (await riders.IsVehicleKnownAsync(id, cancellationToken))
@@ -126,8 +134,12 @@ public sealed class SaveVehicleHandler(
             found.Value.Use(id);
         }
 
-        return room.Show(found.Value, [.. vehicles, added]);
+        return await room.ShowAsync(found.Value, [.. vehicles, added], cancellationToken);
     }
+
+    private async Task<bool> IsFixedAsync(Vehicle vehicle, CancellationToken cancellationToken) =>
+        (await papers.ListAsync(room.AccountId, cancellationToken))
+            .Any(paper => paper.VehicleId == vehicle.Id && paper.State is (PaperState.Waiting or PaperState.Accepted));
 }
 
 public sealed record UseVehicle(Guid Id) : ICommand<OwnRider>
@@ -148,7 +160,7 @@ public sealed class UseVehicleHandler(IRiderStore riders, OwnRiderRoom room) : I
         }
 
         found.Value.Profile.Use(found.Value.Vehicle.Id);
-        return room.Show(found.Value.Profile, found.Value.All);
+        return await room.ShowAsync(found.Value.Profile, found.Value.All, cancellationToken);
     }
 }
 
@@ -157,7 +169,8 @@ public sealed record RemoveVehicle(Guid Id) : ICommand<OwnRider>
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class RemoveVehicleHandler(IRiderStore riders, OwnRiderRoom room) : IRequestHandler<RemoveVehicle, OwnRider>
+public sealed class RemoveVehicleHandler(IRiderStore riders, IPaperStore papers, OwnRiderRoom room)
+    : IRequestHandler<RemoveVehicle, OwnRider>
 {
     public async Task<Result<OwnRider>> HandleAsync(RemoveVehicle request, CancellationToken cancellationToken)
     {
@@ -176,8 +189,9 @@ public sealed class RemoveVehicleHandler(IRiderStore riders, OwnRiderRoom room) 
             return new Error(RiderErrorCodes.VehicleInUse, ErrorKind.Conflict, "id");
         }
 
+        await papers.RemoveOfVehicleAsync(vehicle.Id, cancellationToken);
         riders.Remove(vehicle);
-        return room.Show(profile, all.Where(other => other != vehicle));
+        return await room.ShowAsync(profile, [.. all.Where(other => other != vehicle)], cancellationToken);
     }
 }
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Identity.Domain;
+using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Domain.Rules;
 using Platform.Persistence;
@@ -16,6 +17,10 @@ public sealed class IdentityContext(DbContextOptions<IdentityContext> options)
     internal DbSet<RiderProfile> RiderProfiles => Set<RiderProfile>();
 
     internal DbSet<Vehicle> Vehicles => Set<Vehicle>();
+
+    internal DbSet<Paper> Papers => Set<Paper>();
+
+    internal DbSet<PaperPicture> PaperPictures => Set<PaperPicture>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);

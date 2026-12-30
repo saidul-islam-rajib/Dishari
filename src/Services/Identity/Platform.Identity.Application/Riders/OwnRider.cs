@@ -1,5 +1,8 @@
 using Platform.Application;
 using Platform.Domain;
+using Platform.Identity.Application.Papers;
+using Platform.Identity.Application.Rules;
+using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.Riders;
 
 namespace Platform.Identity.Application.Riders;
@@ -7,12 +10,44 @@ namespace Platform.Identity.Application.Riders;
 public sealed record OwnVehicle(
     Guid Id, string Kind, string Brand, string Model, string Color, int Year, string Plate, bool IsOwn, bool IsInUse);
 
+public sealed record OwnPaper(
+    Guid Id, string Kind, Guid? VehicleId, PaperState State, DateOnly? LastDay, DateTimeOffset GivenAt, PaperRefusal? Refusal)
+{
+    public static OwnPaper Of(Paper paper)
+    {
+        ArgumentNullException.ThrowIfNull(paper);
+        return new OwnPaper(
+            paper.Id.Value, paper.Kind, paper.VehicleId?.Value, paper.State, paper.LastDay, paper.GivenAt, paper.Refusal);
+    }
+}
+
 public sealed record OwnRider(
-    string City, string Name, string? InvitedBy, RiderState State, IReadOnlyList<OwnVehicle> Vehicles);
+    string City,
+    string Name,
+    string? InvitedBy,
+    RiderState State,
+    IReadOnlyList<OwnVehicle> Vehicles,
+    IReadOnlyList<OwnPaper> Papers,
+    IReadOnlyList<PaperStep> Steps,
+    DateOnly? GoodUntil);
 
 public sealed record OwnRiderAnswer(OwnRider? Rider);
 
-public sealed class OwnRiderRoom(IRiderStore riders, IPersonalData personalData, ICurrentUser user)
+public sealed class ReadinessReader(VehicleNeedsReader needs, IPaperCatalog catalog, LocalCalendar calendar, TimeProvider clock)
+{
+    public async Task<Readiness?> ReadAsync(
+        RiderProfile profile, IEnumerable<Vehicle> vehicles, IReadOnlyCollection<Paper> papers, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(profile);
+        return vehicles.SingleOrDefault(vehicle => vehicle.Id == profile.VehicleInUse) is { } vehicle
+            && await needs.FindAsync(vehicle.Kind, cancellationToken) is { } needed
+                ? Readiness.Of(needed, vehicle, papers, catalog.Find, clock.GetDate(calendar.Zone))
+                : null;
+    }
+}
+
+public sealed class OwnRiderRoom(
+    IRiderStore riders, IPaperStore papers, ReadinessReader readiness, IPersonalData personalData, ICurrentUser user)
 {
     public Guid AccountId => user.AccountId!.Value;
 
@@ -25,11 +60,20 @@ public sealed class OwnRiderRoom(IRiderStore riders, IPersonalData personalData,
     }
 
     public async Task<OwnRider> ShowAsync(RiderProfile profile, CancellationToken cancellationToken) =>
-        Show(profile, await riders.ListVehiclesAsync(AccountId, cancellationToken));
+        await ShowAsync(profile, await riders.ListVehiclesAsync(AccountId, cancellationToken), cancellationToken);
 
-    public OwnRider Show(RiderProfile profile, IEnumerable<Vehicle> vehicles)
+    public async Task<OwnRider> ShowAsync(
+        RiderProfile profile, IReadOnlyCollection<Vehicle> vehicles, CancellationToken cancellationToken) =>
+        await ShowAsync(profile, vehicles, await papers.ListAsync(AccountId, cancellationToken), cancellationToken);
+
+    public async Task<OwnRider> ShowAsync(
+        RiderProfile profile,
+        IReadOnlyCollection<Vehicle> vehicles,
+        IReadOnlyCollection<Paper> own,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        var ready = await readiness.ReadAsync(profile, vehicles, own, cancellationToken);
         return new OwnRider(
             profile.City,
             personalData.Reveal(profile.NameContent),
@@ -44,7 +88,10 @@ public sealed class OwnRiderRoom(IRiderStore riders, IPersonalData personalData,
                 vehicle.Year,
                 personalData.Reveal(vehicle.PlateContent),
                 vehicle.IsOwn,
-                vehicle.Id == profile.VehicleInUse))]);
+                vehicle.Id == profile.VehicleInUse))],
+            [.. own.Where(paper => paper.State != PaperState.Replaced).OrderBy(paper => paper.GivenAt).Select(OwnPaper.Of)],
+            ready?.Steps ?? [],
+            ready?.GoodUntil);
     }
 }
 
