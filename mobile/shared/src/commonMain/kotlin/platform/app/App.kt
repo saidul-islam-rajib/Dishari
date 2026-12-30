@@ -8,6 +8,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
@@ -21,6 +22,8 @@ import platform.app.emergency.CrashPage
 import platform.app.emergency.CrashStep
 import platform.app.emergency.EmergencyPage
 import platform.app.looks.AppTheme
+import platform.app.shared.LocalPageHelp
+import platform.app.shared.PageHelp
 import platform.app.shell.Shell
 import platform.app.texts.LocalTexts
 import platform.app.texts.Texts
@@ -50,9 +53,30 @@ fun App(device: Device) {
         LaunchedEffect(given, access) { device.prepareRide() }
         AppTheme(ready.design, preferences.look, preferences.textSize, ready.symbols, language) {
             Surface {
-                texts?.let { CompositionLocalProvider(LocalTexts provides it) { Opening(device, ready, language) } }
+                texts?.let {
+                    CompositionLocalProvider(LocalTexts provides it, LocalPageHelp provides helpPages(device, ready)) {
+                        Opening(device, ready, language)
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun helpPages(
+    device: Device,
+    parts: Parts,
+): PageHelp {
+    val settings by parts.settings.values.collectAsState()
+
+    return remember(device, parts, settings) {
+        PageHelp(
+            parts.waiting,
+            device.network,
+            settings.text("apps.pause_ends"),
+            settings.text("apps.store_${device.system.header}"),
+        )
     }
 }
 

@@ -22,6 +22,7 @@ import platform.app.looks.parts.IconBox
 import platform.app.looks.parts.ListRow
 import platform.app.looks.parts.Page
 import platform.app.settings.SettingValues
+import platform.app.shared.FirstLook
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 import kotlin.time.Clock
@@ -90,12 +91,7 @@ fun JoiningPages(
 
     if (known == null) {
         Page(title = texts.write("app.${part.name.lowercase()}"), back = Action(texts.write("app.back"), onClose)) {
-            if (reading.problems.isEmpty()) {
-                Help(texts.write("app.loading"))
-            } else {
-                Problem(reading)
-                ActionButton(texts.write("app.try_again"), { round++ }, Modifier, ButtonKind.Quiet)
-            }
+            FirstLook(reading) { round++ }
         }
         return
     }

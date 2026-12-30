@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.io.IOException
 import platform.app.account.Session
+import platform.app.connection.ServerRefusal
 import platform.app.emergency.AlertSource
 import platform.app.files.BuiltInFiles
 import platform.app.reporting.NoLaterSending
@@ -41,6 +42,7 @@ import platform.app.texts.moment
 import platform.app.texts.readTexts
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -401,7 +403,7 @@ class HelpTest : ScreenTest() {
             TalkBox(safe, session, NoLaterSending, 10).look()
             isOnline = false
             val box = TalkBox(safe, session, NoLaterSending, 10)
-            box.look()
+            assertFailsWith<ServerRefusal> { box.look() }
             assertEquals(
                 TalkState.Open,
                 box.talks.value

@@ -63,9 +63,7 @@ class VisitBook(
 
     suspend fun keepFresh() = copy.keepFresh()
 
-    suspend fun look() {
-        copy.tryRefresh()
-    }
+    suspend fun look() = copy.refresh()
 
     suspend fun listOffices(): List<Office> = session.send("offices", SUPPORT).read()
 

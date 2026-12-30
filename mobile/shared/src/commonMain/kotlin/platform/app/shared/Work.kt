@@ -20,6 +20,12 @@ class Work(
     var problems by mutableStateOf(emptyList<Problem>())
         private set
 
+    var refusal by mutableStateOf<ServerRefusal?>(null)
+        private set
+
+    var hasWorked by mutableStateOf(false)
+        private set
+
     fun start(action: suspend () -> Unit) {
         scope.launch { run(action) }
     }
@@ -28,11 +34,14 @@ class Work(
         if (isBusy) return
         isBusy = true
         problems = emptyList()
+        refusal = null
 
         try {
             action()
-        } catch (refusal: ServerRefusal) {
-            problems = refusal.problems
+            hasWorked = true
+        } catch (refused: ServerRefusal) {
+            problems = refused.problems
+            refusal = refused
         } finally {
             isBusy = false
         }

@@ -109,6 +109,8 @@ import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
 import platform.app.settings.SettingValues
+import platform.app.shared.WaitingTimes
+import platform.app.shared.readWaitingTimes
 import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
 import platform.app.signals.Signals
@@ -183,6 +185,7 @@ class Device(
 
 class Parts(
     val app: AppDetails,
+    val waiting: WaitingTimes,
     val design: Design,
     val symbols: SymbolList,
     val languages: Map<String, String>,
@@ -426,6 +429,7 @@ private suspend fun Device.createParts(): Parts {
 
     return Parts(
         app = app,
+        waiting = files.readWaitingTimes(),
         design = files.readDesign(),
         symbols = files.readSymbols(),
         languages = languages,

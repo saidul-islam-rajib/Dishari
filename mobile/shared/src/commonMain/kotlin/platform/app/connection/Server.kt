@@ -54,12 +54,12 @@ private data class Refused(
     val errors: List<Problem> = emptyList(),
 )
 
-private const val TOO_OLD = "request.update_app"
 private const val API = "api"
 private val THIS_DEVICE = setOf("localhost")
 private const val SYSTEM_HEADER = "App-System"
 private const val VERSION_HEADER = "App-Version"
 private const val LOWEST_HEADER = "App-Lowest-Version"
+private const val PAUSED_HEADER = "App-Paused"
 
 inline fun <reified T> HttpRequestBuilder.json(body: T) {
     method = HttpMethod.Post
@@ -81,6 +81,7 @@ class Server(
     private val update: Update,
 ) {
     private val connected = MutableStateFlow(true)
+    private val paused = MutableStateFlow(false)
     private val client =
         HttpClient(engine) {
             expectSuccess = false
@@ -98,6 +99,8 @@ class Server(
     }
 
     val isConnected: StateFlow<Boolean> = connected.asStateFlow()
+
+    val isPaused: StateFlow<Boolean> = paused.asStateFlow()
 
     suspend fun send(
         service: String,
@@ -120,10 +123,15 @@ class Server(
             }
 
         connected.value = true
+        paused.value = response.headers[PAUSED_HEADER] != null
 
         if (!response.status.isSuccess() && response.status != HttpStatusCode.NotModified) {
             val refusal = ServerRefusal(response.status.value, readProblems(response))
-            refusal.problems.firstOrNull { it.code == TOO_OLD }?.let { update.remember(it.readDetail("lowest")) }
+            refusal.problems.firstOrNull { it.code == ServerRefusal.TOO_OLD }?.let {
+                update.remember(
+                    it.readDetail("lowest"),
+                )
+            }
             throw refusal
         }
 

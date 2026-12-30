@@ -68,6 +68,7 @@ val gatherResources =
           "design.json",
           "icons.json",
           "reports.json",
+          "waiting.json",
           "danger-types.json",
           "languages/*.json",
           "agreements/**",
