@@ -6,6 +6,7 @@ from vision.application.cut_pictures import CutPictures
 from vision.application.look_through import LookThrough
 from vision.imaging.cutting import FrameCutter
 from vision.imaging.looking import FilmReader, ModelShelf
+from vision.infrastructure.closing import hide_secrets
 from vision.infrastructure.health import HealthServer, Pulse
 from vision.infrastructure.message_loop import MessageLoop, Work
 from vision.infrastructure.sandbox import Sandbox, StoppedError
@@ -15,6 +16,7 @@ from vision.infrastructure.telemetry import Meters, create_reader, start_logs
 
 
 def main() -> None:
+    hide_secrets()
     start_logs()
     settings = Settings()
     version = read_version()
