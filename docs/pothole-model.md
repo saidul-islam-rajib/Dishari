@@ -67,6 +67,10 @@ On drawn rides with normal GPS the place was about 1.1 m wrong, and 5.7 m with t
 
 The certainty a model gives is not a chance: 0.9 can mean that 70 of 100 are right. Each decision of a reviewer about a find of this model is an example, and a curve with two numbers turns certainty into the measured share of right finds. Without decisions the curve starts at the score on the hidden roads, and a few decisions move it only a little. A surer find never gets a lower chance, and nothing ever counts as certain.
 
+## The whole way in a test
+
+`tests/models` holds a drawn road film and two drawn models that know one colour. The containers are checked with them: without a model the film gives nothing, then a model goes live, a second one replaces it, one tap brings the first back, and the drawn hole goes through the review to the map. `uv run python -m tests.drawn_ride ../../../tests/models`, run in `src/Services/Vision`, draws them again. These models can't see a real hole.
+
 ## Teaching a model
 
 1. Download a set of pictures from the dashboard, and copy it to the computer with the graphics card.
@@ -83,7 +87,7 @@ The certainty a model gives is not a chance: 0.9 can mean that 70 of 100 are rig
 
 ## Exit check
 
-- [ ] A drawn hole goes from a film through the model and the review to the map.
-- [ ] Two models are compared on the same hidden pictures, and the reason for the choice is written down.
-- [ ] A worse model can't go live, and the old one returns with one tap.
+- [x] A drawn hole goes from a film through the model and the review to the map.
+- [x] Two models are compared on the same hidden pictures, and the reason for the choice is written down.
+- [x] A worse model can't go live, and the old one returns with one tap.
 - [ ] At least 95 of 100 warnings are correct in each condition tested, on real hidden roads (REQ-084). This waits for real rides.

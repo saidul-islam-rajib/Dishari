@@ -72,9 +72,10 @@ def film(
     sound: bool = False,
     codec: str = "libx264",
     scenes: Sequence[Pixels] = (),
+    mark: str = MARK,
 ) -> bytes:
     with av.open(path, "w", format="mp4", options={"movflags": "+faststart+use_metadata_tags"}) as output:
-        output.metadata.update({"location": MARK, "comment": MARK, "title": MARK})
+        output.metadata.update({"location": mark, "comment": mark, "title": mark})
         stream = cast("VideoStream", output.add_stream(codec, rate=10, options={"crf": "18"}))
         stream.width, stream.height, stream.pix_fmt = *size, "yuv420p"
         stream.time_base = stream.codec_context.time_base = Fraction(1, TICKS)
