@@ -1,3 +1,4 @@
+using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Application;
@@ -58,13 +59,20 @@ public sealed record SignOutEverywhere(bool KeepThisPhone) : ICommand<Unit>
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class SignOutEverywhereHandler(ISessionStore sessions, SessionKeeper keeper, ICurrentUser user)
+public sealed class SignOutEverywhereHandler(
+    ISessionStore sessions,
+    SessionKeeper keeper,
+    IQuickKeyStore quickKeys,
+    ICurrentUser user)
     : IRequestHandler<SignOutEverywhere, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(SignOutEverywhere request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
-        var open = await sessions.ListOpenAsync(new AccountId(user.AccountId!.Value), cancellationToken);
+        var accountId = new AccountId(user.AccountId!.Value);
+        var open = await sessions.ListOpenAsync(accountId, cancellationToken);
+        var kept = open.FirstOrDefault(session => request.KeepThisPhone && session.Id.Value == user.SessionId);
+        await quickKeys.RemoveAsync(accountId, kept?.PhoneId, cancellationToken);
         keeper.End(
             open.Where(session => !request.KeepThisPhone || session.Id.Value != user.SessionId),
             SessionEnd.SignedOut);

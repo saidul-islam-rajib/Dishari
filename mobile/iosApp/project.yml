@@ -39,6 +39,7 @@ targets:
         NSLocationWhenInUseUsageDescription: ${LOCATION_REASON}
         NSLocationAlwaysAndWhenInUseUsageDescription: ${BACKGROUND_REASON}
         NSCameraUsageDescription: ${CAMERA_REASON}
+        NSFaceIDUsageDescription: ${FACE_REASON}
         UIBackgroundModes: [location, audio, processing]
         BGTaskSchedulerPermittedIdentifiers: ["${APP_ID}.reports"]
         NSAppTransportSecurity:

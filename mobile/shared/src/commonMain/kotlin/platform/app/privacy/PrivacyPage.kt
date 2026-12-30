@@ -35,7 +35,7 @@ import platform.app.support.TalkState
 import platform.app.texts.LocalTexts
 
 const val PRIVACY_ICON = "shield-check"
-private const val JSON_FILE = "application/json"
+internal const val JSON_FILE = "application/json"
 private const val LONGEST_CODE = 10
 
 @Composable

@@ -101,6 +101,17 @@ public sealed class ReportStore(EvidenceContext context) : IReportStore
             .ToListAsync(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<Report>> ListUnansweredAsync(
+        Guid reporterId, int size, CancellationToken cancellationToken) =>
+        await context.Reports.AsNoTracking()
+            .Where(report => report.ReporterId == reporterId
+                && report.State == ReportState.Waiting
+                && report.Find != null
+                && report.Answer == null)
+            .OrderByDescending(report => report.SentAt).ThenBy(report => report.Id)
+            .Take(size)
+            .ToListAsync(cancellationToken);
+
     public async Task<IReadOnlyList<JudgedFind>> ListJudgedAsync(int model, CancellationToken cancellationToken) =>
         await context.Reports
             .Where(report => report.Find != null && report.Find.Model == model
@@ -146,6 +157,7 @@ internal sealed class ReportMapping : IEntityTypeConfiguration<Report>
         builder.ComplexProperty(report => report.Find);
         builder.HasOne<Report>().WithMany().HasForeignKey(report => report.LeadId);
         builder.Property(report => report.State).HasConversion<string>();
+        builder.Property(report => report.Answer).HasConversion<string>();
         builder.Property(report => report.Hole!).HasJson().IsRequired(false);
         builder.PrimitiveCollection(report => report.Files);
         builder.PrimitiveCollection(report => report.Signs).ElementType(sign => sign.HasConversion<string>());

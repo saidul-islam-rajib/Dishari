@@ -62,6 +62,7 @@ public sealed class HolesService : IAsyncDisposable
             ["Messaging:KeepHandledFor"] = "00:05:00",
             ["Messaging:SingleCopy"] = "true",
             ["Settings:RefreshAfter"] = "00:00:00",
+            ["Settings:Connections"] = "2",
             ["Access:KeepEndedSessions"] = "1.00:00:00",
         });
         builder.Services.AddDbContextWithWolverineIntegration<HolesContext>(options => options.UseNpgsql(database));

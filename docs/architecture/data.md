@@ -15,6 +15,9 @@ erDiagram
     accounts ||--o{ memberships : "is passenger, rider"
     accounts ||--o{ sessions : opens
     accounts ||--o| staff : "may be"
+    accounts ||--o| second_locks : "may be protected by"
+    accounts ||--o{ quick_keys : "opened by"
+    phones ||--o| quick_keys : "holds the secret half"
     accounts ||--o{ role_grants : holds
     accounts |o--o{ recoveries : "asks back"
     roles ||--o{ role_grants : "given in"
@@ -36,6 +39,24 @@ erDiagram
         bytes guardian_index
         time guardian_agreed_at
         bool has_number
+    }
+    quick_keys {
+        uuid id PK
+        uuid account_id FK
+        uuid phone_id FK
+        bytes public_key "the secret half never leaves the phone"
+        bytes question "random, works once"
+        time question_ends_at
+        time last_used_at
+    }
+    second_locks {
+        uuid id PK
+        uuid account_id FK
+        bytes key_content "encrypted, for the authenticator app"
+        time turned_on_at "empty until the first right code"
+        string spare_code_hashes "each works once"
+        long last_code_step "no code works twice"
+        bytes backup_content "encrypted, may be empty"
     }
     phones {
         uuid id PK
@@ -179,7 +200,9 @@ erDiagram
         uuid id PK "no rider, no place"
         date day
         text vehicle "and seat, driver or passenger"
+        text phone "model only"
         int warnings
+        int warned_passes "with sums of speed and slowing, also late and silent"
         int failures
     }
     judged_holes {
@@ -211,6 +234,7 @@ erDiagram
     visits ||--|| uploads : "proved by"
     uploads ||--o| training_pictures : teaches
     road_squares ||--o{ training_pictures : "taken in"
+    training_pictures ||--o{ guide_pictures : "example in"
     training_sets ||--o{ set_pictures : holds
     training_sets ||--o{ pothole_models : taught
     pothole_models ||--o{ live_changes : "went live in"
@@ -255,6 +279,7 @@ erDiagram
         string state
         uuid lead_id FK
         int find_model "with its chance and width"
+        string answer "of the person who filmed"
         uuid holder_id
         time held_until
     }
@@ -277,6 +302,11 @@ erDiagram
         string side "learning, tuning, hidden, border"
         uuid holder_id
         time held_until
+    }
+    guide_pictures {
+        text kind PK "a danger, a lookalike or a thing to leave out"
+        uuid picture_id PK
+        time added_at
     }
     training_sets {
         uuid id PK
@@ -570,39 +600,182 @@ erDiagram
 
 ## Rides and Tracking
 
-**Planned**, steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
+    ride_areas {
+        uuid id PK
+        string name
+        jsonb corners "the border"
+        jsonb kinds "which vehicles are open here"
+        jsonb hours "empty means always"
+        jsonb pause "what riders are told, and until when"
+        int version
+    }
+    known_licences {
+        uuid id PK
+        string service UK
+        bool is_open
+        date good_until
+        int version "of the last message from Identity"
+    }
     quotes ||--o| trips : becomes
     trips ||--o{ offers : "offered in"
     trips ||--|{ trip_stops : visits
+    trips ||--o{ fines : carries
+    fines ||--o{ fine_credits : "paid on to"
+    trips ||--o{ cancel_records : "cancelled in"
     trips ||--o{ trip_changes : "history"
     trips ||--o{ ratings : "rated in"
     trips ||--o| receipts : gives
-    service_areas ||--o{ price_rules : has
+    ride_areas ||--o{ price_rules : has
     price_rules ||--o{ quotes : makes
     fee_rules ||--o{ quotes : "frozen in"
-    trips {
-        uuid id PK
-        uuid passenger_id
-        uuid rider_id
-        string vehicle_kind
+    fines {
+        uuid id PK "the number of the cancel"
+        uuid account_id
+        string person
+        uuid trip_id "the cancelled ride"
+        bigint paisa "frozen"
+        jsonb gift "who gets the share"
         string state
-        bytes trip_code
+        uuid carried_by "the ride that takes it"
+        jsonb question "words, answer and time"
+    }
+    fine_credits {
+        uuid id PK
+        uuid account_id
+        uuid fine_id
+        string reason
+        bigint paisa
+        bool is_advance
+        string state
+        uuid carried_by
+    }
+    cancel_records {
+        uuid id PK
+        uuid trip_id
+        string by
+        string reason
+        string cause
+        uuid counts_for "for the pause"
+        bool needs_look
+        jsonb decision
+    }
+    pauses {
+        uuid id PK "the account"
+        timestamp given_at
+        timestamp until
+        int times
+    }
+    trips {
+        uuid id PK "made by the phone"
+        uuid customer_id "empty after the account is closed"
+        uuid quote_id UK
+        string state
+        jsonb plan "places, way, price parts and fee, frozen"
+        jsonb wishes
+        jsonb hints "why it takes long"
+        string pay_way
+        uuid rider_id "from the accept"
+        timestamp accepted_at
+        timestamp expected_at
+        int pickup_metres
+        timestamp rematch_at "when a closer rider is looked for"
+        timestamp arrived_at
+        timestamp started_at
+        int wrong_codes
+        int new_codes
+        int riders "how many had this booking"
+        jsonb change "asked by the customer, answered by the rider"
+        int changes
+        timestamp free_until "a cancel is free until then"
+        jsonb approach "what the rider is doing, no place"
+        jsonb extras "fines and money off on this ride"
+        jsonb cancel_answers "the fine shown before a cancel"
+        jsonb cancels "who, why and the frozen fine"
+        jsonb ending "reason, place, fair price and fee"
+        timestamp rider_got_cash_at
+        timestamp customer_paid_at
+        jsonb traveller "encrypted name and number of another person"
+        bytes code_content "encrypted"
+        timestamp booked_at
+        timestamp search_until
+        timestamp closed_at
+        jsonb steps "every change with its time and person"
+        int version
+    }
+    customers {
+        uuid id PK "the account"
+        bool is_checked
+        bool is_woman "only from the National ID"
+        int check_version
+        int rides
+        int version
+    }
+    check_cases {
+        uuid id PK
+        jsonb rule "hours, least price, rides below"
+        int version
+    }
+    price_rules {
+        uuid id PK
+        uuid area_id
+        string kind "one rule for each vehicle in an area"
+        jsonb details "start, km, minute, least, quick, saver, busy hours, tolls"
+        jsonb busy "extra price set by the team, with its end"
+        int version
+    }
+    riders {
+        uuid id PK "the account"
+        jsonb standing "what Identity said: may ride, vehicle, last day"
+        jsonb choices "rides, cheaper rides, only women"
+        jsonb home "where the rider heads, and rides home of the day"
+        bool is_online
+        uuid phone_session "the phone that is online"
+        timestamp online_since
+        timestamp seen_at
+        timestamp offline_since
+        interval worked_before
+        int version
+    }
+    risk_notices {
+        uuid id PK
+        string text "shown before the rider accepts"
+        jsonb corners
+        timestamp until
+    }
+    fixed_prices {
+        uuid id PK
+        string name
+        string kind
+        jsonb area "the border on one side"
+        jsonb special "the border of the airport"
+        long paisa
         int version
     }
     quotes {
         uuid id PK
-        json price_parts
-        json fee
-        time valid_until
+        uuid account_id
+        jsonb content "places, ways, choices with every price part and our fee"
+        timestamp made_at
+        timestamp valid_until "deleted one day later"
+    }
+    street_codes {
+        uuid id PK "the rider"
+        string code "shown to a customer on the street"
+        timestamp good_until
     }
     offers {
         uuid id PK
-        uuid rider_id
-        string answer
-        time ends_at
+        uuid trip_id "one waiting offer for each trip"
+        uuid rider_id "one waiting offer for each rider"
+        int metres "to the pickup"
+        int seconds
+        timestamp sent_at
+        timestamp ends_at
+        string state "waiting, accepted, refused, silent, withdrawn"
     }
     ratings {
         uuid trip_id PK
@@ -617,9 +790,11 @@ erDiagram
         time starts_at
         time ends_at
     }
-    avoided_people {
-        uuid account_id PK
-        uuid other_id PK
+    avoidances {
+        uuid id PK
+        uuid account_id UK "with the other person"
+        uuid other_id
+        timestamp at
     }
     saved_places {
         uuid id PK
@@ -829,7 +1004,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 
 | Tracking keeps | Where | Deleted |
 | --- | --- | --- |
-| Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
+| Newest place of riders who wait for a booking | Redis `places`, by small areas. Built | After 30 seconds without news, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
 | Newest place of the passenger and the rider of an accepted trip, for each other | Redis | After some seconds. The passenger's ends when the trip starts |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |

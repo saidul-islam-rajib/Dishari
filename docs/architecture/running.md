@@ -37,7 +37,7 @@ flowchart TB
 | Part | From one to many | What decides the number |
 | --- | --- | --- |
 | Gateway, Accounts, Live, Rides | Two copies or more | Requests a second |
-| Tracking | Copies share Redis, and each holds some live connections | Open connections |
+| Tracking | Copies share their own Redis, `places`, and each holds some live connections | Open connections |
 | Vision | One worker for each processor, more when files wait | Length of the queue |
 | Kafka | Three brokers, each message kept on two or more | Safety, not speed |
 | PostgreSQL | One main and one follower for each group of services. Payments and Identity move first | Size and rights |

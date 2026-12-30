@@ -24,6 +24,7 @@ import platform.app.reporting.EVIDENCE
 import platform.app.reporting.FileResult
 import platform.app.reporting.FileSender
 import platform.app.reporting.ShotFolder
+import platform.app.reporting.UPLOADS
 import platform.app.reporting.WaitingFile
 import platform.app.reporting.readFileId
 import platform.app.shared.Waits
@@ -36,7 +37,6 @@ import kotlin.time.Instant
 
 private const val LATER = "app.accident_later"
 private const val NOT_USABLE = "app.accident_picture_not_usable"
-private const val UPLOADS = "uploads"
 private const val NOT_FOUND = 404
 
 @Serializable

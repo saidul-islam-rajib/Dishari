@@ -16,6 +16,7 @@ data class RideCounts(
     val failures: Int = 0,
     val restarts: Int = 0,
     val batteryUsed: Int? = null,
+    val speeds: PassSpeeds = PassSpeeds(),
 )
 
 class RideTally(
@@ -78,11 +79,16 @@ class RideTally(
             }
     }
 
+    fun count(pass: Pass) {
+        counts = counts.copy(speeds = counts.speeds + pass)
+    }
+
     fun finish(batteryNow: Int?): RideCounts =
         counts.copy(
             minutes = sure.all.inWholeMinutes.toInt(),
             pausedSeconds = sure.paused.inWholeSeconds.toInt(),
             noMapSeconds = sure.noMap.inWholeSeconds.toInt(),
             batteryUsed = battery?.let { start -> batteryNow?.let { start - it } }?.takeIf { it >= 0 },
+            speeds = counts.speeds.rounded(),
         )
 }

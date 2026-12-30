@@ -17,6 +17,13 @@ public enum ReportState
     Unsure,
 }
 
+public enum FindAnswer
+{
+    Yes,
+    No,
+    NotSure,
+}
+
 public sealed record Sighting
 {
     public required string Type { get; init; }
@@ -72,6 +79,8 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public ModelFind? Find { get; private set; }
 
+    public FindAnswer? Answer { get; private set; }
+
     public Place Spot { get; private set; } = null!;
 
     public ReportId? LeadId { get; private set; }
@@ -123,6 +132,17 @@ public sealed class Report : AggregateRoot<ReportId>
 
     public void MeetSameHole(ModelFind? find) =>
         Find = (Find ?? find) is { } known ? known with { Alone = Find is { Alone: true } && find is not null } : null;
+
+    public Result<Unit> TakeAnswer(FindAnswer answer)
+    {
+        if (State != ReportState.Waiting)
+        {
+            return new Error(ReviewErrorCodes.DecidedLater, ErrorKind.Conflict);
+        }
+
+        Answer = answer;
+        return Unit.Value;
+    }
 
     public void Mark(IReadOnlyList<FraudSign> signs) => Signs = signs;
 
@@ -236,6 +256,7 @@ public sealed class Report : AggregateRoot<ReportId>
         ReporterId = null;
         Sighting = Sighting with { Note = null };
         Files = [];
+        Answer = null;
     }
 
     private DateTimeOffset LastSeenAt => Later(SeenAgainAt, Sighting.SeenAt);

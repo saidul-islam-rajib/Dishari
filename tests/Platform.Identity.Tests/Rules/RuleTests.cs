@@ -5,6 +5,7 @@ using Platform.Identity.Application.Access;
 using Platform.Identity.Application.Rules;
 using Platform.Identity.Domain.Rules;
 using Platform.Identity.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Identity.Tests.Rules;
 
@@ -22,7 +23,7 @@ public sealed class RuleTests(Containers containers)
         first.Cities.ShouldBe(["Dhaka"]);
         first.Proof.ShouldBe("national_id");
         first.Refusals.ShouldContain(refusal => refusal.Key == "other" && refusal.NeedsNote);
-        first.Vehicles.Select(vehicle => vehicle.Vehicle).ShouldBe(["Motorbike", "Cng", "Car"]);
+        first.Vehicles.Select(vehicle => vehicle.Vehicle).ShouldBe(["Motorbike", "Scooter", "Cng", "Car"]);
         Needs(first, "Motorbike").ShouldNotContain(need => need.Paper == "fitness");
         Needs(first, "Car").ShouldContain(need => need.Paper == "fitness");
         PaperNeed[] papers = [new("face"), new("insurance", new DateOnly(2027, 3, 1))];
@@ -31,7 +32,7 @@ public sealed class RuleTests(Containers containers)
 
         saved.Version.ShouldBe(1);
         Needs(await guest.SeeAsync<JoinInfo>("/join"), "Motorbike").ShouldBe(papers);
-        (await admin.SeeAsync<PaperRules>(TeamPath)).Vehicles.Select(vehicle => vehicle.Version).ShouldBe([1, 0, 0]);
+        (await admin.SeeAsync<PaperRules>(TeamPath)).Vehicles.Select(vehicle => vehicle.Version).ShouldBe([1, 0, 0, 0]);
         (await admin.DoAsync<CurrentNeeds>(TeamPath, Change([new("face")], 1))).Version.ShouldBe(2);
     }
 

@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonPrimitive
 import platform.app.agreements.Answers
 import platform.app.connection.ACCOUNTS
 import platform.app.connection.Install
@@ -42,7 +43,18 @@ data class SignUpState(
     val question: NameQuestion = NameQuestion.None,
     val code: String = "",
     val name: String = "",
+    val needsSecond: Boolean = false,
+    val hasBackup: Boolean = false,
+    val secondCode: String = "",
+    val backupNumber: String = "",
+    val secondRequestId: String? = null,
 ) {
+    val isFilled: Boolean
+        get() =
+            code.isNotBlank() &&
+                (question == NameQuestion.None || name.isNotBlank()) &&
+                (!needsSecond || secondCode.isNotBlank())
+
     val address: String get() = read(sentTo).trim()
 
     fun read(contact: Contact): String = if (contact == Contact.Email) email else number
@@ -51,6 +63,7 @@ data class SignUpState(
 internal enum class CodePurpose {
     OwnNumber,
     Guardian,
+    Backup,
 }
 
 @Serializable
@@ -97,12 +110,16 @@ class SignUp(
         email: String = state.value.email,
         code: String = state.value.code,
         name: String = state.value.name,
+        secondCode: String = state.value.secondCode,
+        backupNumber: String = state.value.backupNumber,
     ) = keep(
         state.value.copy(
             number = number,
             email = email.filterNot(Char::isWhitespace),
             code = code.filter(Char::isLetterOrDigit),
             name = name,
+            secondCode = secondCode.filter(Char::isLetterOrDigit),
+            backupNumber = backupNumber,
         ),
     )
 
@@ -155,6 +172,13 @@ class SignUp(
         remember(answer, state.value.sentTo)
     }
 
+    suspend fun askBackup(language: String) {
+        val asked = askForCode(server, install, state.value.backupNumber, language, CodePurpose.Backup)
+        keep(state.value.copy(secondRequestId = asked, secondCode = ""))
+    }
+
+    fun useApp() = keep(state.value.copy(secondRequestId = null, secondCode = ""))
+
     suspend fun confirm() {
         val typed = state.value
         val phone = install.readProof()
@@ -169,9 +193,15 @@ class SignUp(
                     put("code", typed.code)
                     if (typed.question != NameQuestion.None) put("name", typed.name.trim())
                     if (typed.question == NameQuestion.OtherOwner) put("not_my_account", "true")
+                    if (typed.needsSecond) put("second_code", typed.secondCode)
+                    typed.secondRequestId?.let { put("second_request_id", it) }
                 },
             )
         } catch (refusal: ServerRefusal) {
+            refusal.find(SECOND_NEEDED)?.takeIf { !typed.needsSecond }?.let {
+                keep(typed.copy(needsSecond = true, hasBackup = it.details["hasBackup"] == JsonPrimitive(true)))
+                return
+            }
             val question = findQuestion(refusal, typed)
             if (question == null || question == typed.question) throw refusal
             keep(typed.copy(question = question))
@@ -224,6 +254,7 @@ class SignUp(
     }
 
     private companion object {
+        const val SECOND_NEEDED = "second_lock.needed"
         const val UNKNOWN_REQUEST = "codes.unknown_request"
     }
 }

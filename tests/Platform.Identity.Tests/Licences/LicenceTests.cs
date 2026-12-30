@@ -7,6 +7,7 @@ using Platform.Identity.Contracts.Events;
 using Platform.Identity.Domain.Licences;
 using Platform.Identity.Infrastructure.Licences;
 using Platform.Identity.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Identity.Tests.Licences;
 

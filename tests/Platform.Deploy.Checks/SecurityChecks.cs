@@ -18,7 +18,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     private static readonly TimeSpan _slowest = TimeSpan.FromSeconds(1);
 
     private static readonly string[] _services =
-        [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Payments, "gateway", "vision"];
+        [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Rides, Services.Tracking, Services.Payments, "gateway", "vision"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -30,13 +30,28 @@ public sealed class SecurityChecks(DeployedPlatform platform)
         "admin/audit",
         "admin/recoveries",
         PlatformClient.InLive("admin/dangers"),
+        PlatformClient.InLive("admin/corrections"),
+        PlatformClient.InLive("admin/ride-speeds"),
+        PlatformClient.InLive("admin/ride-weeks"),
+        PlatformClient.InLive("admin/road-letters"),
         PlatformClient.InEvidence("admin/riders"),
+        PlatformClient.InEvidence("admin/sudden-places"),
+        PlatformClient.InEvidence("admin/training/guide"),
         PlatformClient.InEvidence("admin/training/sets"),
         PlatformClient.InSupport("admin/alerts"),
+        PlatformClient.InSupport("admin/office-visits"),
+        PlatformClient.InSupport("admin/offices"),
         PlatformClient.InSupport("admin/tickets"),
         PlatformClient.InIdentity("admin/papers"),
         PlatformClient.InIdentity("admin/work-photos"),
         PlatformClient.InIdentity("admin/riders"),
+        PlatformClient.InRides("admin/ride-areas"),
+        PlatformClient.InRides("admin/ride-checks"),
+        PlatformClient.InRides("admin/fines"),
+        PlatformClient.InRides("admin/ride-cancels"),
+        PlatformClient.InRides("admin/ride-pauses"),
+        PlatformClient.InRides("admin/ride-notices"),
+        PlatformClient.InRides("admin/ride-prices"),
     ];
 
     [Theory]
@@ -44,8 +59,8 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     public async Task A_page_of_the_team_opens_for_no_guest_no_user_and_no_invented_token(string page)
     {
         using var guest = platform.People.Open();
-        var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Karim");
         var owner = await platform.OpenOwnerAsync();
+        var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Karim");
         var token = await ReadTokenAsync(person);
 
         (await guest.GetAsync(page, Token)).StatusCode.ShouldBe(HttpStatusCode.Unauthorized);
@@ -61,8 +76,8 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     public async Task An_invented_token_never_opens_an_account_and_the_real_one_does()
     {
         using var guest = platform.People.Open();
-        var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Karim");
         var owner = await platform.OpenOwnerAsync();
+        var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Karim");
         var token = await ReadTokenAsync(person);
 
         (await AskAsync(guest, "account", token)).ShouldBe(HttpStatusCode.OK);
@@ -76,6 +91,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [Fact]
     public async Task What_one_person_keeps_is_not_found_by_another()
     {
+        await platform.OpenOwnerAsync();
         var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Salma");
         var thief = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Rana");
         await PlatformClient.StateAgeAsync(person);
@@ -106,6 +122,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [Fact]
     public async Task Private_answers_are_not_kept_and_the_server_does_not_name_itself()
     {
+        await platform.OpenOwnerAsync();
         var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Karim");
 
         using var answer = await person.GetAsync("account", Token);
@@ -122,6 +139,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [InlineData(Services.Support, Services.Evidence)]
     [InlineData(Services.Identity, Services.Accounts)]
     [InlineData(Services.Support, Services.Identity)]
+    [InlineData(Services.Rides, Services.Identity)]
     [InlineData(Services.Identity, Services.Payments)]
     [InlineData(Services.Payments, Services.Identity)]
     [InlineData(Services.Live, "platform")]
@@ -183,6 +201,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [Fact]
     public async Task Secrets_never_reach_the_logs()
     {
+        await platform.OpenOwnerAsync();
         await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Karim");
         var logs = await platform.ComposeAsync(["logs", "--no-color", .. _services]);
 
@@ -195,7 +214,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [Fact]
     public async Task Many_readers_at_once_get_every_answer_in_time()
     {
-        await PlatformClient.AllowManyAsync(await platform.OpenOwnerAsync());
+        await platform.OpenOwnerAsync();
         var times = new ConcurrentBag<TimeSpan>();
         var failures = new ConcurrentBag<HttpStatusCode>();
         var started = Stopwatch.StartNew();

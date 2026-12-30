@@ -24,6 +24,8 @@ public interface IReportStore
 
     Task<IReadOnlyList<Report>> ListOfAsync(Guid reporterId, Guid? after, int size, CancellationToken cancellationToken);
 
+    Task<IReadOnlyList<Report>> ListUnansweredAsync(Guid reporterId, int size, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<JudgedFind>> ListJudgedAsync(int model, CancellationToken cancellationToken);
 
     Task ForgetReporterAsync(Guid reporterId, CancellationToken cancellationToken);

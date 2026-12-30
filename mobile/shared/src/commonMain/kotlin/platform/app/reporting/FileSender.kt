@@ -27,7 +27,7 @@ const val GUARDIAN_NEEDED = "uploads.guardian_needed"
 const val BLOCKED = "misuse.blocked"
 const val SUSPENDED = "misuse.suspended"
 private const val PART_HEADER = "Part-Fingerprint"
-private const val UPLOADS = "uploads"
+const val UPLOADS = "uploads"
 
 @Serializable
 data class WaitingFile(

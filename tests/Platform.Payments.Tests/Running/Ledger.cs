@@ -6,6 +6,7 @@ using Platform.Payments.Domain.Book;
 using Platform.Payments.Domain.Charges;
 using Platform.Payments.Infrastructure.Orders;
 using Platform.Payments.Infrastructure.Pretend;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Running;
 

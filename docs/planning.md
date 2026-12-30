@@ -1,6 +1,6 @@
 # Planning
 
-**Current phase: development, [step 4](pothole-model.md). The code of [step 1](foundation.md), [step 2](hole-map.md) and [step 3](collecting-and-review.md) is finished and waits for the tester.** The owner approved the start on 29 December 2026 and asked for the recommended option to be used wherever something is unclear. No dates are set.
+**Current phase: development, [step 6](rides.md). The code of [step 1](foundation.md), [step 2](hole-map.md), [step 3](collecting-and-review.md), [step 4](pothole-model.md) and [step 5](emergency-and-support.md) is finished and waits for the tester.** The owner approved the start on 29 December 2026 and asked for the recommended option to be used wherever something is unclear. No dates are set.
 
 ## Phases
 

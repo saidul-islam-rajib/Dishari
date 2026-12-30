@@ -61,7 +61,7 @@ class RideKeeper(
         restarts: Int,
     ) {
         val ride = Ride(RideRules.from(settings))
-        val passes = PassWatch(settings.number("passes.near_metres"))
+        val passes = PassWatch(settings.number("passes.near_metres"), SpeedRules.from(settings))
         val teller = RideTeller(ride.rules.news)
         val tally = RideTally(movedAt, ride.rules.news.pauseAfter, battery, restarts)
         val stopAfter = settings.number("ride.stop_minutes").minutes
@@ -108,7 +108,7 @@ class RideKeeper(
         current.value = null
         saved.write(null)
         ended?.let {
-            onPass(it.passes.finish())
+            note(it, it.passes.finish())
             onEnd(it.tally.finish(readBattery()))
         }
     }
@@ -147,7 +147,8 @@ class RideKeeper(
             active.tally.count(it.kind)
             onWarning(it)
         }
-        onPass(
+        note(
+            active,
             active.passes.take(
                 moment,
                 known.activeDangers(clock.now()),
@@ -196,6 +197,14 @@ class RideKeeper(
         fastSince = null
         current.value = RideNow(startedAt, RideMoment(null))
         note(next)
+    }
+
+    private fun note(
+        active: Running,
+        passes: List<Pass>,
+    ) {
+        passes.forEach(active.tally::count)
+        onPass(passes)
     }
 
     private fun note(active: Running) {

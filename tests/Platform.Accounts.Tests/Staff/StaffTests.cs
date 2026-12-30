@@ -190,7 +190,7 @@ public sealed class StaffTests(AccountsApp app, Containers containers) : IClassF
     }
 
     [Fact]
-    public async Task Too_many_wrong_tries_pause_even_the_right_password()
+    public async Task Too_many_wrong_codes_pause_the_sign_in_without_saying_so()
     {
         await using var own = new AccountsApp(containers);
         var member = await HireAsync(own);
@@ -199,12 +199,31 @@ public sealed class StaffTests(AccountsApp app, Containers containers) : IClassF
 
         for (var tries = 0; tries < 3; tries++)
         {
-            await StaffSamples.SignInAsync(client, member.Number, member.SpareCodes[0], "not the password");
+            await StaffSamples.SignInAsync(client, member.Number, "000000");
         }
 
         (await (await StaffSamples.SignInAsync(client, member.Number, member.SpareCodes[0])).ReadCodesAsync())
-            .ShouldBe([StaffErrorCodes.Locked]);
+            .ShouldBe([StaffErrorCodes.WrongSignIn]);
         own.Clock.Move(TimeSpan.FromMinutes(15));
+        (await StaffSamples.SignInAsync(client, member.Number, member.SpareCodes[0])).StatusCode.ShouldBe(HttpStatusCode.OK);
+    }
+
+    [Fact]
+    public async Task A_stranger_without_the_password_cannot_lock_a_team_member_out()
+    {
+        await using var own = new AccountsApp(containers);
+        var member = await HireAsync(own);
+        using var client = own.CreateClient();
+        await own.ChangeSettingAsync(AccountSettings.StaffTries, "3");
+        List<string> answers = [];
+
+        for (var tries = 0; tries < 5; tries++)
+        {
+            answers.AddRange(await (await StaffSamples.SignInAsync(client, member.Number, "000000", "not the password")).ReadCodesAsync());
+            answers.AddRange(await (await StaffSamples.SignInAsync(client, Guest.NewNumber(), "000000", "not the password")).ReadCodesAsync());
+        }
+
+        answers.Distinct().ShouldBe([StaffErrorCodes.WrongSignIn]);
         (await StaffSamples.SignInAsync(client, member.Number, member.SpareCodes[0])).StatusCode.ShouldBe(HttpStatusCode.OK);
     }
 

@@ -219,6 +219,14 @@ function Review({
             : []),
         ]
       : []),
+    ...(report.answer
+      ? [
+          {
+            title: "dashboard.filmed_by_says" as const,
+            value: write(`dashboard.find_answer.${report.answer}`),
+          },
+        ]
+      : []),
     { title: "dashboard.reported_by", value: write("dashboard.riders_and_trips", support) },
     ...(signs.length > 0
       ? [

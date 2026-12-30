@@ -14,6 +14,8 @@ internal static class ReportEndpoints
         endpoints.MapCommand<SendReport, ReportView>(HttpMethod.Post, "/reports");
         endpoints.MapCommand<SayWarningWrong, Unit>(HttpMethod.Post, "/warnings/wrong");
         endpoints.MapCommand<SendSuddenMove, Unit>(HttpMethod.Post, "/sudden-moves");
+        endpoints.MapQuery<ListOwnFinds, IReadOnlyList<ReportView>>("/finds");
+        endpoints.MapCommand<AnswerFind, Unit>(HttpMethod.Post, "/finds/answer");
         endpoints.MapQuery<ListOwnReports, Page<ReportView>>("/reports");
     }
 }

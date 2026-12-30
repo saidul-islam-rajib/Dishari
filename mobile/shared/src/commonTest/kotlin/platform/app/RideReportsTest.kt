@@ -48,7 +48,7 @@ class RideReportsTest : ScreenTest() {
     private val counts = RideCounts(minutes = 12, warnings = 3)
 
     private fun agree(isYes: Boolean = true) =
-        answers.give(Agreement(RIDE_COUNTS, AgreementKind.Consent, 1), isYes, "en")
+        answers.give(Agreement(RIDE_COUNTS, AgreementKind.Consent, 2), isYes, "en")
 
     private fun open() =
         RideReports(
@@ -62,6 +62,7 @@ class RideReportsTest : ScreenTest() {
             answers,
             sampleApp,
             PhoneSystem.IPhone,
+            "Invented One",
         )
 
     private fun TestScope.send(reports: RideReports) {
@@ -77,7 +78,7 @@ class RideReportsTest : ScreenTest() {
             reports.add(counts, Vehicle.Bus, Seat.Passenger)
             send(reports)
             val sent = received.single()
-            assertEquals(RideReport(sent.id, "ios", "1.2.3", Vehicle.Bus, Seat.Passenger, counts), sent)
+            assertEquals(RideReport(sent.id, "ios", "1.2.3", "Invented One", Vehicle.Bus, Seat.Passenger, counts), sent)
             assertEquals(0, reports.count)
             listOf("latitude", "place", "At", "account").forEach { assertTrue(it !in raw.single(), it) }
         }

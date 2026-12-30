@@ -14,6 +14,7 @@ using Platform.Payments.Domain.Transfers;
 using Platform.Payments.Infrastructure.Persistence;
 using Platform.Payments.Infrastructure.Transfers;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Company;
 

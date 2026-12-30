@@ -49,6 +49,7 @@ internal sealed class EvidenceParts(EvidenceContext context) : IOwnParts
                     report.Sighting.Latitude,
                     report.Sighting.Longitude,
                     report.Sighting.Note,
+                    report.Answer,
                     report.Sighting.SeenAt,
                     report.SentAt,
                     report.State,

@@ -15,6 +15,7 @@ enum class Vehicle(
     val icon: String,
 ) {
     Motorbike("motorbike"),
+    Scooter("scooter"),
     Bicycle("bike"),
     Cng("car-taxi-front"),
     Car("car"),

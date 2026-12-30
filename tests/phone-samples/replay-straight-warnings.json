@@ -1,0 +1,4 @@
+[
+  { "atMs": 26500, "type": "pothole", "kind": "Full", "metres": 208, "dangers": ["straight on"] },
+  { "atMs": 81250, "type": "pothole", "kind": "Full", "metres": 205, "dangers": ["last"] }
+]

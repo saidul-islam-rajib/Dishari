@@ -16,6 +16,7 @@ using Platform.Identity.Tests.Lessons;
 using Platform.Identity.Tests.Papers;
 using Platform.Identity.Tests.Riders;
 using Platform.Identity.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Identity.Tests.Checks;
 

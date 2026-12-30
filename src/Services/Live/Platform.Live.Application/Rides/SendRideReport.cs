@@ -7,7 +7,7 @@ namespace Platform.Live.Application.Rides;
 
 public sealed record RideReportReceived(Guid Id);
 
-public sealed record SendRideReport(Guid Id, string? System, string? Version, RideCounts? Counts, Vehicle? Vehicle = null, Seat? Seat = null) : ICommand<RideReportReceived>
+public sealed record SendRideReport(Guid Id, string? System, string? Version, RideCounts? Counts, Vehicle? Vehicle = null, Seat? Seat = null, string? Phone = null) : ICommand<RideReportReceived>
 {
     public static AccessRule Access { get; } = AccessRule.Anyone;
 }
@@ -15,6 +15,8 @@ public sealed record SendRideReport(Guid Id, string? System, string? Version, Ri
 public sealed class SendRideReportValidator : AbstractValidator<SendRideReport>
 {
     public const int LongestText = 32;
+    public const int LongestPhone = 64;
+    private const double MostKmh = 250;
     public const int MostMinutes = 24 * 60;
     private const int SecondsInMinute = 60;
     private const int MostTimes = 10_000;
@@ -29,6 +31,7 @@ public sealed class SendRideReportValidator : AbstractValidator<SendRideReport>
         RuleFor(request => request.Version).Cascade(CascadeMode.Stop)
             .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
             .MaximumLength(LongestText).WithErrorCode(RequestErrorCodes.TooLong);
+        RuleFor(request => request.Phone).MaximumLength(LongestPhone).WithErrorCode(RequestErrorCodes.TooLong);
         RuleFor(request => request.Vehicle).IsInEnum().WithErrorCode(RequestErrorCodes.OutOfRange);
         RuleFor(request => request.Seat).IsInEnum().WithErrorCode(RequestErrorCodes.OutOfRange);
         RuleFor(request => request.Counts).Cascade(CascadeMode.Stop)
@@ -46,6 +49,8 @@ public sealed class SendRideReportValidator : AbstractValidator<SendRideReport>
             && counts.NoMapSeconds >= 0
             && (long)counts.PausedSeconds + counts.NoMapSeconds <= seconds
             && times.All(count => count is >= 0 and <= MostTimes)
+            && counts.Speeds is { Warned: { } warned, Late: { } late, Silent: { } silent }
+            && new[] { warned, late, silent }.All(speeds => speeds.IsPossible(MostTimes, MostKmh))
             && counts.BatteryUsed is null or (>= 0 and <= Whole);
     }
 }
@@ -63,7 +68,7 @@ public sealed class SendRideReportHandler(IRideReportStore reports, RideMeter me
             var values = await settings.ReadAsync(cancellationToken);
             var failed = request.Counts!.Failed(values.WholeNumber(LiveSettings.FailedPausedPercent));
             var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-            reports.Add(new RideReport(id, today, request.System!, request.Version!, new Travel(request.Vehicle, request.Seat), request.Counts, failed));
+            reports.Add(new RideReport(id, today, request.System!, request.Version!, new Travel(request.Vehicle, request.Seat, request.Phone), request.Counts, failed));
             meter.Count(failed);
         }
 

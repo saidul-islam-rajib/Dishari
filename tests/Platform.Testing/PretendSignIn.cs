@@ -10,6 +10,7 @@ public sealed class PretendSignIn
 {
     private const string Header = "X-Test-Account";
     private const string NumberHeader = "X-Test-Number";
+    private const string SessionHeader = "X-Test-Session";
 
     private readonly ConcurrentDictionary<Guid, string[]> _allowed = new();
 
@@ -26,6 +27,13 @@ public sealed class PretendSignIn
         ArgumentNullException.ThrowIfNull(client);
         _allowed[account] = permissions;
         client.DefaultRequestHeaders.Add(Header, account.ToString());
+    }
+
+    public static void AddPhone(HttpClient client, Guid account)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        client.DefaultRequestHeaders.Add(Header, account.ToString());
+        client.DefaultRequestHeaders.Add(SessionHeader, Guid.CreateVersion7().ToString());
     }
 
     public static void GiveNumber(HttpClient client, string number)
@@ -78,7 +86,8 @@ public sealed class PretendSignIn
         public Guid? AccountId =>
             Guid.TryParse(accessor.HttpContext?.Request.Headers[Header], out var account) ? account : _signedIn.AccountId;
 
-        public Guid? SessionId => _signedIn.SessionId;
+        public Guid? SessionId =>
+            Guid.TryParse(accessor.HttpContext?.Request.Headers[SessionHeader], out var session) ? session : _signedIn.SessionId;
 
         public string? PhoneNumber =>
             accessor.HttpContext?.Request.Headers[NumberHeader].FirstOrDefault() ?? _signedIn.PhoneNumber;

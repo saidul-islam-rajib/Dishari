@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Tracking.Application/Platform.Tracking.Application.csproj" />
+    <ProjectReference Include="../Platform.Tracking.Infrastructure/Platform.Tracking.Infrastructure.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
+  </ItemGroup>
+</Project>

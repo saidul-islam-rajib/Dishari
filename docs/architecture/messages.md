@@ -66,9 +66,20 @@ flowchart LR
 | `ContactCodeAsked` | support.events | Support | Support | Building |
 | `DutyWarningAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
-| `RiderProfileChanged` | identity.events | Identity | Accounts; Rides, Tracking and Talk later | Building |
-| `PersonChecked` | identity.events | Identity | Rides, later | Building |
-| `ServiceLicenceChanged` | identity.events | Identity | Rides and Payments, later | Building |
+| `RiderProfileChanged` | identity.events | Identity | Accounts, Rides; Tracking and Talk later | Building |
+| `PersonChecked` | identity.events | Identity | Rides | Building |
+| `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
+| `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
+| `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
+| `TripRouteChanged` | rides.events | Rides | Tracking and Talk, later | Building |
+| `TripCancelled` | rides.events | Rides | Identity, Payments, Tracking, Talk, Accounts and Support, later | Building |
+| `RiderApproachChanged` | tracking.events | Tracking, later | Rides, and Talk later | Building |
+| `OrderFinished` | orders.events | Rides | Payments | Building |
+| `EarnerFined` | orders.events | Rides | Payments | Building |
+| `EarnerFineRemoved` | orders.events | Rides | Payments | Building |
+| `EarnerFineTaken` | payments.events | Payments | Rides | Building |
+| `TripStarted` | rides.events | Rides | Tracking and Talk, later | Building |
+| `TripFinished` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.
 
@@ -81,22 +92,12 @@ flowchart LR
 | `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
 | `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
-| `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
-| `TripRouteChanged` | Rides | Tracking, Talk | 6 |
-| `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
-| `FineQuestionDecided` | Support | Rides | 6 |
-| `TripStarted` | Rides | Tracking, Talk | 6 |
-| `TripFinished` | Rides | Tracking, Talk, Accounts | 6 |
-| `TripCancelled` | Rides | Tracking, Talk, Accounts, Support | 6 |
 | `TrackerSignalReceived` | The signal receiver, on `tracker.signals` | Tracking | 6 |
 | `BikeNoticeAsked` | Tracking | Talk | 6 |
 | `TripLooksUnusual` | Tracking | Support, Rides | 6 |
 | `ChargeWanted`, `ChargeWithdrawn` | Rides, on `orders.events` | Payments | 7 |
-| `OrderFinished` | Rides, on `orders.events` | Payments | 7 |
 | `OrderCleared`, `OrderRefused` | Rides, on `orders.events` | Payments | 7 |
 | `RewardGiven` | Rides, on `orders.events` | Payments | 7 |
-| `EarnerFined`, `EarnerFineRemoved` | Rides, on `orders.events` | Payments | 7 |
-| `EarnerFineTaken` | Payments | Rides | 7 |
 | `CampaignChanged` | Rides | Talk | 7 |
 | `ChargeSettled`, `ChargeRefused` | Payments | Rides, Talk | 7 |
 | `RefundFinished` | Payments | Rides, Talk, Support | 7 |

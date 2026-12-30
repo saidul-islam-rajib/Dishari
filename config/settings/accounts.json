@@ -271,6 +271,60 @@
     }
   },
   {
+    "key": "quick_keys.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Sign in with fingerprint or face",
+        "help": "People who chose it open their account with the lock of their own phone, without waiting for a code."
+      }
+    }
+  },
+  {
+    "key": "quick_keys.question_seconds",
+    "kind": "WholeNumber",
+    "default": "120",
+    "minimum": 30,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds to give a finger, face or PIN",
+        "help": "After this time the phone has to start again."
+      }
+    }
+  },
+  {
+    "key": "second_lock.tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong second codes before a pause",
+        "help": "After this many wrong codes a person who switched on the second step has to wait."
+      }
+    }
+  },
+  {
+    "key": "second_lock.pause_minutes",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes of the second step's pause",
+        "help": "How long a person waits after too many wrong second codes."
+      }
+    }
+  },
+  {
     "key": "staff.invitation_hours",
     "kind": "WholeNumber",
     "default": "72",
@@ -293,8 +347,8 @@
     "audience": "Services",
     "texts": {
       "en": {
-        "name": "Wrong sign-ins before a pause",
-        "help": "After this many wrong tries a team member has to wait."
+        "name": "Wrong codes before a pause",
+        "help": "After this many wrong codes with the right password a team member has to wait. Wrong passwords never cause a pause, so that a stranger can't lock out the team. The gateway limits how often one address can try."
       }
     }
   },
@@ -308,7 +362,7 @@
     "texts": {
       "en": {
         "name": "Minutes of the pause",
-        "help": "How long a team member waits after too many wrong tries."
+        "help": "How long a team member waits after too many wrong codes. The sign-in page never says that a number is paused."
       }
     }
   },

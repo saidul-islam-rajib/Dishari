@@ -14,6 +14,7 @@ public static class TokenRegistration
 {
     public const string TokenPath = "connect/token";
     public const string PhoneCodeGrant = "phone_code";
+    public const string QuickKeyGrant = "quick_key";
     public const string StaffGrant = "staff";
 
     internal static void AddTokens(this IHostApplicationBuilder builder)
@@ -26,7 +27,8 @@ public static class TokenRegistration
             {
                 server.SetIssuer(options.Issuer!);
                 server.SetTokenEndpointUris(TokenPath);
-                server.AllowRefreshTokenFlow().AllowCustomFlow(PhoneCodeGrant).AllowCustomFlow(StaffGrant);
+                server.AllowRefreshTokenFlow().AllowCustomFlow(PhoneCodeGrant).AllowCustomFlow(QuickKeyGrant)
+                    .AllowCustomFlow(StaffGrant);
                 server.AcceptAnonymousClients();
                 server.DisableAccessTokenEncryption();
                 server.SetRefreshTokenReuseLeeway(options.ReuseLeeway);
