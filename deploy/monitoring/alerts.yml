@@ -40,6 +40,12 @@ groups:
           summary: "The backup doesn't report its state."
   - name: safety
     rules:
+      - alert: CodesStopped
+        expr: increase(platform_codes_stopped_total[5m]) > 0
+        labels:
+          severity: urgent
+        annotations:
+          summary: "So many sign-in codes were asked for that no more are sent this hour. Someone may be wasting messages."
       - alert: UnusualViewingStopped
         expr: increase(platform_file_viewers_stopped_total[5m]) > 0
         labels:

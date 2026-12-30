@@ -24,6 +24,8 @@ public static class AccountsApplication
         services.AddSingleton<ISettingRule, SignUpRule>();
         services.AddScoped<PhoneGuard>();
         services.AddScoped<CodeRequestFinder>();
+        services.AddSingleton<CodeMeter>();
+        services.AddScoped<CodeAllowance>();
         services.AddScoped<CodeCheck>();
         services.AddScoped<CodeDelivery>();
         services.AddScoped<RecoveryNotice>();

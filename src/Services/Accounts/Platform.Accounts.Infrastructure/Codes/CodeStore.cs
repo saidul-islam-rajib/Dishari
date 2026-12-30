@@ -20,14 +20,22 @@ public sealed class CodeStore(AccountsContext context) : ICodeStore, ICodeLangua
     public Task<CodeRequest?> FindAsync(CodeRequestId id, CancellationToken cancellationToken) =>
         context.CodeRequests.SingleOrDefaultAsync(request => request.Id == id, cancellationToken);
 
-    public Task<int> CountSinceAsync(
+    public Task WaitForTurnAsync(CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync($"SELECT pg_advisory_xact_lock(hashtextextended({"codes"}, 0))", cancellationToken);
+
+    public async Task<SentCodes> CountSentAsync(
         byte[] contactIndex,
         PhoneId phoneId,
         DateTimeOffset since,
-        CancellationToken cancellationToken) =>
-        context.CodeRequests.CountAsync(
-            request => (request.ContactIndex == contactIndex || request.PhoneId == phoneId) && request.RequestedAt > since,
-            cancellationToken);
+        CancellationToken cancellationToken)
+    {
+        var recent = context.CodeRequests.AsNoTracking().Where(request => request.SentAt > since);
+        return new SentCodes(
+            await recent
+                .Where(request => request.ContactIndex == contactIndex || request.PhoneId == phoneId)
+                .SumAsync(request => request.TimesSent, cancellationToken),
+            await recent.SumAsync(request => request.TimesSent, cancellationToken));
+    }
 
     public void Add(CodeRequest request) => context.CodeRequests.Add(request);
 }
@@ -42,6 +50,7 @@ internal sealed class CodeRequestMapping : IEntityTypeConfiguration<CodeRequest>
         builder.Ignore(request => request.Contact);
         builder.HasIndex(request => new { request.ContactIndex, request.RequestedAt });
         builder.HasIndex(request => new { request.PhoneId, request.RequestedAt });
+        builder.HasIndex(request => request.SentAt);
         builder.HasOne<Phone>().WithMany().HasForeignKey(request => request.PhoneId);
     }
 }
