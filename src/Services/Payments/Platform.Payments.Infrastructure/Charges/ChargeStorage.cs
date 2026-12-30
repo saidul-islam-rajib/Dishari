@@ -33,6 +33,9 @@ internal sealed class ChargeStore(PaymentsContext context) : IChargeStore
     public Task<ChargeTry?> ReadTryAsync(ChargeTryId id, CancellationToken cancellationToken) =>
         context.ChargeTries.AsNoTracking().SingleOrDefaultAsync(attempt => attempt.Id == id, cancellationToken);
 
+    public Task<ChargeTry?> FindReferenceAsync(string reference, CancellationToken cancellationToken) =>
+        context.ChargeTries.AsNoTracking().SingleOrDefaultAsync(attempt => attempt.Reference == reference, cancellationToken);
+
     public async Task<IReadOnlyList<ChargeTry>> ListTriesAsync(ChargeId id, CancellationToken cancellationToken) =>
         await context.ChargeTries.AsNoTracking().Where(attempt => attempt.ChargeId == id)
             .OrderBy(attempt => attempt.MadeAt).ToListAsync(cancellationToken);
@@ -82,5 +85,6 @@ internal sealed class ChargeTryMapping : IEntityTypeConfiguration<ChargeTry>
         builder.HasOne<Charge>().WithMany().HasForeignKey(attempt => attempt.ChargeId);
         builder.HasIndex(attempt => attempt.NextAt);
         builder.HasIndex(attempt => attempt.CompanyNumber).IsUnique();
+        builder.HasIndex(attempt => attempt.Reference).IsUnique();
     }
 }

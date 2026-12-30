@@ -935,6 +935,7 @@ erDiagram
         string way "bKash, Nagad, card, bank"
         string state "started, waiting, paid, refused, left"
         string company_number UK
+        string reference UK "only for a bank transfer by hand"
         long received
         time next_at "when we ask again"
     }
@@ -944,6 +945,7 @@ erDiagram
         uuid try_id
         long paisa
         string cause "paid twice, paid late, wrong amount, withdrawn"
+        bool by_hand "a person sends it from the bank"
         string state "sending, sent, refused"
     }
     payouts {
@@ -983,9 +985,11 @@ erDiagram
     }
     bank_lines {
         uuid id PK
-        string bank_reference UK
-        long paisa
-        uuid booking_id FK "empty until matched"
+        string bank_number UK
+        date day
+        long paisa "minus when it went out"
+        string state "open, used, set aside"
+        uuid subject_id "what it paid"
     }
     daily_checks {
         date day PK
@@ -1012,6 +1016,7 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Event | Credit | Debit |
 | --- | --- | --- |
 | Package of Tk 500 paid | Package sales | On the way |
+| Package of Tk 500 paid through the bank | Package sales | Company account |
 | Free trip of Tk 200 | Owed to the rider | Campaign cost |
 | Cash trip with a cut of Tk 20 | Cuts | Owed by the rider |
 | Payout of Tk 180 after that cut | On the way 180, owed by the rider 20 | Owed to the rider 200 |

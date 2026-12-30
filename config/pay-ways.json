@@ -7,9 +7,9 @@
   ],
   "orders": [
     { "key": "trip", "books": "Orders" },
-    { "key": "pass", "books": "Sales" },
-    { "key": "price_lock", "books": "Sales" },
-    { "key": "school_plan", "books": "Sales" },
-    { "key": "fee_owed", "books": "Debt" }
+    { "key": "pass", "books": "Sales", "byHand": true },
+    { "key": "price_lock", "books": "Sales", "byHand": true },
+    { "key": "school_plan", "books": "Sales", "byHand": true },
+    { "key": "fee_owed", "books": "Debt", "byHand": true }
   ]
 }

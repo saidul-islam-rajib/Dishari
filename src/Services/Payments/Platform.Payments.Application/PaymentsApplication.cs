@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Payments.Application.Bank;
 using Platform.Payments.Application.Book;
 using Platform.Payments.Application.Charges;
 using Platform.Payments.Application.Company;
@@ -21,6 +22,9 @@ public static class PaymentsApplication
             .AddScoped<ChargeDesk>()
             .AddScoped<ChargeAsker>()
             .AddScoped<ChargeOpener>()
+            .AddSingleton<References>()
+            .AddSingleton<BankListReader>()
+            .AddScoped<BankDesk>()
             .AddScoped<OpenWays>()
             .AddScoped<OwnChargeRoom>();
 }

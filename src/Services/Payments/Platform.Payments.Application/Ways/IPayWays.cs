@@ -22,7 +22,10 @@ public sealed record PayWay(string Key, string Icon)
     public IReadOnlyList<string> Fields { get; init; } = [];
 }
 
-public sealed record OrderKind(string Key, OrderBook Books);
+public sealed record OrderKind(string Key, OrderBook Books)
+{
+    public bool ByHand { get; init; }
+}
 
 public interface IPayWays
 {

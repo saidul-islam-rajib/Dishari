@@ -24,7 +24,8 @@ Rides decides what a trip costs. This part builds the service Payments, which bo
 | Unusual trip | Its money stays "being checked" until the team has decided. The rider sees the reason (REQ-489). |
 | Company account | One in use. Added or changed by one admin, approved by another, then tested with Tk 1. Without it, cash trips work and everything else stays closed (REQ-490). |
 | Daily check | At 6 in the morning for the day before. The book, the list of the company and the list of the bank must agree. Every difference is a row that a person closes with a reason (REQ-329). |
-| Bank list | The team uploads the bank's file. A line is used once, by its bank reference. |
+| Bank transfer by hand | For orders that can wait: packages, price locks, school plans and fees owed. The person gets a code of 11 letters with a check letter, so a typing mistake is noticed. We wait five days. Another way to pay stays open meanwhile, and money that comes later or twice goes back. |
+| Bank list | The team uploads the bank's file, whose headings are described in [bank-list.json](../config/bank-list.json). A line is used once, by its bank number. A line with a known code pays by itself; the others wait for a person. A broken file saves nothing. |
 | Closed account | Papers and numbers go. The bookings stay for the years the law asks for, 6 at first, and the person is told before closing (REQ-341). Money still owed is paid out before the number is deleted. |
 
 Every number is a setting.

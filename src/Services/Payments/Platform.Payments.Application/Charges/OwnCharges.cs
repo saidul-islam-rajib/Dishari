@@ -1,6 +1,7 @@
 using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
+using Platform.Payments.Application.Bank;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Application.Ways;
@@ -9,6 +10,9 @@ using Platform.Payments.Domain.Charges;
 namespace Platform.Payments.Application.Charges;
 
 public sealed record WayView(string Key, string Icon, bool CanSave);
+
+public sealed record BankOrder(
+    string Holder, string Bank, string Branch, string Number, string Reference, DateTimeOffset Until);
 
 public sealed record ChargeView(
     string Kind,
@@ -22,32 +26,38 @@ public sealed record ChargeView(
     IReadOnlyList<WayView> Ways)
 {
     public Uri? Page { get; init; }
+
+    public BankOrder? Bank { get; init; }
 }
 
 public sealed class OpenWays(IPayWays ways, CompanyDesk company, ISettings settings)
 {
-    public async Task<IReadOnlyList<PayWay>> ListAsync(CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<PayWay>> ListAsync(string kind, CancellationToken cancellationToken)
     {
         if (!await company.IsReadyAsync(cancellationToken))
         {
             return [];
         }
 
+        var allowsByHand = ways.Orders.Single(order => order.Key == kind).ByHand;
         var on = (await settings.ReadAsync(cancellationToken)).List(PaymentsSettings.WaysOn);
-        return [.. ways.All.Where(way => way.Pays && !way.ByHand && on.Contains(way.Key))];
+        return [.. ways.All.Where(way => way.Pays && (allowsByHand || !way.ByHand) && on.Contains(way.Key))];
     }
 }
 
-public sealed class OwnChargeRoom(IChargeStore charges, OpenWays ways, ICurrentUser user, TimeProvider clock)
+public sealed class OwnChargeRoom(
+    IChargeStore charges, OpenWays ways, CompanyDesk company, ICurrentUser user, TimeProvider clock)
 {
     public Guid AccountId => user.AccountId!.Value;
 
     public async Task<ChargeView> ShowAsync(Charge charge, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(charge);
-        var isWaiting = charge.State == ChargeState.Open
-            && (await charges.ListTriesAsync(charge.Id, cancellationToken)).Any(attempt => attempt.State == TryState.Waiting);
-        var open = charge.CanBePaid(clock.GetUtcNow()) && !isWaiting ? await ways.ListAsync(cancellationToken) : [];
+        var waiting = charge.State == ChargeState.Open
+            ? (await charges.ListTriesAsync(charge.Id, cancellationToken)).Where(attempt => attempt.State == TryState.Waiting).ToArray()
+            : [];
+        var isWaiting = waiting.Any(attempt => !attempt.ByHand);
+        var open = charge.CanBePaid(clock.GetUtcNow()) && !isWaiting ? await ways.ListAsync(charge.Kind, cancellationToken) : [];
         return new ChargeView(
             charge.Kind,
             charge.OrderId,
@@ -57,8 +67,18 @@ public sealed class OwnChargeRoom(IChargeStore charges, OpenWays ways, ICurrentU
             isWaiting,
             charge.Way,
             charge.EndedAt,
-            [.. open.Select(way => new WayView(way.Key, way.Icon, way.CanSave))]);
+            [.. open.Select(way => new WayView(way.Key, way.Icon, way.CanSave))])
+        {
+            Bank = await ShowBankAsync(waiting.FirstOrDefault(attempt => attempt.ByHand), cancellationToken),
+        };
     }
+
+    public async Task<BankOrder?> ShowBankAsync(ChargeTry? attempt, CancellationToken cancellationToken) =>
+        attempt is { Reference: { } reference, NextAt: { } until }
+        && await company.ReadOwnAsync(cancellationToken) is { } own
+            ? new BankOrder(
+                own.Holder, own.Fields[CompanyDesk.BankField], own.Fields[CompanyDesk.BranchField], own.Number, reference, until)
+            : null;
 }
 
 public sealed record ReadCharge(string Kind, Guid OrderId) : IQuery<ChargeView>
@@ -127,6 +147,7 @@ public sealed class PayChargeHandler(
     OpenWays ways,
     IPaymentCompany company,
     IPauses pauses,
+    References references,
     ISettings settings,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<PayCharge, ChargeView>
@@ -146,21 +167,41 @@ public sealed class PayChargeHandler(
             return new Error(ChargeErrorCodes.Closed, ErrorKind.Conflict);
         }
 
-        if ((await ways.ListAsync(cancellationToken)).FirstOrDefault(way => way.Key == request.Way) is not { } way)
+        if ((await ways.ListAsync(charge.Kind, cancellationToken)).FirstOrDefault(way => way.Key == request.Way) is not { } way)
         {
             return new Error(ChargeErrorCodes.WayOff, ErrorKind.Conflict, "way");
         }
 
         var tries = await charges.ListTriesAsync(charge.Id, cancellationToken);
 
-        if (tries.Any(attempt => attempt.State == TryState.Waiting))
+        if (tries.Any(attempt => attempt is { State: TryState.Waiting, ByHand: false }))
         {
             return new Error(ChargeErrorCodes.Waiting, ErrorKind.Conflict);
         }
 
-        if (tries.Count >= (await settings.ReadAsync(cancellationToken)).WholeNumber(PaymentsSettings.MostTries))
+        if (way.ByHand && tries.FirstOrDefault(attempt => attempt is { State: TryState.Waiting, ByHand: true }) is not null)
+        {
+            return await room.ShowAsync(charge, cancellationToken);
+        }
+
+        var known = await settings.ReadAsync(cancellationToken);
+
+        if (tries.Count >= known.WholeNumber(PaymentsSettings.MostTries))
         {
             return new Error(ChargeErrorCodes.TooManyTries, ErrorKind.Limited);
+        }
+
+        if (way.ByHand)
+        {
+            var byHand = new ChargeTry(
+                new ChargeTryId(identifiers.Next()),
+                charge.Id,
+                way.Key,
+                references.Next(),
+                now,
+                now.AddDays(known.WholeNumber(PaymentsSettings.BankDays)));
+            charges.Add(byHand);
+            return await room.ShowAsync(charge, cancellationToken) with { Bank = await room.ShowBankAsync(byHand, cancellationToken) };
         }
 
         var started = new ChargeTry(new ChargeTryId(identifiers.Next()), charge.Id, way.Key, now, now + pauses.After(0));

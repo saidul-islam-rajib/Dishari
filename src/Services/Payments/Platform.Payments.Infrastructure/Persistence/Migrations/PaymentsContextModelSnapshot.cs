@@ -61,6 +61,76 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Payments.Domain.Bank.BankLine", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<Guid>("AddedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("added_by");
+
+                    b.Property<string>("BankNumber")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("bank_number");
+
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid?>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("text");
+
+                    b.HasKey("Id")
+                        .HasName("pk_bank_lines");
+
+                    b.HasIndex("BankNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_bank_lines_bank_number");
+
+                    b.HasIndex("State", "Day")
+                        .HasDatabaseName("ix_bank_lines_state_day");
+
+                    b.ToTable("bank_lines");
+                });
+
             modelBuilder.Entity("Platform.Payments.Domain.Book.Booking", b =>
                 {
                     b.Property<Guid>("Id")
@@ -222,6 +292,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("asked_at");
 
+                    b.Property<bool>("ByHand")
+                        .HasColumnType("boolean")
+                        .HasColumnName("by_hand");
+
                     b.Property<Guid>("ChargeId")
                         .HasColumnType("uuid")
                         .HasColumnName("charge_id");
@@ -245,6 +319,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.Property<long>("Received")
                         .HasColumnType("bigint")
                         .HasColumnName("received");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("text")
+                        .HasColumnName("reference");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
@@ -274,6 +352,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("NextAt")
                         .HasDatabaseName("ix_charge_tries_next_at");
+
+                    b.HasIndex("Reference")
+                        .IsUnique()
+                        .HasDatabaseName("ix_charge_tries_reference");
 
                     b.ToTable("charge_tries");
                 });
@@ -350,6 +432,10 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<bool>("ByHand")
+                        .HasColumnType("boolean")
+                        .HasColumnName("by_hand");
 
                     b.Property<string>("Cause")
                         .IsRequired()

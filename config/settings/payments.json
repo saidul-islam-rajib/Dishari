@@ -53,5 +53,19 @@
         "help": "Stops somebody from trying stolen cards one after another."
       }
     }
+  },
+  {
+    "key": "payments.bank_days",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to wait for a bank transfer",
+        "help": "A person who pays through the bank has this long. Money that comes later goes back."
+      }
+    }
   }
 ]

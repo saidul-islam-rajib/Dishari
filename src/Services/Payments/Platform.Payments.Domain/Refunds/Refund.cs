@@ -25,11 +25,12 @@ public enum RefundState
 
 public sealed class Refund : AggregateRoot<RefundId>
 {
-    public Refund(RefundId id, Guid chargeId, Guid tryId, Guid personId, long paisa, RefundCause cause, Purpose from, DateTimeOffset now)
+    public Refund(RefundId id, Guid chargeId, Guid tryId, Guid personId, long paisa, RefundCause cause, Purpose from, bool byHand, DateTimeOffset now)
         : base(id)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(paisa);
-        (ChargeId, TryId, PersonId, Paisa, Cause, From, MadeAt) = (chargeId, tryId, personId, paisa, cause, from, now);
+        (ChargeId, TryId, PersonId, Paisa, Cause, From, ByHand, MadeAt) =
+            (chargeId, tryId, personId, paisa, cause, from, byHand, now);
     }
 
     private Refund()
@@ -47,6 +48,8 @@ public sealed class Refund : AggregateRoot<RefundId>
     public RefundCause Cause { get; private set; }
 
     public Purpose From { get; private set; }
+
+    public bool ByHand { get; private set; }
 
     public RefundState State { get; private set; }
 

@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Access;
 using Platform.Payments.Domain;
+using Platform.Payments.Domain.Bank;
 using Platform.Payments.Domain.Book;
 using Platform.Payments.Domain.Charges;
 using Platform.Payments.Domain.Company;
@@ -30,6 +31,8 @@ public sealed class PaymentsContext(DbContextOptions<PaymentsContext> options)
     internal DbSet<ChargeTry> ChargeTries => Set<ChargeTry>();
 
     internal DbSet<Refund> Refunds => Set<Refund>();
+
+    internal DbSet<BankLine> BankLines => Set<BankLine>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);

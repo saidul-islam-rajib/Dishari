@@ -21,6 +21,10 @@ public sealed class ChargeTry : AggregateRoot<ChargeTryId>
     public ChargeTry(ChargeTryId id, ChargeId chargeId, string way, DateTimeOffset now, DateTimeOffset? nextAt)
         : base(id) => (ChargeId, Way, MadeAt, NextAt) = (chargeId, way, now, nextAt);
 
+    public ChargeTry(ChargeTryId id, ChargeId chargeId, string way, string? reference, DateTimeOffset now, DateTimeOffset? until)
+        : base(id) =>
+        (ChargeId, Way, Reference, MadeAt, NextAt, ByHand, State) = (chargeId, way, reference, now, until, true, TryState.Waiting);
+
     private ChargeTry()
     {
     }
@@ -28,6 +32,10 @@ public sealed class ChargeTry : AggregateRoot<ChargeTryId>
     public ChargeId ChargeId { get; private set; }
 
     public string Way { get; private set; } = string.Empty;
+
+    public bool ByHand { get; private set; }
+
+    public string? Reference { get; private set; }
 
     public TryState State { get; private set; }
 

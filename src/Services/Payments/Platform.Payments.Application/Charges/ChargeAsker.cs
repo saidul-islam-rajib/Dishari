@@ -38,7 +38,7 @@ public sealed class ChargeAsker(
 
     public async Task HearAsync(ChargeTryId id, CancellationToken cancellationToken)
     {
-        if (await charges.ReadTryAsync(id, cancellationToken) is not { IsPaid: false } attempt)
+        if (await charges.ReadTryAsync(id, cancellationToken) is not { IsPaid: false, ByHand: false } attempt)
         {
             return;
         }
@@ -58,6 +58,12 @@ public sealed class ChargeAsker(
 
     private async Task AskAsync(ChargeTryId id, CancellationToken cancellationToken)
     {
+        if (await charges.ReadTryAsync(id, cancellationToken) is { ByHand: true })
+        {
+            await SaveAsync(token => LeaveAsync(id, token), cancellationToken);
+            return;
+        }
+
         if (!company.IsOpen)
         {
             return;
@@ -65,6 +71,16 @@ public sealed class ChargeAsker(
 
         var word = await ReadAsync(id, cancellationToken);
         await SaveAsync(token => ApplyAsync(id, word, token), cancellationToken);
+    }
+
+    private async Task LeaveAsync(ChargeTryId id, CancellationToken cancellationToken)
+    {
+        if (await charges.ReadTryAsync(id, cancellationToken) is { } known
+            && await charges.TakeAsync(known.ChargeId, cancellationToken) is not null
+            && await charges.FindTryAsync(id, cancellationToken) is { } attempt)
+        {
+            attempt.End(isLeft: true, clock.GetUtcNow());
+        }
     }
 
     private async Task ApplyAsync(ChargeTryId id, CompanyWord word, CancellationToken cancellationToken)

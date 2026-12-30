@@ -23,6 +23,8 @@ public interface IChargeStore
 
     Task<ChargeTry?> ReadTryAsync(ChargeTryId id, CancellationToken cancellationToken);
 
+    Task<ChargeTry?> FindReferenceAsync(string reference, CancellationToken cancellationToken);
+
     Task<IReadOnlyList<ChargeTry>> ListTriesAsync(ChargeId id, CancellationToken cancellationToken);
 
     Task<IReadOnlyList<ChargeTryId>> ListDueAsync(DateTimeOffset now, int most, CancellationToken cancellationToken);
@@ -35,7 +37,13 @@ public interface IChargeStore
 }
 
 public sealed class ChargeDesk(
-    IChargeStore charges, IPayWays ways, MoneyBook book, RefundDesk refunds, IEventPublisher publisher, TimeProvider clock)
+    IChargeStore charges,
+    IPayWays ways,
+    MoneyBook book,
+    RefundDesk refunds,
+    IEventPublisher publisher,
+    IIdentifierSource identifiers,
+    TimeProvider clock)
 {
     public const string Subject = "charge";
 
@@ -68,7 +76,7 @@ public sealed class ChargeDesk(
         await book.BookAsync(
             new Subject(Subject, attempt.Id.Value),
             BookingKind.Paid,
-            [new Movement(PotOf(purpose, charge), new Pot(Purpose.OnTheWay), paisa)],
+            [new Movement(PotOf(purpose, charge), PlaceOf(attempt), paisa)],
             cancellationToken);
 
         if (isSettled)
@@ -79,6 +87,21 @@ public sealed class ChargeDesk(
         }
 
         refunds.PayBack(charge, attempt, paisa, CauseOf(before), purpose);
+    }
+
+    public ChargeTry Reuse(ChargeTry attempt)
+    {
+        ArgumentNullException.ThrowIfNull(attempt);
+
+        if (!attempt.IsPaid)
+        {
+            return attempt;
+        }
+
+        var another = new ChargeTry(
+            new ChargeTryId(identifiers.Next()), attempt.ChargeId, attempt.Way, reference: null, clock.GetUtcNow(), until: null);
+        charges.Add(another);
+        return another;
     }
 
     public async Task ExpireAsync(ChargeId id, CancellationToken cancellationToken)
@@ -107,6 +130,8 @@ public sealed class ChargeDesk(
 
     private static Pot PotOf(Purpose purpose, Charge charge) =>
         new(purpose, purpose == Purpose.OwedByPerson ? charge.PayerId : null);
+
+    private static Pot PlaceOf(ChargeTry attempt) => new(attempt.ByHand ? Purpose.Company : Purpose.OnTheWay);
 
     private static RefundCause CauseOf(ChargeState state) => state switch
     {

@@ -58,6 +58,9 @@ public sealed class CompanyDesk(
         return JsonSerializer.Deserialize<Receiver>(personalData.Reveal(account.Content))!;
     }
 
+    public async Task<Receiver?> ReadOwnAsync(CancellationToken cancellationToken) =>
+        await accounts.FindInUseAsync(cancellationToken) is { } account ? ReadReceiver(account) : null;
+
     public byte[] Lock(Receiver receiver) => personalData.Protect(JsonSerializer.Serialize(receiver));
 
     public async Task<Result<CompanyAccount>> TakeAsync(Guid id, CancellationToken cancellationToken)

@@ -30,9 +30,14 @@ public sealed class RefundDesk(IRefundStore refunds, TransferDesk transfers, IId
             paisa,
             cause,
             from,
+            paid.ByHand,
             clock.GetUtcNow());
         refunds.Add(refund);
-        transfers.PayBack(refund.Id.Value, paisa, paid.CompanyNumber!);
+
+        if (!paid.ByHand)
+        {
+            transfers.PayBack(refund.Id.Value, paisa, paid.CompanyNumber!);
+        }
     }
 }
 
