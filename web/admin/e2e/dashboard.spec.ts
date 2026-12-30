@@ -243,7 +243,10 @@ test("a rider is blocked for misuse, and their live danger is looked at again", 
   await page.getByRole("button", { name: "Take the next report" }).click();
   await expect(page.getByText("Nothing is there")).toBeVisible();
   await page.getByRole("button", { name: "Show who reported it" }).click();
-  await page.getByRole("link", { name: /^Rider / }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Rider / })
+    .click();
   await expect(page.getByRole("region", { name: "Reports" })).toContainText("Nothing is there");
   await expectAccessible(page);
 
