@@ -23,6 +23,7 @@ public static class MembershipErrorCodes
     public const string NotApproved = "memberships.not_approved";
     public const string AlreadyAsked = "memberships.already_asked";
     public const string NotWaiting = "memberships.not_waiting";
+    public const string DecidedElsewhere = "memberships.decided_elsewhere";
     public const string IsSelf = "memberships.is_self";
 }
 

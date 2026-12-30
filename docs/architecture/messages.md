@@ -45,9 +45,9 @@ flowchart LR
 | `CodeSendingAsked` | accounts.events | Accounts | Accounts | Built |
 | `RecoveryNoticeAsked` | accounts.events | Accounts | Accounts | Built |
 | `AgeChanged` | accounts.events | Accounts | Evidence | Built |
-| `AccountDeleted` | accounts.events | Accounts | Evidence, Support, later every service | Built |
+| `AccountDeleted` | accounts.events | Accounts | Evidence, Live, Support, later every service | Built |
 | `ConsentChanged` | accounts.events | Accounts | Nobody yet | Built |
-| `MembershipChanged` | accounts.events | Accounts | Nobody yet, planned for Identity | Built |
+| `MembershipChanged` | accounts.events | Accounts | Nobody yet, later for Talk | Built |
 | `BlockedContactUsed` | accounts.events | Accounts | Evidence | Building |
 | `FileReceived` | evidence.events | Evidence | Vision | Built |
 | `HoleDecided` | evidence.events | Evidence | Live | Built |
@@ -66,6 +66,11 @@ flowchart LR
 | `ContactCodeAsked` | support.events | Support | Support | Building |
 | `DutyWarningAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
+| `RiderProfileChanged` | identity.events | Identity | Accounts; Rides, Tracking and Talk later | Building |
+| `PersonChecked` | identity.events | Identity | Rides, later | Building |
+| `ServiceLicenceChanged` | identity.events | Identity | Rides and Payments, later | Building |
+
+`RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.
 
 ## Planned
 
@@ -74,11 +79,8 @@ flowchart LR
 | `HolesFound` | Vision | Evidence | 4 |
 | `TicketAnswered` | Support | Talk | 5 |
 | `RefundDecided` | Support | Payments | 5, 7 |
-| `RiderProfileChanged` | Identity | Rides, Tracking, Talk | 6 |
-| `HelmetPhotoReceived` | Identity | Vision | 6 |
-| `HelmetChecked` | Vision | Identity | 6 |
-| `PersonChecked` | Identity | Rides | 6 |
-| `ServiceLicenceChanged` | Identity | Rides, Payments | 6 |
+| `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
+| `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
 | `TripRouteChanged` | Rides | Tracking, Talk | 6 |

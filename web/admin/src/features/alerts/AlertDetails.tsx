@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useDangerTexts } from "@/features/map/dangers.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
@@ -22,13 +23,14 @@ export function AlertDetails({ id }: { id: string }) {
 
 function Details({ found }: { found: AlertForTeam }) {
   const { write } = useTexts();
+  const { namePlace } = useDangerTexts();
   const ownId = useOwnId();
   const change = useChange(alertsKey);
   const [error, setError] = useState<unknown>();
   const { alert, place } = found;
   const isOpen = alert.state === "Open";
   const spoken = place
-    ? [place.words, `${place.latitude}, ${place.longitude}`].filter(Boolean).join(". ")
+    ? [place.words, namePlace(place.latitude, place.longitude)].filter(Boolean).join(". ")
     : write("dashboard.no_place_known");
   const isOwn = isOpen && alert.takenBy === ownId;
 
@@ -104,7 +106,10 @@ interface CallsProps {
 
 function Calls({ found, onCall }: CallsProps) {
   const { write } = useTexts();
-  const { number, contacts } = found;
+  const { number } = found;
+  const contacts = [...found.contacts].sort(
+    (one, other) => Number(other.state === "Failed") - Number(one.state === "Failed"),
+  );
 
   return (
     <Group title={write("dashboard.calls")} help={write("dashboard.calls_help")}>
@@ -120,6 +125,7 @@ function Calls({ found, onCall }: CallsProps) {
               <CallLink
                 key={contact.id}
                 number={contact.number}
+                isUnreached={contact.state === "Failed"}
                 onCall={() => onCall("CalledContact", contact.id)}
               >
                 {write("dashboard.call_contact", {

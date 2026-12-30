@@ -25,7 +25,7 @@ public sealed class DangerChecks(DangerLimits limits)
         ArgumentNullException.ThrowIfNull(type);
         Error[] errors =
         [
-            .. CheckPlace(details.Place),
+            .. FindPlaceFaults(details.Place),
             .. CheckPosition(details.Direction, type),
             .. CheckLane(details),
             .. CheckType(details, type),
@@ -40,7 +40,14 @@ public sealed class DangerChecks(DangerLimits limits)
     {
         ArgumentNullException.ThrowIfNull(place);
         ArgumentNullException.ThrowIfNull(type);
-        Error[] errors = [.. CheckPlace(place), .. CheckPosition(direction, type), .. CheckNote(note)];
+        Error[] errors = [.. FindPlaceFaults(place), .. CheckPosition(direction, type), .. CheckNote(note)];
+        return errors.Length > 0 ? Result.Failure<Unit>(errors) : Unit.Value;
+    }
+
+    public Result<Unit> CheckPlace(Place place)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        Error[] errors = [.. FindPlaceFaults(place)];
         return errors.Length > 0 ? Result.Failure<Unit>(errors) : Unit.Value;
     }
 
@@ -93,7 +100,7 @@ public sealed class DangerChecks(DangerLimits limits)
         }
     }
 
-    private IEnumerable<Error> CheckPlace(Place place)
+    private IEnumerable<Error> FindPlaceFaults(Place place)
     {
         if (!place.IsReal)
         {

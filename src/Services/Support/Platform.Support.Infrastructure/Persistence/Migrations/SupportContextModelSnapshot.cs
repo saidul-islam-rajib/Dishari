@@ -23,6 +23,9 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
             modelBuilder.HasSequence("ticket_numbers")
                 .StartsAt(1001L);
 
+            modelBuilder.HasSequence("visit_numbers")
+                .StartsAt(101L);
+
             modelBuilder.Entity("Platform.Access.EndedSession", b =>
                 {
                     b.Property<Guid>("SessionId")
@@ -520,6 +523,110 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.ToTable("checked_numbers");
                 });
 
+            modelBuilder.Entity("Platform.Support.Domain.Offices.OfficeVisit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<byte[]>("AboutContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("about_content");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<long>("Number")
+                        .HasColumnType("bigint")
+                        .HasColumnName("number");
+
+                    b.Property<Guid>("OfficeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("office_id");
+
+                    b.Property<string>("Reason")
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("StartsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("starts_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_office_visits");
+
+                    b.HasIndex("Number")
+                        .IsUnique()
+                        .HasDatabaseName("ix_office_visits_number");
+
+                    b.HasIndex("AccountId", "StartsAt")
+                        .HasDatabaseName("ix_office_visits_account_id_starts_at");
+
+                    b.HasIndex("OfficeId", "StartsAt")
+                        .HasDatabaseName("ix_office_visits_office_id_starts_at");
+
+                    b.ToTable("office_visits");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Offices.SupportOffice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("address");
+
+                    b.PrimitiveCollection<DateOnly[]>("ClosedOn")
+                        .IsRequired()
+                        .HasColumnType("date[]")
+                        .HasColumnName("closed_on");
+
+                    b.Property<string>("Hours")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hours");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<int>("VisitsAtOnce")
+                        .HasColumnType("integer")
+                        .HasColumnName("visits_at_once");
+
+                    b.HasKey("Id")
+                        .HasName("pk_support_offices");
+
+                    b.ToTable("support_offices");
+                });
+
             modelBuilder.Entity("Platform.Support.Domain.Tickets.SupportMember", b =>
                 {
                     b.Property<Guid>("Id")
@@ -726,6 +833,16 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_alert_steps_emergency_alerts_alert_id");
+                });
+
+            modelBuilder.Entity("Platform.Support.Domain.Offices.OfficeVisit", b =>
+                {
+                    b.HasOne("Platform.Support.Domain.Offices.SupportOffice", null)
+                        .WithMany()
+                        .HasForeignKey("OfficeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_office_visits_support_offices_office_id");
                 });
 
             modelBuilder.Entity("Platform.Support.Domain.Tickets.TicketMessage", b =>

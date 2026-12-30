@@ -1,0 +1,141 @@
+{
+  "pages": [
+    {
+      "key": "helmet",
+      "icon": "hard-hat",
+      "texts": {
+        "en": {
+          "title": "Two helmets, closed straps",
+          "body": "Wear your helmet on every ride and close the strap. Carry a second, clean one for your customer. Don't start before both are closed."
+        }
+      }
+    },
+    {
+      "key": "holes",
+      "icon": "triangle-alert",
+      "texts": {
+        "en": {
+          "title": "Holes and bad roads",
+          "body": "Listen to the warning and slow down early. Never swerve into the next lane to miss a hole. If you can't avoid it, brake before it, not in it, and hold the bars straight."
+        }
+      }
+    },
+    {
+      "key": "speed",
+      "icon": "gauge",
+      "texts": {
+        "en": {
+          "title": "Nobody can hurry you",
+          "body": "Dishari never rewards a fast trip and never punishes a late one. When a customer asks you to hurry, stay friendly and keep a safe speed."
+        }
+      }
+    },
+    {
+      "key": "customer",
+      "icon": "users",
+      "texts": {
+        "en": {
+          "title": "Your customer",
+          "body": "Stop at a safe side of the road. Check the trip code before you start. Ride smoothly, and never ask for more than the price in the app."
+        }
+      }
+    },
+    {
+      "key": "phone",
+      "icon": "smartphone",
+      "texts": {
+        "en": {
+          "title": "The phone stays in its holder",
+          "body": "Read and answer only when you have stopped. Warnings are spoken, so you don't need to look at the screen."
+        }
+      }
+    },
+    {
+      "key": "emergency",
+      "icon": "siren",
+      "texts": {
+        "en": {
+          "title": "When something happens",
+          "body": "Move away from the traffic first. If somebody is hurt, call 999 from the emergency page. Don't move a person with a neck or back injury unless there is a danger. Then tell the Dishari team."
+        }
+      }
+    }
+  ],
+  "questions": [
+    {
+      "key": "hurry",
+      "right": 1,
+      "texts": {
+        "en": {
+          "question": "A customer is late and asks you to go faster. What do you do?",
+          "answers": [
+            "Ride faster, only this time",
+            "Keep a safe speed and say so kindly",
+            "End the trip at once"
+          ],
+          "why": "A safe speed is always right. A late arrival never costs you anything."
+        }
+      }
+    },
+    {
+      "key": "hole",
+      "right": 0,
+      "texts": {
+        "en": {
+          "question": "You hear a warning about a hole ahead. What do you do?",
+          "answers": [
+            "Slow down early and stay in your lane",
+            "Swerve into the next lane",
+            "Brake hard in the hole"
+          ],
+          "why": "Swerving and hard braking cause more crashes than the hole."
+        }
+      }
+    },
+    {
+      "key": "helmet",
+      "right": 2,
+      "texts": {
+        "en": {
+          "question": "The customer doesn't want to wear the helmet. What do you do?",
+          "answers": [
+            "Start, because it is their choice",
+            "Start if the trip is short",
+            "Explain why, and don't start without it"
+          ],
+          "why": "Both helmets must be closed before you start."
+        }
+      }
+    },
+    {
+      "key": "crash",
+      "right": 1,
+      "texts": {
+        "en": {
+          "question": "You had a crash and your customer is bleeding. What comes first?",
+          "answers": [
+            "Take a picture for the report",
+            "Get away from the traffic and call 999",
+            "Finish the trip"
+          ],
+          "why": "Safety and help come first. The report can wait."
+        }
+      }
+    },
+    {
+      "key": "message",
+      "right": 0,
+      "texts": {
+        "en": {
+          "question": "A new message arrives while you ride. When do you read it?",
+          "answers": [
+            "After I have stopped at a safe place",
+            "At once, because it may be important",
+            "At low speed"
+          ],
+          "why": "Your eyes stay on the road until you have stopped."
+        }
+      }
+    }
+  ]
+}

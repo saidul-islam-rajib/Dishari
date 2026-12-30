@@ -17,11 +17,12 @@ class IosShareSheet(
     override suspend fun open(
         title: String,
         text: String,
-        pictures: List<Path>,
+        files: List<Path>,
+        type: String,
     ): Boolean =
         withContext(Dispatchers.Main) {
             val screen = findScreen() ?: return@withContext false
-            val sheet = UIActivityViewController(listParts(text, pictures), applicationActivities = null)
+            val sheet = UIActivityViewController(listParts(text, files), applicationActivities = null)
             sheet.popoverPresentationController?.let {
                 it.sourceView = screen.view
                 it.sourceRect = screen.view.bounds

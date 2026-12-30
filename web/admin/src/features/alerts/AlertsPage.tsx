@@ -35,6 +35,7 @@ export function AlertsPage() {
   return (
     <Page
       title={write("dashboard.alerts")}
+      help={write("dashboard.alerts_help")}
       actions={
         <>
           <Button

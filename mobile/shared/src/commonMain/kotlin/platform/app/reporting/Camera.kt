@@ -32,6 +32,11 @@ interface Camera {
         path: Path,
         longest: Duration,
     ): ShotResult
+
+    suspend fun shrink(
+        path: Path,
+        longestPixels: Int,
+    ) = Unit
 }
 
 object NoCamera : Camera {

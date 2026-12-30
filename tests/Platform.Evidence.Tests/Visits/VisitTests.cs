@@ -6,6 +6,7 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Dangers.Catalog;
 using Platform.Evidence.Application.Access;
+using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Application.Visits;
 using Platform.Evidence.Contracts.Events;
@@ -145,6 +146,10 @@ public sealed class VisitTests(Containers containers)
 
         (await ReadVisitsAsync(staff, first.HoleId)).Select(visit => visit.Id).ShouldBe([second.Id, first.Id]);
         (await ReadVisitsAsync(staff, first.HoleId, $"?after={second.Id}&size=1")).Select(visit => visit.Id).ShouldBe([first.Id]);
+        (await ReadFilesAsync(staff, first.HoleId)).Select(file => file.Id).ShouldBe([second.Files![0], first.Files![0]], ignoreOrder: true);
+        (await ReadFilesAsync(staff, Guid.CreateVersion7())).ShouldBeEmpty();
+        using var visitor = await app.SignInAsync(Permissions.VisitHoles);
+        (await visitor.GetAsync($"/admin/holes/{first.HoleId}/files", Token)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
 
         await app.LeaveAsync(account);
         using var reviewer = await app.SignInAsync(Permissions.ReviewReports);
@@ -161,6 +166,9 @@ public sealed class VisitTests(Containers containers)
         SeenAt = app.Clock.GetUtcNow().AddMinutes(-5),
         Files = [Guid.CreateVersion7()],
     };
+
+    private static async Task<ReportFileView[]> ReadFilesAsync(HttpClient staff, Guid hole) =>
+        await (await staff.GetAsync($"/admin/holes/{hole}/files", Token)).ReadAsync<ReportFileView[]>();
 
     private static string PathOf(Guid hole) => $"/admin/holes/{hole}/visits";
 

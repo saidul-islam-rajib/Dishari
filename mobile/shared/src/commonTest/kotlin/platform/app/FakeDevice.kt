@@ -16,6 +16,7 @@ import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemTemporaryDirectory
 import platform.app.accident.NoShareSheet
 import platform.app.accident.ShareSheet
 import platform.app.agreements.Agreement
@@ -54,6 +55,7 @@ import platform.app.riding.NoLocations
 import platform.app.riding.PhoneState
 import platform.app.riding.RIDE_COUNTS
 import platform.app.riding.RideBackground
+import platform.app.riding.SUDDEN_MOVES
 import platform.app.settings.SettingValues
 import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
@@ -122,13 +124,19 @@ fun fakeDevice(
     volumeKeys: VolumeKeys = NoVolumeKeys,
     shelf: RideShelf = RideShelf(Path("rides")),
     accidents: ShotFolder = ShotFolder(Path("accidents")),
+    papers: ShotFolder = ShotFolder(Path("papers")),
+    ownData: ShotFolder = ShotFolder(Path(SystemTemporaryDirectory, "own-data")),
     share: ShareSheet = NoShareSheet,
     sms: PhoneSms = NoSms,
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
-        listOf("limits", "privacy", LOCATION, RIDE_COUNTS).forEach {
-            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it !in listOf(LOCATION, RIDE_COUNTS), "en")
+        listOf("limits", "privacy", LOCATION, RIDE_COUNTS, SUDDEN_MOVES).forEach {
+            Answers(storage).give(
+                Agreement(it, AgreementKind.Notice, 1),
+                it !in listOf(LOCATION, RIDE_COUNTS, SUDDEN_MOVES),
+                "en",
+            )
         }
     }
 
@@ -153,6 +161,8 @@ fun fakeDevice(
         shots = shots,
         network = network,
         accidents = accidents,
+        papers = papers,
+        ownData = ownData,
         share = share,
         sms = sms,
         laterSending = laterSending,

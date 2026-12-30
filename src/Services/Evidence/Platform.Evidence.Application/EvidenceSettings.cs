@@ -14,6 +14,11 @@ public static class EvidenceSettings
     public const string StaffMegabytes = "uploads.staff_mb";
     public const string StaffADay = "uploads.staff_a_day";
     public const string WrongWarningsADay = "warnings.wrong_a_day";
+    public const string MovesADay = "moves.a_day";
+    public const string MoveJoinMetres = "moves.join_metres";
+    public const string MoveRidersNeeded = "moves.riders_needed";
+    public const string MoveRestDays = "moves.rest_days";
+    public const string MoveDays = "moves.keep_days";
     public const string ReportsADay = "reports.a_day";
     public const string JoinMetres = "reports.join_metres";
     public const string SurePercent = "finds.sure_percent";

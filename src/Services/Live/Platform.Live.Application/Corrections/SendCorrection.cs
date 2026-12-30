@@ -19,6 +19,8 @@ public interface ICorrectionStore
 
     Task<int> CountAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken);
 
+    Task ForgetAsync(Guid accountId, CancellationToken cancellationToken);
+
     void Add(PlaceCorrection correction);
 }
 

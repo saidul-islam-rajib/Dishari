@@ -243,7 +243,10 @@ test("a rider is blocked for misuse, and their live danger is looked at again", 
   await page.getByRole("button", { name: "Take the next report" }).click();
   await expect(page.getByText("Nothing is there")).toBeVisible();
   await page.getByRole("button", { name: "Show who reported it" }).click();
-  await page.getByRole("link", { name: /^Rider / }).click();
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Rider / })
+    .click();
   await expect(page.getByRole("region", { name: "Reports" })).toContainText("Nothing is there");
   await expectAccessible(page);
 
@@ -337,6 +340,12 @@ test("the record of actions is read by keyboard alone, with the largest text on 
     "/audit",
     "/memberships",
     "/recoveries",
+    "/road-letters",
+    "/offices",
+    "/office-visits",
+    "/sign-up",
+    "/corrections",
+    "/sudden-places",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

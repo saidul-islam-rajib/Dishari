@@ -1012,5 +1012,19 @@
         "help": "After a check, or when the rider skipped it. 0 switches the check off for everybody."
       }
     }
+  },
+  {
+    "key": "ride.vehicles",
+    "kind": "Text",
+    "default": "Motorbike,Bicycle,Cng,Car,Bus,Truck,Train",
+    "maximumLength": 200,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Vehicles that a person can choose before a ride",
+        "help": "Names with commas between them, the usual one first: Motorbike, Bicycle, Cng, Car, Bus, Truck, Train. Empty hides the choice, and everybody counts as a driver."
+      }
+    }
   }
 ]
