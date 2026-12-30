@@ -7,7 +7,7 @@ namespace Platform.Live.Application.Rides;
 
 public sealed record RideReportReceived(Guid Id);
 
-public sealed record SendRideReport(Guid Id, string? System, string? Version, RideCounts? Counts) : ICommand<RideReportReceived>
+public sealed record SendRideReport(Guid Id, string? System, string? Version, RideCounts? Counts, Vehicle? Vehicle = null, Seat? Seat = null) : ICommand<RideReportReceived>
 {
     public static AccessRule Access { get; } = AccessRule.Anyone;
 }
@@ -29,6 +29,8 @@ public sealed class SendRideReportValidator : AbstractValidator<SendRideReport>
         RuleFor(request => request.Version).Cascade(CascadeMode.Stop)
             .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
             .MaximumLength(LongestText).WithErrorCode(RequestErrorCodes.TooLong);
+        RuleFor(request => request.Vehicle).IsInEnum().WithErrorCode(RequestErrorCodes.OutOfRange);
+        RuleFor(request => request.Seat).IsInEnum().WithErrorCode(RequestErrorCodes.OutOfRange);
         RuleFor(request => request.Counts).Cascade(CascadeMode.Stop)
             .NotNull().WithErrorCode(RequestErrorCodes.Required)
             .Must(counts => IsPossible(counts!)).WithErrorCode(RequestErrorCodes.OutOfRange);
@@ -61,7 +63,7 @@ public sealed class SendRideReportHandler(IRideReportStore reports, RideMeter me
             var values = await settings.ReadAsync(cancellationToken);
             var failed = request.Counts!.Failed(values.WholeNumber(LiveSettings.FailedPausedPercent));
             var today = DateOnly.FromDateTime(clock.GetUtcNow().UtcDateTime);
-            reports.Add(new RideReport(id, today, request.System!, request.Version!, request.Counts, failed));
+            reports.Add(new RideReport(id, today, request.System!, request.Version!, new Travel(request.Vehicle, request.Seat), request.Counts, failed));
             meter.Count(failed);
         }
 

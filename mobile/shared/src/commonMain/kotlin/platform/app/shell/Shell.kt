@@ -44,6 +44,7 @@ import platform.app.riding.ReportButton
 import platform.app.riding.RideNotesPage
 import platform.app.riding.RideNow
 import platform.app.riding.RideScreen
+import platform.app.riding.Seat
 import platform.app.settings.SettingValues
 import platform.app.settings.SettingsPage
 import platform.app.signals.WrittenWarning
@@ -85,7 +86,22 @@ fun Shell(
     val running = ride
 
     if (running != null && (running.facing != null || running.key != hiddenRide)) {
-        RideScreen(running, parts, language, preferences.keepsScreenOn, onEmergency) { hiddenRide = running.key }
+        val hide = { hiddenRide = running.key }
+        val report = {
+            tab = Tab.Map
+            step = MapStep.Report
+            hide()
+        }
+
+        RideScreen(
+            running,
+            parts,
+            language,
+            preferences.keepsScreenOn,
+            onEmergency,
+            report.takeIf { preferences.seat == Seat.Passenger },
+            hide,
+        )
         return
     }
 

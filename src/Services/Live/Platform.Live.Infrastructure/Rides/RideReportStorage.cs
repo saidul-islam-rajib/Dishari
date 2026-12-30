@@ -40,6 +40,8 @@ internal sealed class RideReportMapping : IEntityTypeConfiguration<RideReport>
     {
         builder.Property(report => report.System).HasMaxLength(SendRideReportValidator.LongestText);
         builder.Property(report => report.AppVersion).HasMaxLength(SendRideReportValidator.LongestText);
+        builder.Property(report => report.Vehicle).HasConversion<string>();
+        builder.Property(report => report.Seat).HasConversion<string>();
         builder.HasIndex(report => report.Day);
     }
 }

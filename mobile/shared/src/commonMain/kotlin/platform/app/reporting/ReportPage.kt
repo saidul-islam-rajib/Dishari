@@ -162,7 +162,11 @@ internal fun watchPlace(
     val given by device.answers.given.collectAsState()
     val access by device.location.state.collectAsState()
     val mayLook = given.isAccepted(LOCATION) && access == Access.Exact
-    val watch = remember(settings) { StopWatch(StopRules.from(settings, parts.guide.limits)) }
+    val preferences by device.preferences.current.collectAsState()
+    val watch =
+        remember(settings, preferences.seat) {
+            StopWatch(StopRules.from(settings, parts.guide.limits, preferences.seat))
+        }
     var seen by remember { mutableStateOf<Pair<Whereabouts, Boolean>>(Whereabouts.Unknown to !mayLook) }
 
     LaunchedEffect(watch, mayLook) {

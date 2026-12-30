@@ -269,7 +269,7 @@ private suspend fun Device.createParts(): Parts {
             elapsed = elapsed,
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
-            onEnd = reports::add,
+            onEnd = { counts -> preferences.current.value.let { reports.add(counts, it.vehicle, it.seat) } },
             onFix = {
                 trail.take(it)
                 shelf.take(it)

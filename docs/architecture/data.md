@@ -163,6 +163,7 @@ erDiagram
     ride_reports {
         uuid id PK "no rider, no place"
         date day
+        text vehicle "and seat, driver or passenger"
         int warnings
         int failures
     }

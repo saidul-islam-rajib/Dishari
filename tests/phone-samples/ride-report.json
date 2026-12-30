@@ -2,6 +2,8 @@
   "id": "01a2bff8-0000-7000-8000-000000000004",
   "system": "android",
   "version": "1.0.0",
+  "vehicle": "Bus",
+  "seat": "Passenger",
   "counts": {
     "minutes": 12,
     "pausedSeconds": 30,

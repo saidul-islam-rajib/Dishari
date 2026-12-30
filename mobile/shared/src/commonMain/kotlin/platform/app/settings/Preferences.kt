@@ -6,6 +6,8 @@ import kotlinx.serialization.Serializable
 import platform.app.emergency.SecretSign
 import platform.app.looks.Look
 import platform.app.looks.TextSize
+import platform.app.riding.Seat
+import platform.app.riding.Vehicle
 import platform.app.signals.SignalWay
 import platform.app.storage.Saved
 import platform.app.storage.Storage
@@ -23,6 +25,8 @@ data class Preferences(
     val shakesForHelp: Boolean = false,
     val hasSiren: Boolean = true,
     val secretSign: SecretSign = SecretSign.None,
+    val vehicle: Vehicle? = null,
+    val seat: Seat = Seat.Driver,
 )
 
 interface PreferenceStore {
