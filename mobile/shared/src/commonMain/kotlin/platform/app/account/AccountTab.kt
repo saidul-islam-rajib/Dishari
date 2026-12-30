@@ -15,6 +15,9 @@ import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
 import platform.app.emergency.MedicalPage
+import platform.app.joining.JoiningPages
+import platform.app.joining.JoiningPart
+import platform.app.joining.JoiningRows
 import platform.app.looks.parts.IconBox
 import platform.app.looks.parts.ListRow
 import platform.app.looks.parts.Page
@@ -36,10 +39,16 @@ fun AccountTab(
     val scope = rememberCoroutineScope()
     val account = remember { BringIntoViewRequester() }
     var isMedical by rememberSaveable { mutableStateOf(false) }
+    var joining by rememberSaveable { mutableStateOf<JoiningPart?>(null) }
     var isPrivacy by rememberSaveable { mutableStateOf(false) }
 
     if (isMedical) {
         MedicalPage(device, parts, settings) { isMedical = false }
+        return
+    }
+
+    joining?.let {
+        JoiningPages(device, parts, settings, language, it) { joining = null }
         return
     }
 
@@ -62,6 +71,7 @@ fun AccountTab(
         if (session.isSignedIn) checkup()
         AccountPage(parts, language, Modifier.bringIntoViewRequester(account))
         if (!session.isSignedIn) checkup()
+        if (session.isSignedIn) JoiningRows(parts.joining) { joining = it }
         ListRow(
             texts.write("app.privacy"),
             help = texts.write("app.privacy_row_help"),

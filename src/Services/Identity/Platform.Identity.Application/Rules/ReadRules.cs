@@ -20,7 +20,11 @@ public sealed class ReadPaperRulesHandler(IPaperCatalog catalog, VehicleNeedsRea
 }
 
 public sealed record JoinInfo(
-    IReadOnlyList<string> Cities, IReadOnlyList<PaperKind> Papers, IReadOnlyList<VehicleNeeds> Vehicles);
+    IReadOnlyList<string> Cities,
+    string Proof,
+    IReadOnlyList<PaperKind> Papers,
+    IReadOnlyList<VehicleNeeds> Vehicles,
+    IReadOnlyList<RefusalReason> Refusals);
 
 public sealed record ReadJoinInfo : IQuery<JoinInfo>
 {
@@ -33,6 +37,8 @@ public sealed class ReadJoinInfoHandler(IPaperCatalog catalog, VehicleNeedsReade
     public async Task<Result<JoinInfo>> HandleAsync(ReadJoinInfo request, CancellationToken cancellationToken) =>
         new JoinInfo(
             (await settings.ReadAsync(cancellationToken)).List(IdentitySettings.Cities),
+            catalog.Proof.Key,
             catalog.Papers,
-            [.. (await needs.ListAsync(cancellationToken)).Select(current => current.Needs).Where(vehicle => vehicle.IsOffered)]);
+            [.. (await needs.ListAsync(cancellationToken)).Select(current => current.Needs).Where(vehicle => vehicle.IsOffered)],
+            catalog.Refusals);
 }

@@ -134,7 +134,7 @@ export function usePaperNames(words: Partial<PaperWords> | undefined) {
   const { write, language } = useTexts();
   const pick = <T>(texts: Texts<T> | undefined) => texts?.[language] ?? texts?.en;
   const nameVehicle = (kind: string) => {
-    const key = `vehicle.${kind}`;
+    const key = `app.vehicle.${kind}`;
     return hasText(key) ? write(key) : kind;
   };
 

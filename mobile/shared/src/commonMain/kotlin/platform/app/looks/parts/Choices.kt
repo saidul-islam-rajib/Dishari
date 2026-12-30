@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import platform.app.looks.Looks
+import platform.app.looks.Symbol
 
 private const val TILES_IN_ROW = 3
 private const val LARGE_LETTERS = 1.3f
@@ -118,6 +119,39 @@ private fun Tile(
                 style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center,
             )
+        }
+    }
+}
+
+@Composable
+fun OptionList(
+    options: List<String>,
+    chosen: Int?,
+    modifier: Modifier = Modifier,
+    onChoose: (Int) -> Unit,
+) = Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(Looks.spaces.small)) {
+    val shape = MaterialTheme.shapes.medium
+
+    options.forEachIndexed { index, option ->
+        val isChosen = index == chosen
+
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clip(shape)
+                .background(if (isChosen) Looks.colors.mainSoft else Looks.colors.card)
+                .border(Looks.spaces.hair, if (isChosen) Looks.colors.main else Looks.colors.line, shape)
+                .selectable(isChosen, role = Role.RadioButton) { onChoose(index) }
+                .heightIn(min = Looks.touch.phone)
+                .padding(Looks.spaces.normal),
+            horizontalArrangement = Arrangement.spacedBy(Looks.spaces.medium),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Symbol(
+                if (isChosen) "circle-dot" else "circle",
+                color = if (isChosen) Looks.colors.main else Looks.colors.soft,
+            )
+            Strong(option, Modifier.weight(1f))
         }
     }
 }

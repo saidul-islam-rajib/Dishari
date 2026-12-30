@@ -41,6 +41,20 @@
     }
   },
   {
+    "key": "papers.picture_pixels",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 1000,
+    "maximum": 4000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest side of a picture of a paper, in pixels",
+        "help": "The phone makes larger pictures smaller before it sends them. Too small, and the team can't read the paper."
+      }
+    }
+  },
+  {
     "key": "papers.remind_days",
     "kind": "WholeNumber",
     "default": "30",

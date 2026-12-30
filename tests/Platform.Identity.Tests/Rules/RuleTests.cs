@@ -20,6 +20,8 @@ public sealed class RuleTests(Containers containers)
         using var guest = app.CreateClient();
         var first = await guest.SeeAsync<JoinInfo>("/join");
         first.Cities.ShouldBe(["Dhaka"]);
+        first.Proof.ShouldBe("national_id");
+        first.Refusals.ShouldContain(refusal => refusal.Key == "other" && refusal.NeedsNote);
         first.Vehicles.Select(vehicle => vehicle.Vehicle).ShouldBe(["Motorbike", "Cng", "Car"]);
         Needs(first, "Motorbike").ShouldNotContain(need => need.Paper == "fitness");
         Needs(first, "Car").ShouldContain(need => need.Paper == "fitness");
