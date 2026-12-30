@@ -29,7 +29,25 @@ public sealed class ModelStore(EvidenceContext context) : IModelStore
             .Take(size)
             .ToListAsync(cancellationToken);
 
+    public Task<PotholeModel?> FindAsync(int number, CancellationToken cancellationToken) =>
+        context.PotholeModels.AsNoTracking().FirstOrDefaultAsync(model => model.Number == number, cancellationToken);
+
+    public async Task<IReadOnlyList<LiveChange>> ListChangesAsync(CancellationToken cancellationToken) =>
+        await context.LiveChanges.AsNoTracking().OrderBy(change => change.Order).ToListAsync(cancellationToken);
+
     public void Add(PotholeModel model) => context.PotholeModels.Add(model);
+
+    public void Add(LiveChange change) => context.LiveChanges.Add(change);
+}
+
+internal sealed class LiveChangeMapping : IEntityTypeConfiguration<LiveChange>
+{
+    public void Configure(EntityTypeBuilder<LiveChange> builder)
+    {
+        builder.Property(change => change.Id).ValueGeneratedNever();
+        builder.Property(change => change.Step).HasConversion<string>();
+        builder.HasIndex(change => change.Order).IsUnique();
+    }
 }
 
 internal sealed class PotholeModelMapping : IEntityTypeConfiguration<PotholeModel>

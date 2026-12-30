@@ -17,6 +17,10 @@ internal static class ModelEndpoints
     {
         endpoints.MapQuery<ListModels, Page<ModelView>>("/admin/models");
         endpoints.MapPost("/admin/models", BringInAsync);
+        endpoints.MapQuery<ReadLiveModel, LiveModelView>("/admin/models/live");
+        endpoints.MapCommand<PutModelLive, LiveModelView>(HttpMethod.Post, "/admin/models/live");
+        endpoints.MapCommand<ReturnToOldModel, LiveModelView>(HttpMethod.Post, "/admin/models/return");
+        endpoints.MapCommand<StopModel, LiveModelView>(HttpMethod.Post, "/admin/models/stop");
     }
 
     private static async Task<IResult> BringInAsync(

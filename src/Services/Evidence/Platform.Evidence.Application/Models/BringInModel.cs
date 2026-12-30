@@ -19,12 +19,33 @@ public interface IModelStore
 
     Task<IReadOnlyList<PotholeModel>> ListAsync(int? before, int size, CancellationToken cancellationToken);
 
+    Task<PotholeModel?> FindAsync(int number, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<LiveChange>> ListChangesAsync(CancellationToken cancellationToken);
+
     void Add(PotholeModel model);
+
+    void Add(LiveChange change);
 }
 
-public sealed record ModelView(int Number, DateTimeOffset BroughtAt, ModelFacts Facts)
+public static class LiveModelFinder
 {
-    internal static ModelView Of(PotholeModel model) => new(model.Number, model.BroughtAt, model.Facts);
+    public static async Task<PotholeModel?> FindLiveAsync(this IModelStore models, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(models);
+        return new LiveModels(await models.ListChangesAsync(cancellationToken)).Now is { } number
+            ? await models.FindAsync(number, cancellationToken)
+            : null;
+    }
+}
+
+public sealed record ModelView(int Number, DateTimeOffset BroughtAt, ModelFacts Facts, IReadOnlyList<ModelFault> Faults)
+{
+    internal static ModelView Of(PotholeModel model, PotholeModel? live) => new(
+        model.Number,
+        model.BroughtAt,
+        model.Facts,
+        model.Number == live?.Number ? [] : ModelRules.Compare(model.Facts, live?.Facts));
 }
 
 public sealed record BringInModel(Stream Content, string? Reason) : ICommand<ModelView>, IAudited
@@ -69,7 +90,7 @@ public sealed class BringInModelHandler(
             new PotholeModelId(identifiers.Next()), number, package.Facts, user.AccountId!.Value, clock.GetUtcNow());
         await files.KeepAsync(FilePlace.Models, model.FileKey, NetworkKind, package.Network, cancellationToken);
         models.Add(model);
-        return ModelView.Of(model);
+        return ModelView.Of(model, await models.FindLiveAsync(cancellationToken));
     }
 
     private async Task<Error?> FindFaultAsync(ModelFacts facts, CancellationToken cancellationToken)
@@ -107,6 +128,8 @@ public sealed class ListModelsHandler(IModelStore models) : IRequestHandler<List
     {
         ArgumentNullException.ThrowIfNull(request);
         var size = request.Size ?? PageSize.Default;
-        return (await models.ListAsync(request.Before, size + 1, cancellationToken)).Select(ModelView.Of).ToPage(size);
+        var live = await models.FindLiveAsync(cancellationToken);
+        var found = await models.ListAsync(request.Before, size + 1, cancellationToken);
+        return found.Select(model => ModelView.Of(model, live)).ToPage(size);
     }
 }

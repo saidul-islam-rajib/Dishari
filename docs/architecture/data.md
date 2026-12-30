@@ -153,7 +153,7 @@ erDiagram
 
 ## Evidence
 
-**Built.** `training_pictures`, `road_squares`, `training_sets`, `set_pictures` and `pothole_models` are **building**.
+**Built.** `training_pictures`, `road_squares`, `training_sets`, `set_pictures`, `pothole_models` and `live_changes` are **building**.
 
 ```mermaid
 erDiagram
@@ -174,6 +174,7 @@ erDiagram
     road_squares ||--o{ training_pictures : "taken in"
     training_sets ||--o{ set_pictures : holds
     training_sets ||--o{ pothole_models : taught
+    pothole_models ||--o{ live_changes : "went live in"
     training_pictures ||--o{ set_pictures : "copied to"
     staff_viewers ||--o{ viewed_files : opens
     senders {
@@ -243,6 +244,14 @@ erDiagram
         json counts "for each side"
         string fingerprint "no set twice"
         time made_at
+    }
+    live_changes {
+        uuid id PK
+        int order "1, 2, 3"
+        string step "went live, returned, stopped"
+        int number "of the model"
+        uuid by
+        time at
     }
     pothole_models {
         uuid id PK

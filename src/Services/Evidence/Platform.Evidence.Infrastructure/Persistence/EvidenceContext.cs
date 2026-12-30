@@ -39,6 +39,8 @@ public sealed class EvidenceContext(DbContextOptions<EvidenceContext> options)
 
     internal DbSet<PotholeModel> PotholeModels => Set<PotholeModel>();
 
+    internal DbSet<LiveChange> LiveChanges => Set<LiveChange>();
+
     internal DbSet<TrainingSet> TrainingSets => Set<TrainingSet>();
 
     internal DbSet<SetPicture> SetPictures => Set<SetPicture>();

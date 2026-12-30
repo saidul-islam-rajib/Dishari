@@ -8,7 +8,7 @@ from torch.utils.data import Dataset
 
 from training.domain.lessons import Lesson
 from training.domain.pictures import Box
-from training.infrastructure.settings import ChangeSettings, ModelSettings
+from training.infrastructure.settings import ChangeSettings, ModelInput
 
 
 @dataclass(frozen=True)
@@ -23,7 +23,7 @@ class Views(Dataset[View]):
         self,
         lessons: Sequence[Lesson],
         types: Sequence[str],
-        model: ModelSettings,
+        model: ModelInput,
         changes: ChangeSettings | None = None,
         seed: tuple[int, ...] = (),
     ) -> None:
@@ -40,8 +40,7 @@ class Views(Dataset[View]):
         lesson = self._lessons[index]
         boxes = lesson.truth.boxes
 
-        with Image.open(lesson.file) as opened:
-            picture = opened.convert("RGB")
+        picture = read_picture(lesson)
 
         if self._changes:
             picture, boxes = change(picture, boxes, self._changes, np.random.default_rng((*self._seed, index)))
@@ -54,7 +53,12 @@ class Views(Dataset[View]):
         )
 
 
-def to_points(picture: Image.Image, model: ModelSettings) -> torch.Tensor:
+def read_picture(lesson: Lesson) -> Image.Image:
+    with Image.open(lesson.file) as opened:
+        return opened.convert("RGB")
+
+
+def to_points(picture: Image.Image, model: ModelInput) -> torch.Tensor:
     small = picture.resize((model.side, model.side), Image.Resampling.BILINEAR)
     points = np.asarray(small, dtype=np.float32) / 255
     even = (points - np.array(model.mean, dtype=np.float32)) / np.array(model.deviation, dtype=np.float32)

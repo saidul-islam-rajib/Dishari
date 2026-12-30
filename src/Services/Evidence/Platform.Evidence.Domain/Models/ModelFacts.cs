@@ -29,6 +29,8 @@ public sealed record OtherModel(string Name, double Seconds, ModelAverage? Total
 
 public sealed record ModelComparison(string Reason, bool Sure, IReadOnlyList<OtherModel> Others);
 
+public sealed record ModelAgainst(string Sha256, ModelScores Scores);
+
 public sealed record ModelFacts(
     string Name,
     DateTimeOffset MadeAt,
@@ -42,7 +44,8 @@ public sealed record ModelFacts(
     ModelSet Set,
     double Seconds,
     ModelScores Scores,
-    ModelComparison Comparison)
+    ModelComparison Comparison,
+    ModelAgainst? Against = null)
 {
     private const int Colours = 3;
 

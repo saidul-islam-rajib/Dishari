@@ -16,12 +16,19 @@ from training.infrastructure.settings import ModelSettings
 
 
 @dataclass(frozen=True)
+class Against:
+    sha256: str
+    report: Report
+
+
+@dataclass(frozen=True)
 class Result:
     model: ModelSettings
     network: Path
     lessons: LessonSet
     verdict: Verdict
     candidates: Mapping[str, Candidate]
+    against: Against | None = None
 
 
 @dataclass(frozen=True)
@@ -36,7 +43,7 @@ def write_package(folder: Path, result: Result, facts_name: str, now: datetime) 
     with network.open("rb") as stream:
         fingerprint = file_digest(stream, "sha256").hexdigest()
 
-    facts = {
+    facts: dict[str, object] = {
         "name": model.name,
         "made_at": now.isoformat(),
         "network": {"file": network.name, "sha256": fingerprint, "bytes": network.stat().st_size},
@@ -55,6 +62,10 @@ def write_package(folder: Path, result: Result, facts_name: str, now: datetime) 
             "others": [_brief(other) for name, other in result.candidates.items() if name != model.name],
         },
     }
+
+    if result.against:
+        facts["against"] = {"sha256": result.against.sha256, "scores": _scores(result.against.report)}
+
     file = folder / f"{model.name}-{lessons.number}-{now:%Y%m%d%H%M}.zip"
 
     with ZipFile(file, "w", ZIP_DEFLATED) as package:

@@ -1,5 +1,6 @@
 import json
 from hashlib import sha256
+from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
 
@@ -8,7 +9,8 @@ import pytest
 from tests.drawing import write_set
 from tests.test_teacher import teacher
 from training.__main__ import main
-from training.domain.lessons import LessonSet, Side
+from training.domain.lessons import LessonError, LessonSet, Side
+from training.infrastructure.live import LiveModel
 from training.infrastructure.runner import Runner, export
 from training.infrastructure.settings import Settings
 
@@ -61,3 +63,35 @@ def test_one_command_leaves_one_package_with_its_facts(
     assert facts["licence"] == "Apache-2.0"
     assert len(facts["comparison"]["others"]) == 1
     assert facts["madeAt"]
+    assert "against" not in facts
+
+    again = tmp_path / "again"
+    assert main([str(file), str(again), "--live", str(packed)]) == 0
+    (next_one,) = again.glob("*.zip")
+
+    with ZipFile(next_one) as package:
+        against = json.loads(package.read(settings.result.facts))["against"]
+
+    assert against["sha256"] == facts["network"]["sha256"]
+    known = facts["scores"]
+    assert against["scores"]["all"] == known["all"]
+    assert against["scores"]["conditions"] == known["conditions"]
+
+    for content, reason in ((b"nothing", "can't be read"), (_damaged(packed), "damaged")):
+        wrong = tmp_path / "wrong.zip"
+        wrong.write_bytes(content)
+
+        with pytest.raises(LessonError, match=reason):
+            LiveModel(wrong, tmp_path, settings.result)
+
+    assert main([str(file), str(again), "--live", str(tmp_path / "missing.zip")]) == 1
+
+
+def _damaged(package: Path) -> bytes:
+    content = BytesIO()
+
+    with ZipFile(package) as whole, ZipFile(content, "w") as copy:
+        for name in whole.namelist():
+            copy.writestr(name, whole.read(name) + (b"" if name.endswith(".json") else b"more"))
+
+    return content.getvalue()

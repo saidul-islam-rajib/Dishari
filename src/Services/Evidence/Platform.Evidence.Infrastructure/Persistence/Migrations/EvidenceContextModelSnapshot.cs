@@ -154,6 +154,43 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                     b.ToTable("misuse_steps");
                 });
 
+            modelBuilder.Entity("Platform.Evidence.Domain.Models.LiveChange", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("integer")
+                        .HasColumnName("number");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer")
+                        .HasColumnName("order");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.HasKey("Id")
+                        .HasName("pk_live_changes");
+
+                    b.HasIndex("Order")
+                        .IsUnique()
+                        .HasDatabaseName("ix_live_changes_order");
+
+                    b.ToTable("live_changes");
+                });
+
             modelBuilder.Entity("Platform.Evidence.Domain.Models.PotholeModel", b =>
                 {
                     b.Property<Guid>("Id")

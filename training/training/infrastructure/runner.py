@@ -12,8 +12,8 @@ from onnxscript.onnx_types import FLOAT
 from training.domain.lessons import Lesson
 from training.domain.pictures import Judged
 from training.infrastructure.detector import Detector, to_finds
-from training.infrastructure.settings import ModelSettings
-from training.infrastructure.views import Views
+from training.infrastructure.settings import ModelInput
+from training.infrastructure.views import read_picture, to_points
 
 PICTURES = "pictures"
 CERTAINTIES = "certainties"
@@ -41,7 +41,7 @@ def export(detector: Detector, side: int, file: Path) -> None:
 
 
 class Runner:
-    def __init__(self, file: Path, types: Sequence[str], model: ModelSettings, most_finds: int) -> None:
+    def __init__(self, file: Path, types: Sequence[str], model: ModelInput, most_finds: int) -> None:
         self._session = InferenceSession(file, providers=["CPUExecutionProvider"])
         self._types = types
         self._model = model
@@ -50,11 +50,12 @@ class Runner:
     def find(self, lessons: Sequence[Lesson]) -> tuple[list[Judged], float]:
         judged, seconds = [], []
 
-        for number, view in enumerate(map(Views(lessons, self._types, self._model).__getitem__, range(len(lessons)))):
+        for lesson in lessons:
+            points = to_points(read_picture(lesson), self._model)
             start = perf_counter()
-            certainties, boxes = self._session.run([CERTAINTIES, BOXES], {PICTURES: view.points[None].numpy()})
+            certainties, boxes = self._session.run([CERTAINTIES, BOXES], {PICTURES: points[None].numpy()})
             seconds.append(perf_counter() - start)
             finds = to_finds(torch.from_numpy(certainties), torch.from_numpy(boxes), self._types, self._most_finds)
-            judged.append(Judged(lessons[number].truth, finds[0]))
+            judged.append(Judged(lesson.truth, finds[0]))
 
         return judged, float(np.median(seconds))
