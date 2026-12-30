@@ -502,6 +502,12 @@ fieldset {
   background: var(--bad);
 }
 
+.button.unreached {
+  color: var(--bad);
+  background: var(--badSoft);
+  border-color: var(--bad);
+}
+
 .button[aria-disabled="true"] {
   opacity: 0.6;
   cursor: progress;

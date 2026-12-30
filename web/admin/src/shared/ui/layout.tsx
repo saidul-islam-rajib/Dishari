@@ -239,14 +239,19 @@ interface CallLinkProps extends Inside {
   number: string;
   onCall: () => void;
   isDangerous?: boolean;
+  isUnreached?: boolean;
 }
 
-export const CallLink = ({ number, onCall, isDangerous = false, children }: CallLinkProps) => (
-  <a className={`button ${isDangerous ? "danger" : "main"}`} href={`tel:${number}`} onClick={onCall}>
-    <Icon name="phone" size="small" />
-    {children}
-  </a>
-);
+export function CallLink({ number, onCall, isDangerous, isUnreached, children }: CallLinkProps) {
+  const look = isDangerous ? "danger" : isUnreached ? "unreached" : "main";
+
+  return (
+    <a className={`button ${look}`} href={`tel:${number}`} onClick={onCall}>
+      <Icon name={isUnreached ? "triangle-alert" : "phone"} size="small" />
+      {children}
+    </a>
+  );
+}
 
 export const OutsideLink = ({ to, children }: Inside & { to: string }) => (
   <a href={to} target="_blank" rel="noreferrer">
