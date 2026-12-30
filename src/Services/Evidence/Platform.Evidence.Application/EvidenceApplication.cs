@@ -32,6 +32,7 @@ public static class EvidenceApplication
             .AddScoped<ReviewDesk>()
             .AddScoped<RiderConfirmation>()
             .AddScoped<RiderDesk>()
+            .AddScoped<RideLessons>()
             .AddScoped<RideVideos>()
             .AddScoped<SameHole>()
             .AddScoped<SenderCheck>()

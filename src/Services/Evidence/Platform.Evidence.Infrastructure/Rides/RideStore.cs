@@ -60,6 +60,7 @@ internal sealed class RideMapping : IEntityTypeConfiguration<Ride>
         builder.Property(ride => ride.Parts).HasJson();
         builder.Property(ride => ride.Points).HasJson();
         builder.Property(ride => ride.Bumps).HasJson();
+        builder.Property(ride => ride.Lessons).HasJson();
         builder.PrimitiveCollection(ride => ride.VideoIds);
         builder.HasIndex(ride => ride.VideoIds).HasMethod("gin");
         builder.HasIndex(ride => new { ride.CollectorId, ride.SentAt });

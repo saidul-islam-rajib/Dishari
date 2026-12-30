@@ -8,6 +8,7 @@ These twenty tasks build everything the model needs: marked pictures, training, 
 | --- | --- |
 | Pictures | Only our own (REQ-080). Every training picture keeps where it came from: the team, the owner or a rider. |
 | Pictures of riders | Not used for training at first. A setting allows it, after the agreement text for riders says so. |
+| Choosing what to collect | Admins choose the hours, the places, the metres between two pictures and the most pictures of one ride. The choice counts for rides that arrive later. Pictures of felt bumps come first, and two pictures of one moment never do. |
 | Kept pictures | A marked picture is kept as long as it is in the training set. When its sender deletes the account, it leaves the set. |
 | Who marks | Staff with the right to mark pictures (REQ-086). Another right settles disagreements. |
 | What is marked | A box around each danger, with its type, or around a lookalike such as a shadow, oil, tar, leaves, rubbish, paint or a drain cover (REQ-087). A picture without boxes says "nothing here". |

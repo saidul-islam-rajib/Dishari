@@ -383,6 +383,11 @@ namespace Platform.Evidence.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
+                    b.Property<string>("Lessons")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("lessons");
+
                     b.Property<string>("Parts")
                         .IsRequired()
                         .HasColumnType("jsonb")

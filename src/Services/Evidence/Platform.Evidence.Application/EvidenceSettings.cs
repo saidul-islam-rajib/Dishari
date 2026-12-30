@@ -35,6 +35,12 @@ public static class EvidenceSettings
     public const string PicturesABump = "rides.pictures_a_bump";
     public const string PictureMetres = "rides.picture_metres";
     public const string RideDays = "rides.keep_days";
+    public const string LessonsFromRides = "training.from_rides";
+    public const string LessonMetres = "training.ride_metres";
+    public const string LessonsARide = "training.pictures_a_ride";
+    public const string LessonsFromHour = "training.from_hour";
+    public const string LessonsToHour = "training.to_hour";
+    public const string LessonPlaces = "training.places";
     public const string RiderPictures = "training.rider_pictures";
     public const string MarkingMinutes = "training.marking_minutes";
     public const string SecondMarksPercent = "training.second_marks_percent";

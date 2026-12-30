@@ -194,6 +194,7 @@ erDiagram
         time started_at
         json points "place, time, speed"
         json bumps "become reports"
+        json lessons "become training pictures"
     }
     visits {
         uuid id PK

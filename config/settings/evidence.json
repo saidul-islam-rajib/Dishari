@@ -556,6 +556,88 @@
     }
   },
   {
+    "key": "training.from_rides",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Collect training pictures from the team's rides",
+        "help": "Pictures are cut from the videos of rides that arrive from now on. While this is off, new rides give no training pictures."
+      }
+    }
+  },
+  {
+    "key": "training.ride_metres",
+    "kind": "WholeNumber",
+    "default": "25",
+    "minimum": 5,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between two training pictures of a ride",
+        "help": "A smaller number gives more pictures that look alike."
+      }
+    }
+  },
+  {
+    "key": "training.pictures_a_ride",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most training pictures from one ride",
+        "help": "A longer ride gives pictures spread over the whole way. Pictures of bumps come first."
+      }
+    }
+  },
+  {
+    "key": "training.from_hour",
+    "kind": "WholeNumber",
+    "default": "0",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "First hour for training pictures",
+        "help": "The local hour, from 0 to 23. For night only, choose 18 here and 6 as the last hour. If both hours are the same, every hour counts."
+      }
+    }
+  },
+  {
+    "key": "training.to_hour",
+    "kind": "WholeNumber",
+    "default": "0",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hour at which training pictures end",
+        "help": "The local hour, from 0 to 23."
+      }
+    }
+  },
+  {
+    "key": "training.places",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 1000,
+    "mayBeEmpty": true,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Places for training pictures",
+        "help": "Latitude, longitude and metres around it, such as 23.75 90.39 500, with a semicolon between places. Leave it empty for everywhere. A place that is written wrongly gives no pictures."
+      }
+    }
+  },
+  {
     "key": "training.rider_pictures",
     "kind": "Switch",
     "default": "false",

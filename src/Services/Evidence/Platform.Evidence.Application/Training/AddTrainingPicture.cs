@@ -44,19 +44,22 @@ public sealed class TrainingLine(
     ITrainingStore training, IUploadStore uploads, RoadGrid grid, ISettings settings, TimeProvider clock)
 {
     public async Task<Result<TrainingPicture>> AddAsync(
-        Guid fileId, Place place, DateTimeOffset takenAt, CancellationToken cancellationToken)
+        Guid fileId, Place place, DateTimeOffset takenAt, CancellationToken cancellationToken) =>
+        await AddAsync(await uploads.FindAsync(new UploadId(fileId), cancellationToken), place, takenAt, cancellationToken);
+
+    public async Task<Result<TrainingPicture>> AddAsync(
+        Upload? upload, Place place, DateTimeOffset takenAt, CancellationToken cancellationToken)
     {
-        var id = new TrainingPictureId(fileId);
+        if (upload is not { Plan.Kind: FileKind.Picture, OwnerId: { } sender, HiddenAt: null, State: UploadState.Checked })
+        {
+            return new Error(TrainingErrorCodes.NoPicture, ErrorKind.NotFound, "fileId");
+        }
+
+        var id = new TrainingPictureId(upload.Id.Value);
 
         if (await training.FindAsync(id, cancellationToken) is { } known)
         {
             return known;
-        }
-
-        if (await uploads.FindAsync(new UploadId(fileId), cancellationToken)
-            is not { Plan.Kind: FileKind.Picture, OwnerId: { } sender, HiddenAt: null, State: UploadState.Checked } upload)
-        {
-            return new Error(TrainingErrorCodes.NoPicture, ErrorKind.NotFound, "fileId");
         }
 
         var origin = upload.VideoId is null ? PictureOrigin.Rider : PictureOrigin.Team;
