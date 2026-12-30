@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Application;
@@ -31,12 +32,17 @@ internal sealed class RideKindFile : IRideKinds
 {
     private const string Resource = "ride-kinds.json";
 
+    private static readonly JsonSerializerOptions _format = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
     public IReadOnlyList<RideKind> All { get; } = Read();
 
     private static RideKind[] Read()
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(Resource)!;
-        return JsonSerializer.Deserialize<RideKind[]>(stream, JsonSerializerOptions.Web)!;
+        return JsonSerializer.Deserialize<RideKind[]>(stream, _format)!;
     }
 }
 

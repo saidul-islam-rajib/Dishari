@@ -66,5 +66,89 @@
         "help": "Used only while no map company is connected."
       }
     }
+  },
+  {
+    "key": "prices.quote_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes a shown price stays valid",
+        "help": "A booking within this time costs exactly the price that was shown."
+      }
+    }
+  },
+  {
+    "key": "prices.asks_an_hour",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 5,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most price questions in an hour from one person",
+        "help": "Each question costs money at the map company."
+      }
+    }
+  },
+  {
+    "key": "prices.most_stops",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most places in one ride",
+        "help": "The pickup and the destination count too."
+      }
+    }
+  },
+  {
+    "key": "prices.highest_busy_percent",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 0,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Highest extra price at busy times, in percent",
+        "help": "No busy hour and no team member can go above this limit."
+      }
+    }
+  },
+  {
+    "key": "prices.fee_percent",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 15,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Our fee from each ride, in percent",
+        "help": "The rider pays it from the price of the ride. Tolls are left out. The government allows 15 at most."
+      }
+    }
+  },
+  {
+    "key": "prices.extra_reach_metres",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How near a toll place must be to the way, in metres",
+        "help": "The toll is added when the way of the ride passes this near."
+      }
+    }
   }
 ]

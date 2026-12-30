@@ -7,4 +7,10 @@ public static class RideSettings
     public const string RoadPercent = "routes.road_percent";
     public const string BikeSpeed = "routes.bike_speed";
     public const string CarSpeed = "routes.car_speed";
+    public const string QuoteMinutes = "prices.quote_minutes";
+    public const string AsksAnHour = "prices.asks_an_hour";
+    public const string MostStops = "prices.most_stops";
+    public const string HighestBusyPercent = "prices.highest_busy_percent";
+    public const string FeePercent = "prices.fee_percent";
+    public const string ExtraReach = "prices.extra_reach_metres";
 }

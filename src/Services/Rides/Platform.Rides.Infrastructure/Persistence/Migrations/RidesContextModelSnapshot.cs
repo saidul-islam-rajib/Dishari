@@ -148,6 +148,139 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.ToTable("ride_areas");
                 });
 
+            modelBuilder.Entity("Platform.Rides.Domain.Prices.FixedPrice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Area")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("area");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Special")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("special");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_fixed_prices");
+
+                    b.ToTable("fixed_prices");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Prices.PriceRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AreaId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("area_id");
+
+                    b.Property<string>("Busy")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("busy");
+
+                    b.Property<string>("Details")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("details");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_price_rules");
+
+                    b.HasIndex("AreaId", "Kind")
+                        .IsUnique()
+                        .HasDatabaseName("ix_price_rules_area_id_kind");
+
+                    b.ToTable("price_rules");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Prices.Quote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset>("MadeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("made_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("ValidUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("valid_until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_quotes");
+
+                    b.HasIndex("ValidUntil")
+                        .HasDatabaseName("ix_quotes_valid_until");
+
+                    b.HasIndex("AccountId", "MadeAt")
+                        .HasDatabaseName("ix_quotes_account_id_made_at");
+
+                    b.ToTable("quotes");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -168,6 +301,16 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Prices.PriceRule", b =>
+                {
+                    b.HasOne("Platform.Rides.Domain.Areas.RideArea", null)
+                        .WithMany()
+                        .HasForeignKey("AreaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_price_rules_ride_areas_area_id");
                 });
         }
     }

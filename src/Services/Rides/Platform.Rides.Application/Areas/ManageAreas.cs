@@ -65,8 +65,6 @@ public sealed record SaveArea : ICommand<AreaForTeam>, IAudited
 public sealed class SaveAreaValidator : AbstractValidator<SaveArea>
 {
     private const int LongestName = 100;
-    private const int FewestCorners = 3;
-    private const int MostCorners = 500;
     private const int MostHours = 28;
 
     public SaveAreaValidator(IRideKinds kinds)
@@ -76,10 +74,7 @@ public sealed class SaveAreaValidator : AbstractValidator<SaveArea>
         RuleFor(request => request.Name).Cascade(CascadeMode.Stop)
             .NotEmpty().WithErrorCode(RequestErrorCodes.Required)
             .MaximumLength(LongestName).WithErrorCode(RequestErrorCodes.TooLong);
-        RuleFor(request => request.Corners).Cascade(CascadeMode.Stop)
-            .Must(corners => corners?.Distinct().Count() >= FewestCorners).WithErrorCode(RequestErrorCodes.Required)
-            .Must(corners => corners!.Count <= MostCorners).WithErrorCode(RequestErrorCodes.TooLong)
-            .Must(corners => corners!.All(corner => corner?.IsReal == true)).WithErrorCode(RequestErrorCodes.OutOfRange);
+        RuleFor(request => request.Corners).MustBeBorder();
         RuleFor(request => request.Kinds)
             .Must(chosen => chosen is null || chosen.All(key => kinds.All.Any(kind => kind.Key == key)))
             .WithErrorCode(RequestErrorCodes.WrongFormat);

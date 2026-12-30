@@ -4,8 +4,12 @@
     "vehicles": ["Motorbike", "Scooter"],
     "seats": 1,
     "takesLuggage": false,
+    "user": "Bike",
     "texts": {
-      "en": { "name": "Bike", "help": "One passenger with a helmet. The quickest way through traffic." }
+      "en": {
+        "name": "Bike",
+        "help": "One passenger with a helmet. The quickest way through traffic."
+      }
     }
   },
   {
@@ -13,8 +17,12 @@
     "vehicles": ["Cng"],
     "seats": 3,
     "takesLuggage": true,
+    "user": "Car",
     "texts": {
-      "en": { "name": "CNG", "help": "Up to three passengers, with small bags." }
+      "en": {
+        "name": "CNG",
+        "help": "Up to three passengers, with small bags."
+      }
     }
   },
   {
@@ -22,8 +30,12 @@
     "vehicles": ["Car"],
     "seats": 4,
     "takesLuggage": true,
+    "user": "Car",
     "texts": {
-      "en": { "name": "Car", "help": "Up to four passengers, with luggage." }
+      "en": {
+        "name": "Car",
+        "help": "Up to four passengers, with luggage."
+      }
     }
   }
 ]

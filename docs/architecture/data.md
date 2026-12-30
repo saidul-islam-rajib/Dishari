@@ -600,7 +600,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -638,11 +638,29 @@ erDiagram
         bytes trip_code
         int version
     }
+    price_rules {
+        uuid id PK
+        uuid area_id
+        string kind "one rule for each vehicle in an area"
+        jsonb details "start, km, minute, least, quick, saver, busy hours, tolls"
+        jsonb busy "extra price set by the team, with its end"
+        int version
+    }
+    fixed_prices {
+        uuid id PK
+        string name
+        string kind
+        jsonb area "the border on one side"
+        jsonb special "the border of the airport"
+        long paisa
+        int version
+    }
     quotes {
         uuid id PK
-        json price_parts
-        json fee
-        time valid_until
+        uuid account_id
+        jsonb content "places, ways, choices with every price part and our fee"
+        timestamp made_at
+        timestamp valid_until "deleted one day later"
     }
     offers {
         uuid id PK

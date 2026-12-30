@@ -1,4 +1,5 @@
 using Platform.Rides.Api.Areas;
+using Platform.Rides.Api.Prices;
 using Platform.Rides.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.Http;
@@ -13,5 +14,7 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapAreas();
+app.MapPrices();
+app.MapOwnParts();
 
 await app.RunAsync();
