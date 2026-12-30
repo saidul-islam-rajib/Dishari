@@ -94,7 +94,7 @@ sequenceDiagram
         R-->>P: New pickup here? With the new price, if it changes
         P->>R: Yes
         R-->>D: New pickup, may refuse without a penalty
-        R->>T: TripPickupChanged
+        R->>T: TripRouteChanged
     end
     P->>D: Trip code
     R->>T: TripStarted: stop showing the passenger
@@ -145,7 +145,8 @@ stateDiagram-v2
     Accepted --> Searching: rider changed, same price
     Accepted --> Arrived
     Arrived --> Running: right trip code
-    Arrived --> Cancelled: passenger missing
+    Arrived --> Cancelled: passenger missing, or cancels
+    Arrived --> Searching: rider cancels, same price
     Accepted --> Cancelled
     Searching --> Cancelled
     Running --> Finished: at the destination
@@ -157,7 +158,7 @@ stateDiagram-v2
     Closed --> [*]
 ```
 
-Only the person who caused a cancellation can be charged (REQ-214). A closed trip never opens again (REQ-344). The phone and the server both keep the state and compare it after a lost connection (REQ-266).
+Only the person who caused a cancellation can be charged (REQ-214). Free time, fines and changes of a trip are in [Changing and cancelling a trip](cancelling.md). A closed trip never opens again (REQ-344). The phone and the server both keep the state and compare it after a lost connection (REQ-266).
 
 ## During a trip
 
