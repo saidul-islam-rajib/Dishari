@@ -18,7 +18,7 @@ class FakeMoney {
         )
     val refusals = mutableMapOf<String, ArrayDeque<String>>()
     var isOnline = true
-    private val people = FakeIdentity()
+    val people = FakeIdentity()
 
     val answer: Answer = { reply(it) }
 

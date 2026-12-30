@@ -82,7 +82,7 @@ fun AccountTab(
         if (!session.isSignedIn) checkup()
         if (session.isSignedIn) {
             JoiningRows(parts.joining) { joining = it }
-            MoneyRows { money = it }
+            MoneyRows(parts.joining) { money = it }
         }
         ListRow(
             texts.write("app.privacy"),
