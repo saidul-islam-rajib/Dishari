@@ -62,6 +62,16 @@ export interface DoubtedHole {
   mayDecide: boolean;
 }
 
+export interface SuddenPlace {
+  id: string;
+  place: Report["place"];
+  direction: number | null;
+  riders: number;
+  brakes: number;
+  swerves: number;
+  lastHour: string;
+}
+
 export type RiderReport = Report & { state: "Waiting" | "Approved" | "Rejected" | "Unsure" };
 
 export const ridersPath = "/admin/riders";
@@ -69,6 +79,8 @@ export const ridersKey = ["riders"];
 export const viewersPath = "/admin/viewers";
 export const viewersKey = ["viewers"];
 export const doubtedKey = ["doubted"];
+export const suddenPath = "/admin/sudden-places";
+export const suddenKey = ["sudden-places"];
 export const manageRiders = "riders.manage";
 export const reviewReports = "reports.review";
 

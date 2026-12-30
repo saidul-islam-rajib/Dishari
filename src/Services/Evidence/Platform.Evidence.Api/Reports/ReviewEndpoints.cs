@@ -1,5 +1,6 @@
 using Platform.Application;
 using Platform.Domain;
+using Platform.Evidence.Application.Moves;
 using Platform.Evidence.Application.Reviews;
 using Platform.ServiceDefaults.Http;
 
@@ -16,6 +17,8 @@ internal static class ReviewEndpoints
         endpoints.MapCommand<UndoReview, DecisionView>(HttpMethod.Post, "/admin/reviews/undo");
         endpoints.MapQuery<ListDoubtedHoles, Page<DoubtedHole>>("/admin/reviews/doubted");
         endpoints.MapCommand<KeepHole, Unit>(HttpMethod.Post, "/admin/reviews/doubted/keep");
+        endpoints.MapQuery<ListSuddenPlaces, Page<SuddenPlaceView>>("/admin/sudden-places");
+        endpoints.MapCommand<CloseSuddenPlace, Unit>(HttpMethod.Post, "/admin/sudden-places/close");
         endpoints.MapQuery<ReadReport, ReviewedReport>("/admin/reports/{id:guid}");
     }
 }

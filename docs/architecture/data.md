@@ -183,6 +183,8 @@ erDiagram
     senders ||--o{ reports : sends
     senders ||--o{ misuse_steps : gets
     senders ||--o{ wrong_warnings : says
+    senders ||--o{ sudden_moves : makes
+    sudden_places ||--o{ sudden_moves : gathers
     reports ||--o{ review_decisions : "judged in"
     reports |o--o{ reports : "same hole"
     reports }o--o{ uploads : shows
@@ -308,6 +310,21 @@ erDiagram
         uuid id PK
         uuid hole_id
         uuid rider_id
+    }
+    sudden_moves {
+        uuid id PK
+        uuid rider_id
+        uuid place_id
+        string kind
+        time hour "no exact time"
+    }
+    sudden_places {
+        uuid id PK
+        float latitude
+        float longitude
+        int direction
+        string state "gathering, waiting, closed"
+        int riders
     }
     known_holes {
         uuid hole_id PK

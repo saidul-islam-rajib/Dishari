@@ -15,6 +15,7 @@ import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
 import { DoubtedPage } from "@/features/riders/DoubtedPage.tsx";
 import { RidersPage } from "@/features/riders/RidersPage.tsx";
+import { SuddenPlacesPage } from "@/features/riders/SuddenPlacesPage.tsx";
 import { RolesPage } from "@/features/roles/RolesPage.tsx";
 import { SettingsPage } from "@/features/settings/SettingsPage.tsx";
 import { SignUpPage } from "@/features/sign-up/SignUpPage.tsx";
@@ -69,6 +70,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.doubted_help",
     permission: "reports.review",
     content: <DoubtedPage />,
+  },
+  {
+    path: "/sudden-places",
+    group: "road",
+    icon: "octagon-alert",
+    title: "dashboard.sudden",
+    help: "dashboard.sudden_help",
+    permission: "reports.review",
+    content: <SuddenPlacesPage />,
   },
   {
     path: "/riders",

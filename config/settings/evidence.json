@@ -1165,5 +1165,75 @@
         "help": "One event gives one mark."
       }
     }
+  },
+  {
+    "key": "moves.a_day",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Sudden moves one rider can send in 24 hours",
+        "help": "More are refused until the time is over."
+      }
+    }
+  },
+  {
+    "key": "moves.join_metres",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres between sudden moves at one place",
+        "help": "Moves in opposite directions count as two places."
+      }
+    }
+  },
+  {
+    "key": "moves.riders_needed",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Riders needed before the team sees a place",
+        "help": "One rider counts once, however often they brake there."
+      }
+    }
+  },
+  {
+    "key": "moves.rest_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a closed place stays closed",
+        "help": "New moves there are not shown again until these days are over."
+      }
+    }
+  },
+  {
+    "key": "moves.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 7,
+    "maximum": 730,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that sudden moves are kept",
+        "help": "Older moves are deleted."
+      }
+    }
   }
 ]

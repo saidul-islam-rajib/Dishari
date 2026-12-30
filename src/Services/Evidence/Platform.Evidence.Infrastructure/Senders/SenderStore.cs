@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Evidence.Application.Misuse;
+using Platform.Evidence.Application.Moves;
 using Platform.Evidence.Application.Reports;
 using Platform.Evidence.Application.Rides;
 using Platform.Evidence.Application.Senders;
@@ -57,7 +58,7 @@ public sealed class AgeConsumer(ISenderStore senders) : IEventConsumer<AgeChange
 
 public sealed class LeavingConsumer(
     ISenderStore senders, IUploadStore uploads, IReportStore reports, IMisuseStore steps, IWarningStore warnings, IRideStore rides,
-    IVisitStore visits, ITrainingStore training)
+    IVisitStore visits, ITrainingStore training, IMoveStore moves)
     : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
@@ -72,6 +73,7 @@ public sealed class LeavingConsumer(
         await rides.ForgetAsync(integrationEvent.AccountId, cancellationToken);
         await visits.ForgetAsync(integrationEvent.AccountId, cancellationToken);
         await training.ForgetAsync(integrationEvent.AccountId, cancellationToken);
+        await moves.ForgetAsync(integrationEvent.AccountId, cancellationToken);
     }
 }
 

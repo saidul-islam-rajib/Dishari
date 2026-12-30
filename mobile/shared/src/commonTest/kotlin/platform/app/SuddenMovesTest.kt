@@ -33,6 +33,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SuddenMovesTest : ScreenTest() {
@@ -209,6 +210,22 @@ class SuddenMovesTest : ScreenTest() {
             )
             assertEquals(0, moves.waiting.value.all.size)
         }
+
+    @Test
+    fun the_server_understands_what_is_sent() {
+        val mark =
+            SuddenMoveMark(
+                "0192f0c1-7a00-7000-8000-000000000001",
+                MoveKind.Swerving,
+                start,
+                359,
+                Instant.parse("2026-12-28T06:00:00Z"),
+            )
+        assertEquals(
+            tolerantJson.parseToJsonElement(phoneSamples.getValue("sudden-move")),
+            tolerantJson.encodeToJsonElement(SuddenMoveMark.serializer(), mark),
+        )
+    }
 
     @Test
     fun without_a_yes_a_ride_or_the_setting_nothing_is_kept() {
