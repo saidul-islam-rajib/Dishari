@@ -54,9 +54,9 @@ Pathao has this for rentals. Used only where the government allows it, because f
 
 ## REQ-513: Hire a driver for your own car
 
-**Status:** Later · **Agreed:** New suggestion, not confirmed
+**Status:** Later · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Kakao T in Korea has this. It comes after the first launch. The driver has the same checks as other drivers. Close to REQ-225.
+Kakao T in Korea has this. It comes after the first launch. The driver has the same checks as other drivers. Close to REQ-225.
 
 **Example:** Rafi is too tired to drive home. He books a driver, who drives him home in his own car.
 

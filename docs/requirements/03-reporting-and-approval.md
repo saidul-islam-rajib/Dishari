@@ -64,7 +64,7 @@ The owner confirms what the AI found on their own rides, after parking.
 
 ## REQ-045: Show whether a team member really visited
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Each team-added hole must show if the person was there or trusted a rider.
 
@@ -74,7 +74,7 @@ Each team-added hole must show if the person was there or trusted a rider.
 
 ## REQ-046: Proof of a visit
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Phone within about 20 m, live photo taken in the app, fake GPS blocked, and time, place and staff name locked.
 
@@ -154,7 +154,7 @@ Riders the owner picks need only one sighting. While manual review is on (REQ-42
 
 ## REQ-054: Repaired holes stop warning after a check
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 A new photo or a visit removes the hole. "No bump felt" never removes it.
 
@@ -204,9 +204,9 @@ On from the start. Admin can turn it off later, and then holes are added automat
 
 ## REQ-496: Report a danger by speaking
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Grab and Waze have this. The rider says "Hole here" through a headset, without touching the phone (REQ-122). The report goes to the normal review. It stays switched off until the law for riders is checked.
+Grab and Waze have this. The rider says "Hole here" through a headset, without touching the phone (REQ-122). The report goes to the normal review. It stays switched off until the law for riders is checked.
 
 **Example:** Karim passes a new hole and says "Hole here". The app saves the place. After the ride, he checks the report and sends it.
 

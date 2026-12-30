@@ -44,7 +44,7 @@ The passenger pays nothing for a free ride, and the rider gets the money from ou
 
 ## REQ-489: Stop fake free rides
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
 Our own idea, because free rides paid by the company attract cheating. The trip starts with the pickup code and needs real movement by GPS. There is a limit on how often the same rider and passenger can have a free ride together. One person or one phone can't be both. An unclear trip goes to the team before it is paid, and the rider sees why. Admin can change every limit.
 
@@ -94,9 +94,9 @@ A rider gets 1 point for every 50 kilometres ridden. 100,000 points give 10,000 
 
 ## REQ-510: A fixed top price on a regular route
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Lyft has this and calls it Price Lock. For a small monthly fee, the customer never pays more than a set price on one route in one chosen hour. Admin sets every number. The rider still earns the normal price.
+Lyft has this and calls it Price Lock. For a small monthly fee, the customer never pays more than a set price on one route in one chosen hour. Admin sets every number. The rider still earns the normal price.
 
 **Example:** Salma goes to her office at 9 am every day. Rain makes rides more expensive, but she still pays her fixed 120 taka.
 

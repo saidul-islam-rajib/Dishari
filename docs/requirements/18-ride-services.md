@@ -4,7 +4,7 @@
 
 ## REQ-192: Ride services like Uber and Pathao
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Bike ride, sharing and the other main services those apps have. The details come from a study of both apps first. Rides come now. The other services come later, see REQ-451.
 
@@ -14,7 +14,7 @@ Bike ride, sharing and the other main services those apps have. The details come
 
 ## REQ-193: More accurate maps than those apps
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The owner finds their maps wrong in some places.
 
@@ -24,7 +24,7 @@ The owner finds their maps wrong in some places.
 
 ## REQ-194: Clearer and more accurate screens than those apps
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The owner finds their screens wrong or unclear in some cases.
 
@@ -34,7 +34,7 @@ The owner finds their screens wrong or unclear in some cases.
 
 ## REQ-195: Danger warnings during rides
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Pothole detection from pictures and video, the hole map and the ride services are all in one app. Warnings work from the start to the end of every ride. This is the extra help our app gives on top of ride services.
 

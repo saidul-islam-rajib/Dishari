@@ -64,9 +64,9 @@ While someone rides with the app, they can see other people nearby who are ridin
 
 ## REQ-505: Ride together with friends
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. REALRIDER, EatSleepRIDE and REVER have this. A private group sees each other by name on the map, and only after each person agrees. It ends with the ride. A voice message tells the group if someone has stopped for long. Extends REQ-494.
+REALRIDER, EatSleepRIDE and REVER have this. A private group sees each other by name on the map, and only after each person agrees. It ends with the ride. A voice message tells the group if someone has stopped for long. Extends REQ-494.
 
 **Example:** Karim and Nila ride out of the city with two friends. One friend stops for long, and the others hear it and wait.
 

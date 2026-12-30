@@ -24,7 +24,7 @@ Suggested way: used for work that can wait a moment, such as checking a new pict
 
 ## REQ-426: ASP.NET Core for the main server, Python for the pothole model
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Accounts, rides, fares, payments, chat, reports and admin use ASP.NET Core Web API on .NET 10. Only the pothole model uses Python.
 
@@ -54,7 +54,7 @@ They are shown inside this project's app and dashboard, and are never added to t
 
 ## REQ-453: UI parts are reusable, replaceable and dynamic
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Nothing in the UI is hard-coded. Suggested way: texts, colours, sizes, icons, limits and menus come from one shared design file, the language files or the settings. Each button, card or form is built once and used everywhere.
 

@@ -104,7 +104,7 @@ They lose reporting and uploads only.
 
 ## REQ-180: Every upload is checked and hidden until it passes
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Applies to pictures and videos from riders.
 

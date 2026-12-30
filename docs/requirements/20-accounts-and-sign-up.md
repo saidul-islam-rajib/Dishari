@@ -114,7 +114,7 @@ Pathao lets companies manage and pay for employees' trips. Suggested way: employ
 
 ## REQ-358: Another way to get the sign up code
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 If the WhatsApp code doesn't come, or the person has no WhatsApp, offer SMS, email or a call, as switched on by admin (REQ-454), then a person. Everything already filled in is kept.
 
@@ -204,7 +204,7 @@ Pathao calls it Streak. For example, finish a number of rides or food orders bef
 
 ## REQ-454: Admin decides how sign up codes are sent
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 A code can be sent by WhatsApp, by SMS or by email. By default the person gives a phone number and the code comes in WhatsApp. Admin decides all of this in the dashboard. Suggested way: admin can switch each way on or off, set the order, the code length, how long it works, how many tries are allowed and how long to wait before a new code. At least one way always stays on. Someone who signs up by email still confirms a phone number before rides and uploads (REQ-185, REQ-248).
 
