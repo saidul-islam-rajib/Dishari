@@ -12,6 +12,7 @@ import { SetsPage } from "@/features/models/SetsPage.tsx";
 import { NumbersPage } from "@/features/numbers/NumbersPage.tsx";
 import { OfficesPage } from "@/features/offices/OfficesPage.tsx";
 import { VisitsPage } from "@/features/offices/VisitsPage.tsx";
+import { PapersPage } from "@/features/papers/PapersPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -91,6 +92,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.riders_help",
     permission: "riders.manage",
     content: <RidersPage />,
+  },
+  {
+    path: "/papers",
+    group: "people",
+    icon: "id-card",
+    title: "dashboard.papers",
+    help: "dashboard.papers_help",
+    permission: "papers.check",
+    content: <PapersPage />,
   },
   {
     path: "/rechecks",

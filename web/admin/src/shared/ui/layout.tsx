@@ -319,6 +319,35 @@ export function Person({ name = "" }: { name?: string | undefined }) {
   );
 }
 
+export function Cards({ children }: Inside) {
+  return <div className="cards">{children}</div>;
+}
+
+interface PickRowProps {
+  name: string;
+  about: string;
+  end?: ReactNode;
+  isPicked: boolean;
+  onPick: () => void;
+}
+
+export function PickRow({ name, about, end, isPicked, onPick }: PickRowProps) {
+  return (
+    <li>
+      <button type="button" className="pick-row" aria-pressed={isPicked} onClick={onPick}>
+        <span className="avatar" aria-hidden="true">
+          {shorten(name)}
+        </span>
+        <span className="pick-row-text">
+          <strong>{name}</strong>
+          <span className="help">{about}</span>
+          {end}
+        </span>
+      </button>
+    </li>
+  );
+}
+
 interface TileProps {
   to: string;
   icon: IconName;
