@@ -2,10 +2,10 @@ using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Platform.Application;
-using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Identity.Application;
 using Platform.Identity.Tests.Running;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
 
 namespace Platform.Identity.Tests;
 

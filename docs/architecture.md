@@ -9,6 +9,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | [Ride flows](architecture/ride-flows.md) | Rider profile, booking, matching, the trip, history, chat, complaints and live vehicles |
 | [Money flows](architecture/money.md) | Prices, ride packages, discounts, free rides, payouts and the company account |
 | [More features](architecture/more-features.md) | Help signals, friends, prices, school rides and other features approved on 30 December |
+| [Bike tracker](architecture/bike-tracker.md) | Finding a parked bike with a tracker device |
 | [Data](architecture/data.md) | The database of each service, with its tables and links |
 | [Messages](architecture/messages.md) | Every Kafka message, who sends it and who reads it |
 | [Running it](architecture/running.md) | Servers, growth, failures, security, monitoring and backups |
@@ -46,6 +47,7 @@ flowchart TB
     Calls["Call company<br/>hides phone numbers"]
     Insurance["Insurance company"]
     E999["999, over the phone network"]
+    Bike["Tracker on the bike"]
 
     Rider & Passenger & Staff --> App
     Team --> Dash
@@ -56,11 +58,12 @@ flowchart TB
     App -. dialled by a person .-> E999
     Server --> Sms & Push & Pay & Calls & Insurance
     Server -. routes and place search .-> Maps
+    Bike -. signals .-> Server
 
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
     class App,Dash,Server,Maps built
-    class Sms,Push,Pay,Calls,Insurance,E999 planned
+    class Sms,Push,Pay,Calls,Insurance,E999,Bike planned
 ```
 
 Each outside company sits behind our own interface with a pretend version, so tests never call it and it can be replaced (REQ-343). The Google map and the SMS sender are written against that interface today. The real key and the real SMS company are still missing.
@@ -115,7 +118,7 @@ flowchart TB
 | Talk | Planned | Chats, call records, message box, notifications | Chats are kept for years and places are not (REQ-365) | 5, 6 |
 | Identity | Being built | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
 | Rides | Planned | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |
-| Tracking | Planned | Who is online and where, trip paths, nearby vehicles | It writes every few seconds, and deletes soon (REQ-117) | 6, 8 |
+| Tracking | Planned | Who is online and where, trip paths, nearby vehicles, bike trackers | It writes every few seconds, and deletes soon (REQ-117) | 6, 8 |
 | Payments | Planned | Money book, charges, refunds, fees owed, payouts, the company account | Money needs its own rules, records and rights (REQ-341) | 7 |
 
 The first idea in REQ-424 was about four services. The design now has ten, because uploads, identity papers, live places, chats and money each have a different speed, a different deletion time or a different group of staff who may see them. Every one starts as one small service made from the same building blocks, and all of them can run on one computer.

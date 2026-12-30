@@ -25,7 +25,7 @@ Road warnings come first because they are the main safety goal, and rides need t
 | 3. Collecting and review | Staff video, uploads, blurring, review queue, rider reports and misuse limits | A hole filmed on a ride reaches the map after review, and no unchecked picture is visible |
 | 4. Pothole model | Labelling, training, comparing models and measuring on hidden roads | At least 95 of 100 warnings are correct in each condition tested (REQ-084) |
 | 5. Emergency and support | 999 button, crash check, emergency contacts and support tickets | Every emergency path works in a test without internet, where the requirement asks for it |
-| 6. Rides, with [rider papers](identity.md) first | Rider profile and checks, booking, a chosen rider, matching, fares, fees, tracking, chat, calls, profiles, ratings, ride history, saved places and safety tools | Complete trips work with pretend people and money (REQ-343) |
+| 6. Rides, with [rider papers](identity.md) first | Rider profile and checks, booking, a chosen rider, matching, fares, fees, tracking, chat, calls, profiles, ratings, ride history, saved places and safety tools. Then finding a parked bike with a [tracker](architecture/bike-tracker.md) (REQ-521 to 528) | Complete trips work with pretend people and money (REQ-343) |
 | 7. Payments and complaints | Company account first, then cash, payment partner, ride packages, payouts and refunds, then event discounts, free rides and points, and the daily money check | All test money matches at the end of each day, and a repeated message changes nothing (REQ-329, 483, 488) |
 | 8. Live vehicles | Other active rides on the map without names (REQ-494), and nearby bikes, buses, trucks and others from the front and behind | Tests with several phones warn only for real danger (REQ-116, 421) |
 | 9. Launch check | Law, privacy, security, load, battery and supported phones | The owner, the tests and the legal check all say yes |
@@ -47,6 +47,7 @@ Two rules apply to every step:
 - [ ] The ride-sharing rules are checked again with BRTA, because they were under review in December 2026 (REQ-209).
 - [ ] The law on automatic warnings and earphones is checked (REQ-123).
 - [ ] The law on reporting by voice while riding (REQ-496) and on sound recording during a trip (REQ-499) is checked. Both stay switched off until then.
+- [ ] The licence for vehicle tracking is settled. Until then, bike trackers work only for test accounts (REQ-523).
 - [ ] The expected number of users, trips and requests is set (REQ-342).
 - [x] The build order is approved.
 - [ ] The launch date is approved.
@@ -77,6 +78,7 @@ The app language, dashboard tools and database are chosen in [Technology](techno
 | Pothole model | Score on our hidden roads, speed and licence |
 | Hosting and storage | Cost, privacy law, and video size |
 | Weather company (REQ-506) | Accuracy for Dhaka, price, and answers for small areas |
+| Bike tracker | Tests with one 4G device: an alert at one foot of movement, setup, battery use and approval of the model |
 | Payment company | Licence, bKash and card support, refunds and payouts |
 
 ## Main risks

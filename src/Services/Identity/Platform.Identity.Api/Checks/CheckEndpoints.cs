@@ -1,6 +1,6 @@
 using Platform.Application;
-using Platform.Identity.Application.Checks;
 using Platform.Identity.Api.Papers;
+using Platform.Identity.Application.Checks;
 using Platform.Identity.Application.Papers;
 using Platform.ServiceDefaults.Http;
 

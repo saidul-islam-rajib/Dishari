@@ -1,6 +1,6 @@
 # Requirements
 
-Dishari has 520 requirements. This folder holds 509 of them, copied from the master list on 30 December 2026. The other 11 stay in the owner's private list. The owner has agreed to all of them.
+Dishari has 528 requirements. This folder holds 517 of them, copied from the master list on 30 December 2026. The other 11 stay in the owner's private list. The owner has agreed to all of them.
 
 The master list is the only place where requirements are added or changed. If this copy and the master list differ, the master list is right.
 
@@ -10,24 +10,24 @@ The master list is the only place where requirements are added or changed. If th
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | [Warnings](01-warnings.md) | 30 | 3 | 10 | 17 | 0 |
 | 2 | [Road problem types](02-road-problem-types.md) | 21 | 0 | 21 | 0 | 0 |
-| 3 | [Reporting and approval](03-reporting-and-approval.md) | 21 | 2 | 4 | 15 | 0 |
+| 3 | [Reporting and approval](03-reporting-and-approval.md) | 21 | 1 | 5 | 15 | 0 |
 | 4 | [Finding holes](04-finding-holes.md) | 11 | 3 | 4 | 4 | 0 |
 | 5 | [Dhaka roads and conditions](05-dhaka-roads-and-conditions.md) | 15 | 2 | 10 | 3 | 0 |
-| 6 | [AI model](06-ai-model.md) | 19 | 5 | 6 | 8 | 0 |
+| 6 | [AI model](06-ai-model.md) | 19 | 0 | 11 | 8 | 0 |
 | 7 | [Offline and updates](07-offline-and-updates.md) | 8 | 0 | 3 | 5 | 0 |
 | 8 | [Admin and team](08-admin-and-team.md) | 8 | 0 | 4 | 4 | 0 |
-| 9 | [Riders and languages](09-riders-and-languages.md) | 11 | 3 | 5 | 3 | 0 |
+| 9 | [Riders and languages](09-riders-and-languages.md) | 11 | 0 | 7 | 4 | 0 |
 | 10 | [Live vehicles](10-live-vehicles.md) | 7 | 7 | 0 | 0 | 0 |
-| 11 | [Privacy, security and law](11-privacy-security-and-law.md) | 18 | 8 | 6 | 4 | 0 |
+| 11 | [Privacy, security and law](11-privacy-security-and-law.md) | 18 | 5 | 9 | 4 | 0 |
 | 12 | [Cost, storage and dates](12-cost-storage-and-dates.md) | 8 | 5 | 2 | 1 | 0 |
-| 13 | [Crash response](13-crash-response.md) | 2 | 1 | 1 | 0 | 0 |
-| 14 | [Operations and launch](14-operations-and-launch.md) | 15 | 2 | 8 | 5 | 0 |
+| 13 | [Crash response](13-crash-response.md) | 2 | 0 | 1 | 1 | 0 |
+| 14 | [Operations and launch](14-operations-and-launch.md) | 15 | 1 | 9 | 5 | 0 |
 | 15 | [Working together](15-working-together.md) | 9 | 8 | 1 | 0 | 0 |
 | 16 | [App safety and misuse](16-app-safety-and-misuse.md) | 19 | 0 | 2 | 17 | 0 |
-| 17 | [Support and emergency](17-support-and-emergency.md) | 27 | 10 | 17 | 0 | 0 |
+| 17 | [Support and emergency](17-support-and-emergency.md) | 27 | 6 | 2 | 19 | 0 |
 | 18 | [Ride services](18-ride-services.md) | 16 | 5 | 4 | 0 | 7 |
 | 19 | [Ride booking](19-ride-booking.md) | 66 | 66 | 0 | 0 | 0 |
-| 20 | [Accounts and sign up](20-accounts-and-sign-up.md) | 29 | 22 | 5 | 2 | 0 |
+| 20 | [Accounts and sign up](20-accounts-and-sign-up.md) | 29 | 21 | 6 | 2 | 0 |
 | 21 | [Drivers and couriers](21-drivers-and-couriers.md) | 31 | 27 | 0 | 0 | 4 |
 | 22 | [Food delivery](22-food-delivery.md) | 23 | 0 | 0 | 0 | 23 |
 | 23 | [Parcel and courier](23-parcel-and-courier.md) | 21 | 0 | 0 | 0 | 21 |
@@ -39,7 +39,8 @@ The master list is the only place where requirements are added or changed. If th
 | 29 | [Chat, calls and ratings](29-chat-calls-and-ratings.md) | 10 | 10 | 0 | 0 | 0 |
 | 30 | [Technology](30-technology.md) | 6 | 1 | 2 | 3 | 0 |
 | 31 | [Discounts and company money](31-discounts-and-company-money.md) | 10 | 10 | 0 | 0 | 0 |
-| | **All areas** | **509** | **218** | **117** | **91** | **83** |
+| 32 | [Bike tracker](32-bike-tracker.md) | 8 | 8 | 0 | 0 | 0 |
+| | **All areas** | **517** | **207** | **115** | **112** | **83** |
 
 ## How to read a requirement
 
@@ -73,7 +74,7 @@ Don't bring these back.
 | --- | --- |
 | Three reports from one rider count as three riders | They go to team review (REQ-040) |
 | Holes go on the map automatically from the start | Every hole gets a manual review first. Admin can turn this off later, and then three different riders add a hole automatically (REQ-428, REQ-039) |
-| Survey vehicle, 3D camera, radar or precise GPS equipment | Phones and software only, except maybe one GPS unit (REQ-061) |
+| Survey vehicle, 3D camera, radar or precise GPS equipment | Phones and software only, except maybe one GPS unit and a tracker on the bike (REQ-061) |
 | Public pothole photos | Our own data only (REQ-080) |
 | iPhone app first | Both Android and iPhone are needed. Android is built first until the owner decides (REQ-107) |
 | Holes less than 2 m apart are one place | 5 m (REQ-007) |

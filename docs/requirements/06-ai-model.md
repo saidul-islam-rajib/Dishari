@@ -94,7 +94,7 @@ Label a hole if at least half is visible, a person can recognise it and it is ab
 
 ## REQ-089: Choose which cracks and small holes to ignore
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 To be decided later with pictures.
 
@@ -114,7 +114,7 @@ With one-tap return to the old one.
 
 ## REQ-091: Follow the government pothole definition
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Highways (RHD) meaning, and LGED size levels as a guide.
 
@@ -124,7 +124,7 @@ Highways (RHD) meaning, and LGED size levels as a guide.
 
 ## REQ-241: Replay a recorded trip as a test
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Runs a saved trip through the app without riding.
 
@@ -134,7 +134,7 @@ Runs a saved trip through the app without riding.
 
 ## REQ-242: Works with different bikes and phones
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Bumps and video differ from one bike and phone to another.
 
@@ -144,7 +144,7 @@ Bumps and video differ from one bike and phone to another.
 
 ## REQ-243: Measure whether riders really slow down
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Shows if the app helps. Uses only data riders agreed to share.
 
