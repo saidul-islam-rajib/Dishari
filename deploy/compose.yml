@@ -7,6 +7,15 @@ x-service: &service
     options:
       max-size: 20m
       max-file: "5"
+  pids_limit: ${PROGRAM_LIMIT:-1000}
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+x-closed: &closed
+  <<: *service
+  read_only: true
+  tmpfs:
+    - /tmp:mode=1777
 
 x-telemetry: &telemetry
   Telemetry__Endpoint: http://telemetry:4317
@@ -17,15 +26,23 @@ services:
   database:
     <<: *service
     image: ${IMAGE_database}
+    networks: [databases]
     command: ["postgres", "-c", "max_connections=${DATABASE_LIMIT:-200}"]
     environment:
       POSTGRES_USER: platform
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
-      POSTGRES_DB: accounts
+      POSTGRES_DB: platform
+      DATABASE_SERVICES: accounts live evidence support
+      ACCOUNTS_DATABASE_PASSWORD: ${ACCOUNTS_DATABASE_PASSWORD}
+      LIVE_DATABASE_PASSWORD: ${LIVE_DATABASE_PASSWORD}
+      EVIDENCE_DATABASE_PASSWORD: ${EVIDENCE_DATABASE_PASSWORD}
+      SUPPORT_DATABASE_PASSWORD: ${SUPPORT_DATABASE_PASSWORD}
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     volumes:
+      - ./database/create-roles.sh:/docker-entrypoint-initdb.d/zz-create-roles.sh:ro
       - database:/var/lib/postgresql/data
     healthcheck:
-      test: pg_isready --username platform --dbname accounts
+      test: pg_isready --host 127.0.0.1 --username platform --dbname platform
       interval: 5s
       timeout: 3s
       retries: 20
@@ -33,6 +50,7 @@ services:
   kafka:
     <<: *service
     image: ${IMAGE_kafka}
+    networks: [messages, pictures]
     environment:
       KAFKA_NODE_ID: 1
       KAFKA_PROCESS_ROLES: broker,controller
@@ -54,8 +72,10 @@ services:
       retries: 12
 
   redis:
-    <<: *service
+    <<: *closed
     image: ${IMAGE_redis}
+    networks: [counters]
+    user: redis
     command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save ''"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
@@ -68,7 +88,9 @@ services:
   storage:
     <<: *service
     image: ${IMAGE_storage}
+    networks: [files, pictures]
     entrypoint: ["/opt/storage/start.sh"]
+    cap_add: [DAC_OVERRIDE]
     environment:
       EVIDENCE_STORAGE_KEY: ${EVIDENCE_STORAGE_KEY}
       VISION_STORAGE_KEY: ${VISION_STORAGE_KEY}
@@ -83,11 +105,12 @@ services:
       retries: 24
 
   accounts:
-    <<: *service
+    <<: *closed
     image: platform-accounts-api:${VERSION:-0.1.0}
+    networks: [entry, databases, messages, measures]
     environment:
       <<: *telemetry
-      ConnectionStrings__database: Host=database;Database=accounts;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__database: Host=database;Database=accounts;Username=accounts;Password=${ACCOUNTS_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       Tokens__Issuer: ${PUBLIC_ADDRESS}
       Tokens__SigningKeys__0: ${TOKEN_SIGNING_KEY}
@@ -104,11 +127,12 @@ services:
         condition: service_healthy
 
   live:
-    <<: *service
+    <<: *closed
     image: platform-live-api:${VERSION:-0.1.0}
+    networks: [entry, databases, messages, measures]
     environment:
       <<: *telemetry
-      ConnectionStrings__database: Host=database;Database=live;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__database: Host=database;Database=live;Username=live;Password=${LIVE_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       services__accounts__http__0: http://accounts:8080
     depends_on:
@@ -120,9 +144,10 @@ services:
   evidence:
     <<: *service
     image: platform-evidence-api:${VERSION:-0.1.0}
+    networks: [entry, databases, messages, files, measures]
     environment:
       <<: *telemetry
-      ConnectionStrings__database: Host=database;Database=evidence;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__database: Host=database;Database=evidence;Username=evidence;Password=${EVIDENCE_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       Storage__Address: http://storage:8333
       Storage__Key: ${EVIDENCE_STORAGE_KEY}
@@ -134,11 +159,12 @@ services:
         condition: service_healthy
 
   support:
-    <<: *service
+    <<: *closed
     image: platform-support-api:${VERSION:-0.1.0}
+    networks: [entry, databases, messages, measures]
     environment:
       <<: *telemetry
-      ConnectionStrings__database: Host=database;Database=support;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__database: Host=database;Database=support;Username=support;Password=${SUPPORT_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       services__accounts__http__0: http://accounts:8080
       PersonalData__CurrentKey: first
@@ -153,29 +179,27 @@ services:
         condition: service_healthy
 
   vision:
-    <<: *service
+    <<: *closed
     image: platform-vision:${VERSION:-0.1.0}
+    networks: [pictures]
     environment:
       TELEMETRY__ENDPOINT: http://telemetry:4317
       STORAGE__ADDRESS: http://storage:8333
       STORAGE__KEY: ${VISION_STORAGE_KEY}
       MESSAGES__ADDRESS: kafka:9092
-    cap_drop: [ALL]
-    security_opt: ["no-new-privileges:true"]
-    read_only: true
-    tmpfs:
-      - /tmp:mode=1777
     depends_on:
       kafka:
         condition: service_healthy
 
   dashboard:
-    <<: *service
+    <<: *closed
     image: dashboard:${DASHBOARD_VERSION:-latest}
+    networks: [entry]
 
   gateway:
-    <<: *service
+    <<: *closed
     image: platform-gateway:${VERSION:-0.1.0}
+    networks: [entry, counters, measures]
     environment:
       <<: *telemetry
       Gateway__BehindProxy: ${BEHIND_PROXY:-true}
@@ -202,8 +226,10 @@ services:
   backup:
     <<: *service
     image: ${IMAGE_database}
+    networks: [databases, reports]
     init: true
     entrypoint: ["/opt/backup/run.sh"]
+    cap_add: [DAC_OVERRIDE]
     environment:
       PGHOST: database
       PGUSER: platform
@@ -220,26 +246,30 @@ services:
         condition: service_healthy
 
   reports:
-    <<: *service
+    <<: *closed
     image: ${IMAGE_reports}
+    networks: [reports, watch]
 
   telemetry:
-    <<: *service
+    <<: *closed
     image: ${IMAGE_telemetry}
+    networks: [measures, pictures, watch]
     command: --config=/etc/telemetry.yml
     volumes:
       - ./monitoring/telemetry.yml:/etc/telemetry.yml:ro
 
   probes:
-    <<: *service
+    <<: *closed
     image: ${IMAGE_probes}
+    networks: [entry, databases, messages, counters, files, pictures, watch]
     command: --config.file=/etc/probes.yml
     volumes:
       - ./monitoring/probes.yml:/etc/probes.yml:ro
 
   metrics:
-    <<: *service
+    <<: *closed
     image: ${IMAGE_metrics}
+    networks: [watch]
     command:
       - --config.file=/etc/monitoring/metrics.yml
       - --storage.tsdb.path=/prometheus
@@ -251,6 +281,7 @@ services:
   alerts:
     <<: *service
     image: ${IMAGE_alerts}
+    networks: [watch]
     command:
       - --config.file=/etc/monitoring/alerting.yml
       - --storage.path=/alertmanager
@@ -261,8 +292,9 @@ services:
       - alert_address
 
   charts:
-    <<: *service
+    <<: *closed
     image: ${IMAGE_charts}
+    networks: [watch]
     environment:
       GF_SECURITY_ADMIN_PASSWORD: ${CHARTS_PASSWORD}
       GF_ANALYTICS_REPORTING_ENABLED: "false"
@@ -275,6 +307,24 @@ services:
       - ./monitoring/boards.yml:/etc/grafana/provisioning/dashboards/boards.yml:ro
       - ./monitoring/dashboards:/var/lib/grafana/dashboards:ro
       - charts:/var/lib/grafana
+
+networks:
+  entry:
+  watch:
+  databases:
+    internal: true
+  messages:
+    internal: true
+  counters:
+    internal: true
+  files:
+    internal: true
+  measures:
+    internal: true
+  pictures:
+    internal: true
+  reports:
+    internal: true
 
 secrets:
   alert_address:
