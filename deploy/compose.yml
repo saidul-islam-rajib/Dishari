@@ -178,6 +178,7 @@ services:
     image: platform-gateway:${VERSION:-0.1.0}
     environment:
       <<: *telemetry
+      Gateway__BehindProxy: ${BEHIND_PROXY:-true}
       ConnectionStrings__redis: redis:6379,password=${REDIS_PASSWORD}
       services__accounts__http__0: http://accounts:8080
       services__live__http__0: http://live:8080

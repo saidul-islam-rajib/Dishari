@@ -11,7 +11,7 @@ Everything runs in containers from [compose.yml](../deploy/compose.yml), on any 
 
 3. Start with `deploy/platform.sh ~/platform-secrets.env up --detach --wait`.
 
-The gateway and the charts answer only on this computer. Put a web server with https in front of the gateway. The accounts service refuses to start until a real SMS company is connected.
+The gateway and the charts answer only on this computer. Put a web server with https in front of the gateway. It must replace the `X-Forwarded-For` and `X-Forwarded-Proto` headers with the real address of the visitor, because the gateway counts requests by that address. Never open the gateway itself to the internet. If that is ever needed, set `BEHIND_PROXY=false` in the secrets file, so that nobody can invent an address. The accounts service refuses to start until a real SMS company is connected.
 
 ## Monitoring
 
