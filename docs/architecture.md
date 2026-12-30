@@ -12,6 +12,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | [Bike tracker](architecture/bike-tracker.md) | Finding a parked bike with a tracker device |
 | [Data](architecture/data.md) | The database of each service, with its tables and links |
 | [Messages](architecture/messages.md) | Every Kafka message, who sends it and who reads it |
+| [Security](architecture/security.md) | Attacks, false data, limits, closed parts, phones and load |
 | [Running it](architecture/running.md) | Servers, growth, failures, security, monitoring and backups |
 
 The tools are in [Technology](technology.md), and the build order is in [Planning](planning.md#build-order).

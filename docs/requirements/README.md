@@ -1,6 +1,6 @@
 # Requirements
 
-Dishari has 528 requirements. This folder holds 517 of them, copied from the master list on 30 December 2026. The other 11 stay in the owner's private list. The owner has agreed to all of them.
+Dishari has 534 requirements. This folder holds 523 of them, copied from the master list on 30 December 2026. The other 11 stay in the owner's private list. The owner has agreed to all of them.
 
 The master list is the only place where requirements are added or changed. If this copy and the master list differ, the master list is right.
 
@@ -23,7 +23,7 @@ The master list is the only place where requirements are added or changed. If th
 | 13 | [Crash response](13-crash-response.md) | 2 | 0 | 1 | 1 | 0 |
 | 14 | [Operations and launch](14-operations-and-launch.md) | 15 | 1 | 9 | 5 | 0 |
 | 15 | [Working together](15-working-together.md) | 9 | 8 | 1 | 0 | 0 |
-| 16 | [App safety and misuse](16-app-safety-and-misuse.md) | 19 | 0 | 2 | 17 | 0 |
+| 16 | [App safety and misuse](16-app-safety-and-misuse.md) | 25 | 2 | 6 | 17 | 0 |
 | 17 | [Support and emergency](17-support-and-emergency.md) | 27 | 6 | 2 | 19 | 0 |
 | 18 | [Ride services](18-ride-services.md) | 16 | 5 | 4 | 0 | 7 |
 | 19 | [Ride booking](19-ride-booking.md) | 66 | 66 | 0 | 0 | 0 |
@@ -40,7 +40,7 @@ The master list is the only place where requirements are added or changed. If th
 | 30 | [Technology](30-technology.md) | 6 | 1 | 2 | 3 | 0 |
 | 31 | [Discounts and company money](31-discounts-and-company-money.md) | 10 | 10 | 0 | 0 | 0 |
 | 32 | [Bike tracker](32-bike-tracker.md) | 8 | 8 | 0 | 0 | 0 |
-| | **All areas** | **517** | **207** | **115** | **112** | **83** |
+| | **All areas** | **523** | **209** | **119** | **112** | **83** |
 
 ## How to read a requirement
 
