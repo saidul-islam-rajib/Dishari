@@ -6,6 +6,7 @@ import { bell } from "@/shared/ui/bell.ts";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { Badge, Empty, Group, RowCard } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
+import { useOwnId } from "@/shared/useWatched.ts";
 import { AlertDetails } from "./AlertDetails.tsx";
 import {
   type AlertRow,
@@ -17,7 +18,6 @@ import {
   isWaiting,
   useAlerts,
   useDuty,
-  useOwnId,
 } from "./alerts.ts";
 
 export function AlertsPage() {

@@ -110,6 +110,23 @@ export interface ShownFact {
   value: ReactNode;
 }
 
+interface SpeechProps {
+  by: string;
+  at: ReactNode;
+  isOwn: boolean;
+  children: string;
+}
+
+export function Speech({ by, at, isOwn, children }: SpeechProps) {
+  return (
+    <article className={isOwn ? "speech own" : "speech"} aria-label={by}>
+      <strong>{by}</strong>
+      <p>{children}</p>
+      <span className="help">{at}</span>
+    </article>
+  );
+}
+
 export function Facts({ facts }: { facts: ShownFact[] }) {
   const { write } = useTexts();
 

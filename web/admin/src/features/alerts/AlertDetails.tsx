@@ -6,6 +6,7 @@ import { Button, Loaded, Moment, Notice, Problems } from "@/shared/ui/basics.tsx
 import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
 import { Actions, CallLink, Facts, Group, OutsideLink, Steps } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
+import { useOwnId } from "@/shared/useWatched.ts";
 import {
   type AlertForTeam,
   type AlertStepKind,
@@ -13,7 +14,6 @@ import {
   alertsKey,
   alertsPath,
   useAlert,
-  useOwnId,
 } from "./alerts.ts";
 
 export function AlertDetails({ id }: { id: string }) {

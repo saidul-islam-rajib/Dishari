@@ -1,7 +1,5 @@
-import { useQuery } from "@tanstack/react-query";
 import type { MapPlace } from "@/shared/map/adapter.ts";
-import { usePublicSettings } from "@/shared/publicSettings.ts";
-import { read, readSupport } from "@/shared/session.ts";
+import { useWatched } from "@/shared/useWatched.ts";
 
 export const alertResults = ["Helped", "FalseAlarm", "PassedOn", "NotReached"] as const;
 
@@ -51,28 +49,11 @@ export const alertsKey = ["alerts"];
 export const dutyKey = ["duty"];
 export const answerAlerts = "emergency_alerts.answer";
 
-const second = 1000;
+const lookSetting = "duty.look_seconds";
 
-function useLookEvery() {
-  const settings = usePublicSettings();
-  const seconds = Number(settings.data?.["duty.look_seconds"]);
-  return seconds > 0 && seconds * second;
-}
-
-function useWatched<T>(queryKey: string[], path: string) {
-  return useQuery({
-    queryKey,
-    queryFn: () => readSupport<T>(path),
-    refetchInterval: useLookEvery(),
-    refetchIntervalInBackground: true,
-  });
-}
-
-export const useAlerts = () => useWatched<AlertRow[]>(alertsKey, alertsPath);
-export const useAlert = (id: string) => useWatched<AlertForTeam>([...alertsKey, id], `${alertsPath}/${id}`);
-export const useDuty = () => useWatched<Duty>(dutyKey, dutyPath);
-
-export const useOwnId = () =>
-  useQuery({ queryKey: ["account"], queryFn: () => read<{ id: string }>("/account") }).data?.id;
+export const useAlerts = () => useWatched<AlertRow[]>(alertsKey, alertsPath, lookSetting);
+export const useAlert = (id: string) =>
+  useWatched<AlertForTeam>([...alertsKey, id], `${alertsPath}/${id}`, lookSetting);
+export const useDuty = () => useWatched<Duty>(dutyKey, dutyPath, lookSetting);
 
 export const isWaiting = (alert: AlertRow) => alert.state === "Open" && alert.takenBy === null;
