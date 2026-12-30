@@ -17,6 +17,7 @@ Rides decides what a trip costs. This part builds the service Payments, which bo
 | Cards | The payment company keeps the number. We keep its safe code, locked, and the last four digits, only if the person asked for it (REQ-491). |
 | Cash | Always works, without any account. Our cut from a cash trip becomes money the rider owes. At the limit, cash trips stop until the rider pays (REQ-285). First limit: Tk 500. |
 | Payout | Every day by itself, and on request. Fees owed are taken off first. From Tk 50, so that charges don't eat small amounts (REQ-286, 488). |
+| One payout at a time | While one is on its way or waits for approval, the next one waits too. If the number refuses the money, or a second person stops the payout, the money goes back and the person has to add another number. |
 | Where to get money | The rider adds bKash, Nagad or a bank account when there is money to get, and not before. The number is locked with a key of its own. A new number waits 24 hours before money goes there, and the owner is told, so a stolen phone can't empty an account. |
 | Two people | From Tk 5,000 a refund or a payout needs a second person. Nobody approves what they asked for (REQ-339). |
 | Refund | Goes back the way it was paid. For cash it goes to the place where the person gets money (REQ-332). |
@@ -48,6 +49,7 @@ Every number is a setting.
 | `CompanyMoneyLow` | payments.events | Payments | Low or not, a version |
 | `FeeDebtChanged` | payments.events | Payments | Rider, over the limit or not, a version |
 | `EarnerFineTaken` | payments.events | Payments | Fine, who earns, amount, once it is really taken |
+| `PayoutPlaceAdded` | payments.events | Payments | Person, way, last digits, from when it is used. Talk tells the owner |
 | `PayoutFinished` | payments.events | Payments | Rider, payout, sent or refused |
 
 `orders.events` has its own small contract project, so a service that sells something never needs to know Payments. Rides keeps `TripFinished` for all that has nothing to do with money.

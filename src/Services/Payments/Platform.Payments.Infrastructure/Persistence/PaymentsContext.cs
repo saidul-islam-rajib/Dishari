@@ -8,8 +8,10 @@ using Platform.Payments.Domain.Charges;
 using Platform.Payments.Domain.Company;
 using Platform.Payments.Domain.Debts;
 using Platform.Payments.Domain.Earnings;
+using Platform.Payments.Domain.Payouts;
 using Platform.Payments.Domain.Refunds;
 using Platform.Payments.Domain.Transfers;
+using Platform.Payments.Infrastructure.Payouts;
 using Platform.Payments.Infrastructure.Pretend;
 using Platform.Persistence;
 using Platform.Settings;
@@ -46,6 +48,12 @@ public sealed class PaymentsContext(DbContextOptions<PaymentsContext> options)
     internal DbSet<EarnerFine> EarnerFines => Set<EarnerFine>();
 
     internal DbSet<DebtStand> DebtStands => Set<DebtStand>();
+
+    internal DbSet<PayoutPlace> PayoutPlaces => Set<PayoutPlace>();
+
+    internal DbSet<Payout> Payouts => Set<Payout>();
+
+    internal DbSet<PayoutDay> PayoutDays => Set<PayoutDay>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
         Database.ExecuteSqlAsync($"select pg_advisory_xact_lock(hashtextextended({id.ToString()}, 0))", cancellationToken);

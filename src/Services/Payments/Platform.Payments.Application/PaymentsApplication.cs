@@ -7,6 +7,7 @@ using Platform.Payments.Application.Charges;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Debts;
 using Platform.Payments.Application.Earnings;
+using Platform.Payments.Application.Payouts;
 using Platform.Payments.Application.Refunds;
 using Platform.Payments.Application.Transfers;
 
@@ -35,6 +36,11 @@ public static class PaymentsApplication
             .AddScoped<RewardDesk>()
             .AddScoped<DebtDesk>()
             .AddScoped<DebtRound>()
+            .AddScoped<PlaceDesk>()
+            .AddScoped<PayoutDesk>()
+            .AddScoped<PayoutRound>()
+            .AddScoped<PayoutTaker>()
+            .AddScoped<OwnMoneyRoom>()
             .AddScoped<OpenWays>()
             .AddScoped<OwnChargeRoom>();
 }

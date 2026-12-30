@@ -161,7 +161,7 @@ sequenceDiagram
     P-->>D: Waiting, paid or being checked, for each trip
 ```
 
-A refused payout gives its lines back, and they go out with the next one. A large payout needs a second person (REQ-339).
+A refused payout gives its money and trips back, and they go out with the next one, once the rider has added another number. A large payout needs a second person (REQ-339).
 
 These count as unusual (REQ-489): no real movement, one phone or one person on both sides, or the same two people too often. A person decides before anybody loses money (REQ-340).
 
@@ -197,7 +197,7 @@ stateDiagram-v2
 | A trip takes kilometres or budget twice | One use for each trip and pass, and one for each trip and campaign |
 | A trip gives points twice, or a free day is started twice | One points entry for each trip and kind, and one free day for each number made by the phone |
 | A fine is taken twice, or lies on two rides | One booking for each fine, and one living ride for each fine |
-| Two payout runs start together | A booked line can be in one living payout only. The database refuses the second |
+| Two payout runs start together | One living payout for each person, held by the database, and its money leaves "owed to the person" in the same step |
 | No answer from the company | The state stays "waiting", and the same number is asked again |
 | Two team members approve together | The version of the row decides, and the second is told |
 

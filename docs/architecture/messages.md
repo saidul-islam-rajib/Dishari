@@ -104,6 +104,7 @@ flowchart LR
 | `CompanyAccountChanged` | Payments | Rides | 7 |
 | `CompanyMoneyLow` | Payments | Rides, Talk | 7 |
 | `FeeDebtChanged` | Payments | Rides | 7 |
+| `PayoutPlaceAdded` | Payments | Talk | 7 |
 | `PayoutFinished` | Payments | Rides, Talk | 7 |
 
 Every message about money carries the number of its trip, pass or payout, so the reader can refuse a second one. Amounts are frozen by Rides in the first message, and never calculated again by the reader.

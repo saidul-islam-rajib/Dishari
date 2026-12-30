@@ -719,6 +719,141 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.ToTable("payer_fines");
                 });
 
+            modelBuilder.Entity("Platform.Payments.Domain.Payouts.Payout", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<bool>("IsAsked")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_asked");
+
+                    b.Property<string>("LastDigits")
+                        .HasColumnType("text")
+                        .HasColumnName("last_digits");
+
+                    b.Property<DateTimeOffset>("MadeAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("made_at");
+
+                    b.Property<long>("Paisa")
+                        .HasColumnType("bigint")
+                        .HasColumnName("paisa");
+
+                    b.Property<Guid?>("PlaceId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("place_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<string>("Way")
+                        .HasColumnType("text")
+                        .HasColumnName("way");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payouts");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("one_living_payout")
+                        .HasFilter("state in ('Approval', 'Sending')");
+
+                    b.HasIndex("AccountId", "MadeAt")
+                        .HasDatabaseName("ix_payouts_account_id_made_at");
+
+                    b.HasIndex("State", "MadeAt")
+                        .HasDatabaseName("ix_payouts_state_made_at");
+
+                    b.ToTable("payouts");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Domain.Payouts.PayoutPlace", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("AddedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("added_at");
+
+                    b.Property<byte[]>("Content")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("content");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<string>("Ending")
+                        .HasColumnType("text")
+                        .HasColumnName("ending");
+
+                    b.Property<string>("LastDigits")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_digits");
+
+                    b.Property<byte[]>("NumberIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_index");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("UsableAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("usable_at");
+
+                    b.Property<string>("Way")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("way");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payout_places");
+
+                    b.HasIndex("AccountId", "EndedAt")
+                        .HasDatabaseName("ix_payout_places_account_id_ended_at");
+
+                    b.ToTable("payout_places");
+                });
+
             modelBuilder.Entity("Platform.Payments.Domain.Refunds.Refund", b =>
                 {
                     b.Property<Guid>("Id")
@@ -858,6 +993,22 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_transfers_kind_subject_id");
 
                     b.ToTable("transfers");
+                });
+
+            modelBuilder.Entity("Platform.Payments.Infrastructure.Payouts.PayoutDay", b =>
+                {
+                    b.Property<DateOnly>("Day")
+                        .HasColumnType("date")
+                        .HasColumnName("day");
+
+                    b.Property<DateTimeOffset>("RunAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("run_at");
+
+                    b.HasKey("Day")
+                        .HasName("pk_payout_days");
+
+                    b.ToTable("payout_days");
                 });
 
             modelBuilder.Entity("Platform.Payments.Infrastructure.Pretend.PretendPayment", b =>

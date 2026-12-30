@@ -67,5 +67,61 @@
         "help": "A person who pays through the bank has this long. Money that comes later goes back."
       }
     }
+  },
+  {
+    "key": "payments.place_wait_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 0,
+    "maximum": 168,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours before a new number gets money",
+        "help": "A person who adds a new number for payouts waits this long, so a stolen phone can't empty an account."
+      }
+    }
+  },
+  {
+    "key": "payments.payout_least",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Smallest payout in taka",
+        "help": "Smaller amounts wait until they add up, so that charges don't eat them."
+      }
+    }
+  },
+  {
+    "key": "payments.payout_hour",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hour of the daily payout",
+        "help": "At this hour in Bangladesh everybody who earned something is paid."
+      }
+    }
+  },
+  {
+    "key": "payments.second_person_taka",
+    "kind": "WholeNumber",
+    "default": "5000",
+    "minimum": 1,
+    "maximum": 1000000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Taka from which a second person approves",
+        "help": "Payouts and refunds of this amount or more wait for somebody else in the team."
+      }
+    }
   }
 ]

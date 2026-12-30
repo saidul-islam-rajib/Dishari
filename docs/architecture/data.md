@@ -902,9 +902,9 @@ erDiagram
     charges ||--o{ refunds : "paid back by"
     finished_orders ||--o{ payer_fines : collects
     finished_orders ||--o| bookings : books
-    payouts ||--|{ payout_lines : pays
-    booking_lines ||--o{ payout_lines : "paid in"
-    payout_ways ||--o{ payouts : "sent to"
+    payouts ||--o{ finished_orders : pays
+    payouts ||--o{ payer_fines : "pays shares"
+    payout_places ||--o{ payouts : "sent to"
     company_accounts ||--o| transfers : "tested by"
     payouts ||--o| transfers : "sent by"
     refunds ||--o| transfers : "sent by"
@@ -951,23 +951,24 @@ erDiagram
         string state "sending, sent, refused"
     }
     payouts {
-        uuid id PK "sent to the company as its number"
-        uuid rider_id
-        string company_number UK
-        string state "ready, approval, sending, sent, refused"
-        uuid approved_by
-    }
-    payout_lines {
-        uuid payout_id PK
-        uuid booking_id PK
-        int line PK
-        bool living "unique for each line while true"
-    }
-    payout_ways {
         uuid id PK
-        uuid rider_id
+        uuid account_id "one living payout for each person"
+        long paisa
+        string state "approval, sending, sent, refused, stopped"
+        uuid place_id FK
+        uuid decided_by "somebody else"
+    }
+    payout_places {
+        uuid id PK
+        uuid account_id
         string way "bKash, Nagad, bank"
-        bytes number "encrypted"
+        bytes content "encrypted, deleted when it ends"
+        time usable_at "a day after it was added"
+        string ending "replaced, removed, refused, closed"
+    }
+    payout_days {
+        date day PK
+        time run_at
     }
     company_accounts {
         uuid id PK
@@ -1047,6 +1048,7 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Orders | What customers paid for orders, until the order is finished |
 | Owed to a person | Company's part of free and discounted trips, digital fares and tips |
 | Owed by a person | Our cut from cash trips |
+| Payouts | Money that was promised to a person and has not arrived yet |
 | Package sales, cuts | What we earned |
 | Fines | Fines that were taken, until their share is passed on |
 | Campaign cost | What discounts, free rides and rewards cost, for each campaign |
@@ -1058,7 +1060,9 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Package of Tk 500 paid through the bank | Package sales | Company account |
 | Free trip of Tk 200 | Owed to the rider | Campaign cost |
 | Cash trip with a cut of Tk 20 | Cuts | Owed by the rider |
-| Payout of Tk 180 after that cut | On the way 180, owed by the rider 20 | Owed to the rider 200 |
+| Fees taken off before a payout | Owed by the rider 20 | Owed to the rider 20 |
+| Payout of Tk 180 after that cut | Payouts | Owed to the rider |
+| The payout has arrived | On the way | Payouts |
 | Fine of Tk 20 in a cash trip, with a share of Tk 20 | Owed to the person who lost time | Owed by the rider who took the cash |
 | Fine of a rider | Fines | Owed to the rider |
 | Payment company settles | On the way | Company account |
