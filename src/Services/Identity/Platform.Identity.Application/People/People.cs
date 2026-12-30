@@ -57,5 +57,5 @@ public sealed class PersonBook(IPersonStore people, IPaperStore papers, IPaperCa
     }
 
     private bool IsProof(Paper paper) =>
-        paper.State is PaperState.Waiting or PaperState.Accepted && catalog.Find(paper.Kind) is { OneAccount: true };
+        paper.Kind == catalog.Proof.Key && paper.State is (PaperState.Waiting or PaperState.Accepted);
 }

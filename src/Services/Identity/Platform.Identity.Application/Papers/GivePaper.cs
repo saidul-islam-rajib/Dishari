@@ -37,17 +37,59 @@ public sealed class GivePaperValidator : AbstractValidator<GivePaper>
     }
 }
 
+public sealed record PaperKeeper(Guid AccountId, bool IsBeingChecked, bool IsWaiting);
+
 public sealed class PaperTaker(IPaperStore papers, IPersonalData personalData, LocalCalendar calendar, TimeProvider clock)
 {
     public const int MostYears = 50;
 
     private static readonly TimeSpan _patternLimit = TimeSpan.FromSeconds(1);
 
-    public async Task<Result<Paper>> TakeAsync(
-        GivePaper request, PaperKind kind, VehicleId? vehicle, Guid accountId, bool isWaiting, CancellationToken cancellationToken)
+    public async Task<Result<Paper>> ReplaceAsync(
+        GivePaper request,
+        PaperKind kind,
+        VehicleId? vehicle,
+        PaperKeeper keeper,
+        IReadOnlyCollection<Paper> known,
+        CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
         ArgumentNullException.ThrowIfNull(kind);
+        ArgumentNullException.ThrowIfNull(keeper);
+
+        if (known.SingleOrDefault(paper => paper.Id.Value == request.Id) is { } same)
+        {
+            return same;
+        }
+
+        if (await papers.FindAsync(new PaperId(request.Id), cancellationToken) is not null)
+        {
+            return new Error(PaperErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
+        var older = known.Where(paper => paper.IsOf(kind.Key, vehicle)).ToArray();
+
+        if (keeper.IsBeingChecked && older.Any(paper => paper.State == PaperState.Waiting))
+        {
+            return new Error(RiderErrorCodes.BeingChecked, ErrorKind.Conflict);
+        }
+
+        var taken = await TakeAsync(request, kind, vehicle, keeper, cancellationToken);
+
+        if (taken.Succeeded)
+        {
+            foreach (var old in older.Where(paper => paper.IsPending || paper.State == PaperState.Refused))
+            {
+                old.Replace(clock.GetUtcNow());
+            }
+        }
+
+        return taken;
+    }
+
+    private async Task<Result<Paper>> TakeAsync(
+        GivePaper request, PaperKind kind, VehicleId? vehicle, PaperKeeper keeper, CancellationToken cancellationToken)
+    {
         var number = PlainText.UsePlainDigits(PlainText.Clean(request.Number));
 
         if (CheckWords(request, kind, number) is { } wrong)
@@ -57,13 +99,13 @@ public sealed class PaperTaker(IPaperStore papers, IPersonalData personalData, L
 
         var index = kind.Number is null ? null : personalData.Index($"{kind.Key}:{PlainText.Compare(number)}");
 
-        if (kind.OneAccount && await papers.IsAcceptedElsewhereAsync(kind.Key, index!, accountId, cancellationToken))
+        if (kind.OneAccount && await papers.IsAcceptedElsewhereAsync(kind.Key, index!, keeper.AccountId, cancellationToken))
         {
             return new Error(PaperErrorCodes.UsedElsewhere, ErrorKind.Conflict, "number");
         }
 
         var id = new PaperId(request.Id);
-        var pictures = await FindPicturesAsync(request, kind, accountId, cancellationToken);
+        var pictures = await FindPicturesAsync(request, kind, keeper.AccountId, cancellationToken);
 
         if (!pictures.Succeeded)
         {
@@ -84,7 +126,7 @@ public sealed class PaperTaker(IPaperStore papers, IPersonalData personalData, L
             LastDay = kind.HasLastDay ? request.LastDay : null,
             Pictures = [.. request.Pictures!.Select(picture => picture!)],
         };
-        var paper = new Paper(id, accountId, details, isWaiting, clock.GetUtcNow());
+        var paper = new Paper(id, keeper.AccountId, details, keeper.IsWaiting, clock.GetUtcNow());
         papers.Add(paper);
         return paper;
     }
@@ -144,7 +186,7 @@ public sealed class PaperTaker(IPaperStore papers, IPersonalData personalData, L
 }
 
 public sealed class GivePaperHandler(
-    IPaperStore papers, IRiderStore riders, OwnRiderRoom room, IPaperCatalog catalog, PaperTaker taker, TimeProvider clock)
+    IPaperStore papers, IRiderStore riders, OwnRiderRoom room, IPaperCatalog catalog, PaperTaker taker)
     : IRequestHandler<GivePaper, OwnRider>
 {
     public async Task<Result<OwnRider>> HandleAsync(GivePaper request, CancellationToken cancellationToken)
@@ -169,37 +211,15 @@ public sealed class GivePaperHandler(
         }
 
         var known = await papers.ListAsync(room.AccountId, cancellationToken);
-
-        if (known.Any(paper => paper.Id.Value == request.Id))
-        {
-            return await room.ShowAsync(found.Value, cancellationToken);
-        }
-
-        if (await papers.FindAsync(new PaperId(request.Id), cancellationToken) is not null)
-        {
-            return new Error(PaperErrorCodes.Unknown, ErrorKind.NotFound, "id");
-        }
-
-        var same = known.Where(paper => paper.IsOf(kind.Key, vehicle?.Id)).ToArray();
-
-        if (found.Value.IsBeingChecked && same.Any(paper => paper.State == PaperState.Waiting))
-        {
-            return new Error(RiderErrorCodes.BeingChecked, ErrorKind.Conflict);
-        }
-
-        var isWaiting = found.Value.IsBeingChecked || found.Value.WasApproved;
-        var taken = await taker.TakeAsync(request, kind, vehicle?.Id, room.AccountId, isWaiting, cancellationToken);
+        var isBeingChecked = found.Value.IsBeingChecked;
+        var keeper = new PaperKeeper(room.AccountId, isBeingChecked, isBeingChecked || found.Value.WasApproved);
+        var taken = await taker.ReplaceAsync(request, kind, vehicle?.Id, keeper, known, cancellationToken);
 
         if (!taken.Succeeded)
         {
             return Result.Failure<OwnRider>(taken.Errors);
         }
 
-        foreach (var old in same.Where(paper => paper.IsPending || paper.State == PaperState.Refused))
-        {
-            old.Replace(clock.GetUtcNow());
-        }
-
-        return await room.ShowAsync(found.Value, vehicles, [.. known, taken.Value], cancellationToken);
+        return await room.ShowAsync(found.Value, vehicles, [.. known.Union([taken.Value])], cancellationToken);
     }
 }

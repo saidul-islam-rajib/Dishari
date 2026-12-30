@@ -28,6 +28,7 @@ internal sealed class PaperFile : IPaperCatalog
                 vehicle.Key, vehicle.Seats, IsOffered: true, [.. vehicle.Papers.Select(paper => new PaperNeed(paper))])),
         ];
         Refusals = content.Refusals;
+        Proof = content.Papers.Single(paper => paper.Key == content.Proof);
         _papers = content.Papers.ToDictionary(paper => paper.Key);
     }
 
@@ -37,10 +38,15 @@ internal sealed class PaperFile : IPaperCatalog
 
     public IReadOnlyList<RefusalReason> Refusals { get; }
 
+    public PaperKind Proof { get; }
+
     public PaperKind? Find(string? key) => key is null ? null : _papers.GetValueOrDefault(key);
 
     private sealed record Content(
-        IReadOnlyList<PaperKind> Papers, IReadOnlyList<Vehicle> Vehicles, IReadOnlyList<RefusalReason> Refusals);
+        string Proof,
+        IReadOnlyList<PaperKind> Papers,
+        IReadOnlyList<Vehicle> Vehicles,
+        IReadOnlyList<RefusalReason> Refusals);
 
     private sealed record Vehicle(string Key, int Seats, IReadOnlyList<string> Papers);
 }

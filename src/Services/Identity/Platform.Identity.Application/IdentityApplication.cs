@@ -24,5 +24,6 @@ public static class IdentityApplication
             .AddScoped<PaperDesk>()
             .AddScoped<RiderDesk>()
             .AddScoped<LessonLimit>()
-            .AddScoped<PaperTaker>();
+            .AddScoped<PaperTaker>()
+            .AddScoped<OwnProof>();
 }

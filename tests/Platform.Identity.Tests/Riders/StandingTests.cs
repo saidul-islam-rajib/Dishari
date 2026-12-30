@@ -122,6 +122,24 @@ public sealed class StandingTests(Containers containers)
     }
 
     [Fact]
+    public async Task Only_the_national_id_proves_a_person()
+    {
+        await using var app = Create();
+        using var team = CheckTests.Team(app);
+        using var rider = await CheckTests.SentAsync(app);
+        var person = await CheckTests.OpenFirstAsync(team);
+
+        foreach (var paper in person.Papers.Where(paper => paper.Kind != "national_id"))
+        {
+            await team.DoAsync<PersonForTeam>($"{CheckTests.Path}/accept", new AcceptPaper(person.AccountId, paper.Id, null));
+        }
+
+        app.Heard!.Of<PersonChecked>().ShouldBeEmpty();
+        await CheckTests.AcceptAllAsync(team, await CheckTests.OpenAsync(team, person.AccountId));
+        app.Heard.Of<PersonChecked>().ShouldHaveSingleItem().IsChecked.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Another_vehicle_without_papers_can_not_be_used_for_work()
     {
         await using var app = Create();

@@ -10,6 +10,8 @@ public interface IPaperCatalog
 
     IReadOnlyList<RefusalReason> Refusals { get; }
 
+    PaperKind Proof { get; }
+
     PaperKind? Find(string? key);
 }
 

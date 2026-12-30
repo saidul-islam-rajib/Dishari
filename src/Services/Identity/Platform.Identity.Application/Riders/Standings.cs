@@ -15,6 +15,7 @@ public sealed class Standings(
     IPaperStore papers,
     IPersonStore people,
     VehicleNeedsReader needs,
+    IPaperCatalog catalog,
     ReadinessReader readiness,
     IEventPublisher publisher,
     TimeProvider clock)
@@ -27,7 +28,7 @@ public sealed class Standings(
         }
 
         var own = await papers.ListAsync(accountId, cancellationToken);
-        var isChecked = own.Any(paper => paper is { State: PaperState.Accepted, HeldNumber: not null });
+        var isChecked = own.Any(paper => paper.State == PaperState.Accepted && paper.Kind == catalog.Proof.Key);
 
         if (person.Stand(isChecked ? new PersonStanding(true, person.IsWoman) : PersonStanding.None))
         {
