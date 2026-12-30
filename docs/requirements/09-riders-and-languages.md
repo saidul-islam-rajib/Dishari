@@ -102,7 +102,7 @@ Warnings never stop for this reason. Works like REQ-079 for low battery.
 
 ## REQ-452: The best UI we can make
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 For the Android app, the iPhone app and the web admin dashboard. Suggested way: one design style everywhere, clear words, large buttons, light and dark colours, and as few taps as possible. It follows the rules for no touching while riding (REQ-122) and for people who see or hear less (REQ-255).
 

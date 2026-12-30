@@ -604,9 +604,9 @@ Customers see the total they spent on rides each month. Suggested way: also the 
 
 ## REQ-507: Pictures that show the way to the pickup place
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Grab has this. Our team takes its own pictures of metro stations, malls, hospitals and the airport first. Extends REQ-220.
+Grab has this. Our team takes its own pictures of metro stations, malls, hospitals and the airport first. Extends REQ-220.
 
 **Example:** Salma comes out of a big metro station. Three pictures show her which exit to use, and Jamal is waiting there.
 
@@ -634,9 +634,9 @@ Uber has this in India. Suggested way: the price, the rider checks and the safet
 
 ## REQ-516: Keep looking for a rider at busy times
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. GO in Japan has this, for up to 30 minutes. The customer presses once and can stop at any time. Admin sets the time. If no rider is found, the customer pays nothing. Extends REQ-259.
+GO in Japan has this, for up to 30 minutes. The customer presses once and can stop at any time. Admin sets the time. If no rider is found, the customer pays nothing. Extends REQ-259.
 
 **Example:** It rains and every rider is busy. Salma presses "Keep looking" and puts her phone away. After eight minutes, Jamal accepts.
 
@@ -644,9 +644,9 @@ Suggested by us, not decided. GO in Japan has this, for up to 30 minutes. The cu
 
 ## REQ-517: Fixed airport price
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. GO in Japan has this. One price between an area and the airport, shown beside the normal price before booking. Admin sets the areas and prices. Extends REQ-380.
+GO in Japan has this. One price between an area and the airport, shown beside the normal price before booking. Admin sets the areas and prices. Extends REQ-380.
 
 **Example:** Salma has an early flight. She sees the fixed airport price and pays exactly that, even though the road is full.
 
@@ -654,9 +654,9 @@ Suggested by us, not decided. GO in Japan has this. One price between an area an
 
 ## REQ-519: School rides in a package
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Careem has this in Dubai. A parent buys a number of rides to and from school at a fixed price. Cars first, with approved riders only. The parent is told when the child gets in and gets out. A guardian must agree first, see REQ-187.
+Careem has this in Dubai. A parent buys a number of rides to and from school at a fixed price. Cars first, with approved riders only. The parent is told when the child gets in and gets out. A guardian must agree first, see REQ-187.
 
 **Example:** Salma buys 40 school rides for her son. Every morning she gets a message when he arrives at school.
 

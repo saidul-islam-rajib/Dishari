@@ -139,7 +139,7 @@ flowchart TB
 
 The admin's distance is 200 m at 40 km/h, 300 m at 50 km/h, and 400 m at 60 km/h or in rain, fog or at night. A hole saved without a lane counts for every lane on its side.
 
-Phone GPS is often wrong by more than a lane is wide. So the lane hides a hole only when the phone is sure, and test rides measure how often it is right. Warning when the lane is unclear is a suggestion that waits for the owner (REQ-479), and a setting can switch it off.
+Phone GPS is often wrong by more than a lane is wide. So the lane hides a hole only when the phone is sure, and test rides measure how often it is right. When the lane is unclear, the app warns (REQ-479), and a setting can switch that off.
 
 ## How good the warnings were
 

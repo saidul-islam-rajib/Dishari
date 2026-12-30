@@ -4,7 +4,7 @@
 
 ## REQ-057: Video and pictures are the main way to find holes
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Recorded while riding, not bumps only.
 
@@ -34,7 +34,7 @@ Suggested: 1080p at 60 frames a second and a fast shutter by day.
 
 ## REQ-060: Record holes as accurately as possible
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 It doesn't have to be 100%, but recording must be more precise than warning.
 
@@ -64,7 +64,7 @@ The recording phone is on the back of the bike, facing backwards. The Android ph
 
 ## REQ-063: Bring in video recorded outside the app
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 Until the iPhone app is ready, video from another phone or camera needs a way in, matched to GPS by time.
 
@@ -84,7 +84,7 @@ Slow, safe daytime tests, then keep the better one.
 
 ## REQ-427: Staff collect potholes on a ride with this same app
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Admin and staff ride at about 40 km/h with the phone on a mount that sees the road, never in a pocket. The app finds the holes in the video. Suggested way: tap "Start collecting" before moving and touch nothing while riding. The phone records video, GPS, time and bumps. Many pictures of the same hole count as one hole. The ride counts as the visit, with the video as proof in place of the live photo in REQ-046.
 

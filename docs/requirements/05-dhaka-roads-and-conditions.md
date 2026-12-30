@@ -64,7 +64,7 @@ When a flyover, expressway or metro is above and the app can't tell which one th
 
 ## REQ-071: Flyover and expressway support
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 The first test route doesn't use them.
 
@@ -94,7 +94,7 @@ Still warn about holes there, but never suggest that route.
 
 ## REQ-074: Service lanes and narrow alleys are separate roads
 
-**Status:** In development · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 Includes goli.
 

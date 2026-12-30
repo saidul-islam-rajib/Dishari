@@ -4,7 +4,7 @@
 
 ## REQ-118: Privacy, security and rider safety come first
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 The first priority for the whole project.
 
@@ -84,7 +84,7 @@ It lowers the risk but can't prevent every crash. Silence doesn't mean a safe ro
 
 ## REQ-126: Someone handles complaints
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 The owner first, the review team later.
 

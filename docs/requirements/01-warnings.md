@@ -4,7 +4,7 @@
 
 ## REQ-001: Warn 200 to 400 m before a hole, also at 50 to 60 km/h
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Changed on 29 December from 100 to 200 m. The rider hears or feels the warning long before they can see the hole. A hole that comes into the rider's lane at less than 200 m, for example after a lane change, is warned about at once. REQ-014 still applies when it is too late.
 
@@ -14,7 +14,7 @@ Changed on 29 December from 100 to 200 m. The rider hears or feels the warning l
 
 ## REQ-002: Warn early enough to slow down gently
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 This is the main safety rule for every warning.
 
@@ -24,7 +24,7 @@ This is the main safety rule for every warning.
 
 ## REQ-003: Warning distance depends on speed and conditions
 
-**Status:** In development · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 The distance is always between 200 and 400 m. Suggested way: 200 m at 40 km/h, 300 m at 50 km/h, and 400 m at 60 km/h or in rain, fog or at night. Admin can change each number.
 
@@ -34,7 +34,7 @@ The distance is always between 200 and 400 m. Suggested way: 200 m at 40 km/h, 3
 
 ## REQ-004: Warn only for holes in the rider's own lane
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Changed on 29 December from the whole road width. A hole in another lane isn't shown or spoken until the rider is in that lane. Suggested way: staff save the lane of each hole. The phone finds the rider's lane from GPS, movement sensors and the map, and we measure on real roads how often it is right. When it is unsure, see REQ-479.
 
@@ -44,7 +44,7 @@ Changed on 29 December from the whole road width. A hole in another lane isn't s
 
 ## REQ-005: Never warn for the opposite side of the road
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Holes on the opposite side aren't shown or spoken during a ride. Admin can change this. On the rider's own side, REQ-004 decides by lane.
 
@@ -154,7 +154,7 @@ The screen can be locked. Vibration may not be felt in a bag, so sound is needed
 
 ## REQ-016: No warning when the system is unsure
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Unclear holes are saved as "possible hole" and never warn riders.
 
@@ -252,9 +252,9 @@ For holes, other dangers and vehicles. Too many false alarms make riders ignore 
 
 ## REQ-479: If the lane is unclear, still warn
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Phone GPS is often wrong by 5 to 10 m, and a lane is only about 3 m wide. So sometimes the phone can't know the lane. Then the app warns for every hole on the rider's side of the road, with the same words. A missed real hole is worse than an extra warning. It can be switched off by admin.
+Phone GPS is often wrong by 5 to 10 m, and a lane is only about 3 m wide. So sometimes the phone can't know the lane. Then the app warns for every hole on the rider's side of the road, with the same words. A missed real hole is worse than an extra warning. It can be switched off by admin.
 
 **Example:** Karim rides under the metro line, and the phone can't tell his lane. A hole is ahead in the next lane. The app warns him anyway, so he slows down and is safe.
 
@@ -262,7 +262,7 @@ Suggested by us, not decided. Phone GPS is often wrong by 5 to 10 m, and a lane 
 
 ## REQ-481: Warning summary: correct, wrong, missed and rightly silent
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Riders and customers see how many warnings came and how good they were, for each ride and each month. Suggested way, in simple words: Correct (true positive): a warning came and the hole was real. Wrong (false positive): a warning came, but there was no hole. Missed (false negative): a real hole in the rider's lane gave no warning. Rightly silent (true negative): the app passed a known place that needs no warning, such as a repaired hole or a hole in another lane, and said nothing. People can mark a warning as right or wrong only after the ride. Later checks by the team can correct the numbers. Anything not checked is shown as "not checked yet". The same numbers feed REQ-149 and REQ-422.
 
@@ -272,9 +272,9 @@ Riders and customers see how many warnings came and how good they were, for each
 
 ## REQ-495: Routes and arrival times made for motorbikes
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Waze's motorcycle mode has this. The route uses shortcuts that bikes may use and avoids roads closed to bikes. The arrival time is for a bike, not a car. It adds three danger types: narrow bridge, road shoulder that ends, and raised crossing. Extends REQ-276.
+Waze's motorcycle mode has this. The route uses shortcuts that bikes may use and avoids roads closed to bikes. The arrival time is for a bike, not a car. It adds three danger types: narrow bridge, road shoulder that ends, and raised crossing. Extends REQ-276.
 
 **Example:** Karim chooses his bike. The app shows a shorter road that cars can't use, and warns him about a narrow bridge on the way.
 
@@ -282,9 +282,9 @@ Suggested by us, not decided. Waze's motorcycle mode has this. The route uses sh
 
 ## REQ-506: Tell the rider about rain on the way
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. REVER has this. For example, "Rain on your route in 20 minutes", said before the ride. It needs a weather service, chosen in planning. It never says that the road is safe.
+REVER has this. For example, "Rain on your route in 20 minutes", said before the ride. It needs a weather service, chosen in planning. It never says that the road is safe.
 
 **Example:** Karim is about to leave work. The app says rain will reach his road in 20 minutes, so he waits.
 
@@ -292,9 +292,9 @@ Suggested by us, not decided. REVER has this. For example, "Rain on your route i
 
 ## REQ-511: Fuel, parking and repair shops on the way
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Kakao T in Korea and calimoto have this. The map shows fuel pumps, tyre repair and safe bike parking near the route. No search on the screen while riding.
+Kakao T in Korea and calimoto have this. The map shows fuel pumps, tyre repair and safe bike parking near the route. No search on the screen while riding.
 
 **Example:** Karim's tyre loses air. He stops, opens the map and finds a repair shop 300 m ahead.
 
