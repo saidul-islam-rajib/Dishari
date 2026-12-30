@@ -96,7 +96,7 @@ flowchart LR
 
 - Each service sends health, numbers and traces. Alerts reach the owner when a service, the messages, the file checks or warnings on many phones fail (REQ-146).
 - Databases are copied every day, encrypted, and a test restores them (REQ-145). A second place and a copy of the files are still missing.
-- The public status page runs apart from this system (REQ-351). **Planned.**
+- The public status page runs apart from this system (REQ-351). The apps read its [status file](page-states.md#when-the-main-system-is-down) when the gateway doesn't answer. **Planned.**
 
 ## How a change goes live
 

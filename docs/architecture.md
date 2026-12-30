@@ -12,6 +12,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | [More features](architecture/more-features.md) | Help signals, friends, prices, school rides and other features approved on 30 December |
 | [Bike tracker](architecture/bike-tracker.md) | Finding a parked bike with a tracker device |
 | [Visited places](architecture/visited-places.md) | Districts and thanas a rider has visited, and where they ride most |
+| [Page states](architecture/page-states.md) | Loading, slow or no internet, errors, maintenance and old app versions |
 | [Data](architecture/data.md) | The database of each service, with its tables and links |
 | [Messages](architecture/messages.md) | Every Kafka message, who sends it and who reads it |
 | [Security](architecture/security.md) | Attacks, false data, limits, closed parts, phones and load |
