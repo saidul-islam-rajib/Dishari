@@ -24,7 +24,7 @@ To advertise the app, admin can give free rides to passengers in one city. It la
 
 ## REQ-487: A checked National ID for free rides
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 A passenger needs a passenger profile and a valid National ID to get a free ride. Suggested way: ordinary rides and event discounts don't need it. One National ID works for one passenger account only. The app says why the ID is needed. The picture is kept separate, see REQ-346. A person without a National ID can still take normal rides.
 
@@ -54,7 +54,7 @@ Our own idea, because free rides paid by the company attract cheating. The trip 
 
 ## REQ-490: One company account for money in and out
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The admin side has one bank account. All money comes into it, and all payments go out from it. It must be added before paid services or campaigns can start. Suggested way: only roles with permission can add or change it, and a change needs a second admin. Large payments also need a second person, see REQ-339. Every movement is recorded and checked daily, see REQ-329. If there isn't enough money for the coming payments, admin gets a warning early. The owner opens the account. Agents make the app ready to connect.
 
