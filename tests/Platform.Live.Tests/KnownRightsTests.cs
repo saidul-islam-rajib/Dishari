@@ -26,6 +26,8 @@ public sealed class KnownRightsTests(LiveApp app) : IClassFixture<LiveApp>
         (await IsAllowedAsync(owner)).ShouldBeTrue();
         (await IsAllowedAsync(rafi)).ShouldBeTrue();
         (await IsAllowedAsync(rafi, Permissions.ChangeDangers)).ShouldBeFalse();
+        (await ListAllowedAsync(Permissions.ViewDangers)).ShouldBe([owner, rafi]);
+        (await ListAllowedAsync(Permissions.ChangeDangers)).ShouldBe([owner]);
 
         await KeepAsync(newer);
         await KeepAsync(older);
@@ -63,6 +65,9 @@ public sealed class KnownRightsTests(LiveApp app) : IClassFixture<LiveApp>
 
     private Task<bool> IsAllowedAsync(Guid account, string permission = Permissions.ViewDangers) => app.UseAsync(services =>
         services.GetRequiredService<IPermissionChecker>().IsAllowedAsync(account, permission, Token));
+
+    private Task<IReadOnlyList<Guid>> ListAllowedAsync(string permission) => app.UseAsync(services =>
+        services.GetRequiredService<IStaffFinder>().ListAllowedAsync(permission, Token));
 
     private Task<bool> IsOpenAsync(Guid session) => app.UseAsync(services =>
         services.GetRequiredService<IOpenSessions>().IsOpenAsync(session, Token));

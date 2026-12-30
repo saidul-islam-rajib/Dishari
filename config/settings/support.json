@@ -501,5 +501,131 @@
         "help": "After that only the place is deleted."
       }
     }
+  },
+  {
+    "key": "support.opens_at",
+    "kind": "WholeNumber",
+    "default": "9",
+    "minimum": 0,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hour the support team starts",
+        "help": "From 0 to 24, on every day. The apps show it. The same hour for start and end means the whole day."
+      }
+    }
+  },
+  {
+    "key": "support.closes_at",
+    "kind": "WholeNumber",
+    "default": "21",
+    "minimum": 0,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hour the support team stops",
+        "help": "From 0 to 24. The apps show it and never promise an answer outside these hours."
+      }
+    }
+  },
+  {
+    "key": "tickets.a_day",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most new tickets of one person in a day",
+        "help": "This stops floods of tickets."
+      }
+    }
+  },
+  {
+    "key": "tickets.messages_a_day",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 5,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most messages of one person in a day",
+        "help": "Counts all tickets of the person together."
+      }
+    }
+  },
+  {
+    "key": "tickets.answer_hours",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Support hours until a ticket is late",
+        "help": "Only hours in which the support team works are counted. A late ticket goes to a senior."
+      }
+    }
+  },
+  {
+    "key": "tickets.hurt_answer_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes until a ticket of a hurt person is late",
+        "help": "Counts at every hour of the day."
+      }
+    }
+  },
+  {
+    "key": "tickets.reopen_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days in which a closed ticket can go on",
+        "help": "After that the person starts a new ticket."
+      }
+    }
+  },
+  {
+    "key": "tickets.days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days a ticket is kept after it was closed",
+        "help": "After that the ticket and its messages are deleted."
+      }
+    }
+  },
+  {
+    "key": "tickets.shown",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Closed tickets shown on the tickets page",
+        "help": "Open tickets are always all shown."
+      }
+    }
   }
 ]

@@ -34,11 +34,17 @@ public sealed class PretendSignIn
     public void Register(IServiceCollection services)
     {
         var real = services.Last(service => service.ServiceType == typeof(IPermissionChecker));
-        services.AddScoped<IPermissionChecker>(scope => new ListedPermissions(_allowed, Create(real, scope)));
+        services.AddScoped<IPermissionChecker>(scope => new ListedPermissions(_allowed, Create<IPermissionChecker>(real, scope)));
+
+        if (services.LastOrDefault(service => service.ServiceType == typeof(IStaffFinder)) is { } finder)
+        {
+            services.AddScoped<IStaffFinder>(scope => new ListedStaff(_allowed, Create<IStaffFinder>(finder, scope)));
+        }
+
         services.AddScoped<ICurrentUser, HeaderUser>();
     }
 
-    private static IPermissionChecker Create(ServiceDescriptor real, IServiceProvider scope) => (IPermissionChecker)(
+    private static T Create<T>(ServiceDescriptor real, IServiceProvider scope) => (T)(
         real.ImplementationFactory?.Invoke(scope)
         ?? ActivatorUtilities.CreateInstance(scope, real.ImplementationType!));
 
@@ -48,6 +54,15 @@ public sealed class PretendSignIn
             allowed.TryGetValue(accountId, out var permissions)
                 ? Task.FromResult(permissions.Contains(permission))
                 : real.IsAllowedAsync(accountId, permission, cancellationToken);
+    }
+
+    private sealed class ListedStaff(ConcurrentDictionary<Guid, string[]> allowed, IStaffFinder real) : IStaffFinder
+    {
+        public async Task<IReadOnlyList<Guid>> ListAllowedAsync(string permission, CancellationToken cancellationToken) =>
+        [
+            .. (await real.ListAllowedAsync(permission, cancellationToken)).Where(member => !allowed.ContainsKey(member)),
+            .. allowed.Where(member => member.Value.Contains(permission)).Select(member => member.Key),
+        ];
     }
 
     private sealed class HeaderUser(IHttpContextAccessor accessor) : ICurrentUser

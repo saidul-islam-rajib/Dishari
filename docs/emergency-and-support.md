@@ -23,7 +23,10 @@ Step 5 is 20 tasks, one commit each, pushed in two groups of ten. It ends with a
 | On duty | A team member says on the dashboard that they are on duty. When nobody is, the app says so at once (REQ-204). Duty ends by itself after 12 hours, so nobody stays on the list by mistake. |
 | Steps for an alert | Take it, call the rider, call a contact, call 999, close with a result. Every step is recorded with its person and time. An alert that nobody takes within 2 minutes warns everybody on duty again, with a message to their phone. Only the person who took the alert sees the phone numbers. A second person can take it over, which is recorded too. No reason is asked for, because typing one costs time. |
 | Practice alerts | The team can start one. It takes the same way, is marked as practice, and never reaches a real contact. |
-| Tickets | Each has a number, a kind, a state, a person in charge and a time to answer by. A new ticket goes to the member on duty with the fewest open ones. A late one goes to a senior (REQ-126, 199, 333). |
+| Tickets | Each has a number, a kind, a state, a person in charge and a time to answer by. A new ticket goes to the member on duty with the fewest open ones. A late one goes to a senior (REQ-126, 199, 333). When nobody is on duty, it goes to the one with the fewest open tickets of all who may answer. |
+| Time to answer a ticket | 8 support hours, and 30 minutes at any hour for somebody who is hurt. Both are settings. |
+| Name of the person who answers | Each member chooses the name that riders see, and can't answer before that. |
+| A closed ticket | It opens again when the rider writes within 30 days, which is a setting. After that a new one is needed. |
 | "I am hurt" | It always shows the emergency number first, before any form. |
 | Support hours | A setting. The app shows the real hours and never promises an answer outside them. |
 | Accident report | The rider makes it, sees it first and sends it. It never says who was at fault. Its pictures take the same way as all others, so faces and plates are hidden (REQ-205). |

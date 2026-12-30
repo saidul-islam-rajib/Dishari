@@ -12,6 +12,7 @@ using Platform.Support.Application.Contacts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Infrastructure.Contacts;
 using Platform.Support.Infrastructure.Persistence;
+using Platform.Support.Tests.Alerts;
 using Platform.Support.Tests.Running;
 using Platform.Testing;
 
@@ -215,15 +216,7 @@ public sealed partial class ContactTests(Containers containers)
         await AskAsync(rider, Sister);
         await AskAsync(other, Sister);
 
-        await app.UseAsync(async services =>
-        {
-            await new LeavingConsumer(
-                services.GetRequiredService<IContactStore>(),
-                services.GetRequiredService<IAlertStore>(),
-                services.GetRequiredService<IDutyStore>())
-                .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
-            return true;
-        });
+        await DutyTests.LeaveAsync(app, account);
 
         (await ListAsync(rider)).ShouldBeEmpty();
         (await ListAsync(other)).ShouldHaveSingleItem();

@@ -175,18 +175,10 @@ public sealed class AlertTests(Containers containers)
         var (rider, account) = SignIn(app);
         await RaiseAsync(rider, Alert(app));
 
-        var left = await app.UseAsync(async services =>
-        {
-            var context = services.GetRequiredService<SupportContext>();
-            await new LeavingConsumer(
-                services.GetRequiredService<IContactStore>(),
-                services.GetRequiredService<IAlertStore>(),
-                services.GetRequiredService<IDutyStore>())
-                .HandleAsync(new AccountDeleted(account, app.Clock.GetUtcNow()), Token);
-            await context.SaveChangesAsync(Token);
-            return await context.Set<EmergencyAlert>().AsNoTracking().SingleAsync(alert => alert.AccountId == account, Token);
-        });
+        await DutyTests.LeaveAsync(app, account);
 
+        var left = await app.UseAsync(services => services.GetRequiredService<SupportContext>()
+            .Set<EmergencyAlert>().AsNoTracking().SingleAsync(alert => alert.AccountId == account, Token));
         left.HasLeft.ShouldBeTrue();
     }
 
