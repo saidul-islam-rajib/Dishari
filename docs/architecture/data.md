@@ -692,6 +692,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | --- | --- | --- |
 | Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
+| Newest place of the passenger and the rider of an accepted trip, for each other | Redis | After some seconds. The passenger's ends when the trip starts |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |

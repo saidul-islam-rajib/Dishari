@@ -71,6 +71,68 @@ sequenceDiagram
 - **Two riders at once:** the trip row is locked by its version, so the second accept gets "already taken".
 - **Moving riders:** an offer waits until the bike stands still (REQ-260).
 
+## Meeting at the pickup
+
+An offer shows only the area. After the accept, the rider sees the exact pickup place, and each of the two sees where the other one is (REQ-372, 535).
+
+```mermaid
+sequenceDiagram
+    actor P as Passenger
+    participant T as Tracking
+    participant R as Rides
+    actor D as Rider
+    R-->>D: Accepted: exact pickup place
+    R->>T: TripAccepted: these two may see each other
+    loop Until the trip starts
+        D->>T: Place
+        T-->>P: Rider on the map, state and arrival time
+        P->>T: Place, if allowed
+        T->>T: Has the passenger moved away?
+        T-->>D: Then: second place with directions
+    end
+    opt Moved farther than the set limit
+        R-->>P: New pickup here? With the new price, if it changes
+        P->>R: Yes
+        R-->>D: New pickup, may refuse without a penalty
+        R->>T: TripPickupChanged
+    end
+    P->>D: Trip code
+    R->>T: TripStarted: stop showing the passenger
+```
+
+**What the rider sees**
+
+| Passenger | On the rider's map |
+| --- | --- |
+| At the pickup, or walking towards it | One place: the pickup |
+| Moved away by more than the small limit | Two places: "Pickup" and "Passenger is here now". The voice says so and the directions lead to the passenger, so the rider touches nothing while riding. Standing still, the rider can choose the pickup again |
+| Still walking | The second place moves along. The directions change only when the passenger stands still, so they don't jump |
+| Moved farther than the large limit | The pickup stays until the passenger confirms a new one and has seen the price |
+| No permission, or no signal | The pickup alone, and the time of the last known place. Chat and hidden calls still work |
+
+**What the passenger sees**
+
+| State | Meaning |
+| --- | --- |
+| Coming to you | Rider on the map, with the arrival time |
+| Finishing another trip | Said openly, with a longer arrival time |
+| Almost there | Inside the set distance. A notification comes too |
+| Arrived | The rider stands at the pickup or beside the passenger. The waiting time starts |
+| Not moving, or going another way | Shown after the set time, with chat and change of rider |
+| No signal | The last place with its time, never as live |
+
+| Topic | Rule |
+| --- | --- |
+| Who sees the passenger | Only the rider who accepted. With a new rider, the old one loses it at once |
+| How long | From the accept until the trip starts or is cancelled. The server stops it, even when a phone goes on sending |
+| Kept | Only the newest place, for some seconds, in Redis. No path of the passenger is saved |
+| Asked before | The phone's location permission, with the reason. A switch for each trip turns it off |
+| GPS errors | A place with a large error never makes a second place. Several good ones are needed |
+| Money | The live place never changes the price. Only a new pickup that the passenger confirmed does |
+| Missing passenger | Waiting time counts at the confirmed pickup. A rider who was led to the second place doesn't lose it (REQ-214) |
+
+Both limits, the times and the distances are settings.
+
 ## States of a trip
 
 ```mermaid
@@ -134,7 +196,7 @@ The price, payment and payout are in [Money flows](money.md).
 | --- | --- | --- |
 | Person | Photo, first name, time with us | First name, and the photo if allowed |
 | Record | Rating with details, praise, trips, total kilometres | Rating, praise, trips |
-| For the trip | Vehicle, plate, live place | How they like to be picked up |
+| For the trip | Vehicle, plate, live place from the accept to the end | How they like to be picked up, and the live place until the trip starts |
 | Chat | Their own chat, also from old trips | Their own chat with this customer |
 | Phone number | Never | **Hidden.** Only if the customer switched it on, and only during the trip |
 | Never | Home address, papers | Exact addresses after the trip (REQ-275) |

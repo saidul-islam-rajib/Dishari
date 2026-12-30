@@ -81,6 +81,7 @@ flowchart LR
 | `ServiceLicenceChanged` | Identity | Rides, Payments | 6 |
 | `PickupPictureReady` | Evidence | Rides | 6 |
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
+| `TripPickupChanged` | Rides | Tracking, Talk | 6 |
 | `TripStarted` | Rides | Tracking, Talk | 6 |
 | `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
 | `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts | 6 |
