@@ -15,6 +15,9 @@ public sealed class PrivateLogTests
     [Theory]
     [InlineData("Host=db;Password=hunter2;Port=1", "Host=db;Password=[hidden];Port=1")]
     [InlineData("{\"token\": \"abc.def\"}", "{\"token\": \"[hidden]\"}")]
+    [InlineData("\"phone_secret\": \"abc-def\"", "\"phone_secret\": \"[hidden]\"")]
+    [InlineData("refresh_token=abc", "refresh_token=[hidden]")]
+    [InlineData("phoneSecret = abc", "phoneSecret = [hidden]")]
     [InlineData("Authorization: Bearer abc123", "Authorization: Bearer [hidden]")]
     [InlineData("api_key=abc&x=1", "api_key=[hidden]")]
     [InlineData("code: 123456", "code: [hidden]")]
@@ -27,6 +30,8 @@ public sealed class PrivateLogTests
     [Theory]
     [InlineData("Order 42 took 1200 ms")]
     [InlineData("The password was changed")]
+    [InlineData("status_code: 404")]
+    [InlineData("tokens: 3")]
     [InlineData("0199f0a2-1111-7222-8333-123456789012")]
     public void Other_text_is_kept(string text) => _privateText.Hide(text).ShouldBe(text);
 
