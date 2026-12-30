@@ -63,7 +63,11 @@ fun Notices(
         }
 
         if (isPaused) {
-            Notice(texts.explainPause(settings.text("apps.pause_ends")), tone = Tone.Info, icon = "wrench")
+            Notice(
+                "${texts.write("app.fault.paused")}\n${texts.explainPause(settings.text("apps.pause_ends"))}",
+                tone = Tone.Info,
+                icon = "wrench",
+            )
         }
 
         if (!isConnected) {

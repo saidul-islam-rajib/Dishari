@@ -7,7 +7,7 @@ No page stays blank or stuck. The dashboard and both phones say in plain words w
 | Topic | Default |
 | --- | --- |
 | One shared part | A page hands its data to one part, which shows loading, slow, failed, old and ready. A page never draws these itself. |
-| Times | Grey shapes after 0.3 seconds, "slow" after 5, stopped after 20. They stand in [waiting.json](../config/waiting.json) for the dashboard and the phones. |
+| Times | Grey shapes after 0.3 seconds, "slow" after 5, stopped after 20. They stand in [waiting.json](../config/waiting.json); the phones stop after `answerSeconds` in [app.json](../config/app.json). |
 | Only reading stops by itself | A request that changes something is never stopped half way, because nobody would know if it worked. |
 | Old data | Stays on the page with the time it was loaded. |
 | The start without internet | The dashboard says that the server can't be reached. The person stays signed in. |

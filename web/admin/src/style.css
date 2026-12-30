@@ -468,7 +468,7 @@ fieldset {
 .bones span {
   height: var(--space-wide);
   width: 100%;
-  background: var(--sunk);
+  background: var(--line);
   border-radius: var(--corner-small);
   animation: breathe 1s ease-in-out infinite alternate;
 }
