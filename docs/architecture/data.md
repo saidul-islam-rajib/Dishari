@@ -851,8 +851,9 @@ erDiagram
     payouts ||--|{ payout_lines : pays
     booking_lines ||--o{ payout_lines : "paid in"
     payout_ways ||--o{ payouts : "sent to"
-    company_accounts ||--o{ company_account_changes : "history"
-    company_accounts ||--o{ bank_lines : lists
+    company_accounts ||--o| transfers : "tested by"
+    payouts ||--o| transfers : "sent by"
+    refunds ||--o| transfers : "sent by"
     bookings {
         uuid id PK
         string subject_kind UK "trip, pass, price lock, school plan, charge, payout, refund"
@@ -902,13 +903,19 @@ erDiagram
     }
     company_accounts {
         uuid id PK
-        bytes number "encrypted"
-        string state "asked, testing, in use, old"
-    }
-    company_account_changes {
-        uuid id PK
+        bytes content "encrypted"
+        string state "asked, testing, in use, old, refused, failed"
         uuid asked_by
-        uuid approved_by "somebody else"
+        uuid decided_by "somebody else"
+    }
+    transfers {
+        uuid id PK "sent to the company as its number"
+        string kind "test, payout, refund"
+        uuid subject_id
+        long paisa
+        bytes receiver "encrypted, deleted when it is over"
+        string company_number UK
+        string state "ready, sending, sent, refused"
     }
     bank_lines {
         uuid id PK
@@ -922,6 +929,8 @@ erDiagram
     }
 ```
 
+`pretend_payments` belongs to the pretend payment company and stays empty in the real system.
+
 Money is a whole number of paisa, never a number with a decimal point. Rows of `bookings` and `booking_lines` can only be added, and the database refuses a booking whose lines don't add up to zero.
 
 | Purpose | Holds |
@@ -932,6 +941,7 @@ Money is a whole number of paisa, never a number with a decimal point. Rows of `
 | Owed to a person | Company's part of free and discounted trips, digital fares and tips |
 | Owed by a person | Our cut from cash trips |
 | Package sales, cuts | What we earned |
+| Fines | Fines that were taken, until their share is passed on |
 | Campaign cost | What discounts, free rides and rewards cost, for each campaign |
 | Company charges | What the payment company takes |
 

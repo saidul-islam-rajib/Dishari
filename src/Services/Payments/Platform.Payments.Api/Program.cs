@@ -1,3 +1,5 @@
+using Platform.Payments.Api.Company;
+using Platform.Payments.Api.Pretend;
 using Platform.Payments.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.Http;
@@ -11,6 +13,8 @@ builder.AddPayments();
 var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
+app.MapCompany();
+app.MapPretend();
 app.MapOwnParts();
 
 await app.RunAsync();

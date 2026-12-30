@@ -12,5 +12,19 @@
         "help": "Our cut from cash trips adds up. At this amount new cash trips stop until the rider pays."
       }
     }
+  },
+  {
+    "key": "payments.test_taka",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Taka sent to test a new company account",
+        "help": "The account is used only after this money has arrived."
+      }
+    }
   }
 ]

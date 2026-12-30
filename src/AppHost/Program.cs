@@ -96,6 +96,8 @@ var payments = builder.AddDotnetProject("payments", "../Services/Payments/Platfo
     .WithReference(kafka, "kafka")
     .WithReference(accounts)
     .WithNewDataKeys()
+    .WithEnvironment("Company__Pretend", "true")
+    .WithEnvironment("Company__PretendPage", $"{local.GatewayAddress}/pretend-payment/")
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
     .WaitFor(paymentsDatabase)
     .WaitFor(kafka)

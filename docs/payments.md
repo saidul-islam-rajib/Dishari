@@ -20,6 +20,7 @@ Rides decides what a trip costs. This part builds the service Payments, which bo
 | Where to get money | The rider adds bKash, Nagad or a bank account when there is money to get, and not before. The number is locked with a key of its own. A new number waits 24 hours before money goes there, and the owner is told, so a stolen phone can't empty an account. |
 | Two people | From Tk 5,000 a refund or a payout needs a second person. Nobody approves what they asked for (REQ-339). |
 | Refund | Goes back the way it was paid. For cash it goes to the place where the person gets money (REQ-332). |
+| Fines | Rides decides who is fined and which trip takes a fine. A customer pays it with the next trip, on its own line. If that trip is paid in cash, the rider who took the money owes it to us, and the person who lost time gets the share. A rider's fine is taken off the next payout. Each fine is booked once by its number (REQ-287). |
 | Unusual trip | Its money stays "being checked" until the team has decided. The rider sees the reason (REQ-489). |
 | Company account | One in use. Added or changed by one admin, approved by another, then tested with Tk 1. Without it, cash trips work and everything else stays closed (REQ-490). |
 | Daily check | At 6 in the morning for the day before. The book, the list of the company and the list of the bank must agree. Every difference is a row that a person closes with a reason (REQ-329). |
@@ -37,6 +38,7 @@ Every number is a setting.
 | `OrderFinished` | orders.events | Rides, later others | Kind and number, who earned, how it was paid, the frozen parts, waits for a check or not |
 | `OrderCleared`, `OrderRefused` | orders.events | Rides, later others | Kind and number, decision |
 | `RewardGiven` | orders.events | Rides, later others | Number, who gets it, amount |
+| `EarnerFined`, `EarnerFineRemoved` | orders.events | Rides, later others | Number of the fine, who earns, amount |
 | `RefundDecided` | support.events | Support | Case, order, amount, who decided |
 | `ChargeSettled`, `ChargeRefused` | payments.events | Payments | Order, charge, amount, way |
 | `RefundFinished` | payments.events | Payments | Order, amount |
@@ -59,6 +61,7 @@ Every number is a setting.
 | 6 | Bank transfer by hand and the bank's list | REQ-483 | Wrong reference, less or more money, a line twice, a broken file | A line pays one charge |
 | 7 | Saved cards | REQ-491 | Without consent, removed card, closed account | A search of the database finds no card number |
 | 8 | Finished orders: what the company owes and what the rider owes | REQ-284, 285, 488 | Cash, digital, free, partly free, tip, cut and package, order twice, waiting for a check | The examples of the design come out exactly |
+| 8a | Fines of customers and riders, their share and a fine that was wrong | REQ-287 | Same fine in two trips, cash, free trip, removed before and after it was taken | A fine of Tk 20 is taken once and its share arrives once |
 | 9 | Fees owed, their limit and paying them | REQ-285 | Exactly the limit, paying more, two payments at once | Stops at the limit and opens right after payment |
 | 10 | Where a person gets money | REQ-286, 332, 491 | Wrong number, new number, two at once | The number is readable only for the payout |
 | 11 | Payouts: daily, on request, second person, refused, silent | REQ-286, 339, 488 | Two runs together, crash in the middle, refused, no answer, below the least amount, number changed | Nothing is paid twice, nothing is lost |

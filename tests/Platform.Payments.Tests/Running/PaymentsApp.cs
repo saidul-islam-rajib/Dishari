@@ -29,6 +29,8 @@ public sealed class PaymentsApp(Containers containers) : WebApplicationFactory<P
 
     public PretendSignIn SignedIn { get; } = new();
 
+    public bool HasCompany { get; init; } = true;
+
     public HeardEvents? Heard { get; init; }
 
     public MovableClock Clock { get; } = new();
@@ -64,6 +66,8 @@ public sealed class PaymentsApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("PersonalData:CurrentKey", "test");
         builder.UseSetting("PersonalData:Keys:test", Key);
         builder.UseSetting("PersonalData:IndexKey", _key);
+        builder.UseSetting("Company:Pretend", HasCompany ? "true" : "false");
+        builder.UseSetting("Company:PretendPage", "http://dashboard.test/pretend-payment/");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {

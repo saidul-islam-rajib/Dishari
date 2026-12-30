@@ -16,6 +16,7 @@ public enum Purpose
     OwedByPerson,
     Sales,
     Cuts,
+    Fines,
     CampaignCost,
     CompanyCharges,
 }
@@ -27,6 +28,8 @@ public enum BookingKind
     Earned,
     Undone,
     Rewarded,
+    Fined,
+    FineTaken,
     PaidOut,
     Settled,
     Charged,

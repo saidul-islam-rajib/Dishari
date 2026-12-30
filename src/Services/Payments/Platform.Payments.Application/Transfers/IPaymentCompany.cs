@@ -1,0 +1,31 @@
+namespace Platform.Payments.Application.Transfers;
+
+public enum CompanyAnswer
+{
+    Unknown,
+    Started,
+    Waiting,
+    Paid,
+    Refused,
+}
+
+public sealed record CompanyCard(string Code, string LastDigits);
+
+public sealed record CompanyWord(CompanyAnswer Answer, long Paisa = 0, string? CompanyNumber = null, CompanyCard? Card = null);
+
+public sealed record MoneyIn(Guid Number, long Paisa, string Way, bool KeepsCard, string? SavedCard);
+
+public sealed record Receiver(string Way, string Number, string Holder, IReadOnlyDictionary<string, string> Fields);
+
+public sealed record MoneyOut(Guid Number, long Paisa, Receiver? Receiver, string? PaysBack);
+
+public interface IPaymentCompany
+{
+    bool IsOpen { get; }
+
+    Task<Uri> StartAsync(MoneyIn money, CancellationToken cancellationToken);
+
+    Task SendAsync(MoneyOut money, CancellationToken cancellationToken);
+
+    Task<CompanyWord> AskAsync(Guid number, CancellationToken cancellationToken);
+}
