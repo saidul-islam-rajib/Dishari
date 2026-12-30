@@ -5,4 +5,4 @@ cd "$(dirname "$0")/../training"
 uv run --locked ruff format --check .
 uv run --locked ruff check .
 uv run --locked mypy
-uv run --locked pytest --cov --cov-report term-missing:skip-covered --cov-fail-under "$minimum" "$@"
+OMP_NUM_THREADS=1 uv run --locked pytest --numprocesses auto --cov --cov-report term-missing:skip-covered --cov-fail-under "$minimum" "$@"
