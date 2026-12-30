@@ -197,6 +197,21 @@ describe("the alerts page", () => {
 });
 
 describe("one alert", () => {
+  it("never offers to ring a phone that asked for help in secret", async () => {
+    const secret = { ...waiting, source: "Secret" as const, takenBy: "me" };
+    shown = { ...mine, alert: secret };
+    start([secret]);
+    const user = await open("/alerts");
+    const card = within(await screen.findByRole("article", { name: "Secret help signal" }));
+    expect(card.getByText("Don't ring")).toBeVisible();
+    await user.click(card.getByRole("button", { name: "Open" }));
+    const dialog = within(await screen.findByRole("dialog"));
+
+    expect(await dialog.findByText(/Don't call this person/)).toBeVisible();
+    expect(await dialog.findByRole("link", { name: /Call Mina/ })).toBeVisible();
+    expect(dialog.queryByRole("link", { name: /Call the rider/ })).toBeNull();
+  });
+
   it("hides the numbers until I take it", async () => {
     const server = start([waiting]);
     const { user, dialog } = await openAlert();

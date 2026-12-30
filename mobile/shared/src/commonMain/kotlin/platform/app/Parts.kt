@@ -3,10 +3,12 @@ package platform.app
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.io.files.Path
 import platform.app.accident.AccidentBook
 import platform.app.accident.AccidentRules
@@ -48,8 +50,13 @@ import platform.app.emergency.CrashAlarm
 import platform.app.emergency.CrashQuestion
 import platform.app.emergency.CrashWatch
 import platform.app.emergency.NoSms
+import platform.app.emergency.NoVolumeKeys
 import platform.app.emergency.NumberBook
 import platform.app.emergency.PhoneSms
+import platform.app.emergency.SHAKE_RULES
+import platform.app.emergency.SecretSignal
+import platform.app.emergency.ShakeWatch
+import platform.app.emergency.VolumeKeys
 import platform.app.emergency.Whereabouts
 import platform.app.emergency.describe
 import platform.app.files.AppFiles
@@ -93,9 +100,11 @@ import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
 import platform.app.settings.SavedPreferences
+import platform.app.settings.SettingValues
 import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
 import platform.app.signals.Signals
+import platform.app.signals.Siren
 import platform.app.signals.Vibration
 import platform.app.signals.Voice
 import platform.app.storage.Storage
@@ -108,6 +117,7 @@ import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
 import platform.app.texts.nameLanguages
 import platform.app.texts.readTexts
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 private const val MEGABYTE = 1024 * 1024
@@ -138,6 +148,7 @@ class Device(
     val laterSending: LaterSending = NoLaterSending,
     val filmCamera: FilmCamera = NoFilmCamera,
     val motion: MotionSource = NoMotion,
+    val volumeKeys: VolumeKeys = NoVolumeKeys,
     val shelf: RideShelf = RideShelf(Path("rides")),
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
@@ -192,6 +203,10 @@ class Parts(
     val talks: TalkBox,
     val accidents: AccidentBook,
     val crash: CrashQuestion,
+    val shake: ShakeWatch,
+    val shakeQuestion: CrashQuestion,
+    val silentSignal: SecretSignal,
+    val siren: Siren,
     val sms: PhoneSms,
     val whereabouts: Whereabouts,
     val safety: SafetyCheck,
@@ -309,6 +324,15 @@ private suspend fun Device.createParts(): Parts {
             findLanguage = findLanguage,
         )
 
+    val raise: suspend (AlertSource) -> Unit = { source ->
+        if (session.state.value.isSignedIn) {
+            val language = findLanguage()
+            val texts = files.readTexts(language)
+            val place = whereabouts.describe(texts, holeMap.copy.value, settings.values.value)
+            alerts.raise(source, place, language)
+        }
+    }
+
     val crash =
         CrashQuestion(
             storage = storage,
@@ -318,12 +342,28 @@ private suspend fun Device.createParts(): Parts {
             elapsed = elapsed,
             alarm = CrashAlarm({ signals.alarm("app.crash_question") }, signals::rest),
         ) {
-            if (session.state.value.isSignedIn) {
-                val language = findLanguage()
-                val texts = files.readTexts(language)
-                val place = whereabouts.describe(texts, holeMap.copy.value, settings.values.value)
-                alerts.raise(AlertSource.Crash, place, language)
-            }
+            raise(AlertSource.Crash)
+        }
+    val siren = Siren(voice, settings.values)
+    val shake = ShakeWatch(motion, settings.values, preferences.current)
+    val shakeQuestion =
+        CrashQuestion(
+            storage = storage,
+            crash = shake.found,
+            clear = shake::clear,
+            settings = settings.values,
+            elapsed = elapsed,
+            alarm = CrashAlarm({ signals.alarm("app.shaken_question") }, signals::rest),
+            rules = SHAKE_RULES,
+        ) {
+            if (preferences.current.value.hasSiren) siren.start()
+            findNewestPlace(settings.values.value, whereabouts)
+            raise(AlertSource.Shake)
+        }
+    val silentSignal =
+        SecretSignal(volumeKeys, settings.values, preferences.current, elapsed) {
+            findNewestPlace(settings.values.value, whereabouts)
+            raise(AlertSource.Secret)
         }
 
     val recorder =
@@ -385,6 +425,10 @@ private suspend fun Device.createParts(): Parts {
         talks = talks,
         accidents = accidents,
         crash = crash,
+        shake = shake,
+        shakeQuestion = shakeQuestion,
+        silentSignal = silentSignal,
+        siren = siren,
         sms = sms,
         whereabouts = whereabouts,
         safety = safety,
@@ -408,9 +452,22 @@ private suspend fun Device.createParts(): Parts {
                     launch { accidents.keepClean() }
                     launch { talks.keepSent() }
                     launch { crash.run() }
+                    launch { shakeQuestion.run() }
+                    launch { silentSignal.run() }
+                    launch { siren.run() }
                 }
             },
     )
+}
+
+private suspend fun Device.findNewestPlace(
+    settings: SettingValues,
+    whereabouts: Whereabouts,
+) {
+    if (!isLocated()) return
+    withTimeoutOrNull(settings.wholeNumber("emergency.place_seconds").seconds) {
+        locations.fixes(settings.number("position.every_seconds").seconds).firstOrNull()?.let(whereabouts::take)
+    }
 }
 
 fun Device.answer(

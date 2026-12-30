@@ -380,7 +380,7 @@ erDiagram
     emergency_alerts {
         uuid id PK
         uuid account_id
-        string source "button or crash"
+        string source "button, crash, shake or secret"
         json place
         string state
     }

@@ -28,6 +28,7 @@ import platform.app.emergency.EMERGENCY_ICON
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.BarButton
+import platform.app.looks.parts.BarHold
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
@@ -49,6 +50,7 @@ import platform.app.signals.WrittenWarning
 import platform.app.support.HelpPage
 import platform.app.support.Notices
 import platform.app.texts.LocalTexts
+import kotlin.time.Duration.Companion.seconds
 
 enum class Tab(
     val title: String,
@@ -95,6 +97,7 @@ fun Shell(
                 { texts.write(it.title) },
                 Tab::icon,
                 BarButton(texts.write("app.emergency_short"), EMERGENCY_ICON, onEmergency),
+                BarHold(settings.wholeNumber("secret.hold_seconds").seconds) { if (it == Tab.Map) parts.silentSignal.hold() },
             ) { tab = it }
         },
     ) { space ->

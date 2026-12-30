@@ -711,5 +711,155 @@
         "help": "Counts closed tickets on the dashboard, and all tickets of a person in the app. The dashboard always shows all open ones."
       }
     }
+  },
+  {
+    "key": "shake.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Offer to ask for help by shaking the phone",
+        "help": "Each person switches it on in the app. It rests during a ride, so that a bad road starts nothing."
+      }
+    }
+  },
+  {
+    "key": "shake.strength",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 8,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Weakest swing that counts as shaking, in metres per second squared",
+        "help": "A higher number needs harder shaking."
+      }
+    }
+  },
+  {
+    "key": "shake.swings",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 3,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Swings to and fro in a row that ask for help",
+        "help": "Six swings are three times to and fro."
+      }
+    }
+  },
+  {
+    "key": "shake.answer_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 5,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to stop an alert after shaking",
+        "help": "Without an answer the alert is sent."
+      }
+    }
+  },
+  {
+    "key": "shake.siren_minutes",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes until the siren stops by itself",
+        "help": "The person can stop it at any time."
+      }
+    }
+  },
+  {
+    "key": "shake.siren_loudness",
+    "kind": "Number",
+    "default": "1",
+    "minimum": 0.3,
+    "maximum": 1,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Loudness of the siren, as a share of the loudest sound",
+        "help": "Android phones are raised to this loudness and go back afterwards. An iPhone keeps the person's own loudness."
+      }
+    }
+  },
+  {
+    "key": "secret.is_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Offer a secret help signal",
+        "help": "Each person chooses a sign in the app. The phone shows nothing and rings nothing."
+      }
+    }
+  },
+  {
+    "key": "secret.hold_seconds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to hold the Map button as a secret sign",
+        "help": "A longer time makes a mistake less likely."
+      }
+    }
+  },
+  {
+    "key": "secret.presses",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Presses of volume down that are the secret sign",
+        "help": "Only on Android phones, while the app is open."
+      }
+    }
+  },
+  {
+    "key": "secret.press_seconds",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 2,
+    "maximum": 15,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds in which all presses of the secret sign must come",
+        "help": "Slower presses only turn the sound down."
+      }
+    }
+  },
+  {
+    "key": "emergency.place_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Longest wait for the newest place before an alert is sent, in seconds",
+        "help": "If the phone finds no place in this time, the alert carries the last known one."
+      }
+    }
   }
 ]

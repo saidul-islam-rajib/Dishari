@@ -150,6 +150,11 @@ function AlertCard({ alert, onOpen }: { alert: AlertRow; onOpen: () => void }) {
       }
       state={
         <>
+          {alert.source === "Secret" && (
+            <Badge tone="bad" icon="bell-off">
+              {write("dashboard.do_not_ring")}
+            </Badge>
+          )}
           {alert.isPractice && <Badge tone="info">{write("dashboard.practice")}</Badge>}
           <AlertState alert={alert} />
         </>

@@ -38,6 +38,7 @@ function Details({ found }: { found: AlertForTeam }) {
   return (
     <>
       {alert.isPractice && <Notice tone="warn">{write("dashboard.practice_help")}</Notice>}
+      {alert.source === "Secret" && <Notice tone="bad">{write("dashboard.do_not_ring_help")}</Notice>}
       <Problems error={error} />
       <Facts
         facts={[
@@ -97,7 +98,7 @@ function Calls({ found, onCall }: CallsProps) {
   return (
     <Group title={write("dashboard.calls")} help={write("dashboard.calls_help")}>
       <Actions>
-        {number && (
+        {number && found.alert.source !== "Secret" && (
           <CallLink number={number} onCall={() => onCall("CalledRider")}>
             {write("dashboard.call_rider", { number })}
           </CallLink>

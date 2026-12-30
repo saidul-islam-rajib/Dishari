@@ -99,6 +99,14 @@ class AndroidSignalsTest {
     }
 
     @Test
+    fun `the siren starts without a voice and stops cleanly`() {
+        assertTrue(voice.startSiren())
+        assertTrue(voice.startSiren())
+        voice.stopSiren()
+        voice.stopSiren()
+    }
+
+    @Test
     fun `an unknown language has no voice`() {
         voice.prepare("bn")
         shadowOf(ShadowTextToSpeech.getLastTextToSpeechInstance()).onInitListener.onInit(TextToSpeech.SUCCESS)

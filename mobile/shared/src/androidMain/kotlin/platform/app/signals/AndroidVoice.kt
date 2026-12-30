@@ -35,6 +35,7 @@ class AndroidVoice(
     private val started = mutableMapOf<String, CompletableDeferred<Boolean>>()
     private var speech: TextToSpeech? = null
     private var beeper: AudioTrack? = null
+    private var siren: AudioTrack? = null
     private var count = 0
     private var usualVolume: Int? = null
 
@@ -68,7 +69,7 @@ class AndroidVoice(
 
     override fun prepare(language: String) {
         release()
-        beeper = createBeeper()
+        beeper = createPlayer(Beep)
         speech =
             TextToSpeech(context) { status ->
                 handler.post {
@@ -106,9 +107,28 @@ class AndroidVoice(
         player.play()
         handler.postDelayed(
             { audio.abandonAudioFocusRequest(quietOthers) },
-            Beep.samples.size * MILLISECONDS / Beep.RATE,
+            Beep.samples.size * MILLISECONDS / Tune.RATE,
         )
         return true
+    }
+
+    override fun startSiren(): Boolean {
+        stopSiren()
+        val player = createPlayer(SirenTune)
+
+        if (player.state != AudioTrack.STATE_INITIALIZED) {
+            player.release()
+            return false
+        }
+        player.setLoopPoints(0, SirenTune.samples.size, FOREVER)
+        player.play()
+        siren = player
+        return true
+    }
+
+    override fun stopSiren() {
+        siren?.release()
+        siren = null
     }
 
     override fun beLoud(share: Double) {
@@ -155,11 +175,11 @@ class AndroidVoice(
         canSpeak = answer >= TextToSpeech.LANG_AVAILABLE
     }
 
-    private fun createBeeper(): AudioTrack {
+    private fun createPlayer(tune: Tune): AudioTrack {
         val format =
             AudioFormat
                 .Builder()
-                .setSampleRate(Beep.RATE)
+                .setSampleRate(Tune.RATE)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                 .build()
@@ -167,10 +187,10 @@ class AndroidVoice(
             .Builder()
             .setAudioAttributes(sound)
             .setAudioFormat(format)
-            .setBufferSizeInBytes(Beep.bytes.size)
+            .setBufferSizeInBytes(tune.bytes.size)
             .setTransferMode(AudioTrack.MODE_STATIC)
             .build()
-            .apply { write(Beep.bytes, 0, Beep.bytes.size) }
+            .apply { write(tune.bytes, 0, tune.bytes.size) }
     }
 
     private fun settle(
@@ -187,5 +207,6 @@ class AndroidVoice(
 
     private companion object {
         const val MILLISECONDS = 1000L
+        const val FOREVER = -1
     }
 }

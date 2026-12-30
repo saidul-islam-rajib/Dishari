@@ -21,6 +21,8 @@ import platform.app.texts.LocalTexts
 @Composable
 fun CrashPage(
     parts: Parts,
+    question: CrashQuestion,
+    words: String,
     secondsLeft: Int,
 ) {
     val texts = LocalTexts.current
@@ -29,31 +31,31 @@ fun CrashPage(
     val names = contacts.filter { it.state == ContactState.Agreed }.joinToString { it.name }
     val next =
         when {
-            !session.isSignedIn -> "app.crash_opens_help"
-            names.isEmpty() -> "app.crash_tells_team"
-            else -> "app.crash_tells"
+            !session.isSignedIn -> "${words}_opens_help"
+            names.isEmpty() -> "${words}_tells_team"
+            else -> "${words}_tells"
         }
 
     Box(Modifier.fillMaxSize().background(Looks.colors.page).safeDrawingPadding()) {
         Page(
             foot = {
                 ActionButton(
-                    texts.write("app.crash_okay"),
-                    parts.crash::answer,
+                    texts.write("${words}_okay"),
+                    question::answer,
                     Modifier.fillMaxWidth(),
                     icon = "check",
                     isLarge = true,
                 )
                 ActionButton(
-                    texts.write("app.crash_help"),
-                    parts.crash::askForHelp,
+                    texts.write("${words}_help"),
+                    question::askForHelp,
                     Modifier.fillMaxWidth(),
                     ButtonKind.Bad,
                     EMERGENCY_ICON,
                 )
             },
         ) {
-            Headline(texts.write("app.crash_question"))
+            Headline(texts.write("${words}_question"))
             Words(texts.write(next, mapOf("names" to names, "seconds" to secondsLeft)))
         }
     }

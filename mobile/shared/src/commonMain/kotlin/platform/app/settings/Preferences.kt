@@ -3,6 +3,7 @@ package platform.app.settings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.serialization.Serializable
+import platform.app.emergency.SecretSign
 import platform.app.looks.Look
 import platform.app.looks.TextSize
 import platform.app.signals.SignalWay
@@ -19,6 +20,9 @@ data class Preferences(
     val filesOnMobile: Boolean = false,
     val keepsScreenOn: Boolean = false,
     val checksSafety: Boolean = true,
+    val shakesForHelp: Boolean = false,
+    val hasSiren: Boolean = true,
+    val secretSign: SecretSign = SecretSign.None,
 )
 
 interface PreferenceStore {

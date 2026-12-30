@@ -14,6 +14,7 @@ public static class MessageKeys
     public const string ContactCode = "message.contact_code";
     public const string ButtonAlert = "message.button_alert";
     public const string CrashAlert = "message.crash_alert";
+    public const string SecretAlert = "message.secret_alert";
     public const string DutyWarning = "message.duty_warning";
     public const string PracticeWarning = "message.practice_warning";
     public const string AlertPlace = "message.alert_place";

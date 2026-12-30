@@ -33,7 +33,9 @@ import platform.app.connection.PhoneSystem
 import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.emergency.NoSms
+import platform.app.emergency.NoVolumeKeys
 import platform.app.emergency.PhoneSms
+import platform.app.emergency.VolumeKeys
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -117,6 +119,7 @@ fun fakeDevice(
     laterSending: LaterSending = NoLaterSending,
     filmCamera: FilmCamera = NoFilmCamera,
     motion: MotionSource = NoMotion,
+    volumeKeys: VolumeKeys = NoVolumeKeys,
     shelf: RideShelf = RideShelf(Path("rides")),
     accidents: ShotFolder = ShotFolder(Path("accidents")),
     share: ShareSheet = NoShareSheet,
@@ -155,6 +158,7 @@ fun fakeDevice(
         laterSending = laterSending,
         filmCamera = filmCamera,
         motion = motion,
+        volumeKeys = volumeKeys,
         shelf = shelf,
         files = files,
     )

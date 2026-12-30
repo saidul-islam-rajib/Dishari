@@ -130,6 +130,22 @@ public sealed class AlertTests(Containers containers)
     }
 
     [Fact]
+    public async Task A_secret_alert_asks_the_contacts_not_to_call()
+    {
+        await using var app = new SupportApp(containers);
+        var (rider, account) = SignIn(app);
+        await AddContactAsync(app, account, "Sister", Sister);
+        var alert = Alert(app) with { Source = AlertSource.Secret };
+
+        await RaiseAsync(rider, alert);
+        await WaitAsync(rider, alert.Id);
+
+        var text = Inbox(app).ShouldHaveSingleItem().Text;
+        text.ShouldContain("DON'T call or write to them");
+        text.ShouldNotContain("Call them now");
+    }
+
+    [Fact]
     public async Task Wrong_alerts_and_alerts_of_others_are_refused()
     {
         await using var app = new SupportApp(containers);

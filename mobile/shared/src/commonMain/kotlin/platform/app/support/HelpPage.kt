@@ -18,6 +18,7 @@ import platform.app.Parts
 import platform.app.accident.AccidentPages
 import platform.app.account.Problem
 import platform.app.emergency.EMERGENCY_ICON
+import platform.app.emergency.HelpSignalsPage
 import platform.app.emergency.dial
 import platform.app.looks.Looks
 import platform.app.looks.parts.Action
@@ -49,6 +50,7 @@ import kotlin.time.Duration.Companion.seconds
 
 private const val NEW = "new"
 private const val ACCIDENT = "accident"
+private const val SIGNALS = "signals"
 private const val SUPPORT_NUMBER = "support.number"
 
 private val TalkState.tone: Tone
@@ -73,7 +75,7 @@ fun HelpPage(
     val talks by parts.talks.talks.collectAsState()
     val waiting by parts.talks.waiting.collectAsState()
     val close = { opened = null }
-    val chosen = opened.takeIf { session.isSignedIn || it == ACCIDENT }
+    val chosen = opened.takeIf { session.isSignedIn || it == ACCIDENT || it == SIGNALS }
 
     if (session.isSignedIn) {
         LaunchedEffect(Unit) {
@@ -91,6 +93,10 @@ fun HelpPage(
 
         ACCIDENT -> {
             AccidentPages(device, parts, settings, language, onAccount, close)
+        }
+
+        SIGNALS -> {
+            HelpSignalsPage(device, parts, settings, onAccount, close)
         }
 
         NEW -> {
@@ -156,6 +162,12 @@ private fun HelpHome(
             help = texts.write("app.accident_row_help"),
             lead = { IconBox("file-text") },
             onClick = { onOpen(ACCIDENT) },
+        )
+        ListRow(
+            texts.write("app.help_signals"),
+            help = texts.write("app.help_signals_row_help"),
+            lead = { IconBox("bell") },
+            onClick = { onOpen(SIGNALS) },
         )
         if (!session.isSignedIn) {
             Help(texts.write("app.help_sign_in"))

@@ -58,11 +58,22 @@ fun EmergencyPage(
     val contacts by parts.contacts.all.collectAsState()
     val offices by parts.numbers.offices.collectAsState()
     var undialled by rememberSaveable { mutableStateOf<String?>(null) }
+    val isLoud by parts.siren.isOn.collectAsState()
     val number = settings.emergencyNumber()
     val call = { chosen: String -> undialled = chosen.takeUnless(phone::dial) }
 
     Box(Modifier.fillMaxSize().background(Looks.colors.page).safeDrawingPadding()) {
         Page(title = texts.write("app.emergency"), back = Action(texts.write("app.back"), onClose)) {
+            if (isLoud) {
+                ActionButton(
+                    texts.write("app.siren_stop"),
+                    parts.siren::stop,
+                    Modifier.fillMaxWidth(),
+                    ButtonKind.Warn,
+                    "bell-off",
+                    isLarge = true,
+                )
+            }
             Words(texts.write("app.emergency_help"))
             ActionButton(
                 texts.write("app.emergency_call", mapOf("number" to number)),

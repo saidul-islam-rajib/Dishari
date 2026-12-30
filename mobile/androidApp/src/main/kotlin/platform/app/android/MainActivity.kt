@@ -2,6 +2,7 @@ package platform.app.android
 
 import android.os.Build
 import android.os.Bundle
+import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -13,6 +14,7 @@ import platform.app.App
 import platform.app.Device
 import platform.app.collecting.AndroidFilmCamera
 import platform.app.emergency.AndroidSms
+import platform.app.emergency.AndroidVolumeKeys
 import platform.app.emergency.CrashStep
 import platform.app.location.AndroidLocationAccess
 import platform.app.reporting.AndroidCamera
@@ -44,6 +46,14 @@ class MainActivity : ComponentActivity() {
                 .collect(::showOverLock)
         }
         setContent { App(device) }
+    }
+
+    override fun onKeyDown(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        (device.volumeKeys as AndroidVolumeKeys).take(event)
+        return super.onKeyDown(keyCode, event)
     }
 
     private fun showOverLock(isNeeded: Boolean) {

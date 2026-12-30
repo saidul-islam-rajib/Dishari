@@ -11,6 +11,7 @@ import platform.app.collecting.RideShelf
 import platform.app.connection.AndroidNetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.emergency.AndroidSms
+import platform.app.emergency.AndroidVolumeKeys
 import platform.app.location.AndroidLocationAccess
 import platform.app.location.AndroidLocationSource
 import platform.app.maps.GoogleMapAdapter
@@ -56,6 +57,7 @@ fun createAndroidDevice(
         shots = ShotFolder(Path(File(context.filesDir, "reports").path)),
         filmCamera = AndroidFilmCamera(context),
         motion = AndroidMotion(context),
+        volumeKeys = AndroidVolumeKeys(),
         shelf = RideShelf(Path(File(context.noBackupFilesDir, "rides").path)),
         accidents = ShotFolder(Path(File(context.filesDir, "accidents").path)),
         share = AndroidShareSheet(context),

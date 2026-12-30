@@ -195,6 +195,50 @@ class AlertTest : ScreenTest() {
     }
 
     @Test
+    fun a_secret_alert_leaves_by_internet_only_and_ends_by_itself() =
+        runTest {
+            sms.right.value = SmsRight.Given
+            val session = signIn()
+            val box = box(session)
+            isOnline = false
+            box.raise(AlertSource.Secret, place, "en")
+            box.raise(AlertSource.Secret, place, "en")
+            follow(box)
+            wait(60)
+            assertNull(box.current.value)
+            assertEquals(ReadyMessage.NotSent, box.openReady())
+            assertTrue(sms.sent.isEmpty())
+            assertNull(box(session).current.value)
+
+            isOnline = true
+            wait(60)
+            assertEquals(1, sent.size)
+            assertTrue("\"Secret\"" in sent.single())
+            assertEquals(null, asked.last())
+            box.raise(AlertSource.Secret, place, "en")
+            wait(20)
+            assertEquals(2, sent.size)
+        }
+
+    @Test
+    fun a_refused_secret_alert_shows_nothing_and_an_open_one_never_stops_the_button() =
+        runTest {
+            refusal = HttpStatusCode.BadRequest to "wrong_format"
+            val box = box()
+            box.raise(AlertSource.Secret, place, "en")
+            box.raise(AlertSource.Button, place, "en")
+            assertEquals(AlertSource.Button, box.current.value?.source)
+            box.raise(AlertSource.Secret, place, "en")
+            assertEquals(AlertSource.Button, box.current.value?.source)
+            box.close()
+            box.raise(AlertSource.Secret, place, "en")
+            follow(box)
+            wait(30)
+            assertNull(box.current.value)
+            assertEquals(null, asked.last())
+        }
+
+    @Test
     fun the_rider_learns_at_once_that_nobody_is_on_duty() =
         runComposeUiTest {
             isTeamThere = false

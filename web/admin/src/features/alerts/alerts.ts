@@ -10,7 +10,7 @@ export type AlertStepKind =
 
 export interface AlertRow {
   id: string;
-  source: "Button" | "Crash";
+  source: "Button" | "Crash" | "Shake" | "Secret";
   isPractice: boolean;
   state: "Open" | "Closed";
   raisedAt: string;

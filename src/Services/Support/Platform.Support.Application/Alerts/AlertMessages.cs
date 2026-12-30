@@ -73,7 +73,12 @@ public sealed class AlertMessages(
 
         return texts.Write(
             alert.Language,
-            alert.Source == AlertSource.Crash ? MessageKeys.CrashAlert : MessageKeys.ButtonAlert,
+            alert.Source switch
+            {
+                AlertSource.Crash => MessageKeys.CrashAlert,
+                AlertSource.Secret => MessageKeys.SecretAlert,
+                _ => MessageKeys.ButtonAlert,
+            },
             ("number", personalData.Reveal(alert.NumberContent)),
             ("time", time),
             ("where", where),

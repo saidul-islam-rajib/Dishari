@@ -33,6 +33,10 @@ Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emerg
 | Government aid | A link and a reminder. Riders are told 30 days until BRTA confirms its limit. The app shows the last day in the accident report and reminds the rider 10 days before it. The days and the link are settings (REQ-206). A [newspaper](https://www.jugantor.com/national/1180512) of 7 November 2026 says 90 days, so after 30 days the app sends the rider to BRTA instead of saying that it is too late. |
 | The right road office | The team writes on each road office which roads it looks after. An office without roads is shown for all other roads (REQ-191). |
 | How long things are kept | Alerts and tickets for 365 days after they close, places in them for 90 days. Both are settings. Everything of a person leaves with the account, unless a case is still open. |
+| Shake alert | Off until a person switches it on. It works only while the app is on the screen and rests during a ride, so that a bad road starts nothing. A countdown of 10 seconds comes first, and one tap stops it. The limits are settings. |
+| Siren | Starts after the countdown of a shake alert, ends after 5 minutes or with a tap, and can be switched off. |
+| Secret signal | Off until a person picks a sign: hold the Map button for 3 seconds, or press volume down five times, which only an Android phone allows. A trial sends nothing. |
+| Who hears of a secret alert | The team and the contacts. Both are asked not to call. The phone shows nothing and rings nothing. It needs internet and never sends an SMS from the phone, because that would stay visible there. |
 | Messages | The pretend sender carries them until there is an SMS company. |
 
 ## Left for later steps
