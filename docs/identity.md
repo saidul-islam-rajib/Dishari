@@ -9,7 +9,7 @@ Step 6 needs riders whose papers were checked. This part builds the service Iden
 | Service | Identity is a service of its own, with its own database and its own two keys. Every paper number and every picture is locked with them before it is saved. No other service can ask for a paper (REQ-346). |
 | One account | Everyone is a customer. A rider account is added to the same account and stays closed until the team approves it (REQ-249). |
 | Steps | City and a friend's code, vehicle, face, National ID, driving licence, vehicle papers, certificate, lesson, then the check by the team (REQ-277). |
-| Which papers | Each kind of vehicle has its own list, which admins change on the dashboard. The first list comes from `config/papers.json`. A paper that is added later has a day from which it is needed, so nobody is stopped overnight. |
+| Which papers | Each kind of vehicle has its own list, which admins change on the dashboard. The first list comes from [papers.json](../config/papers.json). A paper that is added later has a day from which it is needed, so nobody is stopped overnight. |
 | One paper at a time | Each paper has its own state: waiting, accepted or refused with a reason. A refused one can be sent again at once. A new paper for one that is accepted waits beside it, so a rider who renews a licence early keeps working. |
 | Last day | A paper with a last day stops the rider the day after it. The app reminds the rider 30 days before (REQ-210). |
 | Who decides | Always a person. Nothing is accepted by itself. The team sees at once when the same number was sent from another account. |

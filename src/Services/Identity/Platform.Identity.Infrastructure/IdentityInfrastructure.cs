@@ -6,9 +6,11 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Identity.Application;
 using Platform.Identity.Application.Access;
+using Platform.Identity.Application.Rules;
 using Platform.Identity.Contracts;
 using Platform.Identity.Infrastructure.OwnParts;
 using Platform.Identity.Infrastructure.Persistence;
+using Platform.Identity.Infrastructure.Rules;
 using Platform.Messaging;
 using Platform.Persistence;
 using Platform.ServiceDefaults.Configuration;
@@ -31,6 +33,8 @@ public static class IdentityInfrastructure
         builder.AddMessaging<IdentityContext>(
             [typeof(IdentityContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly],
             [typeof(IdentityInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.Services.AddSingleton<IPaperCatalog, PaperFile>();
+        builder.Services.AddScoped<IRuleStore, RuleStore>();
         builder.Services.AddOwnParts<IdentityParts>();
         builder.Services.AddValidated<PersonalDataOptions>(builder.Configuration, PersonalDataOptions.Section);
         builder.Services.AddSingleton<IPersonalData, PersonalData>();

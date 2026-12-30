@@ -1,5 +1,18 @@
 [
   {
+    "key": "riders.cities",
+    "kind": "Text",
+    "default": "Dhaka",
+    "maximumLength": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Cities where people can open a rider account",
+        "help": "Names with commas between them, as people should read them."
+      }
+    }
+  },
+  {
     "key": "papers.remind_days",
     "kind": "WholeNumber",
     "default": "30",

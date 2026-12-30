@@ -1,0 +1,42 @@
+using System.Reflection;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Platform.Identity.Application.Rules;
+using Platform.Identity.Domain.Rules;
+
+namespace Platform.Identity.Infrastructure.Rules;
+
+internal sealed class PaperFile : IPaperCatalog
+{
+    private const string Resource = "papers.json";
+
+    private static readonly JsonSerializerOptions _format = new(JsonSerializerDefaults.Web)
+    {
+        Converters = { new JsonStringEnumConverter() },
+    };
+
+    private readonly Dictionary<string, PaperKind> _papers;
+
+    public PaperFile()
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(Resource)!;
+        var content = JsonSerializer.Deserialize<Content>(stream, _format)!;
+        Papers = content.Papers;
+        Vehicles =
+        [
+            .. content.Vehicles.Select(vehicle => new VehicleNeeds(
+                vehicle.Key, vehicle.Seats, IsOffered: true, [.. vehicle.Papers.Select(paper => new PaperNeed(paper))])),
+        ];
+        _papers = content.Papers.ToDictionary(paper => paper.Key);
+    }
+
+    public IReadOnlyList<PaperKind> Papers { get; }
+
+    public IReadOnlyList<VehicleNeeds> Vehicles { get; }
+
+    public PaperKind? Find(string? key) => key is null ? null : _papers.GetValueOrDefault(key);
+
+    private sealed record Content(IReadOnlyList<PaperKind> Papers, IReadOnlyList<Vehicle> Vehicles);
+
+    private sealed record Vehicle(string Key, int Seats, IReadOnlyList<string> Papers);
+}

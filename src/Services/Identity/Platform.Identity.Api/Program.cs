@@ -1,3 +1,4 @@
+using Platform.Identity.Api.Rules;
 using Platform.Identity.Infrastructure;
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.Http;
@@ -11,6 +12,7 @@ builder.AddIdentity();
 var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
+app.MapRules();
 app.MapOwnParts();
 
 await app.RunAsync();

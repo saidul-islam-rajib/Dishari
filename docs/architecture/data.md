@@ -483,10 +483,17 @@ erDiagram
 
 ## Identity
 
-**Planned**, step 6. The unique `id_index` stops one National ID from being used by two passengers.
+**Being built** in step 6: `vehicle_rules`. The rest is planned. The unique `id_index` stops one National ID from being used by two passengers.
 
 ```mermaid
 erDiagram
+    vehicle_rules {
+        uuid id PK
+        string vehicle UK
+        bool is_offered
+        json papers "kind, needed from which day"
+        int version
+    }
     drivers ||--o{ papers : shows
     drivers }o--o{ vehicles : rides
     vehicles ||--o{ papers : has

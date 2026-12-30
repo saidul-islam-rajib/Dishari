@@ -1,10 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Identity.Application.Rules;
 
 namespace Platform.Identity.Application;
 
 public static class IdentityApplication
 {
     public static IServiceCollection AddIdentityApplication(this IServiceCollection services) =>
-        services.AddUseCases(typeof(IdentityApplication).Assembly);
+        services
+            .AddUseCases(typeof(IdentityApplication).Assembly)
+            .AddScoped<VehicleNeedsReader>();
 }
