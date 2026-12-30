@@ -1,5 +1,6 @@
 using System.Reflection;
 using Platform.Dangers.Catalog;
+using Platform.Evidence.Application.Models;
 using Platform.Evidence.Application.Training;
 using Platform.Evidence.Domain.Training;
 
@@ -10,6 +11,8 @@ public sealed record TrainingFile
     private const string Resource = "training.json";
 
     public required RoadGrid Squares { get; init; }
+
+    public required ModelPackageLimits Packages { get; init; }
 
     public required int MostBoxes { get; init; }
 
