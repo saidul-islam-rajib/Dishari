@@ -1,21 +1,27 @@
 import json
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
 from vision.domain.cuts import CutResult, PictureMoment, WantedPictures
 from vision.domain.files import CheckedCopy, CheckResult, FileKind, Lock, ReceivedFile, Refusal
+from vision.domain.looks import LookingModel, LookResult, WantedLook
 
 FILE_RECEIVED = "Platform.Evidence.Contracts.Events.FileReceived"
 PICTURES_WANTED = "Platform.Evidence.Contracts.Events.PicturesWanted"
+LOOK_WANTED = "Platform.Evidence.Contracts.Events.LookWanted"
 PICTURES_CUT = "Platform.Vision.Contracts.Events.PicturesCut"
+FILM_LOOKED = "Platform.Vision.Contracts.Events.FilmLooked"
 FILE_CHECKED = "Platform.Vision.Contracts.Events.FileChecked"
 FILE_LOCKED = "Platform.Vision.Contracts.Events.FileLocked"
 FILE_REFUSED = "Platform.Vision.Contracts.Events.FileRefused"
 
+DECIMALS = 4
+
 type Headers = list[tuple[str, str | bytes | None]]
+type Asked = ReceivedFile | WantedPictures | WantedLook
 
 
 class UnreadableMessageError(Exception):
@@ -38,15 +44,34 @@ def _read_wanted(content: dict[str, Any]) -> WantedPictures:
     return WantedPictures(UUID(content["uploadId"]), pictures)
 
 
-READERS: dict[str, Callable[[dict[str, Any]], ReceivedFile | WantedPictures]] = {
+def _read_look(content: dict[str, Any]) -> WantedLook:
+    model = content["model"]
+    red, green, blue = map(float, model["mean"])
+    red_step, green_step, blue_step = map(float, model["deviation"])
+    return WantedLook(
+        UUID(content["uploadId"]),
+        LookingModel(
+            number=int(model["number"]),
+            file_key=str(model["fileKey"]),
+            sha256=str(model["sha256"]),
+            side=int(model["side"]),
+            mean=(red, green, blue),
+            deviation=(red_step, green_step, blue_step),
+            dangers=tuple(map(str, model["dangers"])),
+            lookalikes=tuple(map(str, model["lookalikes"])),
+            level=float(model["level"]),
+        ),
+    )
+
+
+READERS: dict[str, Callable[[dict[str, Any]], Asked]] = {
     FILE_RECEIVED: _read_file,
     PICTURES_WANTED: _read_wanted,
+    LOOK_WANTED: _read_look,
 }
 
 
-def read(
-    headers: Headers | dict[str, str | bytes | None] | None, body: bytes | None
-) -> ReceivedFile | WantedPictures | None:
+def read(headers: Headers | dict[str, str | bytes | None] | None, body: bytes | None) -> Asked | None:
     name = dict(headers or []).get("message-type")
     name = name.decode(errors="replace") if isinstance(name, bytes) else name
 
@@ -66,6 +91,33 @@ def write_cut(result: CutResult, source: str) -> Envelope:
     ]
     content = {"uploadId": str(result.upload_id), "checkedBy": result.checked_by, "pictures": pictures}
     return _wrap(PICTURES_CUT, result.upload_id, content, source)
+
+
+def write_look(result: LookResult, source: str) -> Envelope:
+    width, height = result.size
+    looks = [
+        {
+            "atMs": look.at_ms,
+            "finds": [
+                {"type": find.type}
+                | {
+                    name: round(value, DECIMALS)
+                    for name, value in ({"certainty": find.certainty} | asdict(find.spot)).items()
+                }
+                for find in look.finds
+            ],
+        }
+        for look in result.looks
+    ]
+    content = {
+        "uploadId": str(result.upload_id),
+        "model": result.model,
+        "lookedBy": result.looked_by,
+        "width": width,
+        "height": height,
+        "looks": looks,
+    }
+    return _wrap(FILM_LOOKED, result.upload_id, content, source)
 
 
 def write(result: CheckResult, source: str) -> Envelope:

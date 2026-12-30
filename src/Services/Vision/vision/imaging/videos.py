@@ -75,7 +75,7 @@ def _read(film: InputContainer, stream: VideoStream, settings: VideoSettings) ->
     start: int | None = None
     last = -1
 
-    for frame in _decode(film, stream):
+    for frame in decode(film, stream):
         settings.check(frame.width, frame.height)
 
         if frame.pts is None:
@@ -91,7 +91,7 @@ def _read(film: InputContainer, stream: VideoStream, settings: VideoSettings) ->
         yield moment, _stand_up(frame, settings.fit(frame.width, frame.height))
 
 
-def _decode(film: InputContainer, stream: VideoStream) -> Iterator[VideoFrame]:
+def decode(film: InputContainer, stream: VideoStream) -> Iterator[VideoFrame]:
     packets = film.demux(stream)
 
     while True:

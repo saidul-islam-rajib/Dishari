@@ -11,8 +11,11 @@ from confluent_kafka.cimpl import NewTopic
 
 from vision.application.check_file import CheckFile
 from vision.application.cut_pictures import CutPictures
+from vision.application.look_through import LookThrough
 from vision.domain.cuts import WantedPictures
 from vision.domain.files import CheckedCopy, Lock, ReceivedFile, Refusal
+from vision.domain.looks import DamagedModelError, WantedLook
+from vision.imaging.pixels import Pixels
 from vision.infrastructure import envelopes
 from vision.infrastructure.sandbox import StoppedError
 from vision.infrastructure.settings import MessageSettings
@@ -20,6 +23,7 @@ from vision.infrastructure.telemetry import Meters
 
 logger = logging.getLogger(__name__)
 MISSING = "missing"
+DAMAGED = "damaged"
 OUTCOMES = {CheckedCopy: "checked", Lock: "locked", Refusal: "refused"}
 
 
@@ -27,6 +31,7 @@ OUTCOMES = {CheckedCopy: "checked", Lock: "locked", Refusal: "refused"}
 class Work:
     check: CheckFile
     cut: CutPictures
+    look: LookThrough[Pixels]
 
 
 class NotSentError(Exception):
@@ -79,12 +84,21 @@ class MessageLoop:
             return
 
         with self._meters.measure():
-            answer, outcome = self._cut_out(work) if isinstance(work, WantedPictures) else self._look_at(work)
+            answer, outcome = self._answer(work)
 
             if answer is not None:
                 self._send(answer)
 
         self._meters.count(outcome)
+
+    def _answer(self, work: envelopes.Asked) -> tuple[envelopes.Envelope | None, str]:
+        match work:
+            case ReceivedFile():
+                return self._look_at(work)
+            case WantedPictures():
+                return self._cut_out(work)
+            case WantedLook():
+                return self._look_through(work)
 
     def _look_at(self, file: ReceivedFile) -> tuple[envelopes.Envelope | None, str]:
         result = self._work.check.run(file)
@@ -97,6 +111,15 @@ class MessageLoop:
     def _cut_out(self, wanted: WantedPictures) -> tuple[envelopes.Envelope | None, str]:
         result = self._work.cut.run(wanted)
         return (None, MISSING) if result is None else (envelopes.write_cut(result, self._settings.service), "cut")
+
+    def _look_through(self, wanted: WantedLook) -> tuple[envelopes.Envelope | None, str]:
+        try:
+            result = self._work.look.run(wanted)
+        except DamagedModelError:
+            logger.exception("The model %s can not be used, so the film stays without finds", wanted.model.number)
+            return None, DAMAGED
+
+        return (None, MISSING) if result is None else (envelopes.write_look(result, self._settings.service), "looked")
 
     def _listen(self, work: ThreadPoolExecutor) -> None:
         while not self._stop.is_set():
