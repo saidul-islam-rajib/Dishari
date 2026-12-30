@@ -100,7 +100,7 @@ interface FieldProps {
   name: string;
   label: string;
   help?: string | undefined;
-  type?: "text" | "password" | "tel" | "number" | "datetime-local";
+  type?: "text" | "password" | "tel" | "number" | "datetime-local" | "time";
   value?: string | undefined;
   autoComplete?: string;
   isLong?: boolean;
