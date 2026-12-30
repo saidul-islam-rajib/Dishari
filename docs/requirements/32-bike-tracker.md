@@ -1,0 +1,83 @@
+# Bike tracker
+
+[All requirement areas](README.md)
+
+## REQ-521: See where my parked bike is now
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+A tracker device on the bike sends its place to the app. The bike's owner sees the bike's real place on the map, the time of the last signal and a way to walk there. An old place is never shown as live. Without a device, the saved Parking place still works (REQ-252).
+
+**Example:** Karim parks near a market and comes back an hour later. The bike is not where he left it. The app shows it one street away, seen 2 minutes ago.
+
+**How to check:** With the phone somewhere else, move a bike that has a tracker. The app shows the new place. When the tracker is offline, the app shows the last place with its time, not as live.
+
+## REQ-522: Connect a tracker that the bike's owner bought
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+The bike's owner buys a tracker and adds it to a bike in the app. Suggested way: enter or scan the device number, then prove with a check on the device that it is theirs. One tracker belongs to one account at a time. A 4G tracker is better, because 2G is planned to end. No device is bought or tested yet.
+
+**Example:** Nila buys a tracker, puts it on her bike and adds it in the app. Her bike appears on the map after the first signal.
+
+**How to check:** A supported tracker appears on the map after its first signal. A second account can't add the same tracker.
+
+## REQ-523: Bike tracking is inside our app, not a separate app
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+People use one app for rides, warnings and their bike. Suggested way: the open-source server Traccar (Apache 2.0 licence) receives the device signals and passes them to Kafka, and our own service saves and shows them. Users never see Traccar. The feature stays off for the public until the tracking licence is settled. The owner handles the licence. Agents build the switch.
+
+**Example:** Karim uses one app for his rides, his warnings and his bike. He never needs to open the tracker maker's own app.
+
+**How to check:** The bike's place comes through our own server. Replacing Traccar changes only the part that receives signals. With the switch off, users don't see the feature.
+
+## REQ-524: Alert when the parked bike moves
+
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
+
+The bike's owner turns on "Parked". If the bike then leaves a small circle or is shaken hard, an alert comes at once. The size of the circle is a setting. Small GPS mistakes must not start an alert.
+
+**Example:** At 2 in the night someone pushes Jamal's bike away. His phone rings and shows where the bike is going.
+
+**How to check:** Moving the bike past the limit alerts the bike's owner. A whole night standing still gives no alert.
+
+## REQ-525: Notice for a low bike battery or a lost signal
+
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
+
+The app tells the owner when the tracker's power is cut or low, or when it has been silent for longer than a set time. The tracker rests while the bike is parked, to save the bike's battery.
+
+**Example:** Karim doesn't ride for a week. The app tells him that the battery is getting low.
+
+**How to check:** Unplugging the tracker gives a notice, and so does removing its SIM card.
+
+## REQ-526: The bike's place is private
+
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
+
+Only the bike's owner sees it. The bike's owner can share it for a set time and stop at any moment. Staff need a reason to open it, and every look is recorded. Old places are deleted after a set number of days. The tracker's first password must be changed before use.
+
+**Example:** Nila shares her bike's place with her brother for one hour. After that, he can't see it.
+
+**How to check:** Another account sees nothing, and an ended share shows nothing. A tracker with its first password can't be used.
+
+## REQ-527: Help when a bike is stolen
+
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
+
+One tap marks the bike as stolen, keeps its route from that moment and makes a page to show the police. The app tells the owner not to follow the thief.
+
+**Example:** Jamal's bike is stolen. He marks it in the app and shows the police its places and times.
+
+**How to check:** The page has the bike's details, places and times. The route isn't deleted while the case is open.
+
+## REQ-528: The app never stops the engine
+
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
+
+Some trackers can stop the engine from far away. Our app doesn't offer this, because stopping a moving bike can cause a crash.
+
+**Example:** Someone gets into Karim's account. They still can't stop his bike on the road.
+
+**How to check:** No screen and no server request can send a stop command to the engine.

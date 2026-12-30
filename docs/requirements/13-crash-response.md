@@ -4,7 +4,7 @@
 
 ## REQ-135: Record near-crashes
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 A hard brake or sudden swerve marks a place for review.
 
@@ -14,7 +14,7 @@ A hard brake or sudden swerve marks a place for review.
 
 ## REQ-136: Emergency call after a crash
 
-**Status:** In development · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 **Example:** Karim falls and doesn't move. His phone asks if he is okay and offers an emergency call.
 
