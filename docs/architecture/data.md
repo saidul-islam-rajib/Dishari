@@ -585,10 +585,80 @@ erDiagram
     }
 ```
 
+The [features approved on 30 December](more-features.md) add these to Rides:
+
+```mermaid
+erDiagram
+    pickup_points ||--o{ pickup_pictures : "shown by"
+    price_locks ||--o{ price_lock_uses : "used by"
+    trips |o--o| price_lock_uses : takes
+    airport_lines ||--o{ line_places : has
+    trips |o--o| line_places : "gives a return"
+    school_plans ||--|{ school_rides : plans
+    trips |o--o| school_rides : "driven as"
+    risk_areas {
+        uuid id PK
+        string reason
+        date ends_on
+    }
+    check_cases {
+        uuid id PK
+        json conditions
+        string reason
+        bool on
+    }
+    fixed_prices {
+        uuid id PK
+        uuid area_id
+        uuid airport_id
+        long price_paisa
+    }
+    pickup_pictures {
+        uuid id PK
+        uuid point_id FK
+        int position
+        string file
+    }
+    price_locks {
+        uuid id PK "made by the phone"
+        uuid account_id
+        json frozen "route, hour, top price, limits"
+        string state "waiting, active, ended, refused"
+        time ends_at
+    }
+    price_lock_uses {
+        uuid trip_id PK "one use for each trip"
+        uuid lock_id FK
+        long company_paisa
+    }
+    line_places {
+        uuid id PK
+        uuid rider_id
+        uuid return_trip_id UK "one return for each trip"
+        time joined_at
+    }
+    school_plans {
+        uuid id PK "made by the phone"
+        uuid guardian_id
+        bytes child "encrypted"
+        uuid consent_id
+        string state "waiting, active, stopped, ended"
+    }
+    school_rides {
+        uuid id PK
+        uuid trip_id UK
+        time planned_at
+        string state "planned, driven, given back"
+    }
+```
+
+Live adds `road_places` for fuel, parking and repair shops. A shake or a secret signal adds only a new source to the alerts of Support.
+
 | Tracking keeps | Where | Deleted |
 | --- | --- | --- |
 | Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
+| Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
 
@@ -617,7 +687,7 @@ erDiagram
     }
     bookings {
         uuid id PK
-        string subject_kind UK "trip, pass, payout, refund"
+        string subject_kind UK "trip, pass, price lock, school plan, payout, refund"
         uuid subject_id UK
         string kind UK
         time booked_at
@@ -631,7 +701,7 @@ erDiagram
     charges {
         uuid id PK
         string way "cash, bKash, card"
-        string subject_kind "trip, pass, fee owed"
+        string subject_kind "trip, pass, price lock, school plan, fee owed"
         uuid subject_id
         string company_number UK
         string state "open, waiting, paid, refused, expired"

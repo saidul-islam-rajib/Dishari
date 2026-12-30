@@ -254,9 +254,9 @@ Uber has this in India. Suggested way: the app asks for a photo from time to tim
 
 ## REQ-502: Private feedback on riding style
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Yango has this. After the ride, the rider sees hard braking, sharp moves and speed. Only the rider sees it, and it never costs money or work. It must follow REQ-282.
+Yango has this. After the ride, the rider sees hard braking, sharp moves and speed. Only the rider sees it, and it never costs money or work. It must follow REQ-282.
 
 **Example:** After work, Jamal sees that he braked hard three times on one road. Next day he rides there more slowly.
 
@@ -264,9 +264,9 @@ Suggested by us, not decided. Yango has this. After the ride, the rider sees har
 
 ## REQ-503: Notice before a trip in a risky area
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Yango has this. The rider sees the notice before accepting and can refuse without a penalty. The team sets the area with a reason and an end date. Extends REQ-338.
+Yango has this. The rider sees the notice before accepting and can refuse without a penalty. The team sets the area with a reason and an end date. Extends REQ-338.
 
 **Example:** A road is flooded tonight. Jamal gets a trip there, reads the notice and refuses. His rating stays the same.
 
@@ -284,9 +284,9 @@ Uber and DiDi have this. REQ-272 is the same choice for customers. Suggested way
 
 ## REQ-515: Check the customer's identity for some cash trips
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Cabify and inDrive have this. Asked only in cases that admin sets, for example a new account late at night. The app gives the reason and another way to pass, such as paying digitally. Riders are checked in REQ-280.
+Cabify and inDrive have this. Asked only in cases that admin sets, for example a new account late at night. The app gives the reason and another way to pass, such as paying digitally. Riders are checked in REQ-280.
 
 **Example:** A new customer wants a long cash trip at midnight. The app asks for a face photo first. After it matches, Jamal gets the request.
 
@@ -294,9 +294,9 @@ Suggested by us, not decided. Cabify and inDrive have this. Asked only in cases 
 
 ## REQ-518: Keep a good place in the airport line after a short trip
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Freenow has this in the United Kingdom. A rider who gets a short trip from the airport goes back near the front of the line. Admin sets what counts as short. Extends REQ-380.
+Freenow has this in the United Kingdom. A rider who gets a short trip from the airport goes back near the front of the line. Admin sets what counts as short. Extends REQ-380.
 
 **Example:** Jamal waits an hour at the airport and gets a trip of only 2 km. When he comes back, he is near the front again.
 
@@ -304,9 +304,9 @@ Suggested by us, not decided. Freenow has this in the United Kingdom. A rider wh
 
 ## REQ-520: Bike service reminder
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Xanh SM in Vietnam has this. By kilometres ridden, the app reminds the rider about brakes, tyres and oil. The rider confirms when it is done. Admin and the rider can change the kilometres. Never shown while riding.
+Xanh SM in Vietnam has this. By kilometres ridden, the app reminds the rider about brakes, tyres and oil. The rider confirms when it is done. Admin and the rider can change the kilometres. Never shown while riding.
 
 **Example:** Karim has ridden 2,000 km since his last oil change. After he parks, the app reminds him. He changes the oil and taps Done.
 

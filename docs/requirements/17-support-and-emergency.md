@@ -4,7 +4,7 @@
 
 ## REQ-189: Riders can contact the team for support or help
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 For questions, problems or anything they need.
 
@@ -14,7 +14,7 @@ For questions, problems or anything they need.
 
 ## REQ-190: Urgent help after an accident
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Ambulance, police and other emergency support for a rider who has an accident while riding.
 
@@ -24,7 +24,7 @@ Ambulance, police and other emergency support for a rider who has an accident wh
 
 ## REQ-191: Report to the road authority
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 And to any other office that should know. REQ-151 is the team sending serious holes to the city. This one is for riders.
 
@@ -34,7 +34,7 @@ And to any other office that should know. REQ-151 is the team sending serious ho
 
 ## REQ-196: Emergency button that calls 999
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Opens the phone's dialler with 999. The screen shows the location to read out. Works without an account. The call is free, but whether the ambulance is free is not confirmed, so the app must not say it is, or say that help is coming. Used after stopping, never while riding. Extends REQ-136. Uber has this.
 
@@ -44,7 +44,7 @@ Opens the phone's dialler with 999. The screen shows the location to read out. W
 
 ## REQ-197: "Are you okay?" check after a suspected crash
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 A loud countdown with a large "I'm okay" button. With no answer, the app alerts the rider's emergency contacts and the team. Countdown time is configurable. Extends REQ-136. It never calls 999 by itself, because false calls already slow that service.
 
@@ -54,7 +54,7 @@ A loud countdown with a large "I'm okay" button. With no answer, the app alerts 
 
 ## REQ-198: Emergency calls and SMS work without internet
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Uses the normal phone network.
 
@@ -64,7 +64,7 @@ Uses the normal phone network.
 
 ## REQ-199: Support tickets
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 By chat or call back. Each request has a type, a number, a status and a named person who answers. "I am hurt" always shows 999 first. The app shows the team's real support hours. Extends REQ-126.
 
@@ -74,7 +74,7 @@ By chat or call back. Each request has a type, a number, a status and a named pe
 
 ## REQ-200: Show the location in words to read out
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Road, nearest landmark, coordinates and direction, saved for use without internet. The app must not assume 999 can see where the caller is.
 
@@ -84,7 +84,7 @@ Road, nearest landmark, coordinates and direction, saved for use without interne
 
 ## REQ-201: Emergency contacts
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Up to five people, who must agree first. They get the place, the time and a number to call back. Uses SMS when there is no internet. Google Play's rules for sending SMS must be checked first. If they don't allow it, the rider sends a ready-written SMS. On iPhone the rider always presses Send, because Apple doesn't let an app send SMS by itself. Uber has this.
 
@@ -104,7 +104,7 @@ Suggested way: The rider chooses who sees it and can stop it at any time. It end
 
 ## REQ-203: Emergency number list checked by the team
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Admin can edit it, and it is saved for use without internet. Each number has a source, opening hours and the date it was last checked. An unchecked number is never shown.
 
@@ -114,7 +114,7 @@ Admin can edit it, and it is saved for use without internet. Each number has a s
 
 ## REQ-204: Team steps for an emergency alert
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Who answers, how fast, who calls the rider, when the team calls 999, and what is recorded. If nobody is on duty, the app says so. Pathao has this.
 
@@ -124,7 +124,7 @@ Who answers, how fast, who calls the rider, when the team calls 999, and what is
 
 ## REQ-205: Accident report the rider can keep or send
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Time, place, pictures, road problem and ticket number. The rider decides who gets it. It never says who was at fault. Close to REQ-151 and REQ-191.
 
@@ -134,7 +134,7 @@ Time, place, pictures, road problem and ticket number. The rider decides who get
 
 ## REQ-206: Help with government accident aid
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Links to the BRTA Trustee Board application, Form 32, and reminds the rider of the last date. Sources disagree on 30 or 90 days, so riders are told 30 until BRTA confirms.
 
@@ -144,7 +144,7 @@ Links to the BRTA Trustee Board application, Form 32, and reminds the rider of t
 
 ## REQ-207: Correct a wrong place on the map
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** In development · **Agreed:** Suggested, then approved
 
 Move the pin, choose the right side of the road, or add a landmark. The team checks each correction. Helps REQ-193.
 
@@ -154,7 +154,7 @@ Move the pin, choose the right side of the road, or add a landmark. The team che
 
 ## REQ-208: Short safety check before a ride
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Helmet, tyres, brakes, lights, and phone put away. It can be skipped. Adds to the helmet and rain reminders in REQ-038. Uber has this.
 
@@ -184,7 +184,7 @@ Pathao asks for safety feedback.
 
 ## REQ-394: Visit the support office
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Pathao has places for support and training. Suggested way: book a time in the app. The owner finds the place and people.
 
@@ -194,7 +194,7 @@ Pathao has places for support and training. Suggested way: book a time in the ap
 
 ## REQ-395: Message box in the app
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 All news, document messages and support talks in one place, with earlier talks kept.
 
@@ -214,9 +214,9 @@ Uber shows how many safety steps are done, such as 2 of 5. Suggested way: emerge
 
 ## REQ-498: Emergency alert by shaking the phone, with a loud siren
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Odisha Yatri in India has this. After a short countdown that can be stopped, it alerts the chosen contacts and our team. It never calls 999 by itself. Road bumps must not start it, so it is off while riding a bike.
+Odisha Yatri in India has this. After a short countdown that can be stopped, it alerts the chosen contacts and our team. It never calls 999 by itself. Road bumps must not start it, so it is off while riding a bike.
 
 **Example:** Salma feels unsafe in a car. She shakes her phone, the countdown ends, and her brother and the team get her place.
 
@@ -224,9 +224,9 @@ Suggested by us, not decided. Odisha Yatri in India has this. After a short coun
 
 ## REQ-499: Sound recording during a trip for safety
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Grab, Yango and DiDi have this. Not built before the owner says yes and the law is checked, because it is very private. Both people are told before it starts. The sound is locked, opened only for a report, and deleted after a number of days set by admin. Calls stay unrecorded, see REQ-366.
+Grab, Yango and DiDi have this. The owner said yes on 30 December. It is still not built before the law is checked, because it is very private. Both people are told before it starts. The sound is locked, opened only for a report, and deleted after a number of days set by admin. Calls stay unrecorded, see REQ-366.
 
 **Example:** Salma reports that a driver shouted at her. Sadia opens the recording of that trip only, and her name is saved in the record.
 
@@ -244,9 +244,9 @@ Uber has this in India. Suggested way: mainly for cars and CNGs, with the phone 
 
 ## REQ-501: Medical card for a crash
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. REALRIDER in the United Kingdom has this. The person may add blood group, allergies and medicines. It is optional and saved only on the phone. It shows on the screen after a suspected crash (REQ-197).
+REALRIDER in the United Kingdom has this. The person may add blood group, allergies and medicines. It is optional and saved only on the phone. It shows on the screen after a suspected crash (REQ-197).
 
 **Example:** Karim falls and can't speak. A helper picks up his phone and sees his blood group and his allergy.
 
@@ -254,9 +254,9 @@ Suggested by us, not decided. REALRIDER in the United Kingdom has this. The pers
 
 ## REQ-512: A helper that answers riders by voice or text
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Grab has this. It answers questions about earnings, packages and rules from our own help pages, and gives the question to a person when it isn't sure. It works only when the rider has stopped. An emergency always shows 999 first.
+Grab has this. It answers questions about earnings, packages and rules from our own help pages, and gives the question to a person when it isn't sure. It works only when the rider has stopped. An emergency always shows 999 first.
 
 **Example:** Jamal asks how many kilometres are left in his package. The helper tells him. He asks about a lost bag, and a person takes over.
 
@@ -264,9 +264,9 @@ Suggested by us, not decided. Grab has this. It answers questions about earnings
 
 ## REQ-514: Secret help signal
 
-**Status:** Undeveloped · **Agreed:** New suggestion, not confirmed
+**Status:** Undeveloped · **Agreed:** Suggested, then approved
 
-Suggested by us, not decided. Cabify has this for drivers. A person chooses a hidden action on the phone. It tells our team, and the other person sees and hears nothing. For riders and customers. It never calls 999 by itself. Different from REQ-498, which is loud.
+Cabify has this for drivers. A person chooses a hidden action on the phone. It tells our team, and the other person sees and hears nothing. For riders and customers. It never calls 999 by itself. Different from REQ-498, which is loud.
 
 **Example:** A passenger threatens Jamal. He uses his hidden action, and Sadia sees the alert and his place. The passenger notices nothing.
 

@@ -8,6 +8,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | [Safety flows](architecture/safety-flows.md) | Sign-in, collecting, review, warnings, reports, misuse and emergency |
 | [Ride flows](architecture/ride-flows.md) | Rider profile, booking, matching, the trip, history, chat, complaints and live vehicles |
 | [Money flows](architecture/money.md) | Prices, ride packages, discounts, free rides, payouts and the company account |
+| [More features](architecture/more-features.md) | Help signals, friends, prices, school rides and other features approved on 30 December |
 | [Data](architecture/data.md) | The database of each service, with its tables and links |
 | [Messages](architecture/messages.md) | Every Kafka message, who sends it and who reads it |
 | [Running it](architecture/running.md) | Servers, growth, failures, security, monitoring and backups |

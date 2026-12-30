@@ -14,7 +14,7 @@ A hard brake or sudden swerve marks a place for review.
 
 ## REQ-136: Emergency call after a crash
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 **Example:** Karim falls and doesn't move. His phone asks if he is okay and offers an emergency call.
 

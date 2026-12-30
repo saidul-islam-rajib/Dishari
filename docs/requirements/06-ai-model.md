@@ -4,7 +4,7 @@
 
 ## REQ-080: Own data only
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 No public pothole photos or locations.
 
@@ -14,7 +14,7 @@ No public pothole photos or locations.
 
 ## REQ-081: Start from YOLO, then build our own model
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 General YOLO weights are allowed because they contain no potholes. Its licence must be checked in planning. YOLO is the starting point. The final choice comes from the comparison in REQ-445.
 
@@ -24,7 +24,7 @@ General YOLO weights are allowed because they contain no potholes. Its licence m
 
 ## REQ-082: Data collection can be changed to suit the owner
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Choose what to collect, then train, then give a final result.
 
@@ -34,7 +34,7 @@ Choose what to collect, then train, then give a final result.
 
 ## REQ-083: Admin sets the accepted accuracy
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Missing a real hole is worse, but warnings still need high accuracy.
 
@@ -44,7 +44,7 @@ Missing a real hole is worse, but warnings still need high accuracy.
 
 ## REQ-084: At least 95 of 100 warnings correct
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** In development · **Agreed:** Default, no change asked
 
 Measured separately for day, night, rain and fog.
 
@@ -64,7 +64,7 @@ Used later to improve the model. Busy roads come first.
 
 ## REQ-086: Admin or team marks holes in pictures
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Only roles with that permission.
 
@@ -74,7 +74,7 @@ Only roles with that permission.
 
 ## REQ-087: Collect lookalikes as "not a hole"
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 Shadows, oil, wet patches, tar, leaves, rubbish, paint and drain covers.
 
@@ -84,7 +84,7 @@ Shadows, oil, wet patches, tar, leaves, rubbish, paint and drain covers.
 
 ## REQ-088: Rules for hard pictures
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 Label a hole if at least half is visible, a person can recognise it and it is about 15 m or closer. Otherwise "can't tell". Collect glare, low sun and under-flyover pictures separately.
 
@@ -104,7 +104,7 @@ To be decided later with pictures.
 
 ## REQ-090: New model goes live only if it is better
 
-**Status:** Undeveloped · **Agreed:** Default, no change asked
+**Status:** Ready to test · **Agreed:** Default, no change asked
 
 With one-tap return to the old one.
 
@@ -154,7 +154,7 @@ Shows if the app helps. Uses only data riders agreed to share.
 
 ## REQ-445: Use the best current techniques to understand potholes
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 For pictures and videos. Suggested way: train at least two of the best models of the day on our own pictures and keep the winner. Check for newer models, and check each model's licence, when training starts.
 
@@ -164,7 +164,7 @@ For pictures and videos. Suggested way: train at least two of the best models of
 
 ## REQ-446: Follow each hole through the video
 
-**Status:** Undeveloped · **Agreed:** Suggested, then approved
+**Status:** Ready to test · **Agreed:** Suggested, then approved
 
 The model looks at many pictures of the same hole as the bike comes closer, not only one. One blurred or shadowed picture then doesn't decide the answer. Helps REQ-422 and REQ-427.
 
@@ -174,7 +174,7 @@ The model looks at many pictures of the same hole as the bike comes closer, not 
 
 ## REQ-448: Build our own model or library where mathematics makes it better
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 We don't use an existing model or library when our own mathematics can improve on it. Suggested way: test the best existing one first, then ours on the same hidden roads, and change only when ours scores better. Login, encryption, payments and the database stay on proven tools.
 
@@ -184,7 +184,7 @@ We don't use an existing model or library when our own mathematics can improve o
 
 ## REQ-449: Higher accuracy than the best models available today
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Suggested way: accuracy means five things together: false alarms, missed holes, error in place, error in depth, and warning time. We compare with the best public models we can run, on our own hidden Dhaka roads, and repeat this when a better one appears. Works with REQ-084 and REQ-445.
 
