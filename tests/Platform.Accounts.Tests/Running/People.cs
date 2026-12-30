@@ -2,6 +2,7 @@ using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Accounts.Application.Agreements;
+using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Roles;
@@ -57,6 +58,15 @@ internal static class People
             return await context.SaveChangesAsync(Token);
         });
         return await app.JoinAsync(person);
+    }
+
+    public static async Task<(string Key, IReadOnlyList<string> SpareCodes)> TurnOnSecondLockAsync(this AccountsApp app, HttpClient client)
+    {
+        var prepared = await (await client.SendAsync(HttpMethod.Post, "/account/second-lock", new PrepareSecondLock()))
+            .ReadAsync<SecondLockKey>();
+        var spare = await (await client.SendAsync(
+            HttpMethod.Post, "/account/second-lock/on", new TurnOnSecondLock(app.CreateCode(prepared.Key)))).ReadAsync<NewSpareCodes>();
+        return (prepared.Key, spare.Codes);
     }
 
     public static async Task<Person> HireAsync(this AccountsApp app) => await app.JoinAsync(await app.SignUpAsync());

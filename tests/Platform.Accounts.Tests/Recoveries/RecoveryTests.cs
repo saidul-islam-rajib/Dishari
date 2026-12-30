@@ -110,6 +110,7 @@ public sealed class RecoveryTests(AccountsApp app) : IClassFixture<AccountsApp>
         var newNumber = Guest.NewNumber();
         var old = await SignUpAsync(oldNumber);
         using var oldClient = old.Tokens.Use(app);
+        await app.TurnOnSecondLockAsync(oldClient);
         using var admin = app.SignIn(Permissions.RecoverAccounts);
         var fresh = await Guest.CreateAsync(app);
         var recovery = await (await AskAsync(fresh, oldNumber, newNumber)).ReadAsync<RequestedRecovery>();

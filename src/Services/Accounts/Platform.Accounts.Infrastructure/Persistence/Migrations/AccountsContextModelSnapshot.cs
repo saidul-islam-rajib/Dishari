@@ -837,6 +837,66 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("role_grants");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.SecondLocks.SecondLock", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<byte[]>("BackupContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("backup_content");
+
+                    b.Property<byte[]>("BackupIndex")
+                        .HasColumnType("bytea")
+                        .HasColumnName("backup_index");
+
+                    b.Property<int>("FailedTries")
+                        .HasColumnType("integer")
+                        .HasColumnName("failed_tries");
+
+                    b.Property<byte[]>("KeyContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("key_content");
+
+                    b.Property<long>("LastCodeStep")
+                        .HasColumnType("bigint")
+                        .HasColumnName("last_code_step");
+
+                    b.Property<DateTimeOffset?>("PausedUntil")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("paused_until");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.PrimitiveCollection<string[]>("SpareCodeHashes")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("spare_code_hashes");
+
+                    b.Property<DateTimeOffset?>("TurnedOnAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("turned_on_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_second_locks");
+
+                    b.HasIndex("AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_second_locks_account_id");
+
+                    b.ToTable("second_locks");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Sessions.Session", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1266,6 +1326,16 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_role_grants_roles_role_id");
+                });
+
+            modelBuilder.Entity("Platform.Accounts.Domain.SecondLocks.SecondLock", b =>
+                {
+                    b.HasOne("Platform.Accounts.Domain.Accounts.Account", null)
+                        .WithMany()
+                        .HasForeignKey("AccountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_second_locks_accounts_account_id");
                 });
 
             modelBuilder.Entity("Platform.Accounts.Domain.Sessions.Session", b =>

@@ -1,6 +1,7 @@
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Ages;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
@@ -10,7 +11,13 @@ using Platform.Domain;
 
 namespace Platform.Accounts.Application.Codes;
 
-public sealed record ConfirmCode(PhoneProof? Phone, Guid RequestId, string? Code, string? Name, bool NotMyAccount)
+public sealed record ConfirmCode(
+    PhoneProof? Phone,
+    Guid RequestId,
+    string? Code,
+    string? Name,
+    bool NotMyAccount,
+    SecondCode Second)
     : ICommand<OpenSession>, IKeepsChangesOnFailure
 {
     public static AccessRule Access => AccessRule.Anyone;
@@ -18,6 +25,7 @@ public sealed record ConfirmCode(PhoneProof? Phone, Guid RequestId, string? Code
 
 public sealed class ConfirmCodeHandler(
     CodeCheck codes,
+    SecondLockCheck secondLocks,
     IAccountStore accounts,
     GuardianNumbers guardians,
     ISessionStore sessions,
@@ -45,6 +53,13 @@ public sealed class ConfirmCodeHandler(
         if (!account.Succeeded)
         {
             return Result.Failure<OpenSession>(account.Errors);
+        }
+
+        var opened = await secondLocks.CheckAsync(account.Value.Id, request.Phone, request.Second, cancellationToken);
+
+        if (!opened.Succeeded)
+        {
+            return Result.Failure<OpenSession>(opened.Errors);
         }
 
         code.Use(clock.GetUtcNow());

@@ -139,7 +139,7 @@ private fun NumberCard(
 }
 
 @Composable
-private fun AskingForm(
+internal fun AskingForm(
     label: String,
     action: String,
     work: Work,
@@ -159,7 +159,7 @@ private fun AskingForm(
 }
 
 @Composable
-private fun AnsweringForm(
+internal fun AnsweringForm(
     action: String,
     work: Work,
     onChange: () -> Unit,

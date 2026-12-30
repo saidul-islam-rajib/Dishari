@@ -223,6 +223,7 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         await GiveRoleAsync(owner, person, $"Role {person.Number}");
         (await person.Client.SendAsync(HttpMethod.Post, "/account/types", new AskForType("rider"))).EnsureSuccessStatusCode();
         (await person.Client.SendAsync(HttpMethod.Post, "/account/age", new StateAge(new DateOnly(1990, 1, 1)))).EnsureSuccessStatusCode();
+        await app.TurnOnSecondLockAsync(person.Client);
         var other = await Guest.CreateAsync(app);
         var code = await other.RequestAsync(Guest.NewNumber());
         (await other.Client.SendAsync(

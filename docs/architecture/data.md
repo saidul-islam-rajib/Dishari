@@ -15,6 +15,7 @@ erDiagram
     accounts ||--o{ memberships : "is passenger, rider"
     accounts ||--o{ sessions : opens
     accounts ||--o| staff : "may be"
+    accounts ||--o| second_locks : "may be protected by"
     accounts ||--o{ role_grants : holds
     accounts |o--o{ recoveries : "asks back"
     roles ||--o{ role_grants : "given in"
@@ -36,6 +37,15 @@ erDiagram
         bytes guardian_index
         time guardian_agreed_at
         bool has_number
+    }
+    second_locks {
+        uuid id PK
+        uuid account_id FK
+        bytes key_content "encrypted, for the authenticator app"
+        time turned_on_at "empty until the first right code"
+        string spare_code_hashes "each works once"
+        long last_code_step "no code works twice"
+        bytes backup_content "encrypted, may be empty"
     }
     phones {
         uuid id PK

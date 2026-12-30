@@ -19,6 +19,7 @@ import platform.app.account.OwnAge
 import platform.app.account.OwnNumber
 import platform.app.account.OwnRights
 import platform.app.account.OwnSteps
+import platform.app.account.SecondLock
 import platform.app.account.Session
 import platform.app.account.SignUp
 import platform.app.agreements.Agreement
@@ -213,6 +214,7 @@ class Parts(
     val visits: VisitBook,
     val realMessages: RealMessages,
     val finds: FindBox,
+    val secondLock: SecondLock,
     val privacy: PrivacyFacts,
     val ownData: OwnData,
     val accidents: AccidentBook,
@@ -247,6 +249,7 @@ private suspend fun Device.createParts(): Parts {
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
     val age = OwnAge(session, server, install)
+    val secondLock = SecondLock(session, server, install)
     val guide = files.readReportGuide()
     val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
     val safety = SafetyCheck(storage, settings.values)
@@ -453,6 +456,7 @@ private suspend fun Device.createParts(): Parts {
         visits = visits,
         realMessages = realMessages,
         finds = finds,
+        secondLock = secondLock,
         privacy = privacy,
         ownData = ownData,
         accidents = accidents,

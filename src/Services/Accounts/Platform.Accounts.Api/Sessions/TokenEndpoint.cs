@@ -7,6 +7,7 @@ using OpenIddict.Server.AspNetCore;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Infrastructure.Sessions;
@@ -68,7 +69,10 @@ internal static class TokenEndpoint
                 ReadId(request, "request_id"),
                 request.Code,
                 (string?)request["name"],
-                (bool?)request["not_my_account"] ?? false),
+                (bool?)request["not_my_account"] ?? false,
+                new SecondCode(
+                    (string?)request["second_code"],
+                    request["second_request_id"] is null ? null : ReadId(request, "second_request_id"))),
             cancellationToken);
 
     private static Task<Result<OpenSession>> SignInStaffAsync(

@@ -257,6 +257,34 @@
     }
   },
   {
+    "key": "second_lock.tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong second codes before a pause",
+        "help": "After this many wrong codes a person who switched on the second step has to wait."
+      }
+    }
+  },
+  {
+    "key": "second_lock.pause_minutes",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes of the second step's pause",
+        "help": "How long a person waits after too many wrong second codes."
+      }
+    }
+  },
+  {
     "key": "staff.invitation_hours",
     "kind": "WholeNumber",
     "default": "72",

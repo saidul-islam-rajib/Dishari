@@ -26,6 +26,8 @@ public static class AccountSettings
     public const string RecoveryWaitHours = "recoveries.wait_hours";
     public const string RecoveryDays = "recoveries.days";
     public const string RecoveryKeepDays = "recoveries.keep_days";
+    public const string SecondLockTries = "second_lock.tries";
+    public const string SecondLockPauseMinutes = "second_lock.pause_minutes";
     public const string StaffInvitationHours = "staff.invitation_hours";
     public const string StaffTries = "staff.tries";
     public const string StaffLockMinutes = "staff.lock_minutes";

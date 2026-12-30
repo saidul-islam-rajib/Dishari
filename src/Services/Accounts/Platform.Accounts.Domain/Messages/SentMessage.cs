@@ -12,6 +12,7 @@ public enum MessageKind
 {
     Code,
     GuardianCode,
+    BackupCode,
     RecoveryNotice,
 }
 

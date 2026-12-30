@@ -34,7 +34,9 @@ class ServerRefusal(
 
     val isSignedOut: Boolean get() = status == UNAUTHORIZED
 
-    fun has(code: String): Boolean = problems.any { it.code == code }
+    fun has(code: String): Boolean = find(code) != null
+
+    fun find(code: String): Problem? = problems.find { it.code == code }
 
     companion object {
         private const val UNAUTHORIZED = 401

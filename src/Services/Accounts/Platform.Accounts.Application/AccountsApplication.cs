@@ -7,6 +7,7 @@ using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Phones;
 using Platform.Accounts.Application.Recoveries;
 using Platform.Accounts.Application.Roles;
+using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Application.Staff;
@@ -26,6 +27,7 @@ public static class AccountsApplication
         services.AddScoped<PhoneGuard>();
         services.AddScoped<CodeRequestFinder>();
         services.AddScoped<CodeCheck>();
+        services.AddScoped<SecondLockCheck>();
         services.AddScoped<MessageDelivery>();
         services.AddScoped<CodeDelivery>();
         services.AddScoped<RecoveryNotice>();
