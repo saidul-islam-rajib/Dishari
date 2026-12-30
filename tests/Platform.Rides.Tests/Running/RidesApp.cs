@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Platform.Rides.Application.Offers;
 using Platform.Testing;
 
 namespace Platform.Rides.Tests.Running;
@@ -21,6 +22,8 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
     public bool NeedsLicence { get; init; }
 
     public PretendSignIn SignedIn { get; } = new();
+
+    public PretendNearby Nearby { get; } = new();
 
     public MovableClock Clock { get; } = new();
 
@@ -48,10 +51,15 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
         builder.UseSetting("PersonalData:Keys:test", _key);
         builder.UseSetting("PersonalData:IndexKey", _key);
         builder.UseSetting("Rides:Pretend", NeedsLicence ? "false" : "true");
+        builder.UseSetting("Offers:LookEvery", "1.00:00:00");
+        builder.UseSetting("Changes:SignEvery", "00:00:01");
+        builder.UseSetting("Inside:Key", _key);
+        builder.UseSetting("services:tracking:http:0", "http://tracking.test");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<INearbyRiders>(Nearby);
             SignedIn.Register(services);
         });
     }

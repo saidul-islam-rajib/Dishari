@@ -1,3 +1,4 @@
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Shouldly;
@@ -20,6 +21,24 @@ public sealed class RideChecks(DeployedPlatform platform)
 
         services.GetArrayLength().ShouldBeGreaterThan(0);
         services[0].GetProperty("state").GetString().ShouldNotBeNullOrEmpty();
+    }
+
+    [Fact]
+    public async Task A_phone_sends_its_place_and_nobody_outside_learns_who_is_nearby()
+    {
+        using var rider = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Invented rider");
+        await PlatformClient.SendAsync(rider, HttpMethod.Post, PlatformClient.InTracking("place"), new
+        {
+            place = new { latitude = 10.05, longitude = 10.05 },
+            isStanding = true,
+        });
+
+        using var refused = await rider.PostAsJsonAsync(
+            PlatformClient.InTracking("inside/riders-nearby"),
+            new { latitude = 10.05, longitude = 10.05, reachMetres = 1000 },
+            TestContext.Current.CancellationToken);
+
+        refused.StatusCode.ShouldBe(HttpStatusCode.NotFound);
     }
 
     internal static async Task<Guid> AddAreaAsync(HttpClient client)

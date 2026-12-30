@@ -4,7 +4,10 @@ using Platform.Contacts;
 using Platform.Dangers;
 using Platform.Domain;
 using Platform.Rides.Application.Areas;
+using Platform.Rides.Application.Changes;
+using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;
+using Platform.Rides.Domain.Offers;
 using Platform.Rides.Domain.Prices;
 using Platform.Rides.Domain.Trips;
 
@@ -209,7 +212,8 @@ public sealed record StopSearch(Guid Id) : ICommand<CustomerTrip>
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class StopSearchHandler(ITripStore trips, TripWriter writer, ICurrentUser user, TimeProvider clock)
+public sealed class StopSearchHandler(
+    ITripStore trips, IOfferStore offers, IChangeSignals signals, TripWriter writer, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<StopSearch, CustomerTrip>
 {
     public async Task<Result<CustomerTrip>> HandleAsync(StopSearch request, CancellationToken cancellationToken)
@@ -228,7 +232,19 @@ public sealed class StopSearchHandler(ITripStore trips, TripWriter writer, ICurr
         }
 
         var stopped = trip.StopSearch(clock.GetUtcNow());
-        return stopped.Succeeded ? writer.ForCustomer(trip) : Result.Failure<CustomerTrip>(stopped.Errors);
+
+        if (!stopped.Succeeded)
+        {
+            return Result.Failure<CustomerTrip>(stopped.Errors);
+        }
+
+        if (await offers.FindWaitingAsync(trip.Id, cancellationToken) is { } waiting)
+        {
+            waiting.Close(OfferState.Withdrawn);
+            await signals.TellAsync(waiting.RiderId, cancellationToken);
+        }
+
+        return writer.ForCustomer(trip);
     }
 }
 

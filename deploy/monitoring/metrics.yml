@@ -39,6 +39,9 @@ scrape_configs:
       - targets: [http://rides:8080/health/ready]
         labels:
           part: rides
+      - targets: [http://tracking:8080/health/ready]
+        labels:
+          part: tracking
       - targets: [http://evidence:8080/health/ready]
         labels:
           part: evidence
@@ -67,6 +70,9 @@ scrape_configs:
       - targets: [redis:6379]
         labels:
           part: redis
+      - targets: [places:6379]
+        labels:
+          part: places
       - targets: [storage:8333]
         labels:
           part: storage

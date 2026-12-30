@@ -148,6 +148,103 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.ToTable("ride_areas");
                 });
 
+            modelBuilder.Entity("Platform.Rides.Domain.Offers.Avoidance", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("OtherId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("other_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_avoidances");
+
+                    b.HasIndex("OtherId")
+                        .HasDatabaseName("ix_avoidances_other_id");
+
+                    b.HasIndex("AccountId", "OtherId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_avoidances_account_id_other_id");
+
+                    b.ToTable("avoidances");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Offers.Offer", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("EndsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ends_at");
+
+                    b.Property<int>("Metres")
+                        .HasColumnType("integer")
+                        .HasColumnName("metres");
+
+                    b.Property<Guid>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Seconds")
+                        .HasColumnType("integer")
+                        .HasColumnName("seconds");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_offers");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_offers_trip_id");
+
+                    b.HasIndex(new[] { "RiderId" }, "waiting_of_rider")
+                        .IsUnique()
+                        .HasDatabaseName("waiting_of_rider")
+                        .HasFilter("state = 'Waiting'");
+
+                    b.HasIndex(new[] { "TripId" }, "waiting_of_trip")
+                        .IsUnique()
+                        .HasDatabaseName("waiting_of_trip")
+                        .HasFilter("state = 'Waiting'");
+
+                    b.ToTable("offers");
+                });
+
             modelBuilder.Entity("Platform.Rides.Domain.Prices.FixedPrice", b =>
                 {
                     b.Property<Guid>("Id")
@@ -354,6 +451,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("AcceptedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("accepted_at");
+
                     b.Property<DateTimeOffset>("BookedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("booked_at");
@@ -371,10 +472,23 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("customer_id");
 
+                    b.Property<DateTimeOffset?>("ExpectedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expected_at");
+
+                    b.Property<string>("Hints")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("hints");
+
                     b.Property<string>("PayWay")
                         .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("pay_way");
+
+                    b.Property<int>("PickupMetres")
+                        .HasColumnType("integer")
+                        .HasColumnName("pickup_metres");
 
                     b.Property<string>("Plan")
                         .IsRequired()
@@ -384,6 +498,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.Property<Guid>("QuoteId")
                         .HasColumnType("uuid")
                         .HasColumnName("quote_id");
+
+                    b.Property<Guid?>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
 
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
@@ -428,6 +546,15 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
 
                     b.HasIndex("CustomerId", "BookedAt")
                         .HasDatabaseName("ix_trips_customer_id_booked_at");
+
+                    b.HasIndex(new[] { "RiderId" }, "open_of_rider")
+                        .IsUnique()
+                        .HasDatabaseName("open_of_rider")
+                        .HasFilter("rider_id is not null and state in ('Accepted', 'Arrived', 'Riding')");
+
+                    b.HasIndex(new[] { "BookedAt" }, "searching")
+                        .HasDatabaseName("searching")
+                        .HasFilter("state = 'Searching'");
 
                     b.ToTable("trips");
                 });
@@ -552,6 +679,16 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasName("pk_known_settings");
 
                     b.ToTable("known_settings", (string)null);
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Offers.Offer", b =>
+                {
+                    b.HasOne("Platform.Rides.Domain.Trips.Trip", null)
+                        .WithMany()
+                        .HasForeignKey("TripId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_offers_trips_trip_id");
                 });
 
             modelBuilder.Entity("Platform.Rides.Domain.Prices.PriceRule", b =>

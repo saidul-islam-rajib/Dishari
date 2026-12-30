@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" />
+    <PackageReference Include="Testcontainers.Redis" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/Services/Tracking/Platform.Tracking.Api/Platform.Tracking.Api.csproj" />
+    <ProjectReference Include="../Platform.Testing/Platform.Testing.csproj" />
+  </ItemGroup>
+</Project>

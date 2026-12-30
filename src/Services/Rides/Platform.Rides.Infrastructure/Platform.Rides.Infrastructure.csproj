@@ -10,6 +10,7 @@
     <ProjectReference Include="../../../BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
     <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
     <ProjectReference Include="../../Identity/Platform.Identity.Contracts/Platform.Identity.Contracts.csproj" />
+    <ProjectReference Include="../../Tracking/Platform.Tracking.Contracts/Platform.Tracking.Contracts.csproj" />
     <EmbeddedResource Include="$(RepositoryRoot)config/ride-kinds.json" LogicalName="ride-kinds.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/rides.json" LogicalName="settings.json" />
   </ItemGroup>

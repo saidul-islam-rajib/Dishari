@@ -15,6 +15,7 @@ internal static class Services
     public const string Support = "support";
     public const string Identity = "identity";
     public const string Rides = "rides";
+    public const string Tracking = "tracking";
 }
 
 internal sealed record StaffPerson(Guid Account, string Number, HttpClient Client);
@@ -134,6 +135,8 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     public static string InIdentity(string path) => $"/api/{Services.Identity}/{path}";
 
     public static string InRides(string path) => $"/api/{Services.Rides}/{path}";
+
+    public static string InTracking(string path) => $"/api/{Services.Tracking}/{path}";
 
     public static string InLive(string path) => $"/api/{Services.Live}/{path}";
 

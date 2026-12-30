@@ -69,6 +69,7 @@ flowchart LR
 | `RiderProfileChanged` | identity.events | Identity | Accounts, Rides; Tracking and Talk later | Building |
 | `PersonChecked` | identity.events | Identity | Rides | Building |
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
+| `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts, later | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.
 
@@ -82,7 +83,6 @@ flowchart LR
 | `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
 | `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
-| `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
 | `TripRouteChanged` | Rides | Tracking, Talk | 6 |
 | `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
 | `FineQuestionDecided` | Support | Rides | 6 |

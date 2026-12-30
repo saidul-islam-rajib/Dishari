@@ -1,0 +1,30 @@
+[
+  {
+    "key": "places.fresh_seconds",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds a live place counts",
+        "help": "An older place of a phone is forgotten."
+      }
+    }
+  },
+  {
+    "key": "places.most_nearby",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 10,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most riders looked at for one ride",
+        "help": "The nearest ones are taken."
+      }
+    }
+  }
+]

@@ -20,6 +20,10 @@ public sealed record CustomerTrip(
     string? Traveller,
     DateTimeOffset BookedAt,
     DateTimeOffset SearchUntil,
+    IReadOnlyList<SearchHint> Hints,
+    Guid? RiderId,
+    DateTimeOffset? ExpectedAt,
+    string? Code,
     int Version);
 
 public sealed class TripWriter(IPersonalData personalData)
@@ -42,6 +46,10 @@ public sealed class TripWriter(IPersonalData personalData)
             trip.Traveller is { } traveller ? personalData.Reveal(traveller.NameContent) : null,
             trip.BookedAt,
             trip.SearchUntil,
+            trip.Hints,
+            trip.RiderId,
+            trip.ExpectedAt,
+            trip.State is TripState.Accepted or TripState.Arrived ? personalData.Reveal(trip.CodeContent) : null,
             trip.Version);
     }
 }

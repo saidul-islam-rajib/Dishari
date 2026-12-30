@@ -18,7 +18,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     private static readonly TimeSpan _slowest = TimeSpan.FromSeconds(1);
 
     private static readonly string[] _services =
-        [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Rides, "gateway", "vision"];
+        [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Rides, Services.Tracking, "gateway", "vision"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 

@@ -1,9 +1,11 @@
 using Microsoft.EntityFrameworkCore;
 using Platform.Accounts.Contracts.Events;
 using Platform.Application;
+using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Application.Work;
+using Platform.Rides.Domain.Offers;
 using Platform.Rides.Domain.Prices;
 using Platform.Rides.Domain.Trips;
 using Platform.Rides.Domain.Work;
@@ -13,7 +15,7 @@ namespace Platform.Rides.Infrastructure.OwnParts;
 
 internal sealed class RideParts(RidesContext context, TripWriter writer) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Quote), typeof(Rider), typeof(Trip), typeof(Customer)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Quote), typeof(Rider), typeof(Trip), typeof(Customer), typeof(Offer), typeof(Avoidance)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken) =>
         new Dictionary<string, object>
@@ -31,6 +33,16 @@ internal sealed class RideParts(RidesContext context, TripWriter writer) : IOwnP
                     .OrderBy(trip => trip.BookedAt)
                     .ToListAsync(cancellationToken))
                 .Select(writer.ForCustomer),
+            ["offers"] = await context.Offers.AsNoTracking()
+                .Where(offer => offer.RiderId == accountId)
+                .OrderBy(offer => offer.SentAt)
+                .Select(offer => new { offer.SentAt, offer.State, offer.Metres })
+                .ToListAsync(cancellationToken),
+            ["neverAgain"] = await context.Avoidances.AsNoTracking()
+                .Where(one => one.AccountId == accountId)
+                .OrderBy(one => one.At)
+                .Select(one => new { one.At })
+                .ToListAsync(cancellationToken),
             ["askedPrices"] = (await context.Quotes.AsNoTracking()
                     .Where(quote => quote.AccountId == accountId)
                     .OrderBy(quote => quote.MadeAt)
@@ -39,13 +51,14 @@ internal sealed class RideParts(RidesContext context, TripWriter writer) : IOwnP
         };
 }
 
-public sealed class LeavingConsumer(IQuoteStore quotes, IWorkStore work, ITripStore trips) : IEventConsumer<AccountDeleted>
+public sealed class LeavingConsumer(IQuoteStore quotes, IWorkStore work, ITripStore trips, IOfferStore offers) : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(integrationEvent);
         await quotes.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
         await trips.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
+        await offers.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
         await work.ForgetAccountAsync(integrationEvent.AccountId, cancellationToken);
     }
 }

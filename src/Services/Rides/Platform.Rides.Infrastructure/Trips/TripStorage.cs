@@ -19,7 +19,7 @@ public sealed class PersonConsumer(CustomerNews news) : IEventConsumer<PersonChe
     }
 }
 
-public sealed class TripStore(RidesContext context) : ITripStore
+public sealed class TripStore(RidesContext context, TimeProvider clock) : ITripStore
 {
     public Task LockAsync(Guid id, CancellationToken cancellationToken) => context.LockAsync(id, cancellationToken);
 
@@ -59,7 +59,12 @@ public sealed class TripStore(RidesContext context) : ITripStore
     {
         foreach (var trip in await context.Trips.Where(trip => trip.CustomerId == accountId).ToListAsync(cancellationToken))
         {
-            trip.ForgetCustomer();
+            trip.ForgetCustomer(clock.GetUtcNow());
+        }
+
+        foreach (var trip in await context.Trips.Where(trip => trip.RiderId == accountId).ToListAsync(cancellationToken))
+        {
+            trip.ForgetRider(accountId);
         }
 
         var id = new CustomerId(accountId);
@@ -77,6 +82,10 @@ internal sealed class TripMapping : IEntityTypeConfiguration<Trip>
         builder.Property(trip => trip.Wishes).HasJson();
         builder.Property(trip => trip.Traveller!).HasJson().IsRequired(false);
         builder.Property(trip => trip.Steps).HasJson();
+        builder.Property(trip => trip.Hints).HasJson();
+        builder.HasIndex(trip => trip.RiderId, "open_of_rider").IsUnique()
+            .HasFilter("rider_id is not null and state in ('Accepted', 'Arrived', 'Riding')");
+        builder.HasIndex(trip => trip.BookedAt, "searching").HasFilter("state = 'Searching'");
         builder.HasIndex(trip => trip.QuoteId).IsUnique();
         builder.HasIndex(trip => new { trip.CustomerId, trip.BookedAt });
         builder.Ignore(trip => trip.IsOpen);

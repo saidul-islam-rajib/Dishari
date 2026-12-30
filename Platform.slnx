@@ -58,6 +58,13 @@
     <Project Path="src/Services/Rides/Platform.Rides.Domain/Platform.Rides.Domain.csproj" />
     <Project Path="src/Services/Rides/Platform.Rides.Infrastructure/Platform.Rides.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Tracking/">
+    <Project Path="src/Services/Tracking/Platform.Tracking.Api/Platform.Tracking.Api.csproj" />
+    <Project Path="src/Services/Tracking/Platform.Tracking.Application/Platform.Tracking.Application.csproj" />
+    <Project Path="src/Services/Tracking/Platform.Tracking.Contracts/Platform.Tracking.Contracts.csproj" />
+    <Project Path="src/Services/Tracking/Platform.Tracking.Domain/Platform.Tracking.Domain.csproj" />
+    <Project Path="src/Services/Tracking/Platform.Tracking.Infrastructure/Platform.Tracking.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/src/Services/Support/">
     <Project Path="src/Services/Support/Platform.Support.Api/Platform.Support.Api.csproj" />
     <Project Path="src/Services/Support/Platform.Support.Application/Platform.Support.Application.csproj" />
@@ -76,6 +83,7 @@
     <Project Path="tests/Platform.Gateway.Tests/Platform.Gateway.Tests.csproj" />
     <Project Path="tests/Platform.Identity.Tests/Platform.Identity.Tests.csproj" />
     <Project Path="tests/Platform.Rides.Tests/Platform.Rides.Tests.csproj" />
+    <Project Path="tests/Platform.Tracking.Tests/Platform.Tracking.Tests.csproj" />
     <Project Path="tests/Platform.Live.Tests/Platform.Live.Tests.csproj" />
     <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />

@@ -315,5 +315,47 @@
         "help": "Switch it on once a payment company is connected."
       }
     }
+  },
+  {
+    "key": "offers.seconds",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds a rider has to answer",
+        "help": "After this time the next rider is asked."
+      }
+    }
+  },
+  {
+    "key": "offers.reach_metres",
+    "kind": "WholeNumber",
+    "default": "3000",
+    "minimum": 200,
+    "maximum": 20000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How far away a rider can be, in metres",
+        "help": "Riders farther from the pickup aren't asked."
+      }
+    }
+  },
+  {
+    "key": "offers.ask_again_minutes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes until a rider who didn't answer is asked again",
+        "help": "A rider who said no isn't asked again for the same ride."
+      }
+    }
   }
 ]

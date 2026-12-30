@@ -21,6 +21,12 @@ public enum TripState
     NotFound,
 }
 
+public enum SearchHint
+{
+    ChosenRiderGone,
+    NoWomanNearby,
+}
+
 public enum PayWay
 {
     Cash,

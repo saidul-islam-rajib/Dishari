@@ -1,4 +1,5 @@
 using Platform.Rides.Api.Areas;
+using Platform.Rides.Api.Offers;
 using Platform.Rides.Api.Prices;
 using Platform.Rides.Api.Trips;
 using Platform.Rides.Api.Work;
@@ -18,6 +19,7 @@ app.UseOpenSessions();
 app.MapAreas();
 app.MapPrices();
 app.MapTrips();
+app.MapOffers();
 app.MapWork();
 app.MapOwnParts();
 

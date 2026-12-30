@@ -600,7 +600,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -636,7 +636,12 @@ erDiagram
         string state
         jsonb plan "places, way, price parts and fee, frozen"
         jsonb wishes
+        jsonb hints "why it takes long"
         string pay_way
+        uuid rider_id "from the accept"
+        timestamp accepted_at
+        timestamp expected_at
+        int pickup_metres
         jsonb traveller "encrypted name and number of another person"
         bytes code_content "encrypted"
         timestamp booked_at
@@ -703,9 +708,13 @@ erDiagram
     }
     offers {
         uuid id PK
-        uuid rider_id
-        string answer
-        time ends_at
+        uuid trip_id "one waiting offer for each trip"
+        uuid rider_id "one waiting offer for each rider"
+        int metres "to the pickup"
+        int seconds
+        timestamp sent_at
+        timestamp ends_at
+        string state "waiting, accepted, refused, silent, withdrawn"
     }
     ratings {
         uuid trip_id PK
@@ -720,9 +729,11 @@ erDiagram
         time starts_at
         time ends_at
     }
-    avoided_people {
-        uuid account_id PK
-        uuid other_id PK
+    avoidances {
+        uuid id PK
+        uuid account_id UK "with the other person"
+        uuid other_id
+        timestamp at
     }
     saved_places {
         uuid id PK
@@ -932,7 +943,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 
 | Tracking keeps | Where | Deleted |
 | --- | --- | --- |
-| Newest place of riders who wait for a booking | Redis, by small areas | After some minutes, or when they go offline |
+| Newest place of riders who wait for a booking | Redis `places`, by small areas. Built | After 30 seconds without news, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
 | Newest place of the passenger and the rider of an accepted trip, for each other | Redis | After some seconds. The passenger's ends when the trip starts |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |

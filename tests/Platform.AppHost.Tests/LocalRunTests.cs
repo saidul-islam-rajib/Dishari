@@ -32,10 +32,11 @@ public sealed class LocalRunTests
         await app.ResourceNotifications.WaitForResourceHealthyAsync("support", Token).WaitAsync(_startLimit, Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("identity", Token).WaitAsync(_startLimit, Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("rides", Token).WaitAsync(_startLimit, Token);
+        await app.ResourceNotifications.WaitForResourceHealthyAsync("tracking", Token).WaitAsync(_startLimit, Token);
         await app.ResourceNotifications.WaitForResourceHealthyAsync("vision", Token).WaitAsync(_startLimit, Token);
         var expected = SourceCheck.ReadOwnSource();
 
-        foreach (var service in new[] { "gateway", "accounts", "live", "evidence", "support", "identity", "rides", "vision" })
+        foreach (var service in new[] { "gateway", "accounts", "live", "evidence", "support", "identity", "rides", "tracking", "vision" })
         {
             using var client = app.CreateHttpClient(service, "http");
             var version = await client.GetFromJsonAsync<Dictionary<string, string>>("/version", Token);

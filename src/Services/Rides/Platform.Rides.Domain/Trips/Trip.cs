@@ -1,4 +1,5 @@
 using Platform.Domain;
+using Platform.Rides.Domain.Offers;
 
 namespace Platform.Rides.Domain.Trips;
 
@@ -52,6 +53,16 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public DateTimeOffset SearchUntil { get; private set; }
 
+    public Guid? RiderId { get; private set; }
+
+    public IReadOnlyList<SearchHint> Hints { get; private set; } = [];
+
+    public DateTimeOffset? AcceptedAt { get; private set; }
+
+    public DateTimeOffset? ExpectedAt { get; private set; }
+
+    public int PickupMetres { get; private set; }
+
     public DateTimeOffset? ClosedAt { get; private set; }
 
     public IReadOnlyList<TripStep> Steps { get; private set; } = [];
@@ -71,8 +82,64 @@ public sealed class Trip : AggregateRoot<TripId>
         return Unit.Value;
     }
 
-    public void ForgetCustomer()
+    public Result<Unit> TakeAnyRider()
     {
+        if (State != TripState.Searching)
+        {
+            return new Error(TripErrorCodes.StateChanged, ErrorKind.Conflict);
+        }
+
+        Wishes = Wishes with { WantsWoman = false, RiderId = null };
+        Hints = [];
+        Version++;
+        return Unit.Value;
+    }
+
+    public bool Tell(IReadOnlyList<SearchHint> hints)
+    {
+        var news = hints.Except(Hints).ToList();
+
+        if (news.Count == 0)
+        {
+            return false;
+        }
+
+        Hints = [.. Hints, .. news];
+        Version++;
+        return true;
+    }
+
+    public void GiveUp(DateTimeOffset now) => Close(TripState.NotFound, TripPerson.Platform, now);
+
+    public void Accept(Guid riderId, OfferWay way, DateTimeOffset now)
+    {
+        ArgumentNullException.ThrowIfNull(way);
+        RiderId = riderId;
+        AcceptedAt = now;
+        ExpectedAt = now.AddSeconds(way.Seconds);
+        PickupMetres = way.Metres;
+        Move(TripState.Accepted, TripPerson.Rider, now);
+    }
+
+    public Guid? OtherOf(Guid accountId) =>
+        accountId == CustomerId ? RiderId : accountId == RiderId ? CustomerId : null;
+
+    public void ForgetRider(Guid riderId)
+    {
+        if (RiderId == riderId)
+        {
+            RiderId = null;
+            Version++;
+        }
+    }
+
+    public void ForgetCustomer(DateTimeOffset now)
+    {
+        if (State == TripState.Searching)
+        {
+            Close(TripState.Cancelled, TripPerson.Customer, now);
+        }
+
         CustomerId = Guid.Empty;
         Traveller = null;
         CodeContent = [];
