@@ -1,0 +1,7 @@
+[
+  {
+    "id": "CVE-2026-137940",
+    "library": "pillow",
+    "reason": "No repaired version exists yet. The weak part, ImageMath, is not used, and TIFF files are refused before they are opened."
+  }
+]

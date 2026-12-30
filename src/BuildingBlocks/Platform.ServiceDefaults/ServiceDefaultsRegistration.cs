@@ -38,6 +38,7 @@ public static class ServiceDefaultsRegistration
         builder.Services.ConfigureHttpJsonOptions(json =>
         {
             json.SerializerOptions.Converters.Add(new JsonStringEnumConverter());
+            json.SerializerOptions.Converters.Add(new SafeTextConverter());
             json.SerializerOptions.UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow;
         });
 
@@ -52,6 +53,7 @@ public static class ServiceDefaultsRegistration
     {
         ArgumentNullException.ThrowIfNull(app);
         app.UseExceptionHandler(_ => { });
+        app.UseSafeQueries();
         app.MapHealth();
         app.MapGet(VersionPath, (ServiceVersion version) => version);
         return app;

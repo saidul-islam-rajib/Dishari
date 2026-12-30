@@ -85,9 +85,12 @@ public sealed class DeployedPlatform : IAsyncLifetime
         (await ComposeAsync("logs", "--no-color", "accounts", "gateway")).Split('\n')
             .Where(line => line.Contains("\"Error\"", StringComparison.Ordinal)));
 
-    public string ReadSecret(string name) => File.ReadLines(_secrets)
+    public string ReadSecret(string name) => ReadSecrets()[name];
+
+    public IReadOnlyDictionary<string, string> ReadSecrets() => File.ReadLines(_secrets)
         .Select(line => line.Split('=', 2))
-        .Single(parts => parts[0] == name)[1];
+        .Where(parts => !parts[0].EndsWith("_ADDRESS", StringComparison.Ordinal))
+        .ToDictionary(parts => parts[0], parts => parts[1]);
 
     public async Task<string> AskMetricsAsync(string query) => await ComposeAsync(
         "exec", "--no-TTY", "metrics", "promtool", "query", "instant", "http://localhost:9090", query);

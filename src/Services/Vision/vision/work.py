@@ -13,12 +13,15 @@ from vision.imaging.hiding import Hider
 from vision.imaging.limits import RefusedError
 from vision.imaging.plates import PlateFinder
 from vision.imaging.settings import ImagingSettings
+from vision.infrastructure.closing import close_network
 
 SETUP_FAULT = 3
 NO_ROOM = {errno.ENOSPC, errno.EDQUOT}
 
 
 def limit(memory_bytes: int, file_bytes: int) -> None:
+    close_network()
+
     for kind, value in (
         (resource.RLIMIT_AS, memory_bytes),
         (resource.RLIMIT_FSIZE, file_bytes),

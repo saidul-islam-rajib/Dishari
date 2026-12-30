@@ -46,6 +46,7 @@ internal sealed class SampleService : IAsyncDisposable
             }
 
             context.Response.Headers.ETag = tag;
+            context.Response.Headers.CacheControl = "no-cache";
             return Results.Ok(Settings);
         });
         _app.MapGet("/.well-known/jwks", () => AreKeysOff

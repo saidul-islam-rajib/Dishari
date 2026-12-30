@@ -380,7 +380,7 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
     [InlineData("2001:db8:1:2:ffff::1", "20010db800010002")]
     [InlineData(null, "")]
     public void One_home_counts_as_one_address(string? address, string expected) =>
-        LimitStep.ReadAddress(address is null ? null : IPAddress.Parse(address)).ShouldBe(expected);
+        RequestLimit.ReadAddress(address is null ? null : IPAddress.Parse(address)).ShouldBe(expected);
 
     [Fact]
     public async Task Counts_start_again_in_each_period()

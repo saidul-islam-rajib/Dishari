@@ -1,0 +1,40 @@
+name: Libraries
+
+on:
+  push:
+    branches: ["**"]
+  schedule:
+    - cron: "0 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: libraries-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  weaknesses:
+    name: Known weaknesses in libraries
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          global-json-file: global.json
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: web/admin/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: web/admin/package.json
+      - uses: astral-sh/setup-uv@v7
+        with:
+          working-directory: src/Services/Vision
+      - name: Look for known weaknesses
+        run: tools/check-libraries.sh

@@ -16,8 +16,8 @@ sign "$next" > "$next.seal"
 
 check=${database}_restore_check
 dropdb --if-exists --force "$check"
-createdb "$check"
-(restore_copy "$next" "$check") || {
+create_database "$check" "$database"
+(restore_copy "$next" "$check" "$database") || {
   dropdb --force "$check"
   fail "The copy of $database could not be restored."
 }
