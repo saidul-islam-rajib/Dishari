@@ -9,6 +9,7 @@ using Platform.Payments.Domain.Checks;
 using Platform.Payments.Domain.Company;
 using Platform.Payments.Domain.Debts;
 using Platform.Payments.Domain.Earnings;
+using Platform.Payments.Domain.Leaving;
 using Platform.Payments.Domain.Payouts;
 using Platform.Payments.Domain.Refunds;
 using Platform.Payments.Domain.Transfers;
@@ -55,6 +56,8 @@ public sealed class PaymentsContext(DbContextOptions<PaymentsContext> options)
     internal DbSet<Payout> Payouts => Set<Payout>();
 
     internal DbSet<PayoutDay> PayoutDays => Set<PayoutDay>();
+
+    internal DbSet<ClosedAccount> ClosedAccounts => Set<ClosedAccount>();
 
     internal DbSet<Difference> Differences => Set<Difference>();
 

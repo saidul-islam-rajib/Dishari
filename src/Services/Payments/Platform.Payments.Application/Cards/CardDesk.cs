@@ -1,5 +1,6 @@
 using Platform.Application;
 using Platform.Domain;
+using Platform.Payments.Application.Leaving;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Domain.Cards;
 
@@ -22,23 +23,32 @@ public interface ICardStore
 
 public sealed record CardView(Guid Id, string Way, string LastDigits, DateTimeOffset SavedAt);
 
-public sealed class CardDesk(ICardStore cards, IPersonalData personalData, IIdentifierSource identifiers, TimeProvider clock)
+public sealed class CardDesk(
+    ICardStore cards, ILeavingStore leaving, IPersonalData personalData, IIdentifierSource identifiers, TimeProvider clock)
 {
     public async Task KeepAsync(Guid accountId, string way, CompanyCard card, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(card);
         var index = personalData.Index(card.Code);
 
-        if (!await cards.HasAsync(accountId, index, cancellationToken))
+        if (await cards.HasAsync(accountId, index, cancellationToken))
         {
-            cards.Add(new SavedCard(
-                new SavedCardId(identifiers.Next()),
-                accountId,
-                way,
-                personalData.Protect(card.Code),
-                index,
-                card.LastDigits,
-                clock.GetUtcNow()));
+            return;
+        }
+
+        var kept = new SavedCard(
+            new SavedCardId(identifiers.Next()),
+            accountId,
+            way,
+            personalData.Protect(card.Code),
+            index,
+            card.LastDigits,
+            clock.GetUtcNow());
+        cards.Add(kept);
+
+        if (await leaving.FindAsync(accountId, cancellationToken) is not null)
+        {
+            kept.Remove(clock.GetUtcNow());
         }
     }
 

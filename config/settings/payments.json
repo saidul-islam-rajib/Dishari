@@ -151,5 +151,33 @@
         "help": "After this many days the team is shown what has not arrived."
       }
     }
+  },
+  {
+    "key": "payments.leaving_days",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to pay the last money of a closed account",
+        "help": "Until then we keep the number, so that the money still arrives. Then the number is deleted in any case."
+      }
+    }
+  },
+  {
+    "key": "payments.keep_years",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Years a payment record is kept",
+        "help": "The law asks for this. Afterwards names, digits and reasons are deleted from the records."
+      }
+    }
   }
 ]

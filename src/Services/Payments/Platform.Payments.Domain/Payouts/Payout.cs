@@ -7,6 +7,13 @@ public readonly record struct PayoutId(Guid Value) : IEntityId<PayoutId>
     public static PayoutId From(Guid value) => new(value);
 }
 
+public enum PayoutOccasion
+{
+    Daily,
+    Asked,
+    Leaving,
+}
+
 public enum PayoutState
 {
     Approval,
@@ -27,6 +34,7 @@ public static class PayoutErrorCodes
     public const string AlreadyDecided = "payouts.already_decided";
     public const string OwnPayout = "payouts.own_payout";
     public const string UnknownWay = "payouts.unknown_way";
+    public const string AccountClosed = "payouts.account_closed";
     public const string Closed = "payouts.closed";
 }
 

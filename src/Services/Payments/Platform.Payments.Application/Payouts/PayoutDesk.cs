@@ -51,7 +51,7 @@ public sealed class PayoutDesk(
     public const string Subject = "payout";
     private const string Settlement = "settlement";
 
-    public async Task<Result<Payout>> PayAsync(Guid person, bool isAsked, CancellationToken cancellationToken)
+    public async Task<Result<Payout>> PayAsync(Guid person, PayoutOccasion occasion, CancellationToken cancellationToken)
     {
         await book.LockAsync(person, cancellationToken);
         await SettleAsync(person, cancellationToken);
@@ -60,7 +60,9 @@ public sealed class PayoutDesk(
         var known = await settings.ReadAsync(cancellationToken);
         var paisa = await book.OwedToAsync(person, cancellationToken);
 
-        if (paisa <= 0 || paisa < Money.FromTaka(known.WholeNumber(PaymentsSettings.PayoutLeast)))
+        var least = occasion == PayoutOccasion.Leaving ? 1 : Money.FromTaka(known.WholeNumber(PaymentsSettings.PayoutLeast));
+
+        if (paisa <= 0 || paisa < least)
         {
             return new Error(PayoutErrorCodes.TooLittle, ErrorKind.Conflict);
         }
@@ -83,7 +85,7 @@ public sealed class PayoutDesk(
         }
 
         var needsApproval = paisa >= Money.FromTaka(known.WholeNumber(PaymentsSettings.SecondPersonTaka));
-        var payout = new Payout(new PayoutId(identifiers.Next()), person, paisa, isAsked, needsApproval, clock.GetUtcNow());
+        var payout = new Payout(new PayoutId(identifiers.Next()), person, paisa, occasion == PayoutOccasion.Asked, needsApproval, clock.GetUtcNow());
         payouts.Add(payout);
         await payouts.MarkPaidAsync(person, payout.Id.Value, cancellationToken);
         await book.BookAsync(
@@ -234,7 +236,7 @@ public sealed class PayoutRound(
             await work.ExecuteAsync(
                 async token =>
                 {
-                    await desk.PayAsync(person, isAsked: false, token);
+                    await desk.PayAsync(person, PayoutOccasion.Daily, token);
                     return Result.Success(Unit.Value);
                 },
                 keepChangesOnFailure: false,

@@ -835,6 +835,36 @@ namespace Platform.Payments.Infrastructure.Persistence.Migrations
                     b.ToTable("payer_fines");
                 });
 
+            modelBuilder.Entity("Platform.Payments.Domain.Leaving.ClosedAccount", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id")
+                        .HasName("pk_closed_accounts");
+
+                    b.HasIndex("ClosedAt")
+                        .HasDatabaseName("ix_closed_accounts_closed_at")
+                        .HasFilter("ended_at is null");
+
+                    b.ToTable("closed_accounts");
+                });
+
             modelBuilder.Entity("Platform.Payments.Domain.Payouts.Payout", b =>
                 {
                     b.Property<Guid>("Id")

@@ -999,6 +999,11 @@ erDiagram
         uuid subject_id "what it paid"
         string note UK "number of the settlement, if it is one"
     }
+    closed_accounts {
+        uuid id PK "the account"
+        timestamp closed_at
+        timestamp ended_at "last money paid, number deleted"
+    }
     checked_days {
         date day PK
         int payments

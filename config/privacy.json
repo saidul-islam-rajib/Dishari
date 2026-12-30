@@ -24,6 +24,11 @@
       "name": "identity",
       "service": "identity",
       "path": "own-data"
+    },
+    {
+      "name": "payments",
+      "service": "payments",
+      "path": "own-data"
     }
   ],
   "kept": [
@@ -67,6 +72,10 @@
     {
       "key": "papers",
       "days": "papers.ended_days"
+    },
+    {
+      "key": "payments",
+      "days": "payments.keep_years"
     },
     {
       "key": "phone_only",

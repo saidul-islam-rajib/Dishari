@@ -78,7 +78,7 @@ public sealed class AskPayoutHandler(PayoutDesk desk, OwnMoneyRoom room) : IRequ
 {
     public async Task<Result<OwnMoney>> HandleAsync(AskPayout request, CancellationToken cancellationToken)
     {
-        var asked = await desk.PayAsync(room.AccountId, isAsked: true, cancellationToken);
+        var asked = await desk.PayAsync(room.AccountId, PayoutOccasion.Asked, cancellationToken);
         return asked.Succeeded
             ? await room.ShowAsync(null, PageSize.Default, cancellationToken)
             : Result.Failure<OwnMoney>(asked.Errors);

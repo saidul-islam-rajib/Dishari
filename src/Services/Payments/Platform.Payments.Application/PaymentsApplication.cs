@@ -8,6 +8,7 @@ using Platform.Payments.Application.Checks;
 using Platform.Payments.Application.Company;
 using Platform.Payments.Application.Debts;
 using Platform.Payments.Application.Earnings;
+using Platform.Payments.Application.Leaving;
 using Platform.Payments.Application.Payouts;
 using Platform.Payments.Application.Refunds;
 using Platform.Payments.Application.Statements;
@@ -47,6 +48,8 @@ public static class PaymentsApplication
             .AddScoped<SettlementDesk>()
             .AddScoped<DailyCheck>()
             .AddScoped<CheckDesk>()
+            .AddScoped<LeavingDesk>()
+            .AddScoped<LeavingRound>()
             .AddScoped<StatementDesk>()
             .AddScoped<ReceiptDesk>()
             .AddScoped<OpenWays>()

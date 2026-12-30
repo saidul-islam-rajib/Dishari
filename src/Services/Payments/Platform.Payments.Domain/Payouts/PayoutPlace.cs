@@ -58,7 +58,7 @@ public sealed class PayoutPlace : AggregateRoot<PayoutPlaceId>
     {
         if (EndedAt is null)
         {
-            (EndedAt, Ending, Content) = (now, reason, []);
+            (EndedAt, Ending, Content, NumberIndex) = (now, reason, [], []);
         }
     }
 }

@@ -3,6 +3,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Payments.Application.Book;
+using Platform.Payments.Application.Leaving;
 using Platform.Payments.Application.Transfers;
 using Platform.Payments.Application.Ways;
 using Platform.Payments.Contracts.Events;
@@ -21,6 +22,8 @@ public interface IPlaceStore
     Task<PayoutPlace?> FindAsync(Guid id, CancellationToken cancellationToken);
 
     Task<PayoutPlace?> FindLastEndedAsync(Guid accountId, CancellationToken cancellationToken);
+
+    Task DropAllAsync(Guid accountId, CancellationToken cancellationToken);
 
     void Add(PayoutPlace place);
 }
@@ -102,6 +105,7 @@ public sealed class AddPayoutPlaceValidator : AbstractValidator<AddPayoutPlace>
 
 public sealed class AddPayoutPlaceHandler(
     IPlaceStore places,
+    ILeavingStore leaving,
     PlaceDesk desk,
     MoneyBook book,
     IPayWays ways,
@@ -119,6 +123,12 @@ public sealed class AddPayoutPlaceHandler(
         ArgumentNullException.ThrowIfNull(request);
         var account = user.AccountId!.Value;
         await book.LockAsync(account, cancellationToken);
+
+        if (await leaving.FindAsync(account, cancellationToken) is not null)
+        {
+            return new Error(PayoutErrorCodes.AccountClosed, ErrorKind.Conflict);
+        }
+
         var now = clock.GetUtcNow();
         var fields = ways.Find(request.Way)!.Fields.ToDictionary(field => field, field => request.Fields![field].Trim());
         var receiver = new Receiver(request.Way!, request.Number!, request.Holder!.Trim(), fields);

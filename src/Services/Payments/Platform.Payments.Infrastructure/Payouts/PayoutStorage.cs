@@ -45,6 +45,10 @@ internal sealed class PlaceStore(PaymentsContext context) : IPlaceStore
         return context.PayoutPlaces.Local.Where(place => place.AccountId == accountId).MaxBy(place => place.EndedAt);
     }
 
+    public async Task DropAllAsync(Guid accountId, CancellationToken cancellationToken) =>
+        context.PayoutPlaces.RemoveRange(
+            await context.PayoutPlaces.Where(place => place.AccountId == accountId).ToListAsync(cancellationToken));
+
     public void Add(PayoutPlace place) => context.PayoutPlaces.Add(place);
 }
 
