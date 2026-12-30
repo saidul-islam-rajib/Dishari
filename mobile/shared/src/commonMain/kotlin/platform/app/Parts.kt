@@ -1,8 +1,6 @@
 package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
@@ -126,6 +124,8 @@ import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
 import platform.app.texts.nameLanguages
 import platform.app.texts.readTexts
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 private const val MEGABYTE = 1024 * 1024
 

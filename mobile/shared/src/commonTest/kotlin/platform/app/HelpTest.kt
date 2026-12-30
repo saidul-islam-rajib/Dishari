@@ -76,7 +76,19 @@ class HelpTest : ScreenTest() {
             sent += path to body
             problem?.let { return@answer json("""{ "errors": [{ "code": "$it" }] }""", status) }
             val id = Regex(""""id":"([^"]+)"""").find(body)!!.groupValues[1]
-            val changed = describe(id, if (path.endsWith("/close")) "Closed" else "Open", kind = if ("Fake" in body) "Fake" else "App")
+            val changed =
+                describe(
+                    id,
+                    if (path.endsWith("/close")) "Closed" else "Open",
+                    kind =
+                        if ("Fake" in
+                            body
+                        ) {
+                            "Fake"
+                        } else {
+                            "App"
+                        },
+                )
             listed = listOf(changed)
             return@answer json(changed)
         }
@@ -149,7 +161,9 @@ class HelpTest : ScreenTest() {
             signIn()
             open()
             press("Is this message real?")
-            onNodeWithText("Our team never asks for your code or PIN. Whoever asks for it is not from us.").assertExists()
+            onNodeWithText(
+                "Our team never asks for your code or PIN. Whoever asks for it is not from us.",
+            ).assertExists()
             onNodeWithText("A code to confirm your number or email").assertExists()
             val texts = runBlocking { BuiltInFiles.readTexts("en") }
             onNodeWithText("WhatsApp, ${texts.moment(Instant.parse("2027-01-01T04:00:00Z"))}").assertExists()
@@ -179,7 +193,9 @@ class HelpTest : ScreenTest() {
         runComposeUiTest {
             open()
             press("Is this message real?")
-            onNodeWithText("Our team never asks for your code or PIN. Whoever asks for it is not from us.").assertExists()
+            onNodeWithText(
+                "Our team never asks for your code or PIN. Whoever asks for it is not from us.",
+            ).assertExists()
             onNodeWithText("Report a fake").assertDoesNotExist()
             press("Open my account")
             onNode(hasText("Account") and hasClickAction()).assertIsSelected()

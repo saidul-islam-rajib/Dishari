@@ -60,7 +60,8 @@ class SuddenMovesTest : ScreenTest() {
 
                     "evidence/sudden-moves" -> {
                         if (!isOnline) throw IOException("off")
-                        received += tolerantJson.decodeFromString<SuddenMoveMark>(request.body.toByteArray().decodeToString())
+                        received +=
+                            tolerantJson.decodeFromString<SuddenMoveMark>(request.body.toByteArray().decodeToString())
                         json("{}", status)
                     }
 
@@ -250,11 +251,19 @@ class SuddenMovesTest : ScreenTest() {
             val moves = open()
             moves.brake()
             send(moves)
-            assertEquals(1, open().waiting.value.all.size)
+            assertEquals(
+                1,
+                open()
+                    .waiting.value.all.size,
+            )
 
             agree(isYes = false)
             runCurrent()
-            assertEquals(0, open().waiting.value.all.size)
+            assertEquals(
+                0,
+                open()
+                    .waiting.value.all.size,
+            )
             assertEquals(0, received.size)
         }
 

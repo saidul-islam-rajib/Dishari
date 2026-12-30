@@ -23,10 +23,10 @@ import platform.app.riding.RideCounts
 import platform.app.riding.RideKeeper
 import platform.app.riding.RideReport
 import platform.app.riding.RideReports
-import platform.app.riding.Seat
-import platform.app.riding.Vehicle
 import platform.app.riding.RideState
 import platform.app.riding.RideTally
+import platform.app.riding.Seat
+import platform.app.riding.Vehicle
 import platform.app.riding.WarningKind
 import platform.app.signals.Delivery
 import platform.app.storage.MemoryStorage

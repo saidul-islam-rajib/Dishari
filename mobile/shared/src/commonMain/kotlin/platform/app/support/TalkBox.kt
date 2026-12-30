@@ -77,7 +77,10 @@ class TalkBox(
 
     fun findOpen(kind: TalkKind): String? =
         waiting.value.find { it.start?.kind == kind }?.talkId
-            ?: talks.value.find { it.ticket.kind == kind && it.ticket.state != TalkState.Closed }?.ticket?.id
+            ?: talks.value
+                .find { it.ticket.kind == kind && it.ticket.state != TalkState.Closed }
+                ?.ticket
+                ?.id
 
     fun write(
         talkId: String,

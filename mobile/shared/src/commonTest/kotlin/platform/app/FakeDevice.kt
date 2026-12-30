@@ -13,7 +13,6 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
-import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
@@ -66,6 +65,7 @@ import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.Update
+import kotlin.time.TimeSource
 
 typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
 
@@ -131,7 +131,11 @@ fun fakeDevice(
 ): Device {
     if (!isNew) {
         listOf("limits", "privacy", LOCATION, RIDE_COUNTS, SUDDEN_MOVES).forEach {
-            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it !in listOf(LOCATION, RIDE_COUNTS, SUDDEN_MOVES), "en")
+            Answers(storage).give(
+                Agreement(it, AgreementKind.Notice, 1),
+                it !in listOf(LOCATION, RIDE_COUNTS, SUDDEN_MOVES),
+                "en",
+            )
         }
     }
 

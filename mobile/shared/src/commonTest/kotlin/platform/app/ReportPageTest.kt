@@ -12,15 +12,6 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
-import kotlin.time.Duration
-import kotlin.time.Duration.Companion.seconds
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.runBlocking
@@ -44,6 +35,15 @@ import platform.app.riding.LocationSource
 import platform.app.riding.Seat
 import platform.app.riding.Vehicle
 import platform.app.storage.MemoryStorage
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 
 @OptIn(ExperimentalTestApi::class)
 class ReportPageTest : ScreenTest() {
@@ -145,7 +145,10 @@ class ReportPageTest : ScreenTest() {
     fun a_passenger_reports_while_the_bus_moves_at_the_first_place_that_was_found() =
         runComposeUiTest {
             open()
-            device.preferences.change(device.preferences.current.value.copy(vehicle = Vehicle.Bus, seat = Seat.Passenger))
+            device.preferences.change(
+                device.preferences.current.value
+                    .copy(vehicle = Vehicle.Bus, seat = Seat.Passenger),
+            )
             waitForIdle()
             stand(kmh = 40.0, direction = 90.0)
             onNodeWithText("Stop at a safe place first.", substring = true).assertDoesNotExist()
