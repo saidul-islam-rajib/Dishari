@@ -13,6 +13,7 @@ namespace Platform.Accounts.Tests.Codes;
 public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
 {
     private const int HourlyCodes = 5;
+    private const int Askers = 30;
 
     private static readonly TimeSpan _lifetime = TimeSpan.FromMinutes(5);
 
@@ -165,15 +166,15 @@ public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
     }
 
     [Fact]
-    public async Task Codes_asked_at_the_same_moment_stay_within_the_limit()
+    public async Task More_people_than_database_connections_can_ask_for_a_code_at_the_same_moment()
     {
         var number = Guest.NewNumber();
         var guest = await Guest.CreateAsync(app);
 
-        var answers = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => guest.AskAsync(number)));
+        var answers = await Task.WhenAll(Enumerable.Range(0, Askers).Select(_ => guest.AskAsync(number)));
 
         answers.Count(answer => answer.IsSuccessStatusCode).ShouldBe(HourlyCodes);
-        answers.Count(answer => answer.StatusCode == HttpStatusCode.TooManyRequests).ShouldBe(20 - HourlyCodes);
+        answers.Count(answer => answer.StatusCode == HttpStatusCode.TooManyRequests).ShouldBe(Askers - HourlyCodes);
     }
 
     [Fact]

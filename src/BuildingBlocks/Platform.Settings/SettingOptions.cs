@@ -8,4 +8,8 @@ public sealed class SettingOptions
 
     [Required]
     public TimeSpan? RefreshAfter { get; set; }
+
+    [Required]
+    [Range(1, int.MaxValue)]
+    public int? Connections { get; set; }
 }
