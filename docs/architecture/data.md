@@ -356,7 +356,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
@@ -432,6 +432,24 @@ erDiagram
         string roads "roads this office looks after"
         time checked_at "empty until somebody called"
     }
+    support_offices {
+        uuid id PK
+        string name
+        string address
+        json hours "day, from, to"
+        date closed_on "list"
+        int visits_at_once
+    }
+    office_visits {
+        uuid id PK
+        long number
+        uuid office_id
+        uuid account_id
+        time starts_at
+        bytes about_content "encrypted"
+        string state "booked, cancelled, came, missed"
+    }
+    support_offices ||--o{ office_visits : receives
     chats {
         uuid id PK
         string subject_kind

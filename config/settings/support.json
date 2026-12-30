@@ -899,5 +899,89 @@
         "help": "Shows how many safety steps a person has done and leads to the open ones."
       }
     }
+  },
+  {
+    "key": "visits.minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 10,
+    "maximum": 240,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes of one visit to an office",
+        "help": "The opening hours are cut into visits of this length."
+      }
+    }
+  },
+  {
+    "key": "visits.days_ahead",
+    "kind": "WholeNumber",
+    "default": "14",
+    "minimum": 1,
+    "maximum": 90,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days ahead that a visit can be booked",
+        "help": "Today counts as day 0."
+      }
+    }
+  },
+  {
+    "key": "visits.notice_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 0,
+    "maximum": 10080,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes between booking and visit",
+        "help": "A time that starts sooner can't be booked."
+      }
+    }
+  },
+  {
+    "key": "visits.at_a_time",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Visits a person can have ahead",
+        "help": "One more needs the earlier one to be over or cancelled."
+      }
+    }
+  },
+  {
+    "key": "visits.shown",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Visits shown to a person at most",
+        "help": "The latest come first."
+      }
+    }
+  },
+  {
+    "key": "visits.keep_days",
+    "kind": "WholeNumber",
+    "default": "180",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that visits are kept",
+        "help": "Older visits are deleted."
+      }
+    }
   }
 ]

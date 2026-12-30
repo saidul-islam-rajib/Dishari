@@ -41,12 +41,6 @@ public sealed record CloseSuddenPlace(Guid Id, string? Reason) : ICommand<Unit>,
     public AuditSubject Audit => new("moves.close_place", Id.ToString(), Reason);
 }
 
-public sealed class CloseSuddenPlaceValidator : AbstractValidator<CloseSuddenPlace>
-{
-    public CloseSuddenPlaceValidator() =>
-        RuleFor(request => request.Reason).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
-}
-
 public sealed class CloseSuddenPlaceHandler(IMoveStore moves, TimeProvider clock) : IRequestHandler<CloseSuddenPlace, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(CloseSuddenPlace request, CancellationToken cancellationToken)

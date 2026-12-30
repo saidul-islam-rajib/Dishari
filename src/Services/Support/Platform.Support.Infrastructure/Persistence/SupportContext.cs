@@ -6,6 +6,7 @@ using Platform.Support.Domain;
 using Platform.Support.Domain.Alerts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Domain.Numbers;
+using Platform.Support.Domain.Offices;
 using Platform.Support.Domain.Tickets;
 
 namespace Platform.Support.Infrastructure.Persistence;
@@ -15,6 +16,8 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
 {
     private const string TicketNumbers = "ticket_numbers";
     private const long FirstTicketNumber = 1001;
+    private const string VisitNumbers = "visit_numbers";
+    private const long FirstVisitNumber = 101;
 
     internal DbSet<CheckedNumber> CheckedNumbers => Set<CheckedNumber>();
 
@@ -36,6 +39,10 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
 
     internal DbSet<TicketStep> TicketSteps => Set<TicketStep>();
 
+    internal DbSet<SupportOffice> SupportOffices => Set<SupportOffice>();
+
+    internal DbSet<OfficeVisit> OfficeVisits => Set<OfficeVisit>();
+
     internal DbSet<SupportMember> SupportMembers => Set<SupportMember>();
 
     public Task LockAsync(Guid id, CancellationToken cancellationToken) =>
@@ -44,6 +51,7 @@ public sealed class SupportContext(DbContextOptions<SupportContext> options)
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         modelBuilder.HasSequence<long>(TicketNumbers).StartsAt(FirstTicketNumber);
+        modelBuilder.HasSequence<long>(VisitNumbers).StartsAt(FirstVisitNumber);
         modelBuilder.HasKnownSettings().HasKnownRights();
         base.OnModelCreating(modelBuilder);
     }
