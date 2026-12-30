@@ -14,6 +14,9 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import platform.app.Device
 import platform.app.Parts
+import platform.app.accident.AidReminder
+import platform.app.accident.findAidReminder
+import platform.app.accident.toDay
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
@@ -21,6 +24,7 @@ import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Tone
 import platform.app.settings.SettingValues
 import platform.app.texts.LocalTexts
+import kotlin.time.Clock
 
 @Composable
 fun Notices(
@@ -39,8 +43,10 @@ fun Notices(
 
     val isLate = update != null && ride == null
     val showsNews = hasNews && ride == null
+    val reports by parts.accidents.reports.collectAsState(emptyList())
+    val hasAid = ride == null && reports.findAidReminder(settings, Clock.System.now().toDay()) != null
 
-    if (isConnected && !isLate && !showsNews) return
+    if (isConnected && !isLate && !showsNews && !hasAid) return
 
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Looks.spaces.small),
@@ -58,6 +64,8 @@ fun Notices(
             Notice(texts.write("app.offline"), tone = Tone.Warn, icon = "wifi-off")
         }
 
+        if (hasAid) AidReminder(parts.accidents, settings)
+
         if (showsNews) {
             Notice(
                 device.parts.missing
@@ -70,7 +78,7 @@ fun Notices(
     }
 }
 
-private fun UriHandler.tryOpen(address: String) {
+internal fun UriHandler.tryOpen(address: String) {
     try {
         openUri(address)
     } catch (_: IllegalArgumentException) {

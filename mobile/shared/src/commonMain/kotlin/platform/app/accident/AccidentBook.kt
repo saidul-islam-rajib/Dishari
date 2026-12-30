@@ -96,6 +96,9 @@ class AccidentBook(
         report.files.forEach(folder::delete)
     }
 
+    fun closeReminder(report: AccidentReport) =
+        change { all -> all.map { if (it.id == report.id) it.copy(remindsOfAid = false) else it } }
+
     fun findPicture(name: String): Path = folder.find(name)
 
     fun readPicture(name: String): ByteArray = folder.read(name, 0, folder.sizeOf(name).toInt())

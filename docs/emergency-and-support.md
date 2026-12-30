@@ -30,7 +30,8 @@ Step 5 is 22 tasks, one commit each, pushed in two groups. It ends with an emerg
 | "I am hurt" | It always shows the emergency number first, before any form. |
 | Support hours | A setting. The app shows the real hours and never promises an answer outside them. |
 | Accident report | The rider makes it, sees all of it first and picks who gets it, with the phone's own list of apps. It stays on the phone, so our server keeps no report, and it works without an account and without internet. The app asks the rider not to write who was at fault. Pictures go to our server only after a tap, to hide faces and plates. They come back to the phone, and the server deletes its copy (REQ-205). The phone deletes a report after 365 days, which is a setting. |
-| Government aid | A link and a reminder. Riders are told 30 days until BRTA confirms its limit. The days and the link are settings (REQ-206). |
+| Government aid | A link and a reminder. Riders are told 30 days until BRTA confirms its limit. The app shows the last day in the accident report and reminds the rider 10 days before it. The days and the link are settings (REQ-206). A [newspaper](https://www.jugantor.com/national/1180512) of 7 November 2026 says 90 days, so after 30 days the app sends the rider to BRTA instead of saying that it is too late. |
+| The right road office | The team writes on each road office which roads it looks after. An office without roads is shown for all other roads (REQ-191). |
 | How long things are kept | Alerts and tickets for 365 days after they close, places in them for 90 days. Both are settings. Everything of a person leaves with the account, unless a case is still open. |
 | Messages | The pretend sender carries them until there is an SMS company. |
 

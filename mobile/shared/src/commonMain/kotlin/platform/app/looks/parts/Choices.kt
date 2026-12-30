@@ -121,3 +121,24 @@ private fun Tile(
         }
     }
 }
+
+@Composable
+fun Stepper(
+    label: String,
+    value: String,
+    less: Action,
+    more: Action,
+    modifier: Modifier = Modifier,
+    hasMore: Boolean = true,
+) = Row(
+    modifier.fillMaxWidth(),
+    horizontalArrangement = Arrangement.spacedBy(Looks.spaces.small),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Column(Modifier.weight(1f)) {
+        Help(label)
+        Strong(value)
+    }
+    RoundButton("minus", less.name, less.run)
+    RoundButton("plus", more.name, more.run, enabled = hasMore)
+}

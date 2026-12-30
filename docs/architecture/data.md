@@ -398,6 +398,7 @@ erDiagram
         string office
         string number
         string source
+        string roads "roads this office looks after"
         time checked_at "empty until somebody called"
     }
     chats {

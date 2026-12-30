@@ -479,6 +479,11 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("place");
 
+                    b.PrimitiveCollection<string[]>("Roads")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("roads");
+
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()

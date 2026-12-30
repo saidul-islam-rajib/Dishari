@@ -1,5 +1,6 @@
 package platform.app.texts
 
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
@@ -21,6 +22,12 @@ fun clockOf(
 ): String = CLOCK_FORM.format(at.toLocalDateTime(zone).time)
 
 fun clockOfHour(hour: Int): String = CLOCK_FORM.format(LocalTime(hour % HOURS_A_DAY, 0))
+
+fun Texts.day(date: LocalDate): String =
+    write(
+        "app.whole_day",
+        mapOf("day" to date.day, "month" to write("month.${date.month.number}"), "year" to date.year),
+    )
 
 fun Texts.moment(
     at: Instant,

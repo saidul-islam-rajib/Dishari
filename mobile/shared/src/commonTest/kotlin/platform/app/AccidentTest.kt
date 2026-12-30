@@ -2,6 +2,7 @@ package platform.app
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -21,6 +22,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemFileSystem
 import kotlinx.io.files.SystemTemporaryDirectory
@@ -30,13 +35,18 @@ import platform.app.accident.AccidentPicture
 import platform.app.accident.AccidentReport
 import platform.app.accident.AccidentRules
 import platform.app.accident.ShareSheet
+import platform.app.accident.findAidReminder
+import platform.app.accident.toDay
 import platform.app.accident.write
 import platform.app.account.OwnAge
 import platform.app.account.Session
 import platform.app.connection.Install
 import platform.app.connection.PhoneSystem
 import platform.app.connection.ServerRefusal
+import platform.app.emergency.OfficeNumber
 import platform.app.emergency.Spot
+import platform.app.emergency.officesFor
+import platform.app.files.BuiltInFiles
 import platform.app.holemap.Place
 import platform.app.reporting.FileSender
 import platform.app.reporting.ShotFolder
@@ -45,6 +55,8 @@ import platform.app.reporting.ShotResult
 import platform.app.storage.MemoryStorage
 import platform.app.storage.Saved
 import platform.app.texts.Texts
+import platform.app.texts.day
+import platform.app.texts.readTexts
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -84,7 +96,7 @@ class AccidentTest : ScreenTest() {
     private val day = Instant.parse("2027-01-01T04:00:00Z")
     private var now = day
 
-    private val report = AccidentReport("r1", day, "1 January, 10:00", "Invented Road")
+    private val report = AccidentReport("r1", day, LocalDate(2027, 1, 1), "10:00", "Invented Road")
 
     @AfterTest
     fun clean() {
@@ -297,12 +309,87 @@ class AccidentTest : ScreenTest() {
     @Test
     fun the_text_holds_only_what_was_written() {
         val texts = Texts(WORDS, WORDS)
-        assertEquals("T\ntime 1 January, 10:00\nplace Invented Road\nend", texts.write(report, null))
+        assertEquals("T\ntime 1 January 2027 at 10:00\nplace Invented Road\nend", texts.write(report, null))
         assertEquals(
-            "T\ntime 9:00\nroad Pothole\nwords I fell.\nquestion 1001\nend",
-            texts.write(report.copy(time = "9:00", place = " ", words = " I fell. ", question = 1001), "Pothole"),
+            "T\ntime 1 January 2027\nroad Pothole\nwords I fell.\nquestion 1001\nend",
+            texts.write(report.copy(time = " ", place = " ", words = " I fell. ", question = 1001), "Pothole"),
         )
     }
+
+    private fun office(
+        id: String,
+        vararg roads: String,
+        kind: String = "RoadOffice",
+    ) = OfficeNumber(id, kind, "Office $id", "01000000001", checkedAt = day, roads = roads.toList())
+
+    @Test
+    fun a_day_is_written_in_full() =
+        runTest { assertEquals("1 January 2027", BuiltInFiles.readTexts().day(LocalDate(2027, 1, 1))) }
+
+    @Test
+    fun the_office_of_the_road_comes_before_the_general_one() {
+        val all = listOf(office("all"), office("own", "Invented Road"), office("police", kind = "Police"))
+        assertEquals(listOf("own"), all.officesFor("invented road").map { it.id })
+        assertEquals(listOf("all"), all.officesFor("Drawn Street").map { it.id })
+        assertEquals(listOf("all"), all.officesFor(null).map { it.id })
+        assertTrue(listOf(office("own", "Invented Road")).officesFor("Drawn Street").isEmpty())
+    }
+
+    @Test
+    fun the_aid_reminder_comes_near_the_last_day_and_ends_after_it() {
+        val settings = builtInSettings(mapOf("aid.days" to "30", "aid.remind_days" to "10"))
+        val later = report.copy(id = "r2", day = LocalDate(2027, 1, 5))
+        val all = listOf(later, report)
+
+        fun remind(
+            date: LocalDate,
+            reports: List<AccidentReport> = all,
+        ) = reports.findAidReminder(settings, date)?.id
+
+        assertNull(remind(LocalDate(2027, 1, 20)))
+        assertEquals("r1", remind(LocalDate(2027, 1, 21)))
+        assertEquals("r1", remind(LocalDate(2027, 1, 31)))
+        assertEquals("r2", remind(LocalDate(2027, 2, 1)))
+        assertNull(remind(LocalDate(2027, 2, 5)))
+        assertNull(remind(LocalDate(2027, 1, 31), listOf(report.copy(remindsOfAid = false))))
+    }
+
+    @Test
+    fun an_aid_reminder_is_shown_and_can_be_closed() =
+        runComposeUiTest {
+            val today = Clock.System.now().toDay()
+            val old = report.copy(madeAt = Clock.System.now(), day = today.minus(25, DateTimeUnit.DAY))
+            Saved(safe, "accident-reports", LISTED).write(listOf(old))
+            start(FakeShare())
+            onNodeWithText("You can ask for government aid until", substring = true).assertExists()
+            onNodeWithText("Don't remind me again").performClick()
+            waitForIdle()
+            onNodeWithText("You can ask for government aid until", substring = true).assertDoesNotExist()
+            assertEquals(false, Saved(safe, "accident-reports", LISTED).read()?.single()?.remindsOfAid)
+        }
+
+    @Test
+    fun the_check_page_names_the_office_and_the_last_day() =
+        runComposeUiTest {
+            val texts = runBlocking { BuiltInFiles.readTexts() }
+            val today = Clock.System.now().toDay()
+            val storage = MemoryStorage()
+            Saved(storage, "emergency-numbers", ListSerializer(OfficeNumber.serializer()))
+                .write(listOf(office("own", "Invented Road")))
+            val fresh = report.copy(madeAt = Clock.System.now(), day = today, road = "Invented Road")
+            val passed = fresh.copy(id = "r2", day = today.minus(31, DateTimeUnit.DAY), road = null, time = "")
+            Saved(safe, "accident-reports", LISTED).write(listOf(fresh, passed))
+            start(FakeShare(), storage = storage)
+            tap(texts.day(today) + ", 10:00")
+            onNodeWithText("Office own").assertExists()
+            onNodeWithText("Apply by ${texts.day(today.plus(30, DateTimeUnit.DAY))}", substring = true).assertExists()
+            onNodeWithText("Open Form 32").assertExists()
+            onNodeWithContentDescription("Back").performScrollTo().performClick()
+            waitForIdle()
+            tap(texts.day(passed.day))
+            onNodeWithText("No checked road office is known for this place.").assertExists()
+            onNodeWithText("has passed", substring = true).assertExists()
+        }
 
     private fun ComposeUiTest.tap(text: String) {
         onNode(hasText(text) and hasClickAction()).performScrollTo().performClick()
@@ -349,19 +436,25 @@ class AccidentTest : ScreenTest() {
             tap("Make a report")
             onNodeWithText("Use the last place this phone knows").assertDoesNotExist()
             onNodeWithText("A question to the team", substring = true).assertDoesNotExist()
-            fill("When was it?", "Today at nine")
+            onNodeWithContentDescription("One day later").assertIsNotEnabled()
+            repeat(2) { onNodeWithContentDescription("One day earlier").performClick() }
+            onNodeWithContentDescription("One day later").performClick()
+            fill("At what time?", "about nine")
             fill("What happened?", "I fell.")
             tap("Pothole")
             tap("Check the report")
             assertTrue(share.sent.isEmpty())
+            val today = Clock.System.now().toDay()
+            val texts = runBlocking { BuiltInFiles.readTexts() }
+            val yesterday = texts.day(today.minus(1, DateTimeUnit.DAY)) + ", about nine"
             val text =
-                "Accident report\nWhen: Today at nine\nProblem on the road: Pothole\n" +
+                "Accident report\nWhen: $yesterday\nProblem on the road: Pothole\n" +
                     "What happened: I fell.\nWritten by the rider in the Dishari app."
             onNodeWithText(text).assertExists()
             tap("Send, and choose who gets it")
             assertEquals(listOf(text to emptyList()), share.sent)
             onNodeWithContentDescription("Back").performScrollTo().performClick()
-            tap("Today at nine")
+            tap(yesterday)
             tap("Delete this report")
             onNodeWithText("You haven't made a report yet.").assertExists()
         }
@@ -434,6 +527,9 @@ class AccidentTest : ScreenTest() {
             mapOf(
                 "app.accident" to "T",
                 "app.accident_made_with" to "end",
+                "app.accident_when" to "{day} at {time}",
+                "app.whole_day" to "{day} {month} {year}",
+                "month.1" to "January",
                 "app.accident_line.time" to "time {value}",
                 "app.accident_line.place" to "place {value}",
                 "app.accident_line.road" to "road {value}",

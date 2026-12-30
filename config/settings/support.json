@@ -629,6 +629,48 @@
     }
   },
   {
+    "key": "aid.days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days to ask for government aid after an accident",
+        "help": "The apps show the last day to apply. Keep the shortest number until BRTA has confirmed its limit."
+      }
+    }
+  },
+  {
+    "key": "aid.remind_days",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 365,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days before the last day when the app reminds the rider",
+        "help": "The reminder stays until the rider closes it or the last day has passed. 0 reminds only on the last day."
+      }
+    }
+  },
+  {
+    "key": "aid.link",
+    "kind": "Text",
+    "default": "https://file-khulna.portal.gov.bd/uploads/e4207ee9-1ed5-4293-ba0b-1fc3ba270eec//659/e80/b29/659e80b2900c2556926015.pdf",
+    "maximumLength": 300,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Link to the form for government aid",
+        "help": "Form 32 of the BRTA Trustee Board. Use only an official page. Leave it empty to hide the button."
+      }
+    }
+  },
+  {
     "key": "accidents.kept_days",
     "kind": "WholeNumber",
     "default": "365",

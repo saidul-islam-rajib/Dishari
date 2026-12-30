@@ -125,9 +125,10 @@ function NumberCard({ number, canChange }: { number: EmergencyNumber; canChange:
 function EditNumber({ number, onDone }: { number?: EmergencyNumber; onDone: () => void }) {
   const { write } = useTexts();
   const change = useChange(numbersKey);
+  const [kind, setKind] = useState<string | undefined>(number?.kind ?? officeKinds[0]);
   const [id] = useState(() => number?.id ?? crypto.randomUUID());
 
-  async function save({ from, to, place, ...details }: FormValues) {
+  async function save({ from, to, place, roads = "", ...details }: FormValues) {
     const hours = from || to ? { from: from || to, to: to || from } : null;
     await change(() =>
       callSupport("PUT", numbersPath, {
@@ -135,6 +136,10 @@ function EditNumber({ number, onDone }: { number?: EmergencyNumber; onDone: () =
         id,
         hours,
         place: Number(place),
+        roads: roads
+          .split("\n")
+          .map((road) => road.trim())
+          .filter(Boolean),
         version: number?.version ?? 0,
       }),
     );
@@ -152,7 +157,8 @@ function EditNumber({ number, onDone }: { number?: EmergencyNumber; onDone: () =
         <Field
           name="kind"
           label={write("dashboard.number_kind")}
-          value={number?.kind}
+          value={kind}
+          onChange={setKind}
           choices={officeKinds.map((kind) => ({
             value: kind,
             label: write(`dashboard.number_kind.${kind}`),
@@ -187,6 +193,15 @@ function EditNumber({ number, onDone }: { number?: EmergencyNumber; onDone: () =
             value={number?.hours ? shortTime(number.hours.to) : undefined}
           />
         </Fields>
+        {kind === "RoadOffice" && (
+          <Field
+            name="roads"
+            label={write("dashboard.office_roads")}
+            help={write("dashboard.office_roads_help")}
+            value={number?.roads.join("\n")}
+            isLong
+          />
+        )}
         <Field
           name="place"
           type="number"

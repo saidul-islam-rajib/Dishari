@@ -5,17 +5,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalUriHandler
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.minus
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import platform.app.Device
 import platform.app.Parts
 import platform.app.account.Problem
 import platform.app.emergency.describe
+import platform.app.emergency.dial
+import platform.app.emergency.nearestRoad
+import platform.app.emergency.officesFor
 import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
@@ -29,6 +36,7 @@ import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
 import platform.app.looks.parts.Panel
 import platform.app.looks.parts.RowList
+import platform.app.looks.parts.Stepper
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.parts.Wrong
@@ -38,7 +46,8 @@ import platform.app.reporting.Shots
 import platform.app.settings.SettingValues
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
-import platform.app.texts.moment
+import platform.app.texts.clockOf
+import platform.app.texts.day
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
@@ -62,7 +71,7 @@ fun AccidentPages(
 
     when {
         opened == NEW -> AccidentForm(device, parts, settings, language, close) { opened = it }
-        report != null -> CheckPage(report, device, parts, language, onAccount, close)
+        report != null -> CheckPage(report, device, parts, settings, language, onAccount, close)
         else -> AccidentList(reports, onClose) { opened = it }
     }
 }
@@ -85,7 +94,7 @@ private fun AccidentList(
             if (reports.isEmpty()) Help(texts.write("app.accident_none"))
             RowList(reports) { report ->
                 ListRow(
-                    report.time.ifBlank { texts.moment(report.madeAt) },
+                    texts.whenWas(report),
                     help = report.place.ifBlank { null },
                     lead = { IconBox("file-text") },
                     onClick = { onOpen(report.id) },
@@ -122,7 +131,14 @@ private fun AccidentForm(
                     ).trim()
             }
         }
-    var time by rememberSaveable { mutableStateOf(texts.moment(Clock.System.now())) }
+    val road =
+        remember {
+            parts.whereabouts.last.value
+                ?.let { map.nearestRoad(it, settings)?.name }
+        }
+    var time by rememberSaveable { mutableStateOf(clockOf(Clock.System.now())) }
+    val today = remember { Clock.System.now().toDay() }
+    var daysAgo by rememberSaveable { mutableIntStateOf(0) }
     var place by rememberSaveable { mutableStateOf("") }
     var roadProblem by rememberSaveable { mutableStateOf<String?>(null) }
     var words by rememberSaveable { mutableStateOf("") }
@@ -135,6 +151,13 @@ private fun AccidentForm(
 
     Page(title = texts.write("app.accident_new"), back = Action(texts.write("app.back"), close)) {
         Notice(texts.write("app.accident_nobody_yet"), icon = "shield-check")
+        Stepper(
+            texts.write("app.accident_day"),
+            texts.day(today.minus(daysAgo, DateTimeUnit.DAY)),
+            Action(texts.write("app.accident_earlier")) { daysAgo++ },
+            Action(texts.write("app.accident_later_day")) { daysAgo-- },
+            hasMore = daysAgo > 0,
+        )
         Entry(texts.write("app.accident_time"), time) { time = it.take(LONGEST_LINE) }
         Entry(
             texts.write("app.accident_place"),
@@ -193,8 +216,10 @@ private fun AccidentForm(
                     AccidentReport(
                         id = Uuid.random().toString(),
                         madeAt = Clock.System.now(),
+                        day = today.minus(daysAgo, DateTimeUnit.DAY),
                         time = time.trim(),
                         place = place.trim(),
+                        road = road.takeIf { found != null && place == found },
                         roadProblem = roadProblem,
                         words = words.trim(),
                         question = question,
@@ -213,6 +238,7 @@ private fun CheckPage(
     report: AccidentReport,
     device: Device,
     parts: Parts,
+    settings: SettingValues,
     language: String,
     onAccount: () -> Unit,
     onClose: () -> Unit,
@@ -266,6 +292,8 @@ private fun CheckPage(
             if (report.isSettled) ButtonKind.Main else ButtonKind.Quiet,
             enabled = !work.isBusy,
         )
+        RoadOffices(report.road, parts)
+        AidGroup(report, settings)
         ActionButton(
             texts.write("app.accident_delete"),
             {
@@ -277,6 +305,33 @@ private fun CheckPage(
             "trash-2",
             !work.isBusy,
         )
+    }
+}
+
+@Composable
+private fun RoadOffices(
+    road: String?,
+    parts: Parts,
+) {
+    val texts = LocalTexts.current
+    val links = LocalUriHandler.current
+    val numbers by parts.numbers.offices.collectAsState()
+    val offices = numbers.officesFor(road)
+
+    Group(texts.write("app.road_office")) {
+        Help(texts.write(if (offices.isEmpty()) "app.road_office_none" else "app.road_office_help"))
+        RowList(offices) { office ->
+            ListRow(
+                office.office,
+                help =
+                    listOfNotNull(
+                        office.number,
+                        road?.let { texts.write("app.road_office_road", mapOf("road" to it)) },
+                    ).joinToString("\n"),
+                lead = { IconBox("phone") },
+                onClick = { links.dial(office.number) },
+            )
+        }
     }
 }
 

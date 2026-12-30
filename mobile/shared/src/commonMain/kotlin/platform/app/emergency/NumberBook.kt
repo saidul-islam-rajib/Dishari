@@ -19,6 +19,7 @@ import kotlin.time.Instant
 
 const val SUPPORT = "support"
 
+private const val ROAD_OFFICE = "RoadOffice"
 private const val CLOCK_LETTERS = 5
 
 @Serializable
@@ -38,8 +39,15 @@ data class OfficeNumber(
     val number: String,
     val hours: OpenHours? = null,
     val checkedAt: Instant,
+    val roads: List<String> = emptyList(),
 ) {
     fun daysSinceCheck(now: Instant): Int = (now - checkedAt).inWholeDays.toInt().coerceAtLeast(0)
+}
+
+fun List<OfficeNumber>.officesFor(road: String?): List<OfficeNumber> {
+    val offices = filter { it.kind == ROAD_OFFICE }
+    val named = offices.filter { office -> road != null && office.roads.any { it.equals(road, ignoreCase = true) } }
+    return named.ifEmpty { offices.filter { it.roads.isEmpty() } }
 }
 
 class NumberBook(
