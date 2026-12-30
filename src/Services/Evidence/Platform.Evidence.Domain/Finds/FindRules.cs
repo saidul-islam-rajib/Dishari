@@ -25,4 +25,5 @@ public sealed record FindRules(
     double MostDrift,
     double SameSpotShare,
     double EdgeShare,
-    double DirectionMetres);
+    double DirectionMetres,
+    ChanceRules Chance);

@@ -23,5 +23,11 @@
   "mostDrift": 0.8,
   "sameSpotShare": 0.5,
   "edgeShare": 0.01,
-  "directionMetres": 6
+  "directionMetres": 6,
+  "chance": {
+    "shiftDoubt": 1,
+    "slopeDoubt": 0.5,
+    "leastSlope": 0.1,
+    "edge": 0.001
+  }
 }

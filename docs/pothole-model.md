@@ -63,6 +63,10 @@ A picture shows a hole some metres ahead of the bike, so the place of the bike i
 
 On drawn rides with normal GPS the place was about 1.1 m wrong, and 5.7 m with the simple way. On a road whose slope swings by three degrees it was 2.2 m against 4.3 m. The width was wrong by a few centimetres, and by 0.3 m on such a slope. Real rides must confirm these numbers. The numbers of the formula are in `config/finds.json`.
 
+## From certainty to a chance
+
+The certainty a model gives is not a chance: 0.9 can mean that 70 of 100 are right. Each decision of a reviewer about a find of this model is an example, and a curve with two numbers turns certainty into the measured share of right finds. Without decisions the curve starts at the score on the hidden roads, and a few decisions move it only a little. A surer find never gets a lower chance, and nothing ever counts as certain.
+
 ## Teaching a model
 
 1. Download a set of pictures from the dashboard, and copy it to the computer with the graphics card.
