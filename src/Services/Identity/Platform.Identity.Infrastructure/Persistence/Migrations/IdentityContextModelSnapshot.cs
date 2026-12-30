@@ -61,6 +61,51 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                     b.ToTable("known_rights", (string)null);
                 });
 
+            modelBuilder.Entity("Platform.Identity.Domain.Licences.CompanyService", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("IsOn")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_on");
+
+                    b.Property<DateOnly>("LastDay")
+                        .HasColumnType("date")
+                        .HasColumnName("last_day");
+
+                    b.Property<string>("Licence")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("licence");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Service")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("service");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_company_services");
+
+                    b.HasIndex("Service")
+                        .IsUnique()
+                        .HasDatabaseName("ix_company_services_service");
+
+                    b.ToTable("company_services");
+                });
+
             modelBuilder.Entity("Platform.Identity.Domain.Papers.Paper", b =>
                 {
                     b.Property<Guid>("Id")

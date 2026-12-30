@@ -541,10 +541,12 @@ erDiagram
         bytes plate_content "encrypted"
         bytes plate_index "protected form of the plate"
     }
-    company_licences {
+    company_services {
         uuid id PK
-        string service
-        date ends_on
+        string service UK
+        jsonb licence "number, who gave it, first and last day"
+        bool is_on
+        int version
     }
 ```
 

@@ -1,5 +1,6 @@
 using Platform.Identity.Api.Checks;
 using Platform.Identity.Api.Lessons;
+using Platform.Identity.Api.Licences;
 using Platform.Identity.Api.Papers;
 using Platform.Identity.Api.People;
 using Platform.Identity.Api.Riders;
@@ -23,6 +24,7 @@ app.MapPapers();
 app.MapLesson();
 app.MapChecks();
 app.MapPeople();
+app.MapLicences();
 app.MapOwnParts();
 
 await app.RunAsync();
