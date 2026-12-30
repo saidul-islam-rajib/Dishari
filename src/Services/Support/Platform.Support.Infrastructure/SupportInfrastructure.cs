@@ -10,7 +10,9 @@ using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Support.Application;
 using Platform.Support.Application.Access;
+using Platform.Support.Application.Numbers;
 using Platform.Support.Contracts;
+using Platform.Support.Infrastructure.Numbers;
 using Platform.Support.Infrastructure.Persistence;
 using Wolverine.EntityFrameworkCore;
 
@@ -29,6 +31,7 @@ public static class SupportInfrastructure
         builder.AddMessaging<SupportContext>(
             [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly],
             [typeof(SupportInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
+        builder.Services.AddScoped<INumberStore, NumberStore>();
         builder.AddSettings<SupportContext>(typeof(SupportInfrastructure).Assembly);
         builder.AddAccess<SupportContext>(PermissionNames.ReadFrom(typeof(Permissions)));
         return builder;

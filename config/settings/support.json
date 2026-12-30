@@ -12,5 +12,19 @@
         "help": "The apps show this number to people who can't sign in. Leave it empty to hide it."
       }
     }
+  },
+  {
+    "key": "emergency.check_numbers_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days until an emergency number is checked again",
+        "help": "After this time the numbers page asks the team to call the office again. Phones still show the number with the date of its last check."
+      }
+    }
   }
 ]

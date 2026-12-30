@@ -317,7 +317,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Planned**, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
@@ -350,10 +350,11 @@ erDiagram
     }
     checked_numbers {
         uuid id PK
+        string kind "ambulance, police, hospital"
         string office
         string number
         string source
-        date checked_on
+        time checked_at "empty until somebody called"
     }
     chats {
         uuid id PK

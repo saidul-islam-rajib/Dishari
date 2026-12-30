@@ -1,5 +1,6 @@
 using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.SignIn;
+using Platform.Support.Api.Numbers;
 using Platform.Support.Infrastructure;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -10,5 +11,6 @@ builder.AddSupport();
 var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
+app.MapNumbers();
 
 await app.RunAsync();
