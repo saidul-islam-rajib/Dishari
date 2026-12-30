@@ -10,14 +10,65 @@ namespace Platform.Tracking.Application.Meetings;
 public static class MeetingErrorCodes
 {
     public const string Unknown = "meetings.unknown";
+    public const string NoRoad = "meetings.no_road";
     public const string PlaceNotNeeded = "meetings.place_not_needed";
 }
 
 public sealed record SeenPlace(Place Place, double AccuracyMetres, bool IsStanding, DateTimeOffset At, bool IsFresh);
 
-public sealed record LiveTrip(MeetingState State, MeetingSide You, SeenPlace? Other);
+public enum MeetingStep
+{
+    Coming,
+    AlmostThere,
+    Arrived,
+    Standing,
+    WrongWay,
+}
 
-public sealed class LiveTripReader(IMeetingStore meetings, ITrackBook tracks, ISettings settings, ICurrentUser user, TimeProvider clock)
+public sealed record MeetingView(
+    MeetingStep Step, int Metres, bool IsAbout, DateTimeOffset? ArrivesAt, DateTimeOffset At, bool IsFresh, bool LeadsToCustomer, Guid RoadNumber)
+{
+    private const int MetresInKilometre = 1000;
+    private const int NearStep = 10;
+    private const int FarStep = 100;
+
+    public static MeetingView From(Approach approach, RoadPlan plan, int nearMetres, bool isFresh)
+    {
+        ArgumentNullException.ThrowIfNull(approach);
+        ArgumentNullException.ThrowIfNull(plan);
+        var step = approach.Step switch
+        {
+            ApproachStep.AtPickup => MeetingStep.Arrived,
+            ApproachStep.Standing => MeetingStep.Standing,
+            ApproachStep.WrongWay => MeetingStep.WrongWay,
+            _ when approach.Metres <= nearMetres => MeetingStep.AlmostThere,
+            _ => MeetingStep.Coming,
+        };
+        var metres = Round(approach.Metres, NearStep);
+        return new MeetingView(
+            step,
+            metres < MetresInKilometre ? metres : Round(approach.Metres, FarStep),
+            approach.IsAbout,
+            approach.At + approach.TimeLeft,
+            approach.At,
+            isFresh,
+            plan.LeadsToCustomer,
+            plan.Number);
+    }
+
+    private static int Round(double metres, int step) => (int)Math.Round(metres / step, MidpointRounding.AwayFromZero) * step;
+}
+
+public sealed record LiveTrip(MeetingState State, MeetingSide You, SeenPlace? Other)
+{
+    public MeetingView? Meeting { get; init; }
+
+    public bool NeedsNewPickup { get; init; }
+}
+
+public sealed record TripRoadView(Guid Number, bool LeadsToCustomer, IReadOnlyList<Place> Line);
+
+public sealed class LiveTripReader(IMeetingStore meetings, ITrackBook tracks, IMeetingNotes notes, ISettings settings, ICurrentUser user, TimeProvider clock)
 {
     public async Task<(Meeting Meeting, MeetingSide Side)?> FindAsync(Guid tripId, CancellationToken cancellationToken) =>
         await meetings.FindAsync(tripId, cancellationToken) is { } meeting && meeting.SideOf(user.AccountId!.Value) is { } side
@@ -27,12 +78,29 @@ public sealed class LiveTripReader(IMeetingStore meetings, ITrackBook tracks, IS
     public async Task<Result<LiveTrip>> ReadAsync(Meeting meeting, MeetingSide side, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(meeting);
+        var note = meeting.State == MeetingState.Coming ? await notes.ReadAsync(meeting.Id.Value, cancellationToken) : null;
         var otherSide = side == MeetingSide.Customer ? MeetingSide.Rider : MeetingSide.Customer;
         var other = otherSide == MeetingSide.Customer ? meeting.CustomerId : meeting.RiderId;
 
         if (other is not { } account || !meeting.Shows(otherSide))
         {
             return new LiveTrip(meeting.State, side, null);
+        }
+
+        var values = await settings.ReadAsync(cancellationToken);
+        var fresh = values.Seconds(TrackingSettings.FreshSeconds);
+        var now = clock.GetUtcNow();
+        var view = new LiveTrip(meeting.State, side, null)
+        {
+            Meeting = note is { Plan: { } plan, Approach: { } approach }
+                ? MeetingView.From(approach, plan, values.WholeNumber(TrackingSettings.NearMetres), now - approach.At <= fresh)
+                : null,
+            NeedsNewPickup = side == MeetingSide.Customer && note?.Wandering?.IsFar(MeetingFollower.ReadWander(values)) == true,
+        };
+
+        if (otherSide == MeetingSide.Customer && note?.Wandering?.IsAway != true)
+        {
+            return view;
         }
 
         var found = await tracks.FindAsync(meeting.Id.Value, account, cancellationToken);
@@ -42,13 +110,12 @@ public sealed class LiveTripReader(IMeetingStore meetings, ITrackBook tracks, IS
             return new Error(PlaceErrorCodes.NotKept, ErrorKind.Unavailable);
         }
 
-        var fresh = (await settings.ReadAsync(cancellationToken)).Seconds(TrackingSettings.FreshSeconds);
-        return new LiveTrip(
-            meeting.State,
-            side,
-            found.Track?.Newest is { } point
-                ? new SeenPlace(point.Place, point.AccuracyMetres, point.IsStanding, point.At, clock.GetUtcNow() - point.At <= fresh)
-                : null);
+        return view with
+        {
+            Other = found.Track?.Newest is { } point
+                ? new SeenPlace(point.Place, point.AccuracyMetres, point.IsStanding, point.At, now - point.At <= fresh)
+                : null,
+        };
     }
 }
 
@@ -68,7 +135,8 @@ public sealed class ReadLiveTripHandler(LiveTripReader reader) : IRequestHandler
     }
 }
 
-public sealed record SendTripPlace(Guid TripId, Place Place, double AccuracyMetres, bool IsStanding, DateTimeOffset At) : IQuery<LiveTrip>
+public sealed record SendTripPlace(Guid TripId, Place Place, double AccuracyMetres, bool IsStanding, DateTimeOffset At, bool WantsPickup = false)
+    : IQuery<LiveTrip>
 {
     public static AccessRule Access => AccessRule.SignedIn;
 }
@@ -83,7 +151,7 @@ public sealed class SendTripPlaceValidator : AbstractValidator<SendTripPlace>
 }
 
 public sealed class SendTripPlaceHandler(
-    LiveTripReader reader, ITrackBook tracks, IPlaceBook places, ISettings settings, ICurrentUser user, TimeProvider clock)
+    LiveTripReader reader, MeetingFollower follower, ITrackBook tracks, IPlaceBook places, ISettings settings, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<SendTripPlace, LiveTrip>
 {
     public async Task<Result<LiveTrip>> HandleAsync(SendTripPlace request, CancellationToken cancellationToken)
@@ -129,7 +197,31 @@ public sealed class SendTripPlaceHandler(
                 new PhonePlace(account, point.Place, point.IsStanding), values.Seconds(TrackingSettings.FreshSeconds), cancellationToken);
         }
 
+        if (meeting.State == MeetingState.Coming && track.Newest == point)
+        {
+            await (side == MeetingSide.Rider
+                ? follower.FollowRiderAsync(meeting, point, request.WantsPickup, cancellationToken)
+                : follower.FollowCustomerAsync(request.TripId, point, cancellationToken));
+        }
+
         return await reader.ReadAsync(meeting, side, cancellationToken);
+    }
+}
+
+public sealed record ReadTripRoad(Guid Id) : IQuery<TripRoadView>
+{
+    public static AccessRule Access => AccessRule.SignedIn;
+}
+
+public sealed class ReadTripRoadHandler(LiveTripReader reader, IMeetingNotes notes) : IRequestHandler<ReadTripRoad, TripRoadView>
+{
+    public async Task<Result<TripRoadView>> HandleAsync(ReadTripRoad request, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        return await reader.FindAsync(request.Id, cancellationToken) is { Meeting.State: MeetingState.Coming }
+            && (await notes.ReadAsync(request.Id, cancellationToken))?.Plan is { } plan
+                ? new TripRoadView(plan.Number, plan.LeadsToCustomer, plan.Line)
+                : new Error(MeetingErrorCodes.NoRoad, ErrorKind.NotFound);
     }
 }
 

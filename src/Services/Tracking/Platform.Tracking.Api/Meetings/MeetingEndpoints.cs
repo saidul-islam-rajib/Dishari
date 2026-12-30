@@ -12,6 +12,7 @@ internal static class MeetingEndpoints
     public static void MapMeetings(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapQuery<ReadLiveTrip, LiveTrip>($"{Path}/{{id:guid}}/live");
+        endpoints.MapQuery<ReadTripRoad, TripRoadView>($"{Path}/{{id:guid}}/road");
         endpoints.MapPost($"{Path}/place", async (SendTripPlace request, IDispatcher dispatcher, CancellationToken cancellationToken) =>
             (await dispatcher.SendAsync<SendTripPlace, LiveTrip>(request, cancellationToken)).ToResponse());
         endpoints.MapPost($"{Path}/place/stop", async (StopTripPlace request, IDispatcher dispatcher, CancellationToken cancellationToken) =>

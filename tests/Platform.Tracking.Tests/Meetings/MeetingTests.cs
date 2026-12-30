@@ -24,7 +24,7 @@ public sealed class MeetingTests(Containers containers)
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     [Fact]
-    public async Task From_the_accept_both_see_each_other()
+    public async Task From_the_accept_the_customer_sees_the_rider()
     {
         await using var app = new TrackingApp(containers);
         using var ride = await Pair.MeetAsync(app);
@@ -36,8 +36,7 @@ public sealed class MeetingTests(Containers containers)
         customer.You.ShouldBe(MeetingSide.Customer);
         customer.Other!.Place.ShouldBe(_near);
         customer.Other.IsFresh.ShouldBeTrue();
-        rider.Other!.Place.ShouldBe(_pickup);
-        rider.Other.IsStanding.ShouldBeTrue();
+        rider.Other.ShouldBeNull();
     }
 
     [Fact]

@@ -29,6 +29,12 @@ public sealed class PretendSignIn
         client.DefaultRequestHeaders.Add(Header, account.ToString());
     }
 
+    public static Guid AccountOf(HttpClient client)
+    {
+        ArgumentNullException.ThrowIfNull(client);
+        return Guid.Parse(client.DefaultRequestHeaders.GetValues(Header).Single());
+    }
+
     public static void AddPhone(HttpClient client, Guid account)
     {
         ArgumentNullException.ThrowIfNull(client);

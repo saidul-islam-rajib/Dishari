@@ -2,7 +2,7 @@ using Platform.Tracking.Domain.Meetings;
 
 namespace Platform.Tracking.Application.Meetings;
 
-public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks)
+public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks, IMeetingNotes notes)
 {
     public Task LearnAcceptedAsync(Guid tripId, Guid customerId, Guid riderId, DateTimeOffset at, CancellationToken cancellationToken) =>
         LearnAsync(tripId, customerId, meeting => meeting.Accept(riderId, at), cancellationToken);
@@ -15,6 +15,12 @@ public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks)
 
     public Task LearnEndedAsync(Guid tripId, Guid customerId, DateTimeOffset at, CancellationToken cancellationToken) =>
         LearnAsync(tripId, customerId, meeting => meeting.End(at), cancellationToken);
+
+    public async Task LearnRouteChangedAsync(Guid tripId, CancellationToken cancellationToken)
+    {
+        await meetings.LockAsync(tripId, cancellationToken);
+        await notes.ForgetAsync(tripId, cancellationToken);
+    }
 
     private async Task LearnAsync(Guid tripId, Guid customerId, Func<Meeting, bool> learn, CancellationToken cancellationToken)
     {
@@ -33,6 +39,8 @@ public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks)
         {
             return;
         }
+
+        await notes.ForgetAsync(tripId, cancellationToken);
 
         if (!meeting.Shows(MeetingSide.Customer))
         {

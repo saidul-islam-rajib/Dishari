@@ -3,8 +3,12 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using Platform.Application;
 using Platform.Testing;
+using Platform.Tracking.Application.Meetings;
+using StackExchange.Redis;
 
 namespace Platform.Tracking.Tests.Running;
 
@@ -24,6 +28,10 @@ public sealed class TrackingApp(Containers containers) : WebApplicationFactory<P
 
     public PretendSignIn SignedIn { get; } = new();
 
+    public PretendRoads Roads { get; } = new();
+
+    public HeardEvents? Heard { get; init; }
+
     public MovableClock Clock { get; } = new();
 
     public HttpClient SignIn(params string[] permissions)
@@ -39,6 +47,9 @@ public sealed class TrackingApp(Containers containers) : WebApplicationFactory<P
         return await work(scope.ServiceProvider);
     }
 
+    public Task<bool> LetAskAgainAsync(Guid tripId) => UseAsync(services =>
+        services.GetRequiredService<IConnectionMultiplexer>().GetDatabase().KeyDeleteAsync($"places:meeting:{tripId}:asked"));
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseSetting("ConnectionStrings:database", Database);
@@ -51,11 +62,18 @@ public sealed class TrackingApp(Containers containers) : WebApplicationFactory<P
         builder.UseSetting("PersonalData:IndexKey", _key);
         builder.UseSetting("ConnectionStrings:places", Places ?? containers.Places);
         builder.UseSetting("Inside:Key", InsideKey);
+        builder.UseSetting("services:rides:http:0", "http://rides.test");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
+            services.AddSingleton<IRoads>(Roads);
             SignedIn.Register(services);
+
+            if (Heard is not null)
+            {
+                services.Replace(ServiceDescriptor.Scoped<IEventPublisher>(_ => Heard));
+            }
         });
     }
 }

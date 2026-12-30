@@ -54,6 +54,15 @@ public sealed class TripCancelledConsumer(MeetingNews news) : IEventConsumer<Tri
     }
 }
 
+public sealed class TripRouteChangedConsumer(MeetingNews news) : IEventConsumer<TripRouteChanged>
+{
+    public Task HandleAsync(TripRouteChanged integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return news.LearnRouteChangedAsync(integrationEvent.TripId, cancellationToken);
+    }
+}
+
 public sealed class LeavingConsumer(IMeetingStore meetings, IPlaceBook places) : IEventConsumer<AccountDeleted>
 {
     public async Task HandleAsync(AccountDeleted integrationEvent, CancellationToken cancellationToken)

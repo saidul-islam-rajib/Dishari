@@ -264,6 +264,7 @@ services:
       ConnectionStrings__database: Host=database;Database=tracking;Username=tracking;Password=${TRACKING_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
       ConnectionStrings__kafka: kafka:9092
       services__accounts__http__0: http://accounts:8080
+      services__rides__http__0: http://rides:8080
       ConnectionStrings__places: places:6379,password=${PLACES_PASSWORD}
       Inside__Key: ${TRACKING_CALL_KEY}
       PersonalData__CurrentKey: first

@@ -23,6 +23,8 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
 
     public bool NeedsLicence { get; init; }
 
+    public string InsideKey { get; } = _key;
+
     public PretendSignIn SignedIn { get; } = new();
 
     public PretendNearby Nearby { get; } = new();

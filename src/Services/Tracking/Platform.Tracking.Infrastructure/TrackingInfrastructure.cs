@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
@@ -8,6 +9,7 @@ using Platform.Messaging;
 using Platform.Persistence;
 using Platform.Rides.Contracts.Events;
 using Platform.ServiceDefaults.Configuration;
+using Platform.ServiceDefaults.Http;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Tracking.Application;
@@ -45,6 +47,15 @@ public static class TrackingInfrastructure
         builder.Services.AddSingleton<PlaceDatabase>();
         builder.Services.AddSingleton<IPlaceBook, RedisPlaceBook>();
         builder.Services.AddSingleton<ITrackBook, RedisTrackBook>();
+        builder.Services.AddSingleton<IMeetingNotes, RedisMeetingNotes>();
+        var roads = builder.Services.AddValidated<RoadOptions>(builder.Configuration, RoadOptions.Section);
+        var inside = builder.Configuration.ReadValidated<InsideOptions>(InsideOptions.Section);
+        builder.Services.AddHttpClient<IRoads, RideRoads>(client =>
+        {
+            client.BaseAddress = new Uri(builder.Configuration.GetRequiredSection($"services:{RideRoads.Service}:http:0").Value!);
+            client.Timeout = roads.AnswerWithin!.Value;
+            client.DefaultRequestHeaders.Add(InsideCalls.KeyHeader, inside.Key);
+        });
         builder.Services.AddScoped<IMeetingStore, MeetingStore>();
         builder.Services.AddValidated<MeetingOptions>(builder.Configuration, MeetingOptions.Section);
         builder.Services.AddScoped<ICleaner, MeetingCleaner>();

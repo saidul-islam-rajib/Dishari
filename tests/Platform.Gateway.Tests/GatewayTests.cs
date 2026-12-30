@@ -64,6 +64,7 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
     [InlineData("/api/accounts/%68ealth/ready")]
     [InlineData("/api/accounts/version")]
     [InlineData("/api/tracking/inside/riders-nearby")]
+    [InlineData("/api/rides/inside/trip-road")]
     [InlineData("/api/accounts/.well-known/jwks")]
     public async Task Pages_for_the_inside_stay_inside(string path)
     {

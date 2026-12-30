@@ -133,6 +133,7 @@ var rides = builder.AddDotnetProject("rides", "../Services/Rides/Platform.Rides.
     .WaitFor(ridesDatabase)
     .WaitFor(kafka)
     .RequireLatestCode();
+tracking.WithReference(rides);
 
 var vision = builder.AddDockerfile("vision", "../Services/Vision")
     .WithBuildArg("SOURCE", SourceCheck.ReadOwnSource())

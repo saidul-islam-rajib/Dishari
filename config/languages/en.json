@@ -23,6 +23,7 @@
   "settings.unchanged": "This is already the value.",
   "settings.owned_by_another_service": "Another service already uses this setting name.",
   "settings.nothing_to_undo": "There is no earlier value to go back to.",
+  "meetings.no_road": "The road to the pickup isn't known yet.",
   "meetings.unknown": "This ride isn't yours, or it is over.",
   "meetings.place_not_needed": "Your place isn't needed for this ride right now.",
   "places.not_kept": "Live places don't work right now. Try again in a moment.",

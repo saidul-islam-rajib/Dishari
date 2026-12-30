@@ -82,5 +82,159 @@
         "help": "A larger error doesn't make a jump more likely to be right."
       }
     }
+  },
+  {
+    "key": "meeting.road_again_seconds",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds until a road is planned again",
+        "help": "Each planned road costs money at the map company. A shorter time follows a turn faster."
+      }
+    }
+  },
+  {
+    "key": "meeting.off_road_metres",
+    "kind": "WholeNumber",
+    "default": "80",
+    "minimum": 30,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres beside the road before a new one is planned",
+        "help": "A smaller number plans again because of GPS mistakes."
+      }
+    }
+  },
+  {
+    "key": "meeting.arrive_metres",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 20,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres from the pickup that count as arrived",
+        "help": "The rider must be this near to the pickup, or to the customer who is waiting beside it."
+      }
+    }
+  },
+  {
+    "key": "meeting.near_metres",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 50,
+    "maximum": 1000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Metres left for \"Almost there\"",
+        "help": "Both phones show it from here on."
+      }
+    }
+  },
+  {
+    "key": "meeting.still_metres",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 10,
+    "maximum": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres that count as not moving",
+        "help": "Smaller movements are GPS mistakes."
+      }
+    }
+  },
+  {
+    "key": "meeting.standing_seconds",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 20,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds before a rider counts as standing",
+        "help": "A red light should end before this time."
+      }
+    }
+  },
+  {
+    "key": "meeting.wrong_way_metres",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 100,
+    "maximum": 3000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres farther away that count as another way",
+        "help": "A one-way road can lead away from the pickup for a while."
+      }
+    }
+  },
+  {
+    "key": "meeting.away_metres",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 20,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres the customer must move away for a second place",
+        "help": "The rider then sees the pickup and where the customer is now."
+      }
+    }
+  },
+  {
+    "key": "meeting.far_metres",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 100,
+    "maximum": 2000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Metres after which a new pickup is needed",
+        "help": "The customer is asked to confirm a new pickup and its price. Until then the pickup stays."
+      }
+    }
+  },
+  {
+    "key": "meeting.good_accuracy_metres",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 10,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Largest GPS error for a second place",
+        "help": "A place with a larger error never makes a second place."
+      }
+    }
+  },
+  {
+    "key": "meeting.away_times",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Good places in a row for a second place",
+        "help": "One place alone can be a GPS mistake."
+      }
+    }
   }
 ]

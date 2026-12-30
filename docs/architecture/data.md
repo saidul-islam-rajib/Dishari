@@ -1007,6 +1007,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | Newest place of riders who wait for a booking | Redis `places`, by small areas. Built | After 30 seconds without news, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
 | Newest place of the passenger and the rider of an accepted trip, for each other | Redis. Built | 10 minutes after the last news. After 30 seconds it is shown as old. The passenger's ends when the trip starts |
+| Road to the pickup, distance left and state of an accepted trip | Redis. Built | When the trip starts, ends or gets a new rider, at the latest 10 minutes after the last news |
 | `meetings`, who may see whom during a trip, without a place | PostgreSQL. Built | 7 days after the last news of the trip |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
