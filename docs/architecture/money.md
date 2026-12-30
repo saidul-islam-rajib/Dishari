@@ -42,6 +42,8 @@ The rider earns from the **normal price**. A discount is paid by the company and
 
 A tip goes to the rider in full, on its own line. All parts are frozen in the trip when it is booked.
 
+A fine from an earlier cancel is its own line beside these. Who pays and who gets it is in [Changing and cancelling a trip](cancelling.md#the-money).
+
 ## Buying a ride package
 
 A package counts days, hours or kilometres with a passenger (REQ-482 to 484). Riders who are free or pay a cut need none (REQ-450).
@@ -194,6 +196,7 @@ stateDiagram-v2
 | Kafka delivers a message again | The inbox knows it, and a booking is unique for its subject and kind |
 | A trip takes kilometres or budget twice | One use for each trip and pass, and one for each trip and campaign |
 | A trip gives points twice, or a free day is started twice | One points entry for each trip and kind, and one free day for each number made by the phone |
+| A fine is taken twice, or lies on two rides | One booking for each fine, and one living ride for each fine |
 | Two payout runs start together | A booked line can be in one living payout only. The database refuses the second |
 | No answer from the company | The state stays "waiting", and the same number is asked again |
 | Two team members approve together | The version of the row decides, and the second is told |
