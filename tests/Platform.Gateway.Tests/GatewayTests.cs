@@ -229,6 +229,30 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         (response.Headers.TryGetValues("App-Lowest-Version", out var values) ? values.Single() : null).ShouldBe(lowest);
     }
 
+    [Theory]
+    [InlineData("/api/support/alerts", false)]
+    [InlineData("/api/support/alerts/0197a3f0-0000-7000-8000-000000000001", false)]
+    [InlineData("/api/support/contacts", false)]
+    [InlineData("/api/support/numbers", false)]
+    [InlineData("/api/accounts/connect/token", false)]
+    [InlineData("/api/live/hole-map", false)]
+    [InlineData("/api/live/danger-types", false)]
+    [InlineData("/api/support/tickets", true)]
+    [InlineData("/api/support/admin/alerts", true)]
+    public async Task An_old_app_still_sends_an_alert_and_warns(string path, bool isRefused)
+    {
+        using var gateway = Start(("apps.lowest_android", "1.2.0"));
+        await WaitForSettingAsync(gateway, "apps.lowest_android", "1.2.0");
+        using var client = gateway.CreateFrom();
+        client.DefaultRequestHeaders.Add("App-System", "android");
+        client.DefaultRequestHeaders.Add("App-Version", "1.1.9");
+
+        using var response = await client.PostAsync(path, null, Token);
+
+        (response.StatusCode == HttpStatusCode.UpgradeRequired).ShouldBe(isRefused);
+        response.Headers.Contains("App-Lowest-Version").ShouldBe(!isRefused);
+    }
+
     [Fact]
     public async Task A_service_that_is_off_gives_a_clear_answer_and_keeps_the_settings()
     {
