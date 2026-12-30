@@ -102,6 +102,7 @@ public sealed class DeployedPlatform : IAsyncLifetime
         (await Eventually.IsTrueAsync(
             async () => (await owner.Client.GetAsync(PlatformClient.InLive("admin/dangers"))).IsSuccessStatusCode,
             CancellationToken.None)).ShouldBeTrue();
+        await PlatformClient.AllowManyAsync(owner);
         return owner;
     }
 

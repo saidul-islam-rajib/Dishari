@@ -93,7 +93,7 @@ public sealed class EvidenceChecks(DeployedPlatform platform)
     [Fact]
     public async Task A_flood_of_pictures_does_not_slow_the_hole_map()
     {
-        await PlatformClient.AllowManyAsync(await platform.OpenOwnerAsync());
+        await platform.OpenOwnerAsync();
         var riders = new List<HttpClient>();
 
         for (var rider = 0; rider < Riders; rider++)

@@ -1,4 +1,3 @@
-using Platform.Testing;
 using System.Globalization;
 using System.Net;
 using Microsoft.EntityFrameworkCore;
@@ -18,6 +17,7 @@ using Platform.Payments.Infrastructure.Orders;
 using Platform.Payments.Infrastructure.Persistence;
 using Platform.Payments.Infrastructure.Pretend;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Bank;
 

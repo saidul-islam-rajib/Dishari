@@ -1,4 +1,3 @@
-using Platform.Testing;
 using System.Net;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -11,6 +10,7 @@ using Platform.Payments.Application.Statements;
 using Platform.Payments.Infrastructure.Orders;
 using Platform.Payments.Infrastructure.Payouts;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Statements;
 

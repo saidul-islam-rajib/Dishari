@@ -1,4 +1,3 @@
-using Platform.Testing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Orders.Contracts.Events;
@@ -11,6 +10,7 @@ using Platform.Payments.Domain.Debts;
 using Platform.Payments.Infrastructure.Debts;
 using Platform.Payments.Infrastructure.Pretend;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Debts;
 
