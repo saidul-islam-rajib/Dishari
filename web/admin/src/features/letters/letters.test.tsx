@@ -66,7 +66,7 @@ describe("letters to road offices", () => {
     const server = start();
     const user = await open("/road-letters");
     await findHoles();
-    const [first, second] = screen.getAllByRole("checkbox", { name: /^Put in the letter/ });
+    const [first, second] = screen.getAllByRole("checkbox", { name: /^Pothole at/ });
     await user.click(first as HTMLElement);
     await user.click(second as HTMLElement);
     await user.click(second as HTMLElement);
@@ -107,7 +107,7 @@ describe("letters to road offices", () => {
     start();
     const user = await open("/road-letters");
     await findHoles();
-    for (const box of screen.getAllByRole("checkbox", { name: /^Put in the letter/ })) {
+    for (const box of screen.getAllByRole("checkbox", { name: /^Pothole at/ })) {
       await user.click(box);
     }
     expect(screen.getByText("Holes in the letter: 2")).toBeVisible();
@@ -127,7 +127,7 @@ describe("letters to road offices", () => {
     );
     const user = await open("/road-letters");
     await findHoles();
-    await user.click(screen.getByRole("checkbox", { name: /^Put in the letter/ }));
+    await user.click(screen.getByRole("checkbox", { name: /^Pothole at/ }));
     await user.click(screen.getByRole("button", { name: "Write the letter" }));
     expect(await screen.findByRole("button", { name: "Print or save as PDF" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "It was sent" })).toBeNull();
@@ -144,7 +144,7 @@ describe("letters to road offices", () => {
     const server = start([named], ["dangers.view"]);
     const user = await open("/road-letters");
     await findHoles();
-    await user.click(screen.getByRole("checkbox", { name: /^Put in the letter/ }));
+    await user.click(screen.getByRole("checkbox", { name: /^Pothole at/ }));
     await user.click(screen.getByRole("button", { name: "Write the letter" }));
 
     expect(await screen.findByText(/You need the right to review reports/)).toBeVisible();

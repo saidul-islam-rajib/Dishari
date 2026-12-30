@@ -337,6 +337,12 @@ test("the record of actions is read by keyboard alone, with the largest text on 
     "/audit",
     "/memberships",
     "/recoveries",
+    "/road-letters",
+    "/offices",
+    "/office-visits",
+    "/sign-up",
+    "/corrections",
+    "/sudden-places",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

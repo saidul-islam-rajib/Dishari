@@ -85,7 +85,7 @@ function Holes({ types, offices, picked, onPick, onWrite }: HolesProps) {
       title: "dashboard.letter_in",
       show: (row) => (
         <Tick
-          label={write("dashboard.letter_pick", { name: nameHole(row) })}
+          label={nameHole(row)}
           isChecked={isPicked(row)}
           onChange={() =>
             onPick(isPicked(row) ? picked.filter((other) => other.hole.id !== row.hole.id) : [...picked, row])

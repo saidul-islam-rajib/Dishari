@@ -665,8 +665,13 @@ figure {
   color: inherit;
 }
 
+main > .field {
+  max-width: 28rem;
+}
+
 .filters {
   display: grid;
+  max-width: 60rem;
   grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: var(--space-normal);
 }
@@ -844,6 +849,10 @@ video {
 
 .side {
   grid-area: menu;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: var(--space-wide);
@@ -954,6 +963,9 @@ video {
   }
 
   .side {
+    position: static;
+    height: auto;
+    overflow: visible;
     padding: var(--space-small) var(--space-normal);
   }
 
