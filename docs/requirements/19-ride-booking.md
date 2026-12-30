@@ -4,7 +4,7 @@
 
 ## REQ-209: Government approval before any paid ride
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Suggested way: A BRTA certificate for the company and for each vehicle. The policy was under review in December 2026, so check it again before building. The owner gets the licence. Agents build the switch that keeps booking off until it is saved.
 
@@ -14,7 +14,7 @@ Suggested way: A BRTA certificate for the company and for each vehicle. The poli
 
 ## REQ-210: Check riders and vehicles
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Suggested way: National ID, driving licence, registration, tax token, certificate, matching photo and expiry dates.
 
@@ -64,7 +64,7 @@ The rider sees the pickup area, destination area and pay before accepting. Only 
 
 ## REQ-215: Payments
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Suggested way: Cash, bKash or similar, cards, tips, refunds and paying the riders, through a licensed payment company. The owner finds the payment company. Agents make the app ready to connect to it.
 
@@ -74,7 +74,7 @@ Suggested way: Cash, bKash or similar, cards, tips, refunds and paying the rider
 
 ## REQ-216: Passenger safety
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 Suggested way: Match the rider and number plate, a trip code, trip sharing, a check on unusual stops or routes, a 999 button, and helmets for two.
 
@@ -574,7 +574,7 @@ Uber calls it Commute alerts. Suggested way: the person sets the days, the place
 
 ## REQ-476: See a rider's profile and ask for that rider
 
-**Status:** Undeveloped · **Agreed:** Decided
+**Status:** In development · **Agreed:** Decided
 
 The customer sees the rider's profile: rating details, total kilometres ridden and more, and can ask for this rider. Suggested way: also photo, first name, vehicle, number of trips, time with us and praise. Never the home address, phone number or papers. If the rider is busy, far away or says no, the app offers another one. Extends REQ-370 and REQ-372.
 

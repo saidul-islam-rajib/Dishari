@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Platform.Payments.Application/Platform.Payments.Application.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Access/Platform.Access.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Orders.Contracts/Platform.Orders.Contracts.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />
+    <ProjectReference Include="../../../BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
+    <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/bank-list.json" LogicalName="bank-list.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/pay-ways.json" LogicalName="pay-ways.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/settings/payments.json" LogicalName="settings.json" />
+  </ItemGroup>
+</Project>

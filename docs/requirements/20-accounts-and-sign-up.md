@@ -14,7 +14,7 @@ Name and a phone number confirmed by a code. By default the code comes in WhatsA
 
 ## REQ-249: Everyone starts as a customer, then can add a rider profile
 
-**Status:** In development · **Agreed:** Decided
+**Status:** Ready to test · **Agreed:** Decided
 
 Every registration makes a customer account. From it, the customer can open a rider profile, also called a business profile, with the steps in REQ-277. It is one account, and the person can switch between the two. Each role has its own checks. A courier profile can be added the same way later.
 

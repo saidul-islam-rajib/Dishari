@@ -140,6 +140,7 @@ Rides decides that a fine exists, for whom, and how much. Payments books it once
 | A passenger's fine | In the list `Fines` of `OrderFinished`, with the trip that takes it: number, amount, who gets the share, and the share |
 | A rider's fine | `EarnerFined`, taken off the next payout |
 | A rider's fine was wrong | `EarnerFineRemoved` |
+| A rider's fine was taken | `EarnerFineTaken`, from Payments. It frees the passenger's money that waited for it |
 | Money off for the passenger | The part `FineCredit` of the next trip. A wrong fine that was already taken comes back the same way, or as a refund if the team chooses it |
 
 If a passenger doesn't pay the trip that carries the fine, the whole unpaid amount belongs to that trip. The fine never goes on another ride.

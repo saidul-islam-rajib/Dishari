@@ -12,6 +12,7 @@
     <Project Path="src/BuildingBlocks/Platform.Domain/Platform.Domain.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Messages/Platform.Messages.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Messaging/Platform.Messaging.csproj" />
+    <Project Path="src/BuildingBlocks/Platform.Orders.Contracts/Platform.Orders.Contracts.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Persistence/Platform.Persistence.csproj" />
     <Project Path="src/BuildingBlocks/Platform.ServiceDefaults/Platform.ServiceDefaults.csproj" />
     <Project Path="src/BuildingBlocks/Platform.Settings.Contracts/Platform.Settings.Contracts.csproj" />
@@ -26,6 +27,13 @@
     <Project Path="src/Services/Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
     <Project Path="src/Services/Accounts/Platform.Accounts.Domain/Platform.Accounts.Domain.csproj" />
     <Project Path="src/Services/Accounts/Platform.Accounts.Infrastructure/Platform.Accounts.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/Payments/">
+    <Project Path="src/Services/Payments/Platform.Payments.Api/Platform.Payments.Api.csproj" />
+    <Project Path="src/Services/Payments/Platform.Payments.Application/Platform.Payments.Application.csproj" />
+    <Project Path="src/Services/Payments/Platform.Payments.Contracts/Platform.Payments.Contracts.csproj" />
+    <Project Path="src/Services/Payments/Platform.Payments.Domain/Platform.Payments.Domain.csproj" />
+    <Project Path="src/Services/Payments/Platform.Payments.Infrastructure/Platform.Payments.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/src/Services/Vision/">
     <Project Path="src/Services/Vision/Platform.Vision.Contracts/Platform.Vision.Contracts.csproj" />
@@ -86,6 +94,7 @@
     <Project Path="tests/Platform.Tracking.Tests/Platform.Tracking.Tests.csproj" />
     <Project Path="tests/Platform.Live.Tests/Platform.Live.Tests.csproj" />
     <Project Path="tests/Platform.Messaging.Tests/Platform.Messaging.Tests.csproj" />
+    <Project Path="tests/Platform.Payments.Tests/Platform.Payments.Tests.csproj" />
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
     <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />
     <Project Path="tests/Platform.ServiceDefaults.Tests/Platform.ServiceDefaults.Tests.csproj" />

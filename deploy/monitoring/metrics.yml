@@ -42,6 +42,9 @@ scrape_configs:
       - targets: [http://tracking:8080/health/ready]
         labels:
           part: tracking
+      - targets: [http://payments:8080/health/ready]
+        labels:
+          part: payments
       - targets: [http://evidence:8080/health/ready]
         labels:
           part: evidence

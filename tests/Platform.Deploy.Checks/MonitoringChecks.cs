@@ -4,7 +4,7 @@ namespace Platform.Deploy.Checks;
 
 public sealed class MonitoringChecks(DeployedPlatform platform)
 {
-    private static readonly string[] _parts = ["accounts", "database", "evidence", "identity", "kafka", "live", "places", "redis", "rides", "storage", "support", "tracking", "vision"];
+    private static readonly string[] _parts = ["accounts", "database", "evidence", "identity", "kafka", "live", "payments", "places", "redis", "rides", "storage", "support", "tracking", "vision"];
     private static readonly string[] _untouched = ["dashboard", "gateway"];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(5);
 

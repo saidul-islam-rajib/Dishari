@@ -1,0 +1,183 @@
+[
+  {
+    "key": "payments.debt_limit",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 0,
+    "maximum": 100000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most taka a rider may owe us",
+        "help": "Our cut from cash trips adds up. At this amount new cash trips stop until the rider pays."
+      }
+    }
+  },
+  {
+    "key": "payments.test_taka",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 1,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Taka sent to test a new company account",
+        "help": "The account is used only after this money has arrived."
+      }
+    }
+  },
+  {
+    "key": "payments.ways_on",
+    "kind": "Text",
+    "default": "bkash, nagad, card, bank",
+    "maximumLength": 200,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Ways to pay that are open",
+        "help": "Keys with commas between them: bkash, nagad, card, bank. Take one out while it doesn't work. Cash always works."
+      }
+    }
+  },
+  {
+    "key": "payments.most_tries",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most tries to pay one order",
+        "help": "Stops somebody from trying stolen cards one after another."
+      }
+    }
+  },
+  {
+    "key": "payments.bank_days",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to wait for a bank transfer",
+        "help": "A person who pays through the bank has this long. Money that comes later goes back."
+      }
+    }
+  },
+  {
+    "key": "payments.place_wait_hours",
+    "kind": "WholeNumber",
+    "default": "24",
+    "minimum": 0,
+    "maximum": 168,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours before a new number gets money",
+        "help": "A person who adds a new number for payouts waits this long, so a stolen phone can't empty an account."
+      }
+    }
+  },
+  {
+    "key": "payments.payout_least",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 1,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Smallest payout in taka",
+        "help": "Smaller amounts wait until they add up, so that charges don't eat them."
+      }
+    }
+  },
+  {
+    "key": "payments.payout_hour",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hour of the daily payout",
+        "help": "At this hour in Bangladesh everybody who earned something is paid."
+      }
+    }
+  },
+  {
+    "key": "payments.second_person_taka",
+    "kind": "WholeNumber",
+    "default": "5000",
+    "minimum": 1,
+    "maximum": 1000000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Taka from which a second person approves",
+        "help": "Payouts and refunds of this amount or more wait for somebody else in the team."
+      }
+    }
+  },
+  {
+    "key": "payments.check_hour",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 0,
+    "maximum": 23,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Hour of the daily check",
+        "help": "At this hour in Bangladesh the money of the day before is compared with the payment company and the bank."
+      }
+    }
+  },
+  {
+    "key": "payments.on_the_way_days",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days money may be on its way to the bank",
+        "help": "After this many days the team is shown what has not arrived."
+      }
+    }
+  },
+  {
+    "key": "payments.leaving_days",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to pay the last money of a closed account",
+        "help": "Until then we keep the number, so that the money still arrives. Then the number is deleted in any case."
+      }
+    }
+  },
+  {
+    "key": "payments.keep_years",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Years a payment record is kept",
+        "help": "The law asks for this. Afterwards names, digits and reasons are deleted from the records."
+      }
+    }
+  }
+]

@@ -1,0 +1,14 @@
+{
+  "referencePrefix": "DSH",
+  "formats": [
+    {
+      "separator": ",",
+      "day": "Date",
+      "dayFormats": ["yyyy-MM-dd", "dd/MM/yyyy", "dd-MM-yyyy", "dd MMM yyyy"],
+      "number": "Reference",
+      "text": "Details",
+      "in": "Credit",
+      "out": "Debit"
+    }
+  ]
+}

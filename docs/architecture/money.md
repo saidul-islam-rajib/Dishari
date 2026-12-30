@@ -1,6 +1,6 @@
 # Money flows
 
-Everything on this page is **planned** for step 7, and is first tested with pretend money (REQ-343). Prices and percentages here are examples. The real ones are settings.
+Everything on this page belongs to step 7 and is being built ([tasks](../payments.md)), and is first tested with pretend money (REQ-343). Prices and percentages here are examples. The real ones are settings.
 
 ## Who holds what
 
@@ -57,6 +57,7 @@ sequenceDiagram
     D->>R: Buy this package, with a number made by the phone
     R->>R: Keep the pass as "waiting", with price and size frozen
     R->>P: Open a charge for this pass
+    D->>P: Pay for this order, with bKash, Nagad, bank or card
     P->>C: Start the payment with the charge number
     C-->>D: Payment page of bKash, Nagad, bank or card
     D->>C: Pays
@@ -128,7 +129,7 @@ flowchart LR
 
 - Suggested: only kilometres with a passenger count. They come from the finished trip, so a trip counts once.
 - Kilometres below a full point are kept, so no distance is lost.
-- When points are exchanged, Rides takes them once and sends `RiderRewardGiven`. Payments books the money as owed to the rider, and it goes out with the next payout.
+- When points are exchanged, Rides takes them once and sends `RewardGiven`. Payments books the money as owed to the rider, and it goes out with the next payout.
 - Speed and riding hours never give points (REQ-282).
 
 ## Paying the rider
@@ -140,13 +141,13 @@ sequenceDiagram
     actor T as Team
     participant C as Payment company
     actor D as Rider
-    R->>P: TripFinished with the frozen parts
+    R->>P: OrderFinished with the frozen parts
     P->>P: Book the company's part as owed to the rider
     alt Trip looks unusual
         P-->>D: Being checked, with the reason
         R->>T: Show the trip and its path
         T->>R: Real or not
-        R->>P: TripCleared or TripRefused
+        R->>P: OrderCleared or OrderRefused
     end
     Note over P: Every day, or when the rider asks
     P->>P: Collect what is ready, take off fees owed from cash trips
@@ -160,7 +161,7 @@ sequenceDiagram
     P-->>D: Waiting, paid or being checked, for each trip
 ```
 
-A refused payout gives its lines back, and they go out with the next one. A large payout needs a second person (REQ-339).
+A refused payout gives its money and trips back, and they go out with the next one, once the rider has added another number. A large payout needs a second person (REQ-339).
 
 These count as unusual (REQ-489): no real movement, one phone or one person on both sides, or the same two people too often. A person decides before anybody loses money (REQ-340).
 
@@ -196,7 +197,7 @@ stateDiagram-v2
 | A trip takes kilometres or budget twice | One use for each trip and pass, and one for each trip and campaign |
 | A trip gives points twice, or a free day is started twice | One points entry for each trip and kind, and one free day for each number made by the phone |
 | A fine is taken twice, or lies on two rides | One booking for each fine, and one living ride for each fine |
-| Two payout runs start together | A booked line can be in one living payout only. The database refuses the second |
+| Two payout runs start together | One living payout for each person, held by the database, and its money leaves "owed to the person" in the same step |
 | No answer from the company | The state stays "waiting", and the same number is asked again |
 | Two team members approve together | The version of the row decides, and the second is told |
 

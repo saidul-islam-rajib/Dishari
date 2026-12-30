@@ -1,0 +1,16 @@
+{
+  "ways": [
+    { "key": "bkash", "icon": "phone", "pays": true, "receives": true, "canSave": false, "number": "^01[3-9]\\d{8}$", "fields": [] },
+    { "key": "nagad", "icon": "phone", "pays": true, "receives": true, "canSave": false, "number": "^01[3-9]\\d{8}$", "fields": [] },
+    { "key": "card", "icon": "card", "pays": true, "receives": false, "canSave": true, "fields": [] },
+    { "key": "bank", "icon": "bank", "pays": true, "byHand": true, "receives": true, "canSave": false, "number": "^\\d{6,20}$", "fields": ["bank", "branch"] }
+  ],
+  "orders": [
+    { "key": "trip", "books": "Orders" },
+    { "key": "tip", "books": "Orders" },
+    { "key": "pass", "books": "Sales", "byHand": true },
+    { "key": "price_lock", "books": "Sales", "byHand": true },
+    { "key": "school_plan", "books": "Sales", "byHand": true },
+    { "key": "fee_owed", "books": "Debt", "byHand": true }
+  ]
+}

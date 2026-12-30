@@ -7,7 +7,7 @@ public static class PersonalFields
     private const string Prefix = "Platform.";
 
     private static readonly string[] _names =
-        ["AccountId", "OwnerId", "ReporterId", "CollectorId", "VisitorId", "RiderId", "SenderId"];
+        ["AccountId", "OwnerId", "ReporterId", "CollectorId", "VisitorId", "RiderId", "SenderId", "PayerId", "EarnerId", "PersonId"];
 
     public static Type[] FindMissing(IEnumerable<Type> stored, IReadOnlyCollection<Type> given) =>
     [

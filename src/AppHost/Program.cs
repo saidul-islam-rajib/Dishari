@@ -20,6 +20,7 @@ var supportDatabase = postgres.AddDatabase("support-database");
 var identityDatabase = postgres.AddDatabase("identity-database");
 var ridesDatabase = postgres.AddDatabase("rides-database");
 var trackingDatabase = postgres.AddDatabase("tracking-database");
+var paymentsDatabase = postgres.AddDatabase("payments-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 var places = builder.AddRedis("places");
@@ -93,6 +94,19 @@ var identity = builder.AddDotnetProject("identity", "../Services/Identity/Platfo
     .WaitFor(kafka)
     .RequireLatestCode();
 
+var payments = builder.AddDotnetProject("payments", "../Services/Payments/Platform.Payments.Api/Platform.Payments.Api.csproj")
+    .WithHttpEndpoint()
+    .WithReference(paymentsDatabase, "database")
+    .WithReference(kafka, "kafka")
+    .WithReference(accounts)
+    .WithNewDataKeys()
+    .WithEnvironment("Company__Pretend", "true")
+    .WithEnvironment("Company__PretendPage", $"{local.GatewayAddress}/pretend-payment/")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WaitFor(paymentsDatabase)
+    .WaitFor(kafka)
+    .RequireLatestCode();
+
 var tracking = builder.AddDotnetProject("tracking", "../Services/Tracking/Platform.Tracking.Api/Platform.Tracking.Api.csproj")
     .WithHttpEndpoint()
     .WithReference(trackingDatabase, "database")
@@ -149,6 +163,7 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithReference(identity)
     .WithReference(rides)
     .WithReference(tracking)
+    .WithReference(payments)
     .WithReference(dashboard)
     .WithReference(redis)
     .WaitFor(accounts)
@@ -158,6 +173,7 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WaitFor(identity)
     .WaitFor(rides)
     .WaitFor(tracking)
+    .WaitFor(payments)
     .WaitFor(dashboard)
     .WaitFor(redis)
     .RequireLatestCode();

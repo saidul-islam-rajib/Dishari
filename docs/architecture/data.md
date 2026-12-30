@@ -970,6 +970,7 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
 | Newest place of each [bike with a tracker](bike-tracker.md) | PostgreSQL, in `trackers` | When the tracker is removed |
+| Visits and counts for [visited places](visited-places.md) | PostgreSQL | Visits after the set days, counts when the rider deletes them |
 
 ```mermaid
 erDiagram
@@ -1022,90 +1023,218 @@ erDiagram
 
 `tracker_places` are deleted after the set days, except from the time when a stolen case opened until it is closed.
 
+```mermaid
+erDiagram
+    border_versions ||--o{ areas : contains
+    areas ||--o{ areas : "district of"
+    areas ||--o{ area_visits : "visited in"
+    areas ||--o{ area_counts : "counted in"
+    border_versions {
+        uuid id PK
+        date starts_on
+        string source_and_licence
+    }
+    areas {
+        uuid id PK
+        uuid version_id FK
+        string official_code
+        string name "Bangla and English"
+        string kind "district, thana"
+        geometry border
+    }
+    area_visits {
+        uuid id PK
+        uuid account_id
+        uuid area_id FK
+        string ride_key "the same ride counts once"
+        time started_at
+        time ended_at
+    }
+    area_counts {
+        uuid account_id PK
+        uuid area_id PK
+        date month PK
+        int visits
+    }
+    square_counts {
+        uuid account_id PK
+        long square PK
+        date month PK
+        int rides
+    }
+```
+
 ## Payments
 
-**Planned**, step 7.
+**Building**, step 7.
 
 ```mermaid
 erDiagram
-    money_accounts ||--o{ entries : "booked on"
-    bookings ||--|{ entries : "adds up to zero"
-    charges ||--o{ bookings : books
+    bookings ||--|{ booking_lines : "adds up to zero"
+    charges ||--o{ charge_tries : "paid by one of"
+    charge_tries ||--o| bookings : books
     refunds ||--o{ bookings : books
     payouts ||--o{ bookings : books
     charges ||--o{ refunds : "paid back by"
-    payouts ||--|{ payout_lines : pays
-    entries ||--o{ payout_lines : "paid in"
-    payout_ways ||--o{ payouts : "sent to"
-    company_accounts ||--o{ company_account_changes : "history"
-    company_accounts ||--o{ bank_lines : lists
-    money_accounts {
-        uuid id PK
-        string owner_kind "rider, passenger, company"
-        uuid owner_id
-        string purpose "see the table below"
-    }
+    finished_orders ||--o{ payer_fines : collects
+    finished_orders ||--o| bookings : books
+    payouts ||--o{ finished_orders : pays
+    payouts ||--o{ payer_fines : "pays shares"
+    payout_places ||--o{ payouts : "sent to"
+    company_accounts ||--o| transfers : "tested by"
+    payouts ||--o| transfers : "sent by"
+    refunds ||--o| transfers : "sent by"
     bookings {
         uuid id PK
-        string subject_kind UK "trip, pass, price lock, school plan, fine, payout, refund"
+        string subject_kind UK "trip, pass, price lock, school plan, fine, charge, payout, refund"
         uuid subject_id UK
         string kind UK
         time booked_at
     }
-    entries {
+    booking_lines {
         uuid booking_id PK
-        int line PK
-        uuid account_id FK
+        int number PK
+        string purpose "see the table below"
+        uuid owner "person or campaign"
         long paisa "plus or minus"
     }
     charges {
         uuid id PK
-        string way "cash, bKash, card"
-        string subject_kind "trip, pass, price lock, school plan, fee owed"
-        uuid subject_id
+        string kind UK "trip, pass, price lock, school plan, fee owed"
+        uuid order_id UK
+        uuid payer_id UK
+        long paisa
+        string state "open, paid, expired, withdrawn"
+        time last_moment
+    }
+    charge_tries {
+        uuid id PK "sent to the company as its number"
+        uuid charge_id FK
+        string way "bKash, Nagad, card, bank"
+        string state "started, waiting, paid, refused, left"
         string company_number UK
-        string state "open, waiting, paid, refused, expired"
+        string reference UK "only for a bank transfer by hand"
+        long received
+        time next_at "when we ask again"
     }
     refunds {
         uuid id PK
+        string kind
+        uuid order_id
+        uuid person_id
+        uuid charge_id "empty when it was paid in cash"
+        long paisa
+        string cause "paid twice, late, too much, wrong amount, withdrawn, not real, decided"
+        string route "company, by hand from the bank, to the place for payouts"
+        string state "approval, sending, sent, moved to payouts, stopped"
         uuid asked_by
-        uuid approved_by
-        string state
+        uuid decided_by "somebody else"
     }
     payouts {
-        uuid id PK "sent to the company as its number"
-        uuid rider_id
-        string company_number UK
-        string state "ready, approval, sending, sent, refused"
-        uuid approved_by
-    }
-    payout_lines {
-        uuid payout_id PK
-        uuid booking_id PK
-        int line PK
-        bool living "unique for each line while true"
-    }
-    payout_ways {
         uuid id PK
-        uuid rider_id
+        uuid account_id "one living payout for each person"
+        long paisa
+        string state "approval, sending, sent, refused, stopped"
+        uuid place_id FK
+        uuid decided_by "somebody else"
+    }
+    payout_places {
+        uuid id PK
+        uuid account_id
         string way "bKash, Nagad, bank"
-        bytes number "encrypted"
+        bytes content "encrypted, deleted when it ends"
+        time usable_at "a day after it was added"
+        string ending "replaced, removed, refused, closed"
+    }
+    payout_days {
+        date day PK
+        time run_at
     }
     company_accounts {
         uuid id PK
-        bytes number "encrypted"
-        string state "asked, testing, in use, old"
-    }
-    company_account_changes {
-        uuid id PK
+        bytes content "encrypted"
+        string state "asked, testing, in use, old, refused, failed"
         uuid asked_by
-        uuid approved_by "somebody else"
+        uuid decided_by "somebody else"
+    }
+    transfers {
+        uuid id PK "sent to the company as its number"
+        string kind "test, payout, refund"
+        uuid subject_id
+        long paisa
+        bytes receiver "encrypted, deleted when it is over"
+        string company_number UK
+        string state "ready, sending, sent, refused"
     }
     bank_lines {
         uuid id PK
-        string bank_reference UK
+        string bank_number UK
+        date day
+        long paisa "minus when it went out"
+        string state "open, used, set aside"
+        uuid subject_id "what it paid"
+        string note UK "number of the settlement, if it is one"
+    }
+    closed_accounts {
+        uuid id PK "the account"
+        timestamp closed_at
+        timestamp ended_at "last money paid, number deleted"
+    }
+    checked_days {
+        date day PK
+        int payments
+        int differences
+    }
+    differences {
+        uuid id PK
+        date day
+        string kind "missing in the book, at the company or at the bank, or another amount"
+        string reference UK
+        long book_paisa
+        long other_paisa
+        string reason "why the team closed it"
+        uuid closed_by
+    }
+    money_stands {
+        uuid id PK
+        bool is_low "one row, so that the team hears a change once"
+    }
+    finished_orders {
+        uuid id PK
+        string kind UK
+        uuid order_id UK
+        uuid earner_id
+        uuid payer_id
+        long price "with our part, our cut, tip and money off beside it"
+        long fines_paisa
+        string check "none, waiting, cleared, refused"
+        time booked_at "when paid and checked"
+        uuid payout_id FK
+    }
+    payer_fines {
+        uuid id PK "number of the fine"
+        uuid order_id FK "the trip that took it"
         long paisa
-        uuid booking_id FK "empty until matched"
+        uuid goes_to "who lost time"
+        long share_paisa
+    }
+    earner_fines {
+        uuid id PK "number of the fine"
+        uuid earner_id
+        long paisa
+        string state "open, taken, removed, paid back"
+    }
+    debt_stands {
+        uuid id PK "account"
+        bool is_over "at or over the limit"
+        time changed_at
+    }
+    saved_cards {
+        uuid id PK
+        uuid account_id
+        bytes code_content "the company's code, encrypted"
+        string last_digits
+        time removed_at "the row goes when the company has forgotten it too"
     }
     daily_checks {
         date day PK
@@ -1113,24 +1242,36 @@ erDiagram
     }
 ```
 
-Money is a whole number of paisa, never a number with a decimal point.
+`pretend_payments` belongs to the pretend payment company and stays empty in the real system.
 
-| Money account | Holds |
+Money is a whole number of paisa, never a number with a decimal point. Rows of `bookings` and `booking_lines` can only be added, and the database refuses a booking whose lines don't add up to zero.
+
+| Purpose | Holds |
 | --- | --- |
 | Company account | What the bank account should show |
 | On the way | Money between the payment company and the bank |
-| Owed to a rider | Company's part of free and discounted trips, digital fares and tips |
-| Owed by a rider | Our cut from cash trips |
+| Orders | What customers paid for orders, until the order is finished |
+| Owed to a person | Company's part of free and discounted trips, digital fares and tips |
+| Owed by a person | Our cut from cash trips |
+| Payouts | Money that was promised to a person and has not arrived yet |
 | Package sales, cuts | What we earned |
+| Fines | Fines that were taken, until their share is passed on |
 | Campaign cost | What discounts, free rides and rewards cost, for each campaign |
-| Company charges | What the payment company takes |
+| Goodwill | Refunds that the company pays, because the rider keeps the money |
+| Company charges | What the payment company and the bank take |
+| Own money | What the owners put into the account |
 
 | Event | Credit | Debit |
 | --- | --- | --- |
 | Package of Tk 500 paid | Package sales | On the way |
+| Package of Tk 500 paid through the bank | Package sales | Company account |
 | Free trip of Tk 200 | Owed to the rider | Campaign cost |
 | Cash trip with a cut of Tk 20 | Cuts | Owed by the rider |
-| Payout of Tk 180 after that cut | On the way 180, owed by the rider 20 | Owed to the rider 200 |
+| Fees taken off before a payout | Owed by the rider 20 | Owed to the rider 20 |
+| Payout of Tk 180 after that cut | Payouts | Owed to the rider |
+| The payout has arrived | On the way | Payouts |
+| Fine of Tk 20 in a cash trip, with a share of Tk 20 | Owed to the person who lost time | Owed by the rider who took the cash |
+| Fine of a rider | Fines | Owed to the rider |
 | Payment company settles | On the way | Company account |
 
 Each row is one booking whose two sides are equal.

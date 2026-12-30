@@ -4,7 +4,7 @@ Services tell each other what happened through Kafka. The marks are explained in
 
 ## Rules
 
-- Each service has one topic, `{service}.events`. Building blocks used by all have their own: `settings.events` and `access.events`. Signals of bike trackers have `tracker.signals`.
+- Each service has one topic, `{service}.events`. Building blocks used by all have their own: `settings.events` and `access.events`. Signals of bike trackers have `tracker.signals`. A service that sells something tells Payments on `orders.events`, in words that fit any order and not only a trip.
 - The key is the number of the thing that changed, so its messages stay in order.
 - A message states a fact in the past, and holds only what others need. It never holds a phone number, a name, a message text or a paper.
 - A new field may be added. A field is never renamed or removed. A change that breaks readers gets a new message name.
@@ -85,7 +85,6 @@ flowchart LR
 | --- | --- | --- | --- |
 | `HolesFound` | Vision | Evidence | 4 |
 | `TicketAnswered` | Support | Talk | 5 |
-| `RefundDecided` | Support | Payments | 5, 7 |
 | `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
 | `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
@@ -93,14 +92,19 @@ flowchart LR
 | `TrackerSignalReceived` | The signal receiver, on `tracker.signals` | Tracking | 6 |
 | `BikeNoticeAsked` | Tracking | Talk | 6 |
 | `TripLooksUnusual` | Tracking | Support, Rides | 6 |
-| `TripCleared`, `TripRefused` | Rides | Payments | 7 |
-| `RiderRewardGiven` | Rides | Payments, Talk | 7 |
+| `ChargeWanted`, `ChargeWithdrawn` | Rides, on `orders.events` | Payments | 7 |
+| `OrderFinished` | Rides, on `orders.events` | Payments | 7 |
+| `OrderCleared`, `OrderRefused` | Rides, on `orders.events` | Payments | 7 |
+| `RewardGiven` | Rides, on `orders.events` | Payments | 7 |
+| `EarnerFined`, `EarnerFineRemoved` | Rides, on `orders.events` | Payments | 7 |
+| `EarnerFineTaken` | Payments | Rides | 7 |
 | `CampaignChanged` | Rides | Talk | 7 |
 | `ChargeSettled`, `ChargeRefused` | Payments | Rides, Talk | 7 |
 | `RefundFinished` | Payments | Rides, Talk, Support | 7 |
 | `CompanyAccountChanged` | Payments | Rides | 7 |
 | `CompanyMoneyLow` | Payments | Rides, Talk | 7 |
 | `FeeDebtChanged` | Payments | Rides | 7 |
+| `PayoutPlaceAdded` | Payments | Talk | 7 |
 | `PayoutFinished` | Payments | Rides, Talk | 7 |
 
 Every message about money carries the number of its trip, pass or payout, so the reader can refuse a second one. Amounts are frozen by Rides in the first message, and never calculated again by the reader.
