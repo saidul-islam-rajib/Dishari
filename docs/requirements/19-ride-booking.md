@@ -346,11 +346,11 @@ The app asks once, and the user chooses the people and the hours. Extends REQ-20
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-Before and during the trip, with arrival time, name, photo, number plate, vehicle and rating.
+From the accept until the end of the trip, the passenger sees where the rider is now, with the arrival time, name, photo, number plate, vehicle and rating. The app also says what the rider is doing. Suggested way: "Coming to you", "Almost there", "Arrived" and "On the trip". When the rider's phone has no internet, the last place shows with its time, not as live. For what the rider sees, see REQ-535.
 
 **Example:** Salma sees Jamal two minutes away. She goes down, checks the number plate and gets on.
 
-**How to check:** The map and arrival time stay correct during a test trip.
+**How to check:** The map, the arrival time and the words such as "Coming to you" and "Arrived" stay correct during a test trip. With the rider's internet off, the passenger sees how old the place is.
 
 ## REQ-373: Split the price with friends
 
@@ -661,3 +661,13 @@ Careem has this in Dubai. A parent buys a number of rides to and from school at 
 **Example:** Salma buys 40 school rides for her son. Every morning she gets a message when he arrives at school.
 
 **How to check:** Without the guardian's consent, the package can't start. In a test ride, the parent gets both messages.
+
+## REQ-535: The rider sees the pickup place and where the passenger is now
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+After the rider accepts a request, the map shows the exact pickup place. If the passenger moves away from it, the map shows two places: the chosen pickup place and where the passenger is now, with directions to the new place. Suggested way: the second place appears only when the passenger has moved more than a distance set by admin, because GPS can be wrong by several metres. The rider is told by voice and chooses when the directions change. After a big move, the passenger confirms the new pickup place and sees any price change first. The passenger's live place is shared only from the accept until the trip starts or is cancelled, and only with their location permission. Without it, only the pickup place shows. Extends REQ-220.
+
+**Example:** Salma books at the station gate, then walks to a shop out of the sun. Jamal's map shows the gate and the shop. He hears that she has moved, and the app leads him to the shop.
+
+**How to check:** After accepting, a test rider sees the exact pickup place. When the test passenger walks 200 m away, both places show, and the directions can go to the new one. A passenger who stands still never gets a second place. After the trip starts or is cancelled, the rider no longer gets the passenger's place.
