@@ -13,6 +13,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import platform.app.Device
 import platform.app.Parts
 import platform.app.looks.Looks
 import platform.app.looks.officeIcon
@@ -46,6 +47,7 @@ fun EmergencyButton(
 
 @Composable
 fun EmergencyPage(
+    device: Device,
     parts: Parts,
     onClose: () -> Unit,
 ) {
@@ -69,6 +71,7 @@ fun EmergencyPage(
             )
             undialled?.let { Wrong(texts.write("app.emergency_no_dialler", mapOf("number" to it))) }
             Help(texts.write("app.emergency_dialler"))
+            SpotCard(device, parts, settings)
             if (offices.isNotEmpty()) {
                 Group(texts.write("app.emergency_offices")) {
                     RowList(offices) { office ->

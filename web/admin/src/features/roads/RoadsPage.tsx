@@ -3,6 +3,7 @@ import { MapView } from "@/shared/map/MapView.tsx";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { Button, type Column, Loaded, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
+import { Field } from "@/shared/ui/form.tsx";
 import { Actions, Help } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
@@ -11,6 +12,7 @@ import {
   type RoadLine,
   readLaneShares,
   removeRoad,
+  renameRoad,
   roadsKey,
   type Taught,
   useKnownLines,
@@ -108,13 +110,27 @@ function KnownRoads({ lines, canChange }: { lines: RoadLine[]; canChange: boolea
             {write("dashboard.road_show")}
           </Button>
           {canChange && (
-            <ReasonButton
-              text="dashboard.road_remove"
-              title={`${write("dashboard.road_remove")}: ${nameRoad(line)}`}
-              help="dashboard.road_remove_help"
-              isDangerous
-              send={(reason) => change(() => removeRoad(line, reason))}
-            />
+            <>
+              <ReasonButton
+                text="dashboard.road_name_change"
+                title={write("dashboard.road_name_named", { target: nameRoad(line) })}
+                send={(reason, { name = "" }) => change(() => renameRoad(line, name, reason))}
+              >
+                <Field
+                  name="name"
+                  label={write("dashboard.road_name")}
+                  help={write("dashboard.road_name_help")}
+                  value={line.name ?? ""}
+                />
+              </ReasonButton>
+              <ReasonButton
+                text="dashboard.road_remove"
+                title={`${write("dashboard.road_remove")}: ${nameRoad(line)}`}
+                help="dashboard.road_remove_help"
+                isDangerous
+                send={(reason) => change(() => removeRoad(line, reason))}
+              />
+            </>
           )}
         </Actions>
       ),

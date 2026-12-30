@@ -137,7 +137,15 @@ erDiagram
         string height
         json points
         json lanes "count, width, rides"
+        string name "may be empty"
         int rides
+    }
+    landmarks {
+        uuid id PK
+        string name
+        float latitude
+        float longitude
+        int version
     }
     ride_reports {
         uuid id PK "no rider, no place"

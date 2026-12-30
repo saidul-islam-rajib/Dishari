@@ -46,12 +46,22 @@ public sealed record RoadForPhone(
     RoadKind Road,
     RoadHeight Height,
     IReadOnlyList<Place> Points,
-    RoadLanes? Lanes)
+    RoadLanes? Lanes,
+    string? Name)
 {
     public static RoadForPhone From(RoadLine line)
     {
         ArgumentNullException.ThrowIfNull(line);
-        return new RoadForPhone(line.Id.Value, line.Road, line.Height, line.Points, line.Lanes);
+        return new RoadForPhone(line.Id.Value, line.Road, line.Height, line.Points, line.Lanes, line.Name);
+    }
+}
+
+public sealed record LandmarkForPhone(Guid Id, string Name, double Latitude, double Longitude)
+{
+    public static LandmarkForPhone From(Landmark landmark)
+    {
+        ArgumentNullException.ThrowIfNull(landmark);
+        return new LandmarkForPhone(landmark.Id.Value, landmark.Name, landmark.Latitude, landmark.Longitude);
     }
 }
 
@@ -59,14 +69,24 @@ public sealed record MapCellCopy(
     string Key,
     string Version,
     IReadOnlyList<DangerForPhone> Dangers,
-    IReadOnlyList<RoadForPhone> Roads)
+    IReadOnlyList<RoadForPhone> Roads,
+    IReadOnlyList<LandmarkForPhone> Landmarks)
 {
-    public static MapCellCopy Create(string key, IEnumerable<DangerForPhone> dangers, IEnumerable<RoadForPhone> roads)
+    public static MapCellCopy Create(
+        string key,
+        IEnumerable<DangerForPhone> dangers,
+        IEnumerable<RoadForPhone> roads,
+        IEnumerable<LandmarkForPhone> landmarks)
     {
         DangerForPhone[] orderedDangers = [.. dangers.OrderBy(danger => danger.Id)];
         RoadForPhone[] orderedRoads = [.. roads.OrderBy(road => road.Id)];
+        LandmarkForPhone[] orderedLandmarks = [.. landmarks.OrderBy(landmark => landmark.Id)];
         return new MapCellCopy(
-            key, ContentVersion.Of(new { orderedDangers, orderedRoads }), orderedDangers, orderedRoads);
+            key,
+            ContentVersion.Of(new { orderedDangers, orderedRoads, orderedLandmarks }),
+            orderedDangers,
+            orderedRoads,
+            orderedLandmarks);
     }
 }
 
@@ -97,6 +117,7 @@ public sealed class HoleMapCopy
         HoleMapLimits limits,
         IEnumerable<DangerForPhone> dangers,
         IEnumerable<RoadLine> roads,
+        IEnumerable<Landmark> landmarks,
         IReadOnlyList<DangerTypeView> types,
         IReadOnlyList<ConditionForPhone> conditions)
     {
@@ -108,9 +129,14 @@ public sealed class HoleMapCopy
             .SelectMany(line => line.CellsOf(limits.CellDegrees).Select(key => (Key: key, Road: RoadForPhone.From(line))))
             .ToLookup(found => found.Key, found => found.Road);
 
-        foreach (var key in dangersByCell.Select(cell => cell.Key).Union(roadsByCell.Select(cell => cell.Key)))
+        var landmarksByCell = landmarks.ToLookup(
+            landmark => MapCell.KeyOf(landmark.Position, limits.CellDegrees), LandmarkForPhone.From);
+
+        foreach (var key in dangersByCell.Select(cell => cell.Key)
+            .Union(roadsByCell.Select(cell => cell.Key))
+            .Union(landmarksByCell.Select(cell => cell.Key)))
         {
-            _cells[key] = MapCellCopy.Create(key, dangersByCell[key], roadsByCell[key]);
+            _cells[key] = MapCellCopy.Create(key, dangersByCell[key], roadsByCell[key], landmarksByCell[key]);
         }
 
         Index = new HoleMapIndex(

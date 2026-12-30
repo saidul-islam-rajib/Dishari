@@ -22,6 +22,7 @@ import { StaffPage } from "@/features/staff/StaffPage.tsx";
 import type { Permission } from "@/shared/permissions.ts";
 import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
+import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
 export const menuGroups = ["road", "model", "help", "people", "team", "system"] as const;
@@ -110,6 +111,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.roads_help",
     permission: "dangers.view",
     content: <RoadsPage />,
+  },
+  {
+    path: "/landmarks",
+    group: "road",
+    icon: "landmark",
+    title: "dashboard.landmarks",
+    help: "dashboard.landmarks_help",
+    permission: "dangers.view",
+    content: <LandmarksPage />,
   },
   {
     path: "/films",

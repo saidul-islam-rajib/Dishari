@@ -36,6 +36,7 @@ import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
 import platform.app.emergency.NumberBook
+import platform.app.emergency.Whereabouts
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -166,6 +167,7 @@ class Parts(
     val collecting: Collecting,
     val rights: StateFlow<Set<String>>,
     val numbers: NumberBook,
+    val whereabouts: Whereabouts,
     val work: SharedWork,
 )
 
@@ -212,6 +214,7 @@ private suspend fun Device.createParts(): Parts {
     val reports = RideReports(storage, server, answers, app, system)
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
+    val whereabouts = Whereabouts(storage)
     val rides =
         RideKeeper(
             settings = settings.values,
@@ -224,6 +227,7 @@ private suspend fun Device.createParts(): Parts {
             onFix = {
                 trail.take(it)
                 shelf.take(it)
+                whereabouts.take(it)
             },
             onStart = {
                 warnings.begin()
@@ -304,6 +308,7 @@ private suspend fun Device.createParts(): Parts {
             ),
         rights = rights.all,
         numbers = numbers,
+        whereabouts = whereabouts,
         recorder = recorder,
         rideBox = rideBox,
         work =

@@ -6,6 +6,7 @@ using Platform.Dangers;
 using Platform.Live.Application.Access;
 using Platform.Live.Application.Conditions;
 using Platform.Live.Application.HoleMap;
+using Platform.Live.Application.Roads;
 using Platform.Live.Domain.Roads;
 using Platform.Live.Tests.Dangers;
 using Platform.Live.Tests.Roads;
@@ -28,6 +29,14 @@ public sealed class PhoneAgreementTests(Containers containers)
         await team.AddAsync(DangerSamples.Hole() with { Lane = RoadLane.Left });
         await team.AddAsync(DangerSamples.Other("road_block"));
         await team.LearnAsync(RoadSamples.Ride(RoadSamples.North()) with { Kept = new KeptLane(3, 1) });
+        var road = (await team.ReadLinesAsync()).Single();
+        (await team.PostAsJsonAsync(
+            $"{RoadSamples.Lines}/name", new NameRoadLine(road.Id, road.Version, "Invented Road", "Test"), Token))
+            .EnsureSuccessStatusCode();
+        (await team.PutAsJsonAsync(
+            RoadSamples.Landmarks,
+            new SaveLandmark(Guid.CreateVersion7(), "Invented Tower", RoadSamples.Start.Latitude, RoadSamples.Start.Longitude, 0, "Test"),
+            Token)).EnsureSuccessStatusCode();
         await (await team.PutAsJsonAsync("/admin/conditions", new SwitchCondition("rain", true, null, 0, "Test"), Token))
             .ReadAsync<ConditionView>();
 

@@ -12,6 +12,7 @@ namespace Platform.Live.Tests.Roads;
 internal static class RoadSamples
 {
     public const string Lines = "/admin/road-lines";
+    public const string Landmarks = "/admin/landmarks";
     public static readonly Place Start = new(23.78, 90.4);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;

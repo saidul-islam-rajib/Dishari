@@ -59,7 +59,7 @@ private fun Opening(
 
     when {
         isEmergency -> {
-            EmergencyPage(parts) { isEmergency = false }
+            EmergencyPage(device, parts) { isEmergency = false }
         }
 
         next == null -> {

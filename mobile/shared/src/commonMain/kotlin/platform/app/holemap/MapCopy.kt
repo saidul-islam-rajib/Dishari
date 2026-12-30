@@ -13,11 +13,22 @@ data class CellVersion(
 )
 
 @Serializable
+data class Landmark(
+    val id: String,
+    val name: String,
+    val latitude: Double,
+    val longitude: Double,
+) {
+    val place: Place get() = Place(latitude, longitude)
+}
+
+@Serializable
 data class Cell(
     val key: String,
     val version: String,
     val dangers: List<Danger>,
     val roads: List<RoadShape> = emptyList(),
+    val landmarks: List<Landmark> = emptyList(),
 )
 
 @Serializable
@@ -91,6 +102,8 @@ class MapCopy(
             .flatMap { it.roads }
             .distinctBy { it.id }
             .map(::RoadLine)
+
+    val landmarks: List<Landmark> = cells.values.flatMap { it.landmarks }
 
     val updatedAt: Instant? get() = saved.updatedAt
 
