@@ -14,6 +14,8 @@ public sealed record ApproachRule(int ArriveMetres, int StillMetres, TimeSpan St
 
 public sealed record RoadPlan(Guid Number, Place Pickup, Place Target, bool LeadsToCustomer, IReadOnlyList<Place> Line, int? Metres, int? Seconds)
 {
+    public IReadOnlyList<Place> Stops { get; init; } = [];
+
     public bool IsAbout() => Metres is null;
 
     public bool IsLeft(Place place, int offRoadMetres) => IsAbout() || Line.MetresFrom(place) > offRoadMetres;

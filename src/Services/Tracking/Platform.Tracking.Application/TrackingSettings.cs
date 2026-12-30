@@ -19,6 +19,15 @@ public static class TrackingSettings
     public const string FarMetres = "meeting.far_metres";
     public const string GoodAccuracy = "meeting.good_accuracy_metres";
     public const string AwayTimes = "meeting.away_times";
+    public const string WatchStillMetres = "watch.still_metres";
+    public const string WatchStopMinutes = "watch.stop_minutes";
+    public const string WatchStopReach = "watch.stop_reach_metres";
+    public const string WatchOffRoadMetres = "watch.off_road_metres";
+    public const string WatchOffRoadMinutes = "watch.off_road_minutes";
+    public const string WatchGapSeconds = "watch.gap_seconds";
+    public const string WatchAgainMinutes = "watch.again_minutes";
+    public const string WatchJamMetres = "watch.jam_metres";
+    public const string WatchJamPhones = "watch.jam_phones";
     public const string PathPartPoints = "paths.part_points";
     public const string PathDays = "paths.keep_days";
     public const string MostLinks = "rides.most_links";

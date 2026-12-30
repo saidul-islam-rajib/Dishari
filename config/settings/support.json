@@ -1065,5 +1065,47 @@
         "help": "The link itself is deleted when the message was sent."
       }
     }
+  },
+  {
+    "key": "safety.answer_seconds",
+    "kind": "WholeNumber",
+    "default": "120",
+    "minimum": 30,
+    "maximum": 1800,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds to answer whether everything is okay",
+        "help": "If the customer doesn't answer in this time, the team gets an alert."
+      }
+    }
+  },
+  {
+    "key": "safety.shown_minutes",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 5,
+    "maximum": 720,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes the question stays on the phone",
+        "help": "The person can still answer after the team was told."
+      }
+    }
+  },
+  {
+    "key": "safety.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 7,
+    "maximum": 730,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days the questions and answers are kept",
+        "help": "Then they are deleted."
+      }
+    }
   }
 ]

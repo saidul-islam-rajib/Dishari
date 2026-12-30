@@ -16,6 +16,7 @@ import {
   alertsPath,
   useAlert,
 } from "./alerts.ts";
+import { SafetyNote } from "./SafetyNote.tsx";
 
 export function AlertDetails({ id }: { id: string }) {
   return <Loaded query={useAlert(id)}>{(found) => <Details found={found} />}</Loaded>;
@@ -44,6 +45,7 @@ function Details({ found }: { found: AlertForTeam }) {
     <>
       {alert.isPractice && <Notice tone="warn">{write("dashboard.practice_help")}</Notice>}
       {alert.source === "Secret" && <Notice tone="bad">{write("dashboard.do_not_ring_help")}</Notice>}
+      {found.question && <SafetyNote question={found.question} />}
       <Problems error={error} />
       {isOpen && (
         <Badge tone="bad" icon="clock">

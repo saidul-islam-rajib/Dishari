@@ -55,6 +55,24 @@ public sealed class TripRoadTests(Containers containers)
         (await AskAsync(app, trip.Id, riderId)).ShouldBeNull();
     }
 
+    [Fact]
+    public async Task Tracking_learns_the_planned_way_only_while_the_ride_runs()
+    {
+        await using var app = new RidesApp(containers);
+        var (customer, rider, trip) = await RideSteps.AcceptedAsync(app);
+        var riderId = PretendSignIn.AccountOf(rider);
+        (await AskRouteAsync(app, trip.Id, riderId)).ShouldBeNull();
+        await rider.DoAsync<RiderTrip>("/work/trip/arrive", new ArriveAtPickup(trip.Id, null));
+        await RideSteps.DriveOffAsync(customer, rider, trip.Id);
+
+        var way = await AskRouteAsync(app, trip.Id, riderId);
+
+        way!.Stops[0].ShouldBe(new RoadPoint(Town.Pickup.Latitude, Town.Pickup.Longitude));
+        way.Stops.Count.ShouldBeGreaterThan(1);
+        way.Road.Line.Count.ShouldBeGreaterThan(1);
+        (await AskRouteAsync(app, trip.Id, Guid.CreateVersion7())).ShouldBeNull();
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("wrong")]
@@ -92,6 +110,13 @@ public sealed class TripRoadTests(Containers containers)
 
     private static Task<HttpResponseMessage> SendAsync(HttpClient client, AskTripRoad ask) =>
         client.PostAsJsonAsync($"{InsideCalls.Prefix}/{RoadPaths.ToCustomer}", ask, Token);
+
+    private static async Task<TripRoute?> AskRouteAsync(RidesApp app, Guid tripId, Guid riderId)
+    {
+        using var client = OpenInside(app);
+        using var answer = await client.PostAsJsonAsync($"{InsideCalls.Prefix}/{RoadPaths.OfRide}", new AskTripRoute(tripId, riderId), Token);
+        return answer.StatusCode == HttpStatusCode.NotFound ? null : await answer.Content.ReadFromJsonAsync<TripRoute>(Token);
+    }
 
     private static async Task<TripRoad?> AskAsync(RidesApp app, Guid tripId, Guid riderId, RoadPoint? to = null)
     {

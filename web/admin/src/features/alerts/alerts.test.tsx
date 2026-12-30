@@ -33,6 +33,7 @@ const details: AlertForTeam = {
   contacts: [{ id: "c1", name: "Mina", state: "Sent", number: null }],
   steps: [],
   note: null,
+  question: null,
 };
 
 const mine: AlertForTeam = {
@@ -210,6 +211,33 @@ describe("one alert", () => {
     expect(await dialog.findByText(/Don't call this person/)).toBeVisible();
     expect(await dialog.findByRole("link", { name: /Call Mina/ })).toBeVisible();
     expect(dialog.queryByRole("link", { name: /Call the rider/ })).toBeNull();
+  });
+
+  it.each([
+    [true, "Okay", null, /This is the customer\..*stood for a long time.*everything is okay/],
+    [false, "NotOkay", null, /This is the rider\..*something is wrong/],
+    [true, null, "2027-01-01T00:00:05Z", /Nobody answered/],
+    [true, null, null, /hasn't shown the question/],
+  ] as const)("says why a ride looked unusual, %s %s %s", async (isCustomer, answer, seenAt, words) => {
+    const ride = { ...waiting, source: "Ride" as const };
+    shown = {
+      ...details,
+      alert: ride,
+      question: {
+        reason: "LongStop",
+        isCustomer,
+        askedAt: waiting.raisedAt,
+        seenAt,
+        answer,
+        answeredAt: null,
+      },
+    };
+    start([ride]);
+    const user = await open("/alerts");
+    const card = within(await screen.findByRole("article", { name: "Unusual ride" }));
+    await user.click(card.getByRole("button", { name: "Open" }));
+
+    expect(await within(await screen.findByRole("dialog")).findByText(words)).toBeVisible();
   });
 
   it("hides the numbers until I take it", async () => {

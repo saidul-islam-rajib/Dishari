@@ -38,6 +38,9 @@ public static class SupportSettings
     public const string VisitsAhead = "visits.at_a_time";
     public const string VisitsShown = "visits.shown";
     public const string VisitDays = "visits.keep_days";
+    public const string SafetyAnswerSeconds = "safety.answer_seconds";
+    public const string SafetyShownMinutes = "safety.shown_minutes";
+    public const string SafetyDays = "safety.keep_days";
     public const string ShareFromHour = "ride_sharing.from_hour";
     public const string ShareToHour = "ride_sharing.to_hour";
     public const string MostShareContacts = "ride_sharing.most_people";

@@ -3,8 +3,10 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Support.Application.Access;
 using Platform.Support.Application.Contacts;
+using Platform.Support.Application.Safety;
 using Platform.Support.Domain.Alerts;
 using Platform.Support.Domain.Contacts;
+using Platform.Support.Domain.Safety;
 
 namespace Platform.Support.Application.Alerts;
 
@@ -47,10 +49,14 @@ public sealed record AlertForTeam(
     string EmergencyNumber,
     IReadOnlyList<AlertContactView> Contacts,
     IReadOnlyList<AlertStepView> Steps,
-    string? Note);
+    string? Note,
+    SafetyView? Question);
+
+public sealed record SafetyView(SafetyReason Reason, bool IsCustomer, DateTimeOffset AskedAt, DateTimeOffset? SeenAt, SafetyAnswer? Answer, DateTimeOffset? AnsweredAt);
 
 public sealed class AlertDesk(
     IAlertStore alerts,
+    ISafetyStore questions,
     IPersonalData personalData,
     ISettings settings,
     ICurrentUser user,
@@ -116,7 +122,10 @@ public sealed class AlertDesk(
                     step.At,
                     step.By,
                     messages.FirstOrDefault(message => message.ContactId == step.ContactId)?.Name))],
-            alert.NoteContent is { } note ? personalData.Reveal(note) : null);
+            alert.NoteContent is { } note ? personalData.Reveal(note) : null,
+            alert.Source == AlertSource.Ride && await questions.FindAsync(new SafetyQuestionId(alert.Id.Value), cancellationToken) is { } question
+                ? new SafetyView(question.Reason, question.IsCustomer, question.AskedAt, question.SeenAt, question.Answer, question.AnsweredAt)
+                : null);
     }
 }
 

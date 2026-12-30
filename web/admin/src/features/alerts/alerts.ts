@@ -10,7 +10,7 @@ export type AlertStepKind =
 
 export interface AlertRow {
   id: string;
-  source: "Button" | "Crash" | "Shake" | "Secret";
+  source: "Button" | "Crash" | "Shake" | "Secret" | "Ride";
   isPractice: boolean;
   state: "Open" | "Closed";
   raisedAt: string;
@@ -36,6 +36,16 @@ export interface AlertForTeam {
   }[];
   steps: { kind: AlertStepKind; at: string; by: string | null; contact: string | null }[];
   note: string | null;
+  question: SafetyQuestion | null;
+}
+
+export interface SafetyQuestion {
+  reason: "LongStop" | "OtherRoad";
+  isCustomer: boolean;
+  askedAt: string;
+  seenAt: string | null;
+  answer: "Okay" | "NotOkay" | null;
+  answeredAt: string | null;
 }
 
 export interface Duty {

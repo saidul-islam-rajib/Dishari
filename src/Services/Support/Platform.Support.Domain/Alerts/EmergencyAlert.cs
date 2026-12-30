@@ -29,6 +29,7 @@ public enum AlertSource
     Crash,
     Shake,
     Secret,
+    Ride,
 }
 
 public enum AlertState

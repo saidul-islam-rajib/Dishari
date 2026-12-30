@@ -3,7 +3,7 @@ using Platform.Tracking.Domain.Meetings;
 
 namespace Platform.Tracking.Application.Meetings;
 
-public sealed record MeetingNote(RoadPlan? Plan, Approach? Approach, Wandering? Wandering);
+public sealed record MeetingNote(RoadPlan? Plan, Approach? Approach, Wandering? Wandering, RideWatch? Watch);
 
 public interface IMeetingNotes
 {
@@ -15,6 +15,8 @@ public interface IMeetingNotes
 
     Task KeepAsync(Guid tripId, Wandering wandering, TimeSpan keptFor, CancellationToken cancellationToken);
 
+    Task KeepAsync(Guid tripId, RideWatch watch, TimeSpan keptFor, CancellationToken cancellationToken);
+
     Task<bool> MayAskAsync(Guid tripId, TimeSpan again, CancellationToken cancellationToken);
 
     Task ForgetAsync(Guid tripId, CancellationToken cancellationToken);
@@ -22,7 +24,11 @@ public interface IMeetingNotes
 
 public sealed record AskedRoad(Place Pickup, IReadOnlyList<Place> Line, int? Metres, int? Seconds);
 
+public sealed record AskedRide(IReadOnlyList<Place> Stops, IReadOnlyList<Place> Line, int Metres, int Seconds);
+
 public interface IRoads
 {
     Task<AskedRoad?> AskAsync(Guid tripId, Guid riderId, Place from, Place? to, CancellationToken cancellationToken);
+
+    Task<AskedRide?> AskRideAsync(Guid tripId, Guid riderId, CancellationToken cancellationToken);
 }

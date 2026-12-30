@@ -401,7 +401,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices` and `share_messages`. The rest is planned, steps 5 and 6.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. The rest is planned, steps 5 and 6.
 
 ```mermaid
 erDiagram
@@ -411,6 +411,7 @@ erDiagram
     emergency_alerts ||--o{ alert_messages : "told with"
     emergency_contacts ||--o{ alert_messages : gets
     share_choices ||--o{ share_messages : "sent by"
+    safety_questions |o--o| emergency_alerts : "becomes, same id"
     emergency_contacts ||--o{ share_messages : receives
     chats ||--|{ chat_members : has
     chats ||--o{ chat_messages : holds
@@ -462,6 +463,23 @@ erDiagram
         bytes number_content "encrypted"
         string state "waiting, agreed, stopped"
         time answered_at
+    }
+    safety_questions {
+        uuid id PK
+        uuid number "one for both people"
+        uuid trip_id
+        uuid account_id
+        bool is_customer
+        string reason "LongStop or OtherRoad"
+        json place
+        bytes number_content "encrypted, once the phone showed it"
+        timestamptz asked_at "forgotten after 90 days"
+        timestamptz seen_at
+        string answer "Okay or NotOkay"
+        timestamptz answered_at
+        bool is_settled
+        bool is_closed
+        int version
     }
     share_choices {
         uuid id PK "the account"

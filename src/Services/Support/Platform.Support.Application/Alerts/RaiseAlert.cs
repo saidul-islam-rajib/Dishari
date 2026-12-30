@@ -43,7 +43,7 @@ public sealed class RaiseAlertValidator : AbstractValidator<RaiseAlert>
     public RaiseAlertValidator()
     {
         RuleFor(request => request.Id).NotEmpty().WithErrorCode(RequestErrorCodes.Required);
-        RuleFor(request => request.Source).IsInEnum().WithErrorCode(RequestErrorCodes.WrongFormat);
+        RuleFor(request => request.Source).IsInEnum().NotEqual(AlertSource.Ride).WithErrorCode(RequestErrorCodes.WrongFormat);
         RuleFor(request => request.Language).HasLanguageForm();
         When(request => request.Place is not null, () =>
         {

@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Support.Domain.Alerts;
 using Platform.Support.Domain.Contacts;
 using Platform.Support.Domain.Offices;
+using Platform.Support.Domain.Safety;
 using Platform.Support.Domain.Sharing;
 using Platform.Support.Domain.Tickets;
 using Platform.Support.Infrastructure.Persistence;
@@ -12,7 +13,7 @@ namespace Platform.Support.Infrastructure.OwnParts;
 internal sealed class SupportParts(SupportContext context, IPersonalData personalData) : IOwnParts
 {
     public IReadOnlyCollection<Type> Entities { get; } =
-        [typeof(EmergencyContact), typeof(ContactAsk), typeof(EmergencyAlert), typeof(SupportTicket), typeof(OfficeVisit), typeof(ShareChoice), typeof(ShareMessage)];
+        [typeof(EmergencyContact), typeof(ContactAsk), typeof(EmergencyAlert), typeof(SupportTicket), typeof(OfficeVisit), typeof(ShareChoice), typeof(ShareMessage), typeof(SafetyQuestion)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken) =>
         new Dictionary<string, object>
@@ -37,6 +38,11 @@ internal sealed class SupportParts(SupportContext context, IPersonalData persona
                 .Where(message => message.AccountId == accountId)
                 .OrderBy(message => message.At)
                 .Select(message => new { message.At, message.WasSent })
+                .ToListAsync(cancellationToken),
+            ["safetyQuestions"] = await context.SafetyQuestions.AsNoTracking()
+                .Where(question => question.AccountId == accountId)
+                .OrderBy(question => question.AskedAt)
+                .Select(question => new { question.Reason, question.Place, question.AskedAt, question.Answer, question.AnsweredAt })
                 .ToListAsync(cancellationToken),
             ["contactRequests"] = await context.ContactAsks
                 .Where(ask => ask.AccountId == accountId)

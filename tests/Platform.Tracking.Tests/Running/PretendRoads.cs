@@ -11,6 +11,8 @@ public sealed class PretendRoads : IRoads
 
     public bool HasRoad { get; set; } = true;
 
+    public AskedRide? Ride { get; set; }
+
     public int Asked { get; private set; }
 
     public Task<AskedRoad?> AskAsync(Guid tripId, Guid riderId, Place from, Place? to, CancellationToken cancellationToken)
@@ -28,4 +30,6 @@ public sealed class PretendRoads : IRoads
             ? new AskedRoad(Pickup, [from, goal], metres, (int)(metres / MetresASecond))
             : new AskedRoad(Pickup, [], null, null));
     }
+
+    public Task<AskedRide?> AskRideAsync(Guid tripId, Guid riderId, CancellationToken cancellationToken) => Task.FromResult(Ride);
 }

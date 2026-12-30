@@ -627,6 +627,96 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.ToTable("support_offices");
                 });
 
+            modelBuilder.Entity("Platform.Support.Domain.Safety.SafetyQuestion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<string>("Answer")
+                        .HasColumnType("text")
+                        .HasColumnName("answer");
+
+                    b.Property<DateTimeOffset?>("AnsweredAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at");
+
+                    b.Property<DateTimeOffset>("AskedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("asked_at");
+
+                    b.Property<bool>("IsClosed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_closed");
+
+                    b.Property<bool>("IsCustomer")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_customer");
+
+                    b.Property<bool>("IsSettled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_settled");
+
+                    b.Property<Guid>("Number")
+                        .HasColumnType("uuid")
+                        .HasColumnName("number");
+
+                    b.Property<byte[]>("NumberContent")
+                        .HasColumnType("bytea")
+                        .HasColumnName("number_content");
+
+                    b.Property<string>("Place")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("place");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("reason");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_safety_questions");
+
+                    b.HasIndex("TripId")
+                        .HasDatabaseName("ix_safety_questions_trip_id");
+
+                    b.HasIndex("AccountId", "AskedAt")
+                        .HasDatabaseName("ix_safety_questions_account_id_asked_at");
+
+                    b.HasIndex("IsSettled", "AskedAt")
+                        .HasDatabaseName("ix_safety_questions_is_settled_asked_at");
+
+                    b.HasIndex("Number", "IsCustomer")
+                        .IsUnique()
+                        .HasDatabaseName("ix_safety_questions_number_is_customer");
+
+                    b.ToTable("safety_questions");
+                });
+
             modelBuilder.Entity("Platform.Support.Domain.Sharing.ShareChoice", b =>
                 {
                     b.Property<Guid>("Id")

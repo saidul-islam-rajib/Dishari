@@ -152,7 +152,7 @@ public sealed class SendTripPlaceValidator : AbstractValidator<SendTripPlace>
 }
 
 public sealed class SendTripPlaceHandler(
-    LiveTripReader reader, MeetingFollower follower, PathKeeper paths, ITrackBook tracks, IPlaceBook places, ISettings settings, ICurrentUser user, TimeProvider clock)
+    LiveTripReader reader, MeetingFollower follower, RideWatcher watcher, PathKeeper paths, ITrackBook tracks, IPlaceBook places, ISettings settings, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<SendTripPlace, LiveTrip>
 {
     public async Task<Result<LiveTrip>> HandleAsync(SendTripPlace request, CancellationToken cancellationToken)
@@ -201,6 +201,7 @@ public sealed class SendTripPlaceHandler(
         if (meeting.State == MeetingState.Riding && track.Newest == point)
         {
             await paths.AddAsync(meeting, point, cancellationToken);
+            await watcher.FollowAsync(meeting, point, cancellationToken);
         }
 
         if (meeting.State == MeetingState.Coming && track.Newest == point)

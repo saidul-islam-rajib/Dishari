@@ -278,5 +278,131 @@
         "help": "Each link shows the ride until it ends."
       }
     }
+  },
+  {
+    "key": "watch.still_metres",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 20,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Distance that still counts as standing",
+        "help": "In metres. GPS moves a little even when the bike stands."
+      }
+    }
+  },
+  {
+    "key": "watch.stop_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes of standing before both are asked",
+        "help": "During a ride, away from its stops."
+      }
+    }
+  },
+  {
+    "key": "watch.stop_reach_metres",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 30,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Distance around a planned stop",
+        "help": "In metres. Standing here is normal and asks nobody."
+      }
+    }
+  },
+  {
+    "key": "watch.off_road_metres",
+    "kind": "WholeNumber",
+    "default": "400",
+    "minimum": 100,
+    "maximum": 5000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Distance from the planned road",
+        "help": "In metres. Further away counts as another road."
+      }
+    }
+  },
+  {
+    "key": "watch.off_road_minutes",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes on another road before both are asked",
+        "help": "Only when the bike isn't getting closer to where the ride ends."
+      }
+    }
+  },
+  {
+    "key": "watch.gap_seconds",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 20,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds without a place that start the count again",
+        "help": "For example in a tunnel."
+      }
+    }
+  },
+  {
+    "key": "watch.again_minutes",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 240,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes before the same question is asked again",
+        "help": "For the same ride and the same reason."
+      }
+    }
+  },
+  {
+    "key": "watch.jam_metres",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 30,
+    "maximum": 1000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Distance in which other standing bikes show a traffic jam",
+        "help": "In metres."
+      }
+    }
+  },
+  {
+    "key": "watch.jam_phones",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Standing bikes that show a traffic jam",
+        "help": "Then a long stop asks nobody."
+      }
+    }
   }
 ]

@@ -18,6 +18,7 @@ using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Contacts;
 using Platform.Support.Application.Numbers;
 using Platform.Support.Application.Offices;
+using Platform.Support.Application.Safety;
 using Platform.Support.Application.Sharing;
 using Platform.Support.Application.Tickets;
 using Platform.Support.Contracts;
@@ -27,8 +28,10 @@ using Platform.Support.Infrastructure.Numbers;
 using Platform.Support.Infrastructure.Offices;
 using Platform.Support.Infrastructure.OwnParts;
 using Platform.Support.Infrastructure.Persistence;
+using Platform.Support.Infrastructure.Safety;
 using Platform.Support.Infrastructure.Sharing;
 using Platform.Support.Infrastructure.Tickets;
+using Platform.Tracking.Contracts.Events;
 using Wolverine.EntityFrameworkCore;
 
 namespace Platform.Support.Infrastructure;
@@ -44,7 +47,7 @@ public static class SupportInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<SupportContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<SupportContext>();
         builder.AddMessaging<SupportContext>(
-            [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(TripStarted).Assembly],
+            [typeof(SupportContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(TripStarted).Assembly, typeof(TripLooksUnusual).Assembly],
             [typeof(SupportInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddScoped<INumberStore, NumberStore>();
         builder.Services.AddOwnParts<SupportParts>();
@@ -82,6 +85,11 @@ public static class SupportInfrastructure
         builder.Services.AddScoped<ShareMessages>();
         builder.Services.AddScoped<ShareSender>();
         builder.Services.AddScoped<ICleaner, ShareCleaner>();
+        builder.Services.AddScoped<ISafetyStore, SafetyStore>();
+        builder.Services.AddScoped<SafetyRoom>();
+        builder.Services.AddScoped<SafetySilence>();
+        builder.Services.AddScoped<ICleaner, SafetyCleaner>();
+        builder.Services.AddRepeatedWork<SafetyWatch>();
         builder.AddMessages();
         builder.AddCalendar();
         builder.AddSettings<SupportContext>(typeof(SupportInfrastructure).Assembly);
