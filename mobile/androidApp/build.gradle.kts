@@ -67,6 +67,10 @@ android {
     targetCompatibility = JavaVersion.toVersion(libs.versions.jvm.get())
   }
 
+  if (providers.environmentVariable("EMERGENCY_SMS").orNull.toBoolean()) {
+    sourceSets.getByName("release").manifest.srcFile("src/sms/AndroidManifest.xml")
+  }
+
   lint { warningsAsErrors = true }
 
   testOptions { unitTests.isIncludeAndroidResources = true }

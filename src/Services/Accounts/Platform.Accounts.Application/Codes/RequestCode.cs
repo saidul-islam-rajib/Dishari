@@ -5,6 +5,7 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
 using Platform.Application;
+using Platform.Contacts;
 using Platform.Domain;
 
 namespace Platform.Accounts.Application.Codes;

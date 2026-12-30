@@ -42,8 +42,10 @@ internal static class TokenEndpoint
             return session.ToResponse();
         }
 
+        var number = await dispatcher.SendAsync<ReadSessionNumber, SessionNumber>(
+            new ReadSessionNumber(session.Value.AccountId), cancellationToken);
         return Results.SignIn(
-            CreatePrincipal(session.Value, await settings.ReadAsync(cancellationToken)),
+            CreatePrincipal(session.Value, number.Value.Number, await settings.ReadAsync(cancellationToken)),
             authenticationScheme: OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
     }
 
@@ -86,12 +88,13 @@ internal static class TokenEndpoint
     private static Guid ReadId(OpenIddictRequest request, string name) =>
         Guid.TryParse((string?)request[name], out var id) ? id : Guid.Empty;
 
-    private static ClaimsPrincipal CreatePrincipal(OpenSession session, SettingValues settings)
+    private static ClaimsPrincipal CreatePrincipal(OpenSession session, string? number, SettingValues settings)
     {
         var identity = new ClaimsIdentity(OpenIddictServerAspNetCoreDefaults.AuthenticationScheme);
         identity.SetClaim(Claims.Subject, session.AccountId.ToString());
         identity.SetClaim(TokenClaims.Session, session.SessionId.ToString());
         identity.SetClaim(RequestUser.TwoStepsClaim, session.TwoSteps.ToString());
+        identity.SetClaim(RequestUser.PhoneNumberClaim, number);
         identity.SetDestinations(_ => [Destinations.AccessToken]);
 
         var principal = new ClaimsPrincipal(identity);

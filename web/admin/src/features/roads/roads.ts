@@ -15,6 +15,7 @@ export interface RoadLine {
   rides: number;
   learnedAt: string;
   version: number;
+  name: string | null;
 }
 
 export interface LaneScore {
@@ -69,11 +70,17 @@ export function useRoadNames() {
   const { write } = useTexts();
   return useMemo(
     () => ({
-      nameRoad: ({ road, height }: Pick<RoadLine, "road" | "height">) =>
-        write("dashboard.road_line", {
+      nameRoad: ({
+        road,
+        height,
+        name,
+      }: Pick<RoadLine, "road" | "height"> & Partial<Pick<RoadLine, "name">>) => {
+        const line = write("dashboard.road_line", {
           road: write(`dashboard.road.${road}`),
           height: write(`dashboard.height.${height}`),
-        }),
+        });
+        return name ? write("dashboard.road_line_named", { name, line }) : line;
+      },
     }),
     [write],
   );
@@ -95,6 +102,9 @@ export function useKnownLines(lines: RoadLine[] | undefined, chosen?: string): M
 
 export const removeRoad = ({ id, version }: RoadLine, reason: string) =>
   callLive("POST", `${path}/remove`, { id, version, reason });
+
+export const renameRoad = ({ id, version }: RoadLine, name: string, reason: string) =>
+  callLive("POST", `${path}/name`, { id, version, name, reason });
 
 export async function teachRoads(
   lessons: RoadPart[][],

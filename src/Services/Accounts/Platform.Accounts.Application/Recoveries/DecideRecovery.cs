@@ -7,6 +7,7 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Recoveries;
 using Platform.Accounts.Domain.Sessions;
 using Platform.Application;
+using Platform.Contacts;
 using Platform.Domain;
 
 namespace Platform.Accounts.Application.Recoveries;

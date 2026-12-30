@@ -16,6 +16,7 @@ data class RoadShape(
     val height: RoadHeight,
     val points: List<Place>,
     val lanes: RoadLanes? = null,
+    val name: String? = null,
 )
 
 data class RoadSpot(

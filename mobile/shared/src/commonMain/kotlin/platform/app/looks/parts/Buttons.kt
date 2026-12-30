@@ -83,9 +83,10 @@ fun ActionButton(
     kind: ButtonKind = ButtonKind.Main,
     icon: String? = null,
     enabled: Boolean = true,
+    isLarge: Boolean = false,
 ) = Button(
     onClick,
-    modifier.defaultMinSize(minHeight = Looks.touch.phone),
+    modifier.defaultMinSize(minHeight = if (isLarge) Looks.touch.large else Looks.touch.phone),
     enabled = enabled,
     shape = MaterialTheme.shapes.medium,
     colors = kind.toColors(),
@@ -97,7 +98,11 @@ fun ActionButton(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         icon?.let { Symbol(it, size = Looks.spaces.wide) }
-        Text(label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+        Text(
+            label,
+            style = if (isLarge) Looks.letters.heading else MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

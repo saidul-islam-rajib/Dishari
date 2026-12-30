@@ -1,3 +1,4 @@
 {
-  "minimumLineCoverage": 90
+  "minimumLineCoverage": 90,
+  "longestMinutes": 20
 }

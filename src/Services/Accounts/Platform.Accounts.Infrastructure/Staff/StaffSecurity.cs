@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using OtpNet;
-using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Application.Staff;
+using Platform.Application;
 
 namespace Platform.Accounts.Infrastructure.Staff;
 

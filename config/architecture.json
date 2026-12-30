@@ -1,14 +1,14 @@
 {
   "projectPrefix": "Platform.",
-  "sharedProjects": ["Platform.Domain", "Platform.Dangers", "Platform.Dangers.Catalog", "Platform.Application", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults", "Platform.Settings", "Platform.Access"],
+  "sharedProjects": ["Platform.Domain", "Platform.Contacts", "Platform.Dangers", "Platform.Dangers.Catalog", "Platform.Application", "Platform.Messages", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults", "Platform.Settings", "Platform.Access"],
   "sharedLayers": ["Contracts"],
   "layers": [
     { "layer": "Contracts", "allowed": ["System", "netstandard"] },
-    { "layer": "Domain", "allowed": ["System", "netstandard", "Platform.Domain", "Platform.Dangers"] },
+    { "layer": "Domain", "allowed": ["System", "netstandard", "Platform.Domain", "Platform.Contacts", "Platform.Dangers"] },
     {
       "layer": "Application",
       "forbidden": [
-        "*.Infrastructure", "*.Api", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults", "Microsoft.EntityFrameworkCore",
+        "*.Infrastructure", "*.Api", "Platform.Messages", "Platform.Messaging", "Platform.Persistence", "Platform.ServiceDefaults", "Microsoft.EntityFrameworkCore",
         "Microsoft.AspNetCore", "Npgsql", "StackExchange", "Confluent", "Wolverine"
       ]
     },

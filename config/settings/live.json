@@ -1,5 +1,47 @@
 [
   {
+    "key": "place.road_metres",
+    "kind": "WholeNumber",
+    "default": "100",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Distance to a road that the emergency page names, in metres",
+        "help": "A road further away than this is left out of the place in words."
+      }
+    }
+  },
+  {
+    "key": "place.sure_metres",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 100,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Position error up to which the emergency page is sure of the road, in metres",
+        "help": "With a larger error the page says that the person is near the road, not on it."
+      }
+    }
+  },
+  {
+    "key": "place.landmark_metres",
+    "kind": "WholeNumber",
+    "default": "1000",
+    "minimum": 50,
+    "maximum": 5000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Distance to a landmark that the emergency page names, in metres",
+        "help": "A landmark further away than this is left out of the place in words."
+      }
+    }
+  },
+  {
     "key": "dangers.serious_depth_cm",
     "kind": "WholeNumber",
     "default": "5",

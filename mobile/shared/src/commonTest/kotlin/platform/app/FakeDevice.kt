@@ -30,6 +30,8 @@ import platform.app.connection.NetworkWatch
 import platform.app.connection.PhoneSystem
 import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
+import platform.app.emergency.NoSms
+import platform.app.emergency.PhoneSms
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -114,6 +116,7 @@ fun fakeDevice(
     filmCamera: FilmCamera = NoFilmCamera,
     motion: MotionSource = NoMotion,
     shelf: RideShelf = RideShelf(Path("rides")),
+    sms: PhoneSms = NoSms,
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
@@ -142,6 +145,7 @@ fun fakeDevice(
         camera = camera,
         shots = shots,
         network = network,
+        sms = sms,
         laterSending = laterSending,
         filmCamera = filmCamera,
         motion = motion,

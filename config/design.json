@@ -130,6 +130,7 @@
   },
   "touch": {
     "phone": 48,
+    "large": 160,
     "dashboard": 44
   }
 }

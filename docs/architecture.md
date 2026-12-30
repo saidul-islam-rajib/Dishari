@@ -78,10 +78,10 @@ flowchart TB
         L["Live<br/>hole map, conditions, road lines"]
         E["Evidence<br/>uploads, reports, review, misuse"]
         V["Vision, Python<br/>checks and blurs files"]
+        S["Support<br/>tickets, emergency, complaints"]
     end
 
     subgraph Next["Planned before launch"]
-        S["Support<br/>tickets, emergency, complaints"]
         N["Talk<br/>chat, calls, notifications"]
         D["Identity<br/>papers, vehicles, rider approval"]
         R["Rides<br/>booking, trips, packages, campaigns"]
@@ -92,15 +92,17 @@ flowchart TB
     K[["Kafka"]]
 
     App & Dash --> G
-    G --> A & L & E
-    G -.-> S & N & D & R & T & P
-    A & L & E & V <--> K
-    S & N & D & R & T & P <-.-> K
+    G --> A & L & E & S
+    G -.-> N & D & R & T & P
+    A & L & E & V & S <--> K
+    N & D & R & T & P <-.-> K
 
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
+    classDef building fill:#fff3c4,stroke:#9a6700,color:#3b2300
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
     class App,Dash,G,A,L,E,V,K built
-    class S,N,D,R,T,P planned
+    class S building
+    class N,D,R,T,P planned
 ```
 
 | Service | State | What it owns | Why it is apart | Step |
@@ -109,7 +111,7 @@ flowchart TB
 | Live | Built | Dangers and their history, conditions, road lines, counts of rides | It must stay fast and small, because warnings depend on it | 2 |
 | Evidence | Built, growing | Uploads, reports, review decisions, trust and misuse | A flood of videos must never slow the hole map (REQ-174) | 3 |
 | Vision | Built, growing | No database. It checks, blurs and cuts files, and gets the pothole model in step 4 | It needs Python and much processor time (REQ-426) | 3, 4 |
-| Support | Planned | Tickets, emergency alerts, emergency contacts, checked numbers, complaints | It must work when rides or payments don't | 5 |
+| Support | Being built | Tickets, emergency alerts, emergency contacts, checked numbers, complaints | It must work when rides or payments don't | 5 |
 | Talk | Planned | Chats, call records, message box, notifications | Chats are kept for years and places are not (REQ-365) | 5, 6 |
 | Identity | Planned | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
 | Rides | Planned | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |

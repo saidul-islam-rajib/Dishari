@@ -32,6 +32,15 @@ public sealed partial class ErrorTextTests
         actual.Where(text => !FindValues(text.Value).SetEquals(FindValues(expected[text.Key]))).ShouldBeEmpty();
     }
 
+    [Theory]
+    [MemberData(nameof(Languages))]
+    public void No_text_is_written_twice(string language)
+    {
+        using var texts = JsonDocument.Parse(File.ReadAllText(Path.Combine(_languages, language)));
+
+        texts.RootElement.EnumerateObject().Select(text => text.Name).ShouldBeUnique();
+    }
+
     [Fact]
     public void Error_codes_are_unique()
     {

@@ -108,11 +108,13 @@ public sealed class HoleMapTests(Containers containers)
     {
         var first = Create(Guid.Parse("00000000-0000-0000-0000-000000000001"));
         var second = Create(Guid.Parse("00000000-0000-0000-0000-000000000002"));
-        var version = MapCellCopy.Create("1_1", [first, second], []).Version;
+        var version = MapCellCopy.Create("1_1", [first, second], [], []).Version;
 
-        MapCellCopy.Create("1_1", [second, first], []).Version.ShouldBe(version);
-        MapCellCopy.Create("1_1", [first, second with { Direction = 5 }], []).Version.ShouldNotBe(version);
-        MapCellCopy.Create("1_1", [first, second with { Lane = null }], []).Version.ShouldNotBe(version);
+        MapCellCopy.Create("1_1", [second, first], [], []).Version.ShouldBe(version);
+        MapCellCopy.Create("1_1", [first, second with { Direction = 5 }], [], []).Version.ShouldNotBe(version);
+        MapCellCopy.Create("1_1", [first, second with { Lane = null }], [], []).Version.ShouldNotBe(version);
+        MapCellCopy.Create("1_1", [first, second], [], [new LandmarkForPhone(Guid.Empty, "Tower", 0, 0)]).Version
+            .ShouldNotBe(version);
     }
 
     private static DangerForPhone Create(Guid id) =>

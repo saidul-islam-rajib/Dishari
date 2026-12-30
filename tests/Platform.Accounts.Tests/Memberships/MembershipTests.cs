@@ -3,7 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Memberships;
-using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Domain.Memberships;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;

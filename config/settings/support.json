@@ -1,0 +1,491 @@
+[
+  {
+    "key": "emergency.number",
+    "kind": "Text",
+    "default": "999",
+    "maximumLength": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Emergency number",
+        "help": "The emergency button on the phones opens the dialler with this number. Write only digits, with a plus sign in front when it needs one."
+      }
+    }
+  },
+  {
+    "key": "support.number",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 20,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Support phone number",
+        "help": "The apps show this number to people who can't sign in. Leave it empty to hide it."
+      }
+    }
+  },
+  {
+    "key": "emergency.check_numbers_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days until an emergency number is checked again",
+        "help": "After this time the numbers page asks the team to call the office again. Phones still show the number with the date of its last check."
+      }
+    }
+  },
+  {
+    "key": "emergency.most_contacts",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most emergency contacts for each person",
+        "help": "All of them get a message when the person raises an alert."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_countries",
+    "kind": "Text",
+    "default": "BD",
+    "maximumLength": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Countries of emergency contacts",
+        "help": "Two-letter country codes, with commas between them. The first is used when a number has no country code."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_code_digits",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 4,
+    "maximum": 8,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Digits in the code of an emergency contact",
+        "help": "The contact gives this code to the person who asked, to say yes."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_code_minutes",
+    "kind": "WholeNumber",
+    "default": "1440",
+    "minimum": 10,
+    "maximum": 10080,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes that the code of an emergency contact works",
+        "help": "The contact may be at work or asleep, so this is longer than for signing in."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_code_tries",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Wrong tries before the code of an emergency contact ends",
+        "help": "After this, the person asks the contact again."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_asks_a_day",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Messages to emergency contacts in a day",
+        "help": "This counts for each person who asks and for each number that is asked."
+      }
+    }
+  },
+  {
+    "key": "emergency.contact_quiet_days",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days until somebody who said no can be asked again",
+        "help": "This counts only for the same person who asked."
+      }
+    }
+  },
+  {
+    "key": "emergency.message_way",
+    "kind": "Choice",
+    "default": "Sms",
+    "choices": [
+      "Sms",
+      "WhatsApp"
+    ],
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Way to reach emergency contacts",
+        "help": "Sms or WhatsApp. An SMS reaches every phone, also one without internet."
+      }
+    }
+  },
+  {
+    "key": "emergency.alerts_a_day",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 100,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most emergency alerts for each person in a day",
+        "help": "After this the phone can still call, and it opens ready messages by itself."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_message_tries",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Tries for a message to an emergency contact",
+        "help": "After this the rider sees that the message was not sent."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 72,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours to keep trying to send an alert",
+        "help": "An alert that could not leave the phone for longer than this is dropped."
+      }
+    }
+  },
+  {
+    "key": "emergency.server_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds to wait for the server in an emergency",
+        "help": "After this the phone tells the emergency contacts by itself."
+      }
+    }
+  },
+  {
+    "key": "emergency.map_link",
+    "kind": "Text",
+    "default": "https://www.google.com/maps/search/?api=1&query={latitude},{longitude}",
+    "maximumLength": 300,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Map link in emergency messages",
+        "help": "The place is filled in for {latitude} and {longitude}."
+      }
+    }
+  },
+  {
+    "key": "crash.is_watched",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Notice a crash during a ride",
+        "help": "After a hard hit, a fast drop in speed and no movement, the app asks if the rider is okay."
+      }
+    }
+  },
+  {
+    "key": "crash.least_hit",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 15,
+    "maximum": 70,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Weakest hit that can be a crash, in metres per second squared",
+        "help": "A higher number notices fewer crashes and asks less often. Some phones measure no more than about 39."
+      }
+    }
+  },
+  {
+    "key": "crash.least_kmh",
+    "kind": "WholeNumber",
+    "default": "15",
+    "minimum": 5,
+    "maximum": 40,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Lowest speed before a crash, in km/h",
+        "help": "A phone that falls while standing or walking starts nothing."
+      }
+    }
+  },
+  {
+    "key": "crash.still_kmh",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Speed that counts as no movement, in km/h",
+        "help": "Positions jump a little, also when the phone lies still."
+      }
+    }
+  },
+  {
+    "key": "crash.least_slowing",
+    "kind": "Number",
+    "default": "2.5",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Slowest loss of speed that can be a crash, in metres per second squared",
+        "help": "Normal braking is about 1 to 2, so a hard hole just before a stop starts nothing."
+      }
+    }
+  },
+  {
+    "key": "crash.drop_seconds",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 2,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most seconds from the hit to no movement",
+        "help": "A normal stop after a hard hole takes longer."
+      }
+    }
+  },
+  {
+    "key": "crash.still_seconds",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 3,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds without movement before the app asks",
+        "help": "A rider who rides on in this time isn't asked."
+      }
+    }
+  },
+  {
+    "key": "crash.answer_seconds",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 10,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Time to answer \"Are you okay?\", in seconds",
+        "help": "Without an answer in this time, the emergency contacts and the team are told."
+      }
+    }
+  },
+  {
+    "key": "crash.repeat_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 3,
+    "maximum": 30,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Pause between two loud questions, in seconds",
+        "help": "The phone speaks and vibrates again after this pause until the rider answers."
+      }
+    }
+  },
+  {
+    "key": "crash.loudness",
+    "kind": "Number",
+    "default": "0.8",
+    "minimum": 0.3,
+    "maximum": 1,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Loudness of the question, as a share of the loudest sound",
+        "help": "Android phones are raised to this loudness for the question and go back afterwards. An iPhone keeps the rider's own loudness."
+      }
+    }
+  },
+  {
+    "key": "crash.same_alert_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes in which a crash belongs to the alert already sent",
+        "help": "A crash after this time starts a new alert, so contacts are told again."
+      }
+    }
+  },
+  {
+    "key": "crash.ask_again_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 240,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes in which a question is asked again after the app was closed",
+        "help": "If the phone closed the app during the question, it is asked again from the start. An older one is dropped."
+      }
+    }
+  },
+  {
+    "key": "duty.hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 1,
+    "maximum": 24,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Longest time on duty, in hours",
+        "help": "A member who forgets to go off duty is taken off after this time."
+      }
+    }
+  },
+  {
+    "key": "duty.take_minutes",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes until everybody on duty is warned again",
+        "help": "Counted from the arrival of an alert that nobody has taken, and again after each warning."
+      }
+    }
+  },
+  {
+    "key": "duty.most_warnings",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most warnings for one alert",
+        "help": "After these, the alert stays at the top of the alerts page without more messages."
+      }
+    }
+  },
+  {
+    "key": "duty.message_way",
+    "kind": "Choice",
+    "default": "Sms",
+    "choices": [
+      "Sms",
+      "WhatsApp"
+    ],
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How the team on duty is warned",
+        "help": "Used when nobody takes an alert in time. The message goes to the confirmed phone number of each member on duty."
+      }
+    }
+  },
+  {
+    "key": "emergency.alerts_shown",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 10,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Closed alerts shown on the alerts page",
+        "help": "Open alerts are always all shown."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_days",
+    "kind": "WholeNumber",
+    "default": "365",
+    "minimum": 30,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days an alert is kept after it was closed",
+        "help": "After that the alert and its steps are deleted."
+      }
+    }
+  },
+  {
+    "key": "emergency.alert_place_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 3650,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days the place of a closed alert is kept",
+        "help": "After that only the place is deleted."
+      }
+    }
+  }
+]

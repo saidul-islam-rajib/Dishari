@@ -3,6 +3,7 @@ package platform.app
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -35,6 +36,18 @@ import platform.app.connection.RandomBytes
 import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
+import platform.app.emergency.AlertBox
+import platform.app.emergency.AlertSource
+import platform.app.emergency.AlertWords
+import platform.app.emergency.ContactBook
+import platform.app.emergency.CrashAlarm
+import platform.app.emergency.CrashQuestion
+import platform.app.emergency.CrashWatch
+import platform.app.emergency.NoSms
+import platform.app.emergency.NumberBook
+import platform.app.emergency.PhoneSms
+import platform.app.emergency.Whereabouts
+import platform.app.emergency.describe
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -112,6 +125,7 @@ class Device(
     missingParts: Set<PhonePart> = emptySet(),
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
+    val sms: PhoneSms = NoSms,
     val network: NetworkWatch = SteadyNetwork,
     val laterSending: LaterSending = NoLaterSending,
     val filmCamera: FilmCamera = NoFilmCamera,
@@ -164,6 +178,12 @@ class Parts(
     val rideBox: RideBox,
     val collecting: Collecting,
     val rights: StateFlow<Set<String>>,
+    val numbers: NumberBook,
+    val contacts: ContactBook,
+    val alerts: AlertBox,
+    val crash: CrashQuestion,
+    val sms: PhoneSms,
+    val whereabouts: Whereabouts,
     val work: SharedWork,
 )
 
@@ -210,6 +230,8 @@ private suspend fun Device.createParts(): Parts {
     val reports = RideReports(storage, server, answers, app, system)
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
+    val whereabouts = Whereabouts(storage)
+    val crashes = CrashWatch(motion, settings.values)
     val rides =
         RideKeeper(
             settings = settings.values,
@@ -222,6 +244,8 @@ private suspend fun Device.createParts(): Parts {
             onFix = {
                 trail.take(it)
                 shelf.take(it)
+                whereabouts.take(it)
+                crashes.take(it)
             },
             onStart = {
                 warnings.begin()
@@ -229,6 +253,19 @@ private suspend fun Device.createParts(): Parts {
             },
             onWarning = warnings::note,
             onPass = passes::note,
+        )
+    val numbers = NumberBook(storage, server, settings.values, app.retrySeconds)
+    val contacts = ContactBook(safeStorage, session, app.retrySeconds)
+    val alerts =
+        AlertBox(
+            safeStorage = safeStorage,
+            session = session,
+            contacts = contacts.all,
+            sms = sms,
+            write = AlertWords(files, settings.values)::write,
+            settings = settings.values,
+            later = later.share(),
+            retrySeconds = app.retrySeconds,
         )
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
@@ -246,6 +283,23 @@ private suspend fun Device.createParts(): Parts {
             findText = { files.readTexts(findLanguage()).write(it) },
             findLanguage = findLanguage,
         )
+
+    val crash =
+        CrashQuestion(
+            storage = storage,
+            crash = crashes.crash,
+            clear = crashes::clear,
+            settings = settings.values,
+            elapsed = elapsed,
+            alarm = CrashAlarm({ signals.alarm("app.crash_question") }, signals::rest),
+        ) {
+            if (session.state.value.isSignedIn) {
+                val language = findLanguage()
+                val texts = files.readTexts(language)
+                val place = whereabouts.describe(texts, holeMap.copy.value, settings.values.value)
+                alerts.raise(AlertSource.Crash, place, language)
+            }
+        }
 
     val recorder =
         RideRecorder(
@@ -283,7 +337,7 @@ private suspend fun Device.createParts(): Parts {
         signUp = SignUp(safeStorage, server, install, session, answers),
         update = update,
         signals = signals,
-        watch = RideWatch(rides, locations, settings.values, signals),
+        watch = RideWatch(rides, locations, settings.values, signals) { crashes.run(rides.now.map { it != null }) },
         guide = guide,
         reports = dangerReports,
         trail = trail,
@@ -300,6 +354,12 @@ private suspend fun Device.createParts(): Parts {
                 isLocated = ::isLocated,
             ),
         rights = rights.all,
+        numbers = numbers,
+        contacts = contacts,
+        alerts = alerts,
+        crash = crash,
+        sms = sms,
+        whereabouts = whereabouts,
         recorder = recorder,
         rideBox = rideBox,
         work =
@@ -313,6 +373,10 @@ private suspend fun Device.createParts(): Parts {
                     launch { rideBox.keepSent() }
                     launch { warnings.keepSent() }
                     launch { rights.keepFresh() }
+                    launch { numbers.keepFresh() }
+                    launch { contacts.keepFresh() }
+                    launch { alerts.keepSent() }
+                    launch { crash.run() }
                 }
             },
     )

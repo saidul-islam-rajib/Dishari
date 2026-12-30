@@ -4,13 +4,9 @@ using Platform.Accounts.Application;
 using Platform.Accounts.Infrastructure.Persistence;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Application;
+using Platform.Persistence;
 
 namespace Platform.Accounts.Infrastructure.Cleaning;
-
-public interface ICleaner
-{
-    Task CleanAsync(CancellationToken cancellationToken);
-}
 
 internal sealed class TokenCleaner(IOpenIddictTokenManager tokens, TokenOptions options, TimeProvider clock) : ICleaner
 {

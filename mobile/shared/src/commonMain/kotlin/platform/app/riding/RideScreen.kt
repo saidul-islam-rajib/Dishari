@@ -25,6 +25,8 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import platform.app.Parts
 import platform.app.collecting.FilmState
+import platform.app.emergency.EmergencyButton
+import platform.app.emergency.isStill
 import platform.app.looks.Looks
 import platform.app.looks.Symbol
 import platform.app.looks.parts.Action
@@ -48,12 +50,14 @@ fun RideScreen(
     parts: Parts,
     language: String,
     keepsScreenOn: Boolean,
+    onEmergency: () -> Unit,
     onHide: () -> Unit,
 ) {
     val texts = LocalTexts.current
     val map by parts.holeMap.copy.collectAsState()
     val isRecording by parts.collecting.isRecording.collectAsState()
     val film by parts.collecting.film.collectAsState()
+    val settings by parts.settings.values.collectAsState()
     val facing = ride.facing
     val tone = if (facing == null) Tone.Deep else Tone.Alarm
 
@@ -65,6 +69,7 @@ fun RideScreen(
                 .background(tone.back)
                 .safeDrawingPadding(),
             words = {
+                if (ride.isStill(settings)) EmergencyButton(onEmergency)
                 if (facing == null) {
                     Quiet(ride.moment.state, isRecording, film, onHide)
                 } else {

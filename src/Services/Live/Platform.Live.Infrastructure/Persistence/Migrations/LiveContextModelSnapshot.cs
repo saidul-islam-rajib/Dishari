@@ -389,6 +389,41 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("ride_reports");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.Roads.Landmark", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<double>("Latitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("latitude");
+
+                    b.Property<double>("Longitude")
+                        .HasColumnType("double precision")
+                        .HasColumnName("longitude");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_landmarks");
+
+                    b.ToTable("landmarks");
+                });
+
             modelBuilder.Entity("Platform.Live.Domain.Roads.RoadLine", b =>
                 {
                     b.Property<Guid>("Id")
@@ -407,6 +442,10 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.Property<DateTimeOffset>("LearnedAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("learned_at");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text")
+                        .HasColumnName("name");
 
                     b.Property<string>("Points")
                         .IsRequired()

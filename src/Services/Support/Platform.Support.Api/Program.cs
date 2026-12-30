@@ -1,0 +1,22 @@
+using Platform.Messages;
+using Platform.ServiceDefaults;
+using Platform.ServiceDefaults.SignIn;
+using Platform.Support.Api.Alerts;
+using Platform.Support.Api.Contacts;
+using Platform.Support.Api.Numbers;
+using Platform.Support.Infrastructure;
+
+var builder = WebApplication.CreateBuilder(args);
+builder.AddServiceDefaults(typeof(Program).Assembly);
+builder.AddTokenReading();
+builder.AddSupport();
+
+var app = builder.Build();
+app.UseServiceDefaults();
+app.UseOpenSessions();
+app.MapNumbers();
+app.MapContacts();
+app.MapAlerts();
+app.MapPretendMessages();
+
+await app.RunAsync();

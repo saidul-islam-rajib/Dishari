@@ -4,6 +4,7 @@ using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.Staff;
 using Platform.Application;
+using Platform.Contacts;
 using Platform.Domain;
 
 namespace Platform.Accounts.Application.Staff;

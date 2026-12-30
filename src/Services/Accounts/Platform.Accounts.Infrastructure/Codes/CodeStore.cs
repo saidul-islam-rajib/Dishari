@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Phones;
-using Platform.Accounts.Infrastructure.Messages;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.Messages;
 
 namespace Platform.Accounts.Infrastructure.Codes;
 

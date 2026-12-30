@@ -13,6 +13,7 @@ import android.speech.tts.UtteranceProgressListener
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.withTimeoutOrNull
 import java.util.Locale
+import kotlin.math.ceil
 import kotlin.time.Duration
 
 class AndroidVoice(
@@ -35,6 +36,7 @@ class AndroidVoice(
     private var speech: TextToSpeech? = null
     private var beeper: AudioTrack? = null
     private var count = 0
+    private var usualVolume: Int? = null
 
     override var canSpeak = false
         private set
@@ -108,6 +110,25 @@ class AndroidVoice(
         )
         return true
     }
+
+    override fun beLoud(share: Double) {
+        val wanted = ceil(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) * share).toInt()
+        val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
+        if (now >= wanted) return
+        if (usualVolume == null) usualVolume = now
+        setVolume(wanted)
+    }
+
+    override fun beNormal() {
+        usualVolume?.let(::setVolume)
+        usualVolume = null
+    }
+
+    private fun setVolume(volume: Int) =
+        try {
+            audio.setStreamVolume(AudioManager.STREAM_MUSIC, volume, 0)
+        } catch (_: SecurityException) {
+        }
 
     override fun release() {
         canSpeak = false

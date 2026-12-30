@@ -329,6 +329,8 @@ test("the record of actions is read by keyboard alone, with the largest text on 
     "/disagreements",
     "/models",
     "/sets",
+    "/numbers",
+    "/landmarks",
     "/staff",
     "/roles",
     "/settings",

@@ -8,7 +8,7 @@ namespace Platform.Deploy.Checks;
 
 public sealed partial class BackupChecks(DeployedPlatform platform)
 {
-    private static readonly string[] _services = [Services.Accounts, Services.Live, Services.Evidence];
+    private static readonly string[] _services = [Services.Accounts, Services.Live, Services.Evidence, Services.Support];
     private static readonly TimeSpan _limit = TimeSpan.FromMinutes(3);
 
     [Fact]
@@ -27,11 +27,13 @@ public sealed partial class BackupChecks(DeployedPlatform platform)
         var person = await platform.People.SignUpAsync(PlatformClient.NewNumber(), "Salma");
         await PlatformClient.StateAgeAsync(person);
         var upload = await PlatformClient.UploadAsync(person, RandomNumberGenerator.GetBytes(100));
+        var contact = await SupportChecks.AddContactAsync(platform, owner, person);
         var expected = new Dictionary<string, string>
         {
             [Services.Accounts] = phone,
             [Services.Live] = hole.ToString(),
             [Services.Evidence] = upload.ToString(),
+            [Services.Support] = contact.Id.ToString(),
         };
         await platform.ComposeAsync(["pause", .. _services]);
 

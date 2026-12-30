@@ -15,6 +15,9 @@
     "android.permission.VIBRATE",
     "android.permission.CAMERA"
   ],
+  "androidEmergencySms": [
+    "android.permission.SEND_SMS"
+  ],
   "ios": [
     "NSLocationWhenInUseUsageDescription",
     "NSLocationAlwaysAndWhenInUseUsageDescription",

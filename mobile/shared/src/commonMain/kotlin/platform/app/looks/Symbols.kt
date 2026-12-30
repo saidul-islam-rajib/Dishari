@@ -49,6 +49,8 @@ data class SymbolList(
     val unknownDanger: String,
     val ways: Map<String, String>,
     val unknownWay: String,
+    val offices: Map<String, String>,
+    val unknownOffice: String,
     val own: Map<String, List<String>>,
     val lucide: Map<String, List<String>>,
 ) {
@@ -56,12 +58,17 @@ data class SymbolList(
 
     fun way(name: String): String = ways[name] ?: unknownWay
 
+    fun office(kind: String): String = offices[kind] ?: unknownOffice
+
     fun danger(type: String): List<String> = lines(dangers[type] ?: unknownDanger)
 }
 
 suspend fun AppFiles.readSymbols(): SymbolList = tolerantJson.decodeFromString(read("icons.json"))
 
 internal val LocalSymbols = staticCompositionLocalOf<SymbolList> { error("AppTheme is missing") }
+
+@Composable
+fun officeIcon(kind: String): String = LocalSymbols.current.office(kind)
 
 @Composable
 fun Symbol(

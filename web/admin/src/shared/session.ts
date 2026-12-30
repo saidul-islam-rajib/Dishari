@@ -18,7 +18,7 @@ export interface SignInDetails {
   code: string;
 }
 
-type Service = "accounts" | "live" | "evidence";
+type Service = "accounts" | "live" | "evidence" | "support";
 
 const addressOf = (service: Service) => `/api/${service}`;
 const badRequest = 400;
@@ -90,6 +90,9 @@ export const callLive = <T>(method: string, path: string, body?: unknown) =>
 
 export const callEvidence = <T>(method: string, path: string, body?: unknown) =>
   callService<T>("evidence", method, path, body);
+
+export const callSupport = <T>(method: string, path: string, body?: unknown) =>
+  callService<T>("support", method, path, body);
 
 export const putEvidence = async (path: string, body: Blob, headers: Record<string, string>) => {
   await request("evidence", "PUT", path, body, headers);
@@ -176,5 +179,7 @@ function sendSigned(
 
 export const read = <T>(path: string) => call<T>("GET", path);
 export const readLive = <T>(path: string) => callLive<T>("GET", path);
+
+export const readSupport = <T>(path: string) => callSupport<T>("GET", path);
 
 export const readEvidence = <T>(path: string) => callEvidence<T>("GET", path);

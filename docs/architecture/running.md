@@ -12,13 +12,13 @@ flowchart TB
     Proxy --> G["Gateway"]
     subgraph Inside["Closed network"]
         G --> Dash["Dashboard files"]
-        G --> A["Accounts"] & L["Live"] & E["Evidence"]
+        G --> A["Accounts"] & L["Live"] & E["Evidence"] & S["Support"]
         V["Vision<br/>read-only, no rights"]
         G --> Redis[("Redis<br/>request limits")]
-        A & L & E --> Pg[("PostgreSQL<br/>one database each")]
-        A & L & E & V <--> K[["Kafka"]]
+        A & L & E & S --> Pg[("PostgreSQL<br/>one database each")]
+        A & L & E & V & S <--> K[["Kafka"]]
         E & V --> F[("File storage<br/>SeaweedFS")]
-        A & L & E & V --> Tel["OpenTelemetry"]
+        A & L & E & V & S --> Tel["OpenTelemetry"]
         Tel --> Prom["Prometheus"] --> Alert["Alertmanager"]
         Prom --> Graf["Grafana"]
         Backup["Backup, daily and encrypted"] --> Pg
@@ -26,7 +26,7 @@ flowchart TB
 
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
-    class G,Dash,A,L,E,V,Redis,Pg,K,F,Tel,Prom,Alert,Graf,Backup built
+    class G,Dash,A,L,E,V,S,Redis,Pg,K,F,Tel,Prom,Alert,Graf,Backup built
     class Proxy planned
 ```
 

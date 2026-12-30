@@ -62,6 +62,14 @@ class FakeVoice(
     override fun release() {
         heard += "off"
     }
+
+    override fun beLoud(share: Double) {
+        heard += "loud $share"
+    }
+
+    override fun beNormal() {
+        heard += "normal"
+    }
 }
 
 class FakeVibration(
@@ -126,6 +134,39 @@ class SignalsTest : ScreenTest() {
             signals.play(warning(WarningKind.Repeat))
             assertEquals(listOf("Pothole ahead", "Several potholes ahead", "beep"), voice.heard)
             assertTrue(vibration.felt.isEmpty())
+        }
+
+    @Test
+    fun an_alarm_is_heard_and_felt_whatever_the_rider_chose() =
+        runTest {
+            val signals = fakeSignals(voice, vibration, setOf(SignalWay.Text))
+            signals.alarm("question")
+            assertEquals(listOf("ready en", "loud 0.8", "text of question"), voice.heard)
+            assertEquals(listOf(listOf(long, pause, long, pause, long)), vibration.felt)
+            signals.rest()
+            assertEquals(listOf("normal", "off"), voice.heard.takeLast(2))
+        }
+
+    @Test
+    fun an_alarm_beeps_without_speech_and_vibrates_during_a_call() =
+        runTest {
+            voice.canSpeak = false
+            fakeSignals(voice, vibration).alarm("question")
+            assertEquals("beep", voice.heard.last())
+            voice.canBeep = false
+            fakeSignals(voice, vibration).alarm("question")
+            assertEquals(2, vibration.felt.size)
+        }
+
+    @Test
+    fun an_alarm_during_a_ride_leaves_the_voice_ready() =
+        runTest {
+            val signals = fakeSignals(voice, vibration)
+            backgroundScope.launch { signals.keepReady() }
+            runCurrent()
+            signals.alarm("question")
+            signals.rest()
+            assertEquals(listOf("ready en", "loud 0.8", "text of question", "normal"), voice.heard)
         }
 
     @Test

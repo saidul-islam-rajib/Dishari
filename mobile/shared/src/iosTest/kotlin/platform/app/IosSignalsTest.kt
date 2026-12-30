@@ -5,8 +5,10 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
 import platform.app.signals.Beep
+import platform.app.signals.CrashAnswers
 import platform.app.signals.IosVibration
 import platform.app.signals.IosVoice
+import platform.app.signals.OKAY
 import platform.app.signals.toData
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,6 +45,16 @@ class IosSignalsTest {
             advanceUntilIdle()
             assertEquals(listOf(0L, 700L, 1400L), buzzes)
         }
+
+    @Test
+    fun only_the_okay_button_answers_the_question() {
+        var count = 0
+        val answers = CrashAnswers { count++ }
+        answers.take("com.apple.UNNotificationDefaultActionIdentifier")
+        assertEquals(0, count)
+        answers.take(OKAY)
+        assertEquals(1, count)
+    }
 
     @Test
     fun a_newer_warning_replaces_the_older_one() =

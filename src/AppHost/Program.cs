@@ -16,6 +16,7 @@ var postgres = builder.AddPostgres("postgres")
 var database = postgres.AddDatabase("accounts-database");
 var liveDatabase = postgres.AddDatabase("live-database");
 var evidenceDatabase = postgres.AddDatabase("evidence-database");
+var supportDatabase = postgres.AddDatabase("support-database");
 var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 var evidenceStorageKey = LocalSecrets.CreatePassword();
@@ -63,6 +64,19 @@ var evidence = builder.AddDotnetProject("evidence", "../Services/Evidence/Platfo
     .WaitFor(storage)
     .RequireLatestCode();
 
+var support = builder.AddDotnetProject("support", "../Services/Support/Platform.Support.Api/Platform.Support.Api.csproj")
+    .WithHttpEndpoint()
+    .WithReference(supportDatabase, "database")
+    .WithReference(kafka, "kafka")
+    .WithReference(accounts)
+    .WithNewDataKeys()
+    .WithEnvironment("Contacts__StopPage", $"{local.GatewayAddress}/stop-contact")
+    .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
+    .WithEnvironment("Messages__Pretend", "true")
+    .WaitFor(supportDatabase)
+    .WaitFor(kafka)
+    .RequireLatestCode();
+
 var vision = builder.AddDockerfile("vision", "../Services/Vision")
     .WithBuildArg("SOURCE", SourceCheck.ReadOwnSource())
     .WithHttpEndpoint(targetPort: 8080, name: "http")
@@ -88,11 +102,13 @@ builder.AddDotnetProject("gateway", "../Gateway/Platform.Gateway.csproj")
     .WithReference(accounts)
     .WithReference(live)
     .WithReference(evidence)
+    .WithReference(support)
     .WithReference(dashboard)
     .WithReference(redis)
     .WaitFor(accounts)
     .WaitFor(live)
     .WaitFor(evidence)
+    .WaitFor(support)
     .WaitFor(dashboard)
     .WaitFor(redis)
     .RequireLatestCode();

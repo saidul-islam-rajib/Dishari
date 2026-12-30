@@ -52,6 +52,7 @@ public static class LiveInfrastructure
         builder.Services.AddScoped<IDoubtStore, DoubtStore>();
         builder.Services.AddScoped<IJudgedHoleStore, JudgedHoleStore>();
         builder.Services.AddScoped<IRoadStore, RoadStore>();
+        builder.Services.AddScoped<ILandmarkStore, LandmarkStore>();
         builder.Services.AddScoped<IRideReportStore, RideReportStore>();
         builder.Services.AddScoped<IDangerTypeStore, DangerTypeStore>();
         builder.AddSettings<LiveContext>(typeof(LiveInfrastructure).Assembly);
