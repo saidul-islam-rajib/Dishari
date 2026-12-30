@@ -53,6 +53,7 @@ import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
 import platform.app.riding.PhoneState
 import platform.app.riding.RIDE_COUNTS
+import platform.app.riding.SUDDEN_MOVES
 import platform.app.riding.RideBackground
 import platform.app.settings.SettingValues
 import platform.app.signals.NoVibration
@@ -127,8 +128,8 @@ fun fakeDevice(
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
-        listOf("limits", "privacy", LOCATION, RIDE_COUNTS).forEach {
-            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it !in listOf(LOCATION, RIDE_COUNTS), "en")
+        listOf("limits", "privacy", LOCATION, RIDE_COUNTS, SUDDEN_MOVES).forEach {
+            Answers(storage).give(Agreement(it, AgreementKind.Notice, 1), it !in listOf(LOCATION, RIDE_COUNTS, SUDDEN_MOVES), "en")
         }
     }
 

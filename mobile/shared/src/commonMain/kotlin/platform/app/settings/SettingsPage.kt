@@ -31,12 +31,15 @@ import platform.app.looks.parts.SwitchRow
 import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Words
 import platform.app.riding.RIDE_COUNTS
+import platform.app.riding.SUDDEN_MOVES
 import platform.app.riding.SelfStartChoice
 import platform.app.signals.DangerChoice
 import platform.app.signals.SignalChoice
 import platform.app.support.PhonePart
 import platform.app.support.explain
 import platform.app.texts.LocalTexts
+
+private val SHARED = listOf(RIDE_COUNTS, SUDDEN_MOVES)
 
 @Composable
 fun SettingsPage(
@@ -76,8 +79,8 @@ fun SettingsPage(
             ) {
                 store.change(preferences.copy(checksSafety = it))
             }
-            parts.agreements.firstUse.firstOrNull { it.key == RIDE_COUNTS }?.let { agreement ->
-                SwitchRow(texts.write("app.ride_counts"), given.isAccepted(RIDE_COUNTS)) {
+            parts.agreements.firstUse.filter { it.key in SHARED }.forEach { agreement ->
+                SwitchRow(texts.write("app.shares.${agreement.key}"), given.isAccepted(agreement.key)) {
                     device.answer(agreement, it, language)
                 }
             }

@@ -97,6 +97,7 @@ import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
 import platform.app.riding.SafetyCheck
 import platform.app.riding.Trail
+import platform.app.riding.SuddenMoves
 import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
@@ -259,6 +260,7 @@ private suspend fun Device.createParts(): Parts {
     val reports = RideReports(storage, server, answers, app, system)
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
+    val moves = SuddenMoves(storage, session, answers, settings.values, app.retrySeconds, guide.limits.oldestDays)
     val whereabouts = Whereabouts(storage)
     val crashes = CrashWatch(motion, settings.values)
     val rides =
@@ -269,17 +271,22 @@ private suspend fun Device.createParts(): Parts {
             elapsed = elapsed,
             findMuted = { preferences.current.value.muted },
             readBattery = phone::readBattery,
-            onEnd = { counts -> preferences.current.value.let { reports.add(counts, it.vehicle, it.seat) } },
+            onEnd = { counts ->
+                moves.finish()
+                preferences.current.value.let { reports.add(counts, it.vehicle, it.seat) }
+            },
             onFix = {
                 trail.take(it)
                 shelf.take(it)
                 whereabouts.take(it)
                 safety.take(it)
                 crashes.take(it)
+                moves.take(it)
             },
             onStart = {
                 safety.finish()
                 warnings.begin()
+                moves.begin()
                 passes.begin()
             },
             onWarning = warnings::note,
@@ -448,6 +455,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { dangerReports.keepSent() }
                     launch { rideBox.keepSent() }
                     launch { warnings.keepSent() }
+                    launch { moves.keepSent() }
                     launch { rights.keepFresh() }
                     launch { numbers.keepFresh() }
                     launch { contacts.keepFresh() }
