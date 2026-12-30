@@ -169,7 +169,10 @@ class FirstUseTest : ScreenTest() {
     fun every_first_use_text_can_be_read() =
         runTest {
             val agreements = BuiltInFiles.readAgreements()
-            assertEquals(listOf("limits", "privacy", LOCATION, RIDE_COUNTS, SUDDEN_MOVES), agreements.firstUse.map { it.key })
+            assertEquals(
+                listOf("limits", "privacy", LOCATION, RIDE_COUNTS, SUDDEN_MOVES),
+                agreements.firstUse.map { it.key },
+            )
             agreements.all.forEach { assertTrue(agreements.read(it.key, "bn").parts.isNotEmpty()) }
             assertFailsWith<Exception> { agreements.read("nothing", "bn") }
             assertFailsWith<Exception> { agreements.read("nothing", "en") }

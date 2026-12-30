@@ -21,6 +21,8 @@ interface AuditRecord {
 
 const prefix = "audit.";
 const moments = ["from", "until"] as const;
+const longId = /^([0-9a-f]{8})(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
+const shorten = (name: string) => name.replace(longId, "$1");
 const chosenByRow = ["by", "target"] as const;
 
 export function AuditPage() {
@@ -84,7 +86,7 @@ export function AuditPage() {
             label={write("dashboard.only_named", { target: targetName })}
             onClick={() => choose("target", target)}
           >
-            {targetName}
+            {targetName && shorten(targetName)}
           </TextButton>
         ),
     },
@@ -105,7 +107,7 @@ export function AuditPage() {
   ];
 
   return (
-    <Page title={write("dashboard.audit")}>
+    <Page title={write("dashboard.audit")} help={write("dashboard.audit_help")}>
       <Filters>
         <Filter name="action" value={given.action} onChoose={choose}>
           <option value="">{write("dashboard.every_action")}</option>

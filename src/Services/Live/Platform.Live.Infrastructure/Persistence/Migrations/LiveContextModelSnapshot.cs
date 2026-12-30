@@ -471,6 +471,42 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.ToTable("ride_reports");
                 });
 
+            modelBuilder.Entity("Platform.Live.Domain.RoadLetters.RoadLetter", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.PrimitiveCollection<Guid[]>("Holes")
+                        .IsRequired()
+                        .HasColumnType("uuid[]")
+                        .HasColumnName("holes");
+
+                    b.Property<string>("Office")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("office");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<Guid>("SentBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("sent_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_road_letters");
+
+                    b.ToTable("road_letters");
+                });
+
             modelBuilder.Entity("Platform.Live.Domain.Roads.Landmark", b =>
                 {
                     b.Property<Guid>("Id")

@@ -10,6 +10,8 @@ HTMLDialogElement.prototype.close ??= function close(this: HTMLDialogElement) {
   this.open = false;
 };
 
+HTMLElement.prototype.scrollIntoView ??= () => undefined;
+
 beforeEach(async () => {
   localStorage.clear();
   await startTexts();

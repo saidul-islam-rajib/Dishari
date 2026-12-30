@@ -28,6 +28,7 @@ import type { TextKey } from "@/shared/texts.ts";
 import type { IconName } from "@/shared/ui/icons.ts";
 import { AlertsPage } from "./alerts/AlertsPage.tsx";
 import { CorrectionsPage } from "./corrections/CorrectionsPage.tsx";
+import { LettersPage } from "./letters/LettersPage.tsx";
 import { LandmarksPage } from "./roads/LandmarksPage.tsx";
 import { RoadsPage } from "./roads/RoadsPage.tsx";
 
@@ -99,6 +100,15 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.rechecks_help",
     permission: "dangers.view",
     content: <RechecksPage />,
+  },
+  {
+    path: "/road-letters",
+    group: "road",
+    icon: "mail",
+    title: "dashboard.letters",
+    help: "dashboard.letters_help",
+    permission: "dangers.view",
+    content: <LettersPage />,
   },
   {
     path: "/warnings",

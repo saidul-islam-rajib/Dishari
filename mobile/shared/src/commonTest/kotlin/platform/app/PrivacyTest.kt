@@ -93,7 +93,10 @@ class PrivacyTest : ScreenTest() {
 
             "accounts/account/data/delete" -> {
                 problem?.let {
-                    return@answer json("""{ "errors": [{ "code": "$it", "field": "code" }] }""", HttpStatusCode.BadRequest)
+                    return@answer json(
+                        """{ "errors": [{ "code": "$it", "field": "code" }] }""",
+                        HttpStatusCode.BadRequest,
+                    )
                 }
                 json("", HttpStatusCode.NoContent)
             }

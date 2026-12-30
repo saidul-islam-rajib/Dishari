@@ -53,6 +53,7 @@ export function TicketsPage() {
   return (
     <Page
       title={write("dashboard.tickets")}
+      help={write("dashboard.tickets_help")}
       actions={
         <Button look="plain" onClick={() => setIsNaming(true)}>
           {write("dashboard.own_name")}

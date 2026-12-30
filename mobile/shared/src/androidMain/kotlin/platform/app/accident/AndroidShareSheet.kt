@@ -25,7 +25,11 @@ class AndroidShareSheet(
 
         return try {
             context.startActivity(
-                Intent.createChooser(describe(title, text, places, type), title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                Intent
+                    .createChooser(
+                        describe(title, text, places, type),
+                        title,
+                    ).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             true
         } catch (_: ActivityNotFoundException) {

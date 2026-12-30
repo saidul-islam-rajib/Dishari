@@ -154,6 +154,14 @@ erDiagram
         float longitude
         int version
     }
+    dangers }o--o{ road_letters : "written about in"
+    road_letters {
+        uuid id PK
+        string office
+        list holes
+        uuid sent_by
+        time sent_at
+    }
     place_corrections {
         uuid id PK
         uuid account_id "empty once decided"

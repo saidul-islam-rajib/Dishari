@@ -20,6 +20,7 @@ export function NumbersPage() {
   return (
     <Page
       title={write("dashboard.numbers")}
+      help={write("dashboard.numbers_help")}
       actions={
         canChange && (
           <Button icon="plus" onClick={() => setIsNew(true)}>
