@@ -51,7 +51,7 @@ sequenceDiagram
     R-->>A: Fine of Tk 20, or none, and other choices first
     A->>R: Cancel, with the number of this answer
     R->>R: Trip, fine and message saved together
-    R->>K: TripCancelled, and FineGiven if there is one
+    R->>K: TripCancelled with the fine, and EarnerFined for a rider
     R-->>B: Told at once
     opt The rider cancelled
         R->>R: Search for another rider at the same price
@@ -98,7 +98,7 @@ stateDiagram-v2
     [*] --> Open: amount frozen
     Open --> OnTrip: placed on the next paid ride
     OnTrip --> Open: that ride was cancelled
-    OnTrip --> Taken: that ride was paid
+    OnTrip --> Taken: that ride was finished
     Open --> Taken: taken from the rider's earnings
     Open --> Questioned: person asks for a check
     Questioned --> Open: fine was right
@@ -133,7 +133,16 @@ The first rider gets the money as soon as the passenger has paid, and doesn't wa
 | Rider without new earnings | The fine stays open. It never becomes a bill |
 | Wrong fine, already taken | The person gets it back. Whoever received the share keeps it, and the company pays |
 
-Rides decides that a fine exists, for whom, and how much. Payments books it once, under the number of the fine.
+Rides decides that a fine exists, for whom, and how much. Payments books it once, under the number of the fine. The messages go through `orders.events`:
+
+| What | Message from Rides |
+| --- | --- |
+| A passenger's fine | In the list `Fines` of `OrderFinished`, with the trip that takes it: number, amount, who gets the share, and the share |
+| A rider's fine | `EarnerFined`, taken off the next payout |
+| A rider's fine was wrong | `EarnerFineRemoved` |
+| Money off for the passenger | The part `FineCredit` of the next trip. A wrong fine that was already taken comes back the same way, or as a refund if the team chooses it |
+
+If a passenger doesn't pay the trip that carries the fine, the whole unpaid amount belongs to that trip. The fine never goes on another ride.
 
 ## A pause after many cancels
 

@@ -83,9 +83,7 @@ flowchart LR
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
 | `TripRouteChanged` | Rides | Tracking, Talk | 6 |
 | `RiderApproachChanged` | Tracking | Rides, Talk | 6 |
-| `FineGiven`, `FineRemoved` | Rides | Payments, Talk | 6, 7 |
 | `FineQuestionDecided` | Support | Rides | 6 |
-| `FineTaken` | Payments | Rides, Talk | 7 |
 | `TripStarted` | Rides | Tracking, Talk | 6 |
 | `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
 | `TripCancelled` | Rides | Payments, Tracking, Talk, Accounts, Support | 6 |
