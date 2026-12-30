@@ -35,6 +35,7 @@ import platform.app.connection.RandomBytes
 import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
+import platform.app.emergency.ContactBook
 import platform.app.emergency.NumberBook
 import platform.app.emergency.Whereabouts
 import platform.app.files.AppFiles
@@ -167,6 +168,7 @@ class Parts(
     val collecting: Collecting,
     val rights: StateFlow<Set<String>>,
     val numbers: NumberBook,
+    val contacts: ContactBook,
     val whereabouts: Whereabouts,
     val work: SharedWork,
 )
@@ -237,6 +239,7 @@ private suspend fun Device.createParts(): Parts {
             onPass = passes::note,
         )
     val numbers = NumberBook(storage, server, settings.values, app.retrySeconds)
+    val contacts = ContactBook(safeStorage, session, app.retrySeconds)
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
@@ -308,6 +311,7 @@ private suspend fun Device.createParts(): Parts {
             ),
         rights = rights.all,
         numbers = numbers,
+        contacts = contacts,
         whereabouts = whereabouts,
         recorder = recorder,
         rideBox = rideBox,
@@ -323,6 +327,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { warnings.keepSent() }
                     launch { rights.keepFresh() }
                     launch { numbers.keepFresh() }
+                    launch { contacts.keepFresh() }
                 }
             },
     )

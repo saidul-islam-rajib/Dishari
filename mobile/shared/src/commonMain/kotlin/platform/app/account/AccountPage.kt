@@ -17,6 +17,7 @@ import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.text.input.KeyboardType
 import kotlinx.coroutines.delay
 import platform.app.Parts
+import platform.app.emergency.ContactCard
 import platform.app.looks.LocalSymbols
 import platform.app.looks.Looks
 import platform.app.looks.Symbol
@@ -98,6 +99,7 @@ private fun OwnAccount(
         language,
         settings.wholeNumber("accounts.adult_years"),
     )
+    ContactCard(parts.contacts, settings, state.account?.number != null, language)
     Problem(work)
     ActionButton(
         texts.write("app.sign_out"),

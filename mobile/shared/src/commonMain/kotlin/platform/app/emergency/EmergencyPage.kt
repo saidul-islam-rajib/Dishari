@@ -54,6 +54,7 @@ fun EmergencyPage(
     val texts = LocalTexts.current
     val phone = LocalUriHandler.current
     val settings by parts.settings.values.collectAsState()
+    val contacts by parts.contacts.all.collectAsState()
     val offices by parts.numbers.offices.collectAsState()
     var undialled by rememberSaveable { mutableStateOf<String?>(null) }
     val number = settings.emergencyNumber()
@@ -72,6 +73,19 @@ fun EmergencyPage(
             undialled?.let { Wrong(texts.write("app.emergency_no_dialler", mapOf("number" to it))) }
             Help(texts.write("app.emergency_dialler"))
             SpotCard(device, parts, settings)
+            val agreed = contacts.filter { it.state == ContactState.Agreed }
+            if (agreed.isNotEmpty()) {
+                Group(texts.write("app.contacts")) {
+                    RowList(agreed) { contact ->
+                        ListRow(
+                            contact.name,
+                            help = contact.number,
+                            lead = { IconBox("phone") },
+                            onClick = { call(contact.number) },
+                        )
+                    }
+                }
+            }
             if (offices.isNotEmpty()) {
                 Group(texts.write("app.emergency_offices")) {
                     RowList(offices) { office ->
