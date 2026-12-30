@@ -96,6 +96,7 @@ fun createIosDevice(
     device =
         Device(
             system = PhoneSystem.IPhone,
+            model = readModel(),
             engine = Darwin.create(),
             storage = storage,
             safeStorage = KeychainStorage().also { startCleanAfterInstall(storage, it::clear) },

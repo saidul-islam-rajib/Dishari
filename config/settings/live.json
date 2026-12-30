@@ -1016,14 +1016,84 @@
   {
     "key": "ride.vehicles",
     "kind": "Text",
-    "default": "Motorbike,Bicycle,Cng,Car,Bus,Truck,Train",
+    "default": "Motorbike,Scooter,Bicycle,Cng,Car,Bus,Truck,Train",
     "maximumLength": 200,
     "mayBeEmpty": true,
     "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Vehicles that a person can choose before a ride",
-        "help": "Names with commas between them, the usual one first: Motorbike, Bicycle, Cng, Car, Bus, Truck, Train. Empty hides the choice, and everybody counts as a driver."
+        "help": "Names with commas between them, the usual one first: Motorbike, Scooter, Bicycle, Cng, Car, Bus, Truck, Train. Empty hides the choice, and everybody counts as a driver."
+      }
+    }
+  },
+  {
+    "key": "passes.compare_metres",
+    "kind": "Number",
+    "default": "300",
+    "minimum": 50,
+    "maximum": 1000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "How far before a danger the speed is compared, in metres",
+        "help": "The phone compares the speed there with the speed at the danger, to see if riders slow down."
+      }
+    }
+  },
+  {
+    "key": "passes.compare_kmh",
+    "kind": "Number",
+    "default": "20",
+    "minimum": 5,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Slowest speed that is compared, in km/h",
+        "help": "A rider who was already slower, for example in a traffic jam, doesn't count."
+      }
+    }
+  },
+  {
+    "key": "rides.compare_passes",
+    "kind": "WholeNumber",
+    "default": "100",
+    "minimum": 10,
+    "maximum": 100000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Passed dangers needed to say if warnings help",
+        "help": "With fewer, on either side, the page Rides says that it is too early."
+      }
+    }
+  },
+  {
+    "key": "rides.compare_kinds",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Kinds of vehicles and phones needed",
+        "help": "With fewer, the page Rides says that the numbers may not hold for others."
+      }
+    }
+  },
+  {
+    "key": "rides.kinds_shown",
+    "kind": "WholeNumber",
+    "default": "20",
+    "minimum": 1,
+    "maximum": 200,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Most kinds of phones shown on the page Rides",
+        "help": "The ones with the most rides come first."
       }
     }
   }

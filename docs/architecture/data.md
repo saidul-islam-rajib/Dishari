@@ -200,7 +200,9 @@ erDiagram
         uuid id PK "no rider, no place"
         date day
         text vehicle "and seat, driver or passenger"
+        text phone "model only"
         int warnings
+        int warned_passes "with sums of speed and slowing, also late and silent"
         int failures
     }
     judged_holes {

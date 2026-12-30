@@ -2,7 +2,7 @@
   { "key": "limits", "kind": "Notice", "version": 1, "types": [] },
   { "key": "privacy", "kind": "Notice", "version": 1, "types": [] },
   { "key": "location", "kind": "Consent", "version": 1, "types": [] },
-  { "key": "ride-counts", "kind": "Consent", "version": 1, "types": [] },
+  { "key": "ride-counts", "kind": "Consent", "version": 2, "types": [] },
   { "key": "sudden-moves", "kind": "Consent", "version": 1, "types": [] },
   { "key": "filming-rules", "kind": "Terms", "version": 1, "types": [], "permission": "rides.record" },
   { "key": "passenger-terms", "kind": "Terms", "version": 1, "types": ["passenger"] },

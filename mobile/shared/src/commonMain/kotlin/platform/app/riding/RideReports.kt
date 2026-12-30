@@ -24,6 +24,7 @@ data class RideReport(
     val id: String,
     val system: String,
     val version: String,
+    val phone: String?,
     val vehicle: Vehicle?,
     val seat: Seat,
     val counts: RideCounts,
@@ -40,6 +41,7 @@ class RideReports(
     private val answers: Answers,
     private val app: AppDetails,
     private val system: PhoneSystem,
+    private val phone: String?,
 ) {
     private val saved = Saved(storage, "ride-reports", WaitingReports.serializer())
     private val waiting = MutableStateFlow(saved.read() ?: WaitingReports())
@@ -52,7 +54,7 @@ class RideReports(
         seat: Seat,
     ) {
         if (counts.minutes == 0 || !answers.given.value.isAccepted(RIDE_COUNTS)) return
-        val report = RideReport(Uuid.random().toString(), system.header, app.version, vehicle, seat, counts)
+        val report = RideReport(Uuid.random().toString(), system.header, app.version, phone, vehicle, seat, counts)
         keep((waiting.value.all + report).takeLast(MOST_WAITING))
     }
 

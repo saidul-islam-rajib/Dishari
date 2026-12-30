@@ -14,6 +14,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
 import kotlinx.io.files.SystemTemporaryDirectory
@@ -21,10 +22,9 @@ import platform.app.accident.NoShareSheet
 import platform.app.accident.ShareSheet
 import platform.app.account.NoPhoneLock
 import platform.app.account.PhoneLock
-import platform.app.agreements.Agreement
 import platform.app.agreements.AgreementKind
 import platform.app.agreements.Answers
-import platform.app.agreements.LOCATION
+import platform.app.agreements.readAgreements
 import platform.app.collecting.FilmCamera
 import platform.app.collecting.MotionSource
 import platform.app.collecting.NoFilmCamera
@@ -55,9 +55,7 @@ import platform.app.riding.LocationSource
 import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
 import platform.app.riding.PhoneState
-import platform.app.riding.RIDE_COUNTS
 import platform.app.riding.RideBackground
-import platform.app.riding.SUDDEN_MOVES
 import platform.app.settings.SettingValues
 import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
@@ -133,17 +131,13 @@ fun fakeDevice(
     answer: Answer = { json("{}") },
 ): Device {
     if (!isNew) {
-        listOf("limits", "privacy", LOCATION, RIDE_COUNTS, SUDDEN_MOVES).forEach {
-            Answers(storage).give(
-                Agreement(it, AgreementKind.Notice, 1),
-                it !in listOf(LOCATION, RIDE_COUNTS, SUDDEN_MOVES),
-                "en",
-            )
-        }
+        val agreements = runBlocking { BuiltInFiles.readAgreements() }.firstUse
+        agreements.forEach { Answers(storage).give(it, it.kind != AgreementKind.Consent, "en") }
     }
 
     return Device(
         system = PhoneSystem.Android,
+        model = "Invented One",
         engine = createEngine(answer),
         storage = storage,
         safeStorage = safeStorage,

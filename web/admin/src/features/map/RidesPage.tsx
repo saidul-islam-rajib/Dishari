@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
 import { type Column, Loaded, Page, Table } from "@/shared/ui/basics.tsx";
+import { Slowing } from "./Slowing.tsx";
 
 export interface RideWeek {
   from: string;
@@ -77,6 +78,7 @@ export function RidesPage() {
           />
         )}
       </Loaded>
+      <Slowing />
     </Page>
   );
 }

@@ -136,6 +136,7 @@ private const val MEGABYTE = 1024 * 1024
 
 class Device(
     val system: PhoneSystem,
+    val model: String?,
     val engine: HttpClientEngine,
     val storage: Storage,
     val safeStorage: Storage,
@@ -278,7 +279,7 @@ private suspend fun Device.createParts(): Parts {
             later = later.share(),
             rules = sendRules,
         )
-    val reports = RideReports(storage, server, answers, app, system)
+    val reports = RideReports(storage, server, answers, app, system, model)
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val moves = SuddenMoves(storage, session, answers, settings.values, app.retrySeconds, guide.limits.oldestDays)
