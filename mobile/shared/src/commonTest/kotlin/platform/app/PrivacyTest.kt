@@ -101,7 +101,7 @@ class PrivacyTest : ScreenTest() {
                 json("", HttpStatusCode.NoContent)
             }
 
-            "accounts/account/data", "support/own-data", "evidence/own-data", "live/own-data" -> {
+            "accounts/account/data", "support/own-data", "evidence/own-data", "live/own-data", "identity/own-data" -> {
                 json("""{ "madeAt": "2027-01-01T04:00:00Z", "parts": { "from": "$path" } }""")
             }
 
