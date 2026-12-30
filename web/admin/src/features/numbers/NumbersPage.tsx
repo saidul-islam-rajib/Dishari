@@ -5,18 +5,11 @@ import { useTexts } from "@/shared/texts.ts";
 import { Button, Dialog, Loaded, Moment, Notice, Page } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
+import { officeIcon, officeKinds } from "@/shared/ui/icons.ts";
 import { Badge, Empty, Fields, RowCard } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
 import { useChange } from "@/shared/useChange.ts";
-import {
-  type EmergencyNumber,
-  kindIcons,
-  numberKinds,
-  numbersKey,
-  numbersPath,
-  shortTime,
-  useNumbers,
-} from "./numbers.ts";
+import { type EmergencyNumber, numbersKey, numbersPath, shortTime, useNumbers } from "./numbers.ts";
 
 export function NumbersPage() {
   const { write } = useTexts();
@@ -69,7 +62,7 @@ function NumberCard({ number, canChange }: { number: EmergencyNumber; canChange:
     <>
       <RowCard
         title={office}
-        sign={<Icon name={kindIcons[number.kind]} />}
+        sign={<Icon name={officeIcon(number.kind)} />}
         about={
           <>
             <p>
@@ -160,7 +153,7 @@ function EditNumber({ number, onDone }: { number?: EmergencyNumber; onDone: () =
           name="kind"
           label={write("dashboard.number_kind")}
           value={number?.kind}
-          choices={numberKinds.map((kind) => ({
+          choices={officeKinds.map((kind) => ({
             value: kind,
             label: write(`dashboard.number_kind.${kind}`),
           }))}

@@ -28,6 +28,15 @@
     "Call": "phone"
   },
   "unknownWay": "message-circle",
+  "offices": {
+    "Ambulance": "siren",
+    "Police": "shield-check",
+    "Fire": "flame",
+    "Hospital": "hospital",
+    "RoadOffice": "landmark",
+    "Other": "phone"
+  },
+  "unknownOffice": "phone",
   "own": {
     "pothole": [
       "M2 9h4.5l1.8 3.6 2.2 1.2 1.9 2.4 2.4-1.4 1.7-2.2L17.8 9H22",

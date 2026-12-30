@@ -23,8 +23,10 @@ import platform.app.Parts
 import platform.app.account.AccountPage
 import platform.app.collecting.CollectCard
 import platform.app.collecting.VisitCard
+import platform.app.emergency.EMERGENCY_ICON
 import platform.app.looks.Looks
 import platform.app.looks.parts.ActionButton
+import platform.app.looks.parts.BarButton
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
@@ -65,6 +67,7 @@ fun Shell(
     device: Device,
     parts: Parts,
     language: String,
+    onEmergency: () -> Unit,
 ) {
     var tab by rememberSaveable { mutableStateOf(Tab.Map) }
     var step by rememberSaveable { mutableStateOf(MapStep.Map) }
@@ -77,12 +80,20 @@ fun Shell(
     val running = ride
 
     if (running != null && (running.facing != null || running.key != hiddenRide)) {
-        RideScreen(running, parts, language, preferences.keepsScreenOn) { hiddenRide = running.key }
+        RideScreen(running, parts, language, preferences.keepsScreenOn, onEmergency) { hiddenRide = running.key }
         return
     }
 
     Scaffold(
-        bottomBar = { TabBar(Tab.entries, tab, { texts.write(it.title) }, Tab::icon) { tab = it } },
+        bottomBar = {
+            TabBar(
+                Tab.entries,
+                tab,
+                { texts.write(it.title) },
+                Tab::icon,
+                BarButton(texts.write("app.emergency_short"), EMERGENCY_ICON, onEmergency),
+            ) { tab = it }
+        },
     ) { space ->
         BoxWithConstraints(Modifier.padding(space)) {
             val most = maxHeight * MOST_NOTICES

@@ -1,19 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { readSupport } from "@/shared/session.ts";
-import type { IconName } from "@/shared/ui/icons.ts";
-
-export const kindIcons = {
-  Ambulance: "siren",
-  Police: "shield-check",
-  Fire: "flame",
-  Hospital: "hospital",
-  RoadOffice: "landmark",
-  Other: "phone",
-} as const satisfies Record<string, IconName>;
-
-export type NumberKind = keyof typeof kindIcons;
-
-export const numberKinds = Object.keys(kindIcons) as NumberKind[];
+import type { OfficeKind } from "@/shared/ui/icons.ts";
 
 export interface OpenHours {
   from: string;
@@ -22,7 +9,7 @@ export interface OpenHours {
 
 export interface EmergencyNumber {
   id: string;
-  kind: NumberKind;
+  kind: OfficeKind;
   office: string;
   number: string;
   source: string;

@@ -131,6 +131,17 @@ class LooksTest : ScreenTest() {
         }
 
     @Test
+    fun every_kind_of_office_has_an_icon_also_one_that_comes_later() =
+        runTest {
+            val symbols = BuiltInFiles.readSymbols()
+
+            (symbols.offices.keys.map(symbols::office) + symbols.office("Later")).forEach {
+                assertTrue(symbols.lines(it).isNotEmpty())
+            }
+            assertEquals(symbols.unknownOffice, symbols.office("Later"))
+        }
+
+    @Test
     fun the_screen_stays_on_during_a_ride_only_when_the_person_wants_it() =
         runComposeUiTest {
             val device = fakeDevice()

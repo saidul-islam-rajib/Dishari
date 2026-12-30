@@ -6,15 +6,22 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalLocaleList
 import platform.app.agreements.FirstUse
+import platform.app.emergency.EmergencyPage
 import platform.app.looks.AppTheme
 import platform.app.shell.Shell
 import platform.app.texts.LocalTexts
 import platform.app.texts.Texts
 import platform.app.texts.chooseLanguage
 import platform.app.texts.readTexts
+
+private const val SHELL = "shell"
 
 @Composable
 fun App(device: Device) {
@@ -46,11 +53,22 @@ private fun Opening(
 ) {
     val given by device.answers.given.collectAsState()
     val next = parts.agreements.firstUse.firstOrNull(given::needs)
+    val pages = rememberSaveableStateHolder()
+    var isEmergency by rememberSaveable { mutableStateOf(false) }
+    val onEmergency = { isEmergency = true }
 
-    if (next == null) {
-        Shell(device, parts, language)
-    } else {
-        FirstUse(parts.agreements, next, language) { device.answer(next, it, language) }
+    when {
+        isEmergency -> {
+            EmergencyPage(parts) { isEmergency = false }
+        }
+
+        next == null -> {
+            pages.SaveableStateProvider(SHELL) { Shell(device, parts, language, onEmergency) }
+        }
+
+        else -> {
+            FirstUse(parts.agreements, next, language, onEmergency) { device.answer(next, it, language) }
+        }
     }
 }
 

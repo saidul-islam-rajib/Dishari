@@ -1,5 +1,18 @@
 [
   {
+    "key": "emergency.number",
+    "kind": "Text",
+    "default": "999",
+    "maximumLength": 20,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Emergency number",
+        "help": "The emergency button on the phones opens the dialler with this number. Write only digits, with a plus sign in front when it needs one."
+      }
+    }
+  },
+  {
     "key": "support.number",
     "kind": "Text",
     "default": "",

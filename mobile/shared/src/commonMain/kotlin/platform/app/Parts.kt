@@ -35,6 +35,7 @@ import platform.app.connection.RandomBytes
 import platform.app.connection.Server
 import platform.app.connection.SteadyNetwork
 import platform.app.connection.readApp
+import platform.app.emergency.NumberBook
 import platform.app.files.AppFiles
 import platform.app.files.BuiltInFiles
 import platform.app.files.tolerantJson
@@ -164,6 +165,7 @@ class Parts(
     val rideBox: RideBox,
     val collecting: Collecting,
     val rights: StateFlow<Set<String>>,
+    val numbers: NumberBook,
     val work: SharedWork,
 )
 
@@ -230,6 +232,7 @@ private suspend fun Device.createParts(): Parts {
             onWarning = warnings::note,
             onPass = passes::note,
         )
+    val numbers = NumberBook(storage, server, settings.values, app.retrySeconds)
     val rights = OwnRights(storage, session, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
@@ -300,6 +303,7 @@ private suspend fun Device.createParts(): Parts {
                 isLocated = ::isLocated,
             ),
         rights = rights.all,
+        numbers = numbers,
         recorder = recorder,
         rideBox = rideBox,
         work =
@@ -313,6 +317,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { rideBox.keepSent() }
                     launch { warnings.keepSent() }
                     launch { rights.keepFresh() }
+                    launch { numbers.keepFresh() }
                 }
             },
     )

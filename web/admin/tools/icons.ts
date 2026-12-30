@@ -9,6 +9,8 @@ export interface IconList {
   unknownDanger: string;
   ways: Record<string, string>;
   unknownWay: string;
+  offices: Record<string, string>;
+  unknownOffice: string;
   own: Record<string, string[]>;
   lucide: Record<string, string[]>;
 }
