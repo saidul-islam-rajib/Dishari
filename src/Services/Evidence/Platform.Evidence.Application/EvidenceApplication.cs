@@ -42,6 +42,7 @@ public static class EvidenceApplication
             .AddScoped<LiveModelDesk>()
             .AddScoped<SetPackage>()
             .AddScoped<TrainingLine>()
+            .AddScoped<ReviewLessons>()
             .AddScoped<UploadLimits>()
             .AddScoped<UploadReader>()
             .AddScoped<ViewStop>()

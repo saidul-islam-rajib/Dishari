@@ -4,17 +4,21 @@ using Microsoft.Extensions.DependencyInjection;
 using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Dangers;
+using Platform.Dangers.Catalog;
 using Platform.Evidence.Application;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Files;
 using Platform.Evidence.Application.Models;
 using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Application.Reviews;
 using Platform.Evidence.Application.Rides;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Application.Uploads;
 using Platform.Evidence.Contracts.Events;
 using Platform.Evidence.Domain.Finds;
 using Platform.Evidence.Domain.Reports;
 using Platform.Evidence.Domain.Rides;
+using Platform.Evidence.Domain.Training;
 using Platform.Evidence.Infrastructure.Rides;
 using Platform.Evidence.Tests.Finds;
 using Platform.Evidence.Tests.Models;
@@ -171,15 +175,80 @@ public sealed class FilmFindTests(Containers containers)
         using var staff = await SignInAsync(app);
         var first = await FindAsync(app, staff, _hole);
         using var reviewer = await app.SignInAsync(Permissions.ReviewReports);
-        var id = (await reviewer.TakeAsync()).Item.ShouldNotBeNull().Report.Id;
-        (await reviewer.PostAsJsonAsync("/admin/reviews/decide", new { id, kind = "Reject", reason = "A shadow" }, Token))
-            .EnsureSuccessStatusCode();
+        await DecideAsync(reviewer, (await reviewer.TakeAsync()).Item.ShouldNotBeNull().Report, ReviewKind.Reject);
 
         var next = await FindAsync(app, staff, new DrawnHole(60, 0));
 
         next.Certainty.ShouldBe(first.Certainty, 0.001);
         next.Chance.ShouldBeLessThan(first.Chance);
     }
+
+    [Theory]
+    [InlineData(ReviewKind.Approve, true)]
+    [InlineData(ReviewKind.Reject, true)]
+    [InlineData(ReviewKind.CantTell, false)]
+    public async Task A_decision_puts_the_pictures_in_line_for_marking(ReviewKind kind, bool teaches)
+    {
+        await using var app = await StartAsync();
+        await app.SetAsync(EvidenceSettings.SecondLookPercent, "0");
+        using var staff = await SignInAsync(app);
+        await FindAsync(app, staff, _hole);
+        var pictures = (await ReadReportsAsync(staff)).Single().Files.Select(file => file.Id).ToArray();
+        (await CountLessonsAsync(app, pictures)).ShouldBe(0);
+        using var reviewer = await app.SignInAsync(Permissions.ReviewReports);
+        var report = (await reviewer.TakeAsync()).Item.ShouldNotBeNull().Report;
+
+        var decision = await DecideAsync(reviewer, report, kind);
+
+        (await CountLessonsAsync(app, pictures)).ShouldBe(teaches ? pictures.Length : 0);
+        (await CountJudgedAsync(app)).ShouldBe(teaches ? 1 : 0);
+
+        if (teaches)
+        {
+            (await reviewer.UndoAsync(report.Id, decision.Number)).EnsureSuccessStatusCode();
+            (await CountLessonsAsync(app, pictures)).ShouldBe(pictures.Length);
+            (await CountJudgedAsync(app)).ShouldBe(0);
+        }
+    }
+
+    [Fact]
+    public async Task A_decision_about_a_bump_alone_teaches_the_model_nothing()
+    {
+        await using var app = await StartAsync();
+        using var staff = await SignInAsync(app);
+        var video = await SendRideAsync(app, staff, new DrawnRide(), new FeltBump(10_000, FeltSpeed, 9.5, true, [0.1, -8.2, 9.5]));
+        var felt = ReadWanted(app, video).ShouldHaveSingleItem();
+        await CutAsync(app, video, felt);
+        using var reviewer = await app.SignInAsync(Permissions.ReviewReports);
+
+        await DecideAsync(reviewer, (await reviewer.TakeAsync()).Item.ShouldNotBeNull().Report, ReviewKind.Approve);
+
+        (await CountLessonsAsync(app, [.. felt.Pictures.Select(picture => picture.Id)])).ShouldBe(0);
+    }
+
+    private static async Task<DecisionView> DecideAsync(HttpClient reviewer, ReportView report, ReviewKind kind)
+    {
+        var hole = kind == ReviewKind.Approve
+            ? ReportSamples.Hole with { Place = new PlaceInput(report.Place.Latitude, report.Place.Longitude), Direction = report.Direction }
+            : null;
+        return await (await reviewer.DecideAsync(report.Id, kind, hole)).ReadAsync<DecisionView>();
+    }
+
+    private static Task<int> CountJudgedAsync(EvidenceApp app) => app.UseAsync(async services =>
+        (await services.GetRequiredService<IReportStore>().ListJudgedAsync(1, Token)).Count);
+
+    private static Task<int> CountLessonsAsync(EvidenceApp app, Guid[] pictures) => app.UseAsync(async services =>
+    {
+        var training = services.GetRequiredService<ITrainingStore>();
+        var count = 0;
+
+        foreach (var picture in pictures)
+        {
+            count += await training.FindAsync(new TrainingPictureId(picture), Token) is null ? 0 : 1;
+        }
+
+        return count;
+    });
 
     private async Task<ModelFind> FindAsync(EvidenceApp app, HttpClient staff, DrawnHole hole)
     {

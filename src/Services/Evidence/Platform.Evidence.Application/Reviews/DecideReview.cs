@@ -6,6 +6,7 @@ using Platform.Dangers.Catalog;
 using Platform.Domain;
 using Platform.Evidence.Application.Access;
 using Platform.Evidence.Application.Reports;
+using Platform.Evidence.Application.Training;
 using Platform.Evidence.Contracts.Events;
 using Platform.Evidence.Domain.Reports;
 
@@ -76,6 +77,7 @@ public sealed class DecideReviewHandler(
     ReportRules rules,
     HoleProof proof,
     SameHole holes,
+    ReviewLessons lessons,
     ISettings settings,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<DecideReview, DecisionView>
@@ -113,6 +115,7 @@ public sealed class DecideReviewHandler(
         reviews.Add(decision);
         await holes.FollowAsync(report, cancellationToken);
         await proof.PointAsync(id.Value, report.State == ReportState.Approved ? id.Value : null, cancellationToken);
+        await lessons.AddAsync(report, cancellationToken);
 
         return DecisionView.Of(decision);
     }
