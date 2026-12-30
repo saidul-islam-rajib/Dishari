@@ -26,5 +26,61 @@
         "help": "The nearest ones are taken."
       }
     }
+  },
+  {
+    "key": "places.send_seconds",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Seconds between two live places",
+        "help": "During a ride, both phones send their place this often. A shorter time uses more battery."
+      }
+    }
+  },
+  {
+    "key": "places.last_known_seconds",
+    "kind": "WholeNumber",
+    "default": "600",
+    "minimum": 60,
+    "maximum": 3600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds a last known place is kept",
+        "help": "After this time without news, the place is deleted. Until then it is shown with its age, never as live."
+      }
+    }
+  },
+  {
+    "key": "places.highest_kmh",
+    "kind": "WholeNumber",
+    "default": "150",
+    "minimum": 60,
+    "maximum": 300,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Highest speed that is believed",
+        "help": "A place farther away than this speed allows is a GPS jump. It counts only when the next place agrees with it."
+      }
+    }
+  },
+  {
+    "key": "places.worst_accuracy_metres",
+    "kind": "WholeNumber",
+    "default": "100",
+    "minimum": 20,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Largest GPS error that is believed",
+        "help": "A larger error doesn't make a jump more likely to be right."
+      }
+    }
   }
 ]

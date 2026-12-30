@@ -600,7 +600,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`, `fines`, `fine_credits`, `cancel_records`, `pauses` and, in Tracking, `meetings`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -1006,7 +1006,8 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | --- | --- | --- |
 | Newest place of riders who wait for a booking | Redis `places`, by small areas. Built | After 30 seconds without news, or when they go offline |
 | Newest place of each active ride for people nearby, without a person | Redis, by small areas | After some seconds |
-| Newest place of the passenger and the rider of an accepted trip, for each other | Redis | After some seconds. The passenger's ends when the trip starts |
+| Newest place of the passenger and the rider of an accepted trip, for each other | Redis. Built | 10 minutes after the last news. After 30 seconds it is shown as old. The passenger's ends when the trip starts |
+| `meetings`, who may see whom during a trip, without a place | PostgreSQL. Built | 7 days after the last news of the trip |
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
@@ -1015,6 +1016,13 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 
 ```mermaid
 erDiagram
+    meetings {
+        uuid id PK "the trip"
+        uuid customer_id
+        uuid rider_id "empty while a rider is searched"
+        string state "Searching, Coming, Riding or Ended"
+        timestamptz last_news_at
+    }
     tracker_models ||--o{ trackers : "kind of"
     trackers ||--o{ tracker_places : sends
     trackers ||--o{ tracker_shares : "shown through"

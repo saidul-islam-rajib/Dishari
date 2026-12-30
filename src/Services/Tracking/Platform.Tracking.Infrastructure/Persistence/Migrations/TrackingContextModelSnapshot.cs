@@ -82,6 +82,55 @@ namespace Platform.Tracking.Infrastructure.Persistence.Migrations
 
                     b.ToTable("known_settings", (string)null);
                 });
+
+            modelBuilder.Entity("Platform.Tracking.Domain.Meetings.Meeting", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CustomerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("customer_id");
+
+                    b.Property<DateTimeOffset>("LastNewsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_news_at");
+
+                    b.Property<Guid?>("RiderId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("rider_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_meetings");
+
+                    b.HasIndex("CustomerId")
+                        .HasDatabaseName("ix_meetings_customer_id");
+
+                    b.HasIndex("LastNewsAt")
+                        .HasDatabaseName("ix_meetings_last_news_at");
+
+                    b.HasIndex("RiderId")
+                        .HasDatabaseName("ix_meetings_rider_id");
+
+                    b.ToTable("meetings");
+                });
         }
     }
 }

@@ -1,0 +1,47 @@
+using Platform.Tracking.Domain.Meetings;
+
+namespace Platform.Tracking.Application.Meetings;
+
+public sealed class MeetingNews(IMeetingStore meetings, ITrackBook tracks)
+{
+    public Task LearnAcceptedAsync(Guid tripId, Guid customerId, Guid riderId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        LearnAsync(tripId, customerId, meeting => meeting.Accept(riderId, at), cancellationToken);
+
+    public Task LearnRiderLeftAsync(Guid tripId, Guid customerId, Guid riderId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        LearnAsync(tripId, customerId, meeting => meeting.LoseRider(riderId, at), cancellationToken);
+
+    public Task LearnStartedAsync(Guid tripId, Guid customerId, Guid riderId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        LearnAsync(tripId, customerId, meeting => meeting.Start(riderId, at), cancellationToken);
+
+    public Task LearnEndedAsync(Guid tripId, Guid customerId, DateTimeOffset at, CancellationToken cancellationToken) =>
+        LearnAsync(tripId, customerId, meeting => meeting.End(at), cancellationToken);
+
+    private async Task LearnAsync(Guid tripId, Guid customerId, Func<Meeting, bool> learn, CancellationToken cancellationToken)
+    {
+        await meetings.LockAsync(tripId, cancellationToken);
+        var meeting = await meetings.FindAsync(tripId, cancellationToken);
+
+        if (meeting is null)
+        {
+            meeting = new Meeting(new MeetingId(tripId), customerId);
+            meetings.Add(meeting);
+        }
+
+        var riderBefore = meeting.RiderId;
+
+        if (!learn(meeting))
+        {
+            return;
+        }
+
+        if (!meeting.Shows(MeetingSide.Customer))
+        {
+            await tracks.ForgetAsync(tripId, customerId, cancellationToken);
+        }
+
+        if (riderBefore is { } rider && (rider != meeting.RiderId || !meeting.Shows(MeetingSide.Rider)))
+        {
+            await tracks.ForgetAsync(tripId, rider, cancellationToken);
+        }
+    }
+}

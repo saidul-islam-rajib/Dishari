@@ -2,6 +2,7 @@ using Platform.ServiceDefaults;
 using Platform.ServiceDefaults.Configuration;
 using Platform.ServiceDefaults.Http;
 using Platform.ServiceDefaults.SignIn;
+using Platform.Tracking.Api.Meetings;
 using Platform.Tracking.Api.Places;
 using Platform.Tracking.Infrastructure;
 
@@ -15,5 +16,7 @@ var app = builder.Build();
 app.UseServiceDefaults();
 app.UseOpenSessions();
 app.MapPlaces();
+app.MapMeetings();
+app.MapOwnParts();
 
 await app.RunAsync();

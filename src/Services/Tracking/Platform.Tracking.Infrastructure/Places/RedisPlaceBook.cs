@@ -1,6 +1,5 @@
 using System.ComponentModel.DataAnnotations;
 using System.Globalization;
-using Microsoft.Extensions.Logging;
 using Platform.Dangers;
 using Platform.Tracking.Application.Places;
 using StackExchange.Redis;
@@ -15,7 +14,7 @@ public sealed class PlaceBookOptions
     public TimeSpan? AnswerWithin { get; set; }
 }
 
-internal sealed partial class RedisPlaceBook(IConnectionMultiplexer redis, ILogger<RedisPlaceBook> logger) : IPlaceBook
+internal sealed class RedisPlaceBook(PlaceDatabase places) : IPlaceBook
 {
     private const string Map = "places:map";
     private const string OnePlace = "places:one";
@@ -23,7 +22,7 @@ internal sealed partial class RedisPlaceBook(IConnectionMultiplexer redis, ILogg
     private const string Moving = "moving";
     private const char Between = '|';
 
-    public Task<bool> KeepAsync(PhonePlace place, TimeSpan freshFor, CancellationToken cancellationToken) => TryAsync(async database =>
+    public Task<bool> KeepAsync(PhonePlace place, TimeSpan freshFor, CancellationToken cancellationToken) => places.TryAsync(async database =>
     {
         var (latitude, longitude) = (place.Place.Latitude, place.Place.Longitude);
         var text = string.Join(
@@ -37,7 +36,7 @@ internal sealed partial class RedisPlaceBook(IConnectionMultiplexer redis, ILogg
         return await step.ExecuteAsync();
     });
 
-    public Task<bool> ForgetAsync(Guid accountId, CancellationToken cancellationToken) => TryAsync(async database =>
+    public Task<bool> ForgetAsync(Guid accountId, CancellationToken cancellationToken) => places.TryAsync(async database =>
     {
         var step = database.CreateTransaction();
         _ = step.KeyDeleteAsync(KeyOf(accountId.ToString()));
@@ -46,7 +45,7 @@ internal sealed partial class RedisPlaceBook(IConnectionMultiplexer redis, ILogg
     });
 
     public Task<IReadOnlyList<PhonePlace>?> FindAsync(Place place, int reachMetres, int most, CancellationToken cancellationToken) =>
-        TryAsync<IReadOnlyList<PhonePlace>?>(async database =>
+        places.TryAsync<IReadOnlyList<PhonePlace>?>(async database =>
         {
             var members = (await database.GeoSearchAsync(
                     Map, place.Longitude, place.Latitude, new GeoSearchCircle(reachMetres, GeoUnit.Meters), most, true, Order.Ascending))
@@ -79,20 +78,4 @@ internal sealed partial class RedisPlaceBook(IConnectionMultiplexer redis, ILogg
             new Place(double.Parse(parts[0], CultureInfo.InvariantCulture), double.Parse(parts[1], CultureInfo.InvariantCulture)),
             parts[2] == Standing);
     }
-
-    private async Task<T?> TryAsync<T>(Func<IDatabase, Task<T>> work)
-    {
-        try
-        {
-            return await work(redis.GetDatabase());
-        }
-        catch (Exception exception) when (exception is RedisException or TimeoutException or TaskCanceledException)
-        {
-            LogOff(exception);
-            return default;
-        }
-    }
-
-    [LoggerMessage(LogLevel.Error, "The book of live places doesn't answer")]
-    private partial void LogOff(Exception exception);
 }
