@@ -588,6 +588,43 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.ToTable("memberships");
                 });
 
+            modelBuilder.Entity("Platform.Accounts.Domain.Messages.SentMessage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<byte[]>("ContactIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("contact_index");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<DateTimeOffset>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_sent_messages");
+
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_sent_messages_sent_at");
+
+                    b.HasIndex("ContactIndex", "SentAt")
+                        .HasDatabaseName("ix_sent_messages_contact_index_sent_at");
+
+                    b.ToTable("sent_messages");
+                });
+
             modelBuilder.Entity("Platform.Accounts.Domain.Phones.Phone", b =>
                 {
                     b.Property<Guid>("Id")

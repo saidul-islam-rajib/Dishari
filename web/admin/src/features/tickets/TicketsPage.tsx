@@ -26,6 +26,7 @@ const signs: Record<TicketKind, IconName> = {
   Danger: "triangle-alert",
   Account: "users",
   App: "smartphone",
+  Fake: "shield-check",
   Other: "message-circle",
 };
 

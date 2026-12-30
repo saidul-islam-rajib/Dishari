@@ -230,6 +230,9 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
             "/recoveries",
             new RequestRecovery(other.Phone, code, await other.ReadCodeAsync(code), person.Number, "Salma", null)))
             .EnsureSuccessStatusCode();
+        (await Eventually.IsTrueAsync(
+            async () => (await (await person.Client.GetAsync("/account/messages", Token)).ReadAsync<JsonElement>()).GetArrayLength() > 0,
+            Token)).ShouldBeTrue();
         return person;
     }
 

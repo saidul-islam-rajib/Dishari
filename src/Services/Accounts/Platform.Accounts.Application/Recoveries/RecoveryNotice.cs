@@ -2,6 +2,7 @@ using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Messages;
 using Platform.Accounts.Contracts.Events;
 using Platform.Accounts.Domain.Accounts;
+using Platform.Accounts.Domain.Messages;
 using Platform.Accounts.Domain.Recoveries;
 using Platform.Application;
 
@@ -20,9 +21,8 @@ public sealed class AskForRecoveryNotice(IEventPublisher publisher) : IDomainEve
 public sealed class RecoveryNotice(
     IRecoveryStore recoveries,
     ICodeLanguages languages,
-    IEnumerable<IMessageSender> senders,
+    MessageDelivery messages,
     IMessageTexts texts,
-    IPersonalData personalData,
     ISettings settings)
 {
     public async Task SendAsync(Guid recoveryId, CancellationToken cancellationToken)
@@ -37,8 +37,10 @@ public sealed class RecoveryNotice(
         }
 
         var language = await languages.FindLatestAsync(recovery.PhoneId, cancellationToken);
-        await senders.Single(sender => sender.Channel == channel.Value.ToMessageChannel()).SendAsync(
-            personalData.Reveal(recovery.OldNumberContent),
+        await messages.SendAsync(
+            MessageKind.RecoveryNotice,
+            channel.Value,
+            recovery.OldNumberContent,
             texts.Write(language, MessageKeys.RecoveryNotice),
             cancellationToken);
     }

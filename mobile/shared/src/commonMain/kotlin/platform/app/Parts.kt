@@ -113,6 +113,7 @@ import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
 import platform.app.support.SharedWork
+import platform.app.support.RealMessages
 import platform.app.support.TalkBox
 import platform.app.support.VisitBook
 import platform.app.support.Update
@@ -205,6 +206,7 @@ class Parts(
     val alerts: AlertBox,
     val talks: TalkBox,
     val visits: VisitBook,
+    val realMessages: RealMessages,
     val accidents: AccidentBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
@@ -310,6 +312,7 @@ private suspend fun Device.createParts(): Parts {
     val medical = MedicalBook(safeStorage, session)
     val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
     val visits = VisitBook(safeStorage, session, app.retrySeconds)
+    val realMessages = RealMessages(safeStorage, session, app.retrySeconds)
     val accidents =
         AccidentBook(
             safeStorage,
@@ -437,6 +440,7 @@ private suspend fun Device.createParts(): Parts {
         alerts = alerts,
         talks = talks,
         visits = visits,
+        realMessages = realMessages,
         accidents = accidents,
         crash = crash,
         shake = shake,
@@ -466,6 +470,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { alerts.keepSent() }
                     launch { talks.keepFresh() }
                     launch { visits.keepFresh() }
+                    launch { realMessages.keepFresh() }
                     launch { accidents.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }

@@ -4,6 +4,7 @@ using Platform.Accounts.Domain.Ages;
 using Platform.Accounts.Domain.Agreements;
 using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Memberships;
+using Platform.Accounts.Domain.Messages;
 using Platform.Accounts.Domain.Phones;
 using Platform.Accounts.Domain.Recoveries;
 using Platform.Accounts.Domain.Roles;
@@ -32,6 +33,8 @@ public sealed class AccountsContext(DbContextOptions<AccountsContext> options)
     public DbSet<BlockedContact> BlockedContacts => Set<BlockedContact>();
 
     public DbSet<CodeRequest> CodeRequests => Set<CodeRequest>();
+
+    public DbSet<SentMessage> SentMessages => Set<SentMessage>();
 
     public DbSet<Session> Sessions => Set<Session>();
 

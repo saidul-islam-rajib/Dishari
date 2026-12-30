@@ -55,8 +55,9 @@ private const val ACCIDENT = "accident"
 private const val SIGNALS = "signals"
 private const val MEDICAL = "medical"
 private const val VISITS = "visits"
+private const val REAL_MESSAGES = "real-messages"
 private const val SUPPORT_NUMBER = "support.number"
-private val WITHOUT_ACCOUNT = setOf(ACCIDENT, SIGNALS, MEDICAL)
+private val WITHOUT_ACCOUNT = setOf(ACCIDENT, SIGNALS, MEDICAL, REAL_MESSAGES)
 
 private val TalkState.tone: Tone
     get() =
@@ -106,6 +107,10 @@ fun HelpPage(
 
         MEDICAL -> {
             MedicalPage(device, parts, settings, close)
+        }
+
+        REAL_MESSAGES -> {
+            RealMessagesPage(parts.realMessages, parts.talks, session.isSignedIn, onAccount, { opened = it }, close)
         }
 
         VISITS -> {
@@ -190,6 +195,12 @@ private fun HelpHome(
                 onClick = { onOpen(MEDICAL) },
             )
         }
+        ListRow(
+            texts.write("app.real_messages"),
+            help = texts.write("app.real_messages_row_help"),
+            lead = { IconBox(REAL_ICON) },
+            onClick = { onOpen(REAL_MESSAGES) },
+        )
         if (!session.isSignedIn) {
             Help(texts.write("app.help_sign_in"))
             ActionButton(texts.write("app.help_open_account"), onAccount, Modifier.fillMaxWidth())

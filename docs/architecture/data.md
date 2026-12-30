@@ -50,6 +50,13 @@ erDiagram
         string acting_as
         time ended_at
     }
+    sent_messages {
+        uuid id PK
+        bytes contact_index "protected form for search"
+        string kind "never the text or the code"
+        string channel
+        time sent_at
+    }
     memberships {
         uuid id PK
         string type

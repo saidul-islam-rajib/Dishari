@@ -1,6 +1,6 @@
 import { useWatched } from "@/shared/useWatched.ts";
 
-export type TicketKind = "Hurt" | "Safety" | "Danger" | "Account" | "App" | "Other";
+export type TicketKind = "Hurt" | "Safety" | "Danger" | "Account" | "App" | "Fake" | "Other";
 
 export type TicketState = "Open" | "Answered" | "Closed";
 

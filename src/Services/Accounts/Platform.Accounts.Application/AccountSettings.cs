@@ -11,6 +11,8 @@ public static class AccountSettings
     public const string CodesPerHour = "codes.per_hour";
     public const string CodeResendSeconds = "codes.resend_seconds";
     public const string CodeKeepHours = "codes.keep_hours";
+    public const string MessageKeepDays = "messages.keep_days";
+    public const string MessagesShown = "messages.shown";
     public const string CodeBySms = "codes.sms_on";
     public const string CodeByCall = "codes.call_on";
     public const string CodeByWhatsApp = "codes.whatsapp_on";

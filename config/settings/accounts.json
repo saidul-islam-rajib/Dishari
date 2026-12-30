@@ -352,5 +352,33 @@
         "help": "Finished requests to get an account back are deleted after this."
       }
     }
+  },
+  {
+    "key": "messages.keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 1,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days sent messages are listed",
+        "help": "People see when Dishari wrote to them, so that they can spot a fake. The text and the code are never kept in this list."
+      }
+    }
+  },
+  {
+    "key": "messages.shown",
+    "kind": "WholeNumber",
+    "default": "50",
+    "minimum": 5,
+    "maximum": 500,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Sent messages shown at most",
+        "help": "The newest come first."
+      }
+    }
   }
 ]
