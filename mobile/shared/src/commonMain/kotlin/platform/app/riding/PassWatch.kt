@@ -14,18 +14,22 @@ data class Pass(
     val at: Instant,
     val result: PassResult,
     val verdict: Verdict? = null,
+    val speed: PassSpeed? = null,
 )
 
 class PassWatch(
     private val nearMetres: Double,
+    speeds: SpeedRules,
 ) {
     private class Near(
         val type: String,
         var at: Instant,
         var closestMetres: Double,
         var result: PassResult,
+        var speed: PassSpeed?,
     )
 
+    private val trail = SpeedTrail(speeds)
     private val near = mutableMapOf<String, Near>()
     private val told = mutableMapOf<String, PassResult>()
 
@@ -35,7 +39,9 @@ class PassWatch(
         muted: (Danger) -> Boolean,
         now: Instant,
     ): List<Pass> {
-        val place = moment.position?.place ?: return emptyList()
+        val position = moment.position ?: return emptyList()
+        val place = position.place
+        trail.take(position)
         moment.warning?.let { warning ->
             val result = if (warning.kind == WarningKind.Late) PassResult.WarnedLate else PassResult.Warned
             warning.dangers.filter { it !in told }.forEach { told[it] = result }
@@ -50,11 +56,12 @@ class PassWatch(
             val result = judge(moment, danger, muted)
 
             if (known == null) {
-                near[danger.id] = Near(danger.type, now, metres, result)
+                near[danger.id] = Near(danger.type, now, metres, result, trail.read())
             } else {
                 if (metres < known.closestMetres) {
                     known.closestMetres = metres
                     known.at = now
+                    known.speed = trail.read()
                 }
                 if (result != PassResult.OtherRoad) known.result = result
             }
@@ -67,7 +74,7 @@ class PassWatch(
     private fun close(id: String): Pass {
         val passed = near.getValue(id)
         near -= id
-        return Pass(id, passed.type, passed.at, told.remove(id) ?: passed.result)
+        return Pass(id, passed.type, passed.at, told.remove(id) ?: passed.result, speed = passed.speed)
     }
 
     private fun judge(

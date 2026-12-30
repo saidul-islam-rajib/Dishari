@@ -10,6 +10,7 @@ using Platform.Payments.Application.Statements;
 using Platform.Payments.Infrastructure.Orders;
 using Platform.Payments.Infrastructure.Payouts;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Statements;
 

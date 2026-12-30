@@ -15,10 +15,14 @@ import platform.app.accident.AccidentRules
 import platform.app.accident.NoShareSheet
 import platform.app.accident.ShareSheet
 import platform.app.account.AnswerSender
+import platform.app.account.NoPhoneLock
 import platform.app.account.OwnAge
 import platform.app.account.OwnNumber
 import platform.app.account.OwnRights
 import platform.app.account.OwnSteps
+import platform.app.account.PhoneLock
+import platform.app.account.QuickSignIn
+import platform.app.account.SecondLock
 import platform.app.account.Session
 import platform.app.account.SignUp
 import platform.app.agreements.Agreement
@@ -28,6 +32,7 @@ import platform.app.agreements.LOCATION
 import platform.app.agreements.readAgreements
 import platform.app.collecting.Collecting
 import platform.app.collecting.FilmCamera
+import platform.app.collecting.FindBox
 import platform.app.collecting.MotionSource
 import platform.app.collecting.NoFilmCamera
 import platform.app.collecting.NoMotion
@@ -79,6 +84,7 @@ import platform.app.money.MoneyBook
 import platform.app.privacy.OwnData
 import platform.app.privacy.PrivacyFacts
 import platform.app.privacy.readPrivacy
+import platform.app.replaying.Replays
 import platform.app.reporting.Camera
 import platform.app.reporting.FileSender
 import platform.app.reporting.LaterSending
@@ -136,6 +142,7 @@ private const val MEGABYTE = 1024 * 1024
 
 class Device(
     val system: PhoneSystem,
+    val model: String?,
     val engine: HttpClientEngine,
     val storage: Storage,
     val safeStorage: Storage,
@@ -163,6 +170,7 @@ class Device(
     val filmCamera: FilmCamera = NoFilmCamera,
     val motion: MotionSource = NoMotion,
     val volumeKeys: VolumeKeys = NoVolumeKeys,
+    val lock: PhoneLock = NoPhoneLock,
     val shelf: RideShelf = RideShelf(Path("rides")),
     val files: AppFiles = BuiltInFiles,
     val elapsed: Elapsed = Elapsed(TimeSource.Monotonic.markNow()::elapsedNow),
@@ -218,8 +226,12 @@ class Parts(
     val talks: TalkBox,
     val visits: VisitBook,
     val realMessages: RealMessages,
+    val finds: FindBox,
+    val secondLock: SecondLock,
+    val quick: QuickSignIn,
     val privacy: PrivacyFacts,
     val ownData: OwnData,
+    val replays: Replays,
     val accidents: AccidentBook,
     val joining: RiderBook,
     val money: MoneyBook,
@@ -254,6 +266,8 @@ private suspend fun Device.createParts(): Parts {
     val holeMap = HoleMap(server, mapStorage, settings.values, app.retrySeconds)
 
     val age = OwnAge(session, server, install)
+    val secondLock = SecondLock(session, server, install)
+    val quick = QuickSignIn(safeStorage, server, session, install, lock)
     val guide = files.readReportGuide()
     val trail = Trail(guide.limits.leastAccuracyMetres.toDouble())
     val safety = SafetyCheck(storage, settings.values)
@@ -276,7 +290,7 @@ private suspend fun Device.createParts(): Parts {
             later = later.share(),
             rules = sendRules,
         )
-    val reports = RideReports(storage, server, answers, app, system)
+    val reports = RideReports(storage, server, answers, app, system, model)
     val passes = PassNotes(storage, settings.values)
     val warnings = WrongWarnings(storage, session, app.retrySeconds, guide.limits.oldestDays)
     val moves = SuddenMoves(storage, session, answers, settings.values, app.retrySeconds, guide.limits.oldestDays)
@@ -329,6 +343,8 @@ private suspend fun Device.createParts(): Parts {
     val visits = VisitBook(safeStorage, session, app.retrySeconds)
     val realMessages = RealMessages(safeStorage, session, app.retrySeconds)
     val privacy = files.readPrivacy()
+    val replays =
+        Replays(session, ownData, settings.values::value, holeMap.copy::value) { preferences.current.value.muted }
     val ownData = OwnData(session, server, install, ownData, privacy.sources)
     val accidents =
         AccidentBook(
@@ -351,6 +367,7 @@ private suspend fun Device.createParts(): Parts {
         )
     val money = MoneyBook(safeStorage, session, this.ownData, files, app.retrySeconds)
     val rights = OwnRights(storage, session, app.retrySeconds)
+    val finds = FindBox(safeStorage, session, rights.all, app.retrySeconds)
     val agreements = files.readAgreements()
     val answerSender = AnswerSender(answers, session, app::retrySeconds)
 
@@ -469,8 +486,12 @@ private suspend fun Device.createParts(): Parts {
         talks = talks,
         visits = visits,
         realMessages = realMessages,
+        finds = finds,
+        secondLock = secondLock,
+        quick = quick,
         privacy = privacy,
         ownData = ownData,
+        replays = replays,
         accidents = accidents,
         joining = joining,
         money = money,
@@ -503,6 +524,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { talks.keepFresh() }
                     launch { visits.keepFresh() }
                     launch { realMessages.keepFresh() }
+                    launch { finds.keepFresh() }
                     launch { accidents.keepClean() }
                     launch { joining.keepRiderFresh() }
                     launch { joining.keepPersonFresh() }

@@ -18,6 +18,7 @@ public sealed class DeployedPlatform : IAsyncLifetime
         ["PROJECT_NAME"] = $"check-{Guid.NewGuid():N}",
         ["ENVIRONMENT"] = "Development",
         ["PRETEND_MESSAGES"] = "true",
+        ["PRETEND_RIDES"] = "true",
         ["PRETEND_PAYMENTS"] = "true",
         ["GATEWAY_ADDRESS"] = $"127.0.0.1:{FindFreePort()}",
         ["CHARTS_ADDRESS"] = $"127.0.0.1:{FindFreePort()}",
@@ -102,6 +103,7 @@ public sealed class DeployedPlatform : IAsyncLifetime
         (await Eventually.IsTrueAsync(
             async () => (await owner.Client.GetAsync(PlatformClient.InLive("admin/dangers"))).IsSuccessStatusCode,
             CancellationToken.None)).ShouldBeTrue();
+        await PlatformClient.AllowManyAsync(owner);
         return owner;
     }
 

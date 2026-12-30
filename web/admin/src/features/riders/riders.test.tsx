@@ -53,6 +53,7 @@ const report = (more: Partial<RiderReport> = {}): RiderReport => ({
   type: "pothole",
   place,
   accuracyMetres: 5,
+  answer: null,
   direction: 90,
   height: "Ground",
   note: "Deep",

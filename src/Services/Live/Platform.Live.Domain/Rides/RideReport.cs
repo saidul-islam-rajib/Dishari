@@ -10,6 +10,7 @@ public readonly record struct RideReportId(Guid Value) : IEntityId<RideReportId>
 public enum Vehicle
 {
     Motorbike,
+    Scooter,
     Bicycle,
     Cng,
     Car,
@@ -24,7 +25,7 @@ public enum Seat
     Passenger,
 }
 
-public sealed record Travel(Vehicle? Vehicle, Seat? Seat);
+public sealed record Travel(Vehicle? Vehicle, Seat? Seat, string? Phone = null);
 
 public sealed record RideCounts
 {
@@ -51,6 +52,8 @@ public sealed record RideCounts
 
     public int? BatteryUsed { get; init; }
 
+    public PassSpeeds Speeds { get; init; } = new();
+
     public bool Failed(int pausedPercent) =>
         Failures > 0 || Restarts > 0 || (long)PausedSeconds * Whole > (long)Minutes * SecondsInMinute * pausedPercent;
 }
@@ -67,6 +70,7 @@ public sealed class RideReport : AggregateRoot<RideReportId>
         AppVersion = version;
         Vehicle = travel.Vehicle;
         Seat = travel.Seat;
+        Phone = travel.Phone;
         Minutes = counts.Minutes;
         PausedSeconds = counts.PausedSeconds;
         NoMapSeconds = counts.NoMapSeconds;
@@ -77,6 +81,9 @@ public sealed class RideReport : AggregateRoot<RideReportId>
         Failures = counts.Failures;
         Restarts = counts.Restarts;
         BatteryUsed = counts.BatteryUsed;
+        Warned = counts.Speeds.Warned;
+        WarnedLate = counts.Speeds.Late;
+        Silent = counts.Speeds.Silent;
         Failed = failed;
     }
 
@@ -93,6 +100,8 @@ public sealed class RideReport : AggregateRoot<RideReportId>
     public Vehicle? Vehicle { get; private set; }
 
     public Seat? Seat { get; private set; }
+
+    public string? Phone { get; private set; }
 
     public int Minutes { get; private set; }
 
@@ -113,6 +122,12 @@ public sealed class RideReport : AggregateRoot<RideReportId>
     public int Restarts { get; private set; }
 
     public int? BatteryUsed { get; private set; }
+
+    public SpeedSums Warned { get; private set; } = SpeedSums.None;
+
+    public SpeedSums WarnedLate { get; private set; } = SpeedSums.None;
+
+    public SpeedSums Silent { get; private set; } = SpeedSums.None;
 
     public bool Failed { get; private set; }
 }

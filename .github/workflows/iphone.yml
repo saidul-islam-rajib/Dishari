@@ -48,3 +48,9 @@ jobs:
           name: iphone-screen
           path: mobile/iosApp/DerivedData/screen.png
           if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: iphone-tests
+          path: mobile/shared/build/test-results
+          if-no-files-found: ignore

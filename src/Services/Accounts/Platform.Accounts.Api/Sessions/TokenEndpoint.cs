@@ -7,6 +7,8 @@ using OpenIddict.Server.AspNetCore;
 using Platform.Accounts.Application;
 using Platform.Accounts.Application.Codes;
 using Platform.Accounts.Application.Phones;
+using Platform.Accounts.Application.QuickKeys;
+using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Infrastructure.Sessions;
@@ -33,6 +35,7 @@ internal static class TokenEndpoint
         {
             GrantTypes.RefreshToken => await ContinueAsync(context, dispatcher, cancellationToken),
             TokenRegistration.StaffGrant => await SignInStaffAsync(request, dispatcher, cancellationToken),
+            TokenRegistration.QuickKeyGrant => await SignInQuicklyAsync(request, dispatcher, cancellationToken),
             _ => await ConfirmAsync(request, dispatcher, cancellationToken),
         };
 
@@ -68,7 +71,10 @@ internal static class TokenEndpoint
                 ReadId(request, "request_id"),
                 request.Code,
                 (string?)request["name"],
-                (bool?)request["not_my_account"] ?? false),
+                (bool?)request["not_my_account"] ?? false,
+                new SecondCode(
+                    (string?)request["second_code"],
+                    request["second_request_id"] is null ? null : ReadId(request, "second_request_id"))),
             cancellationToken);
 
     private static Task<Result<OpenSession>> SignInStaffAsync(
@@ -81,6 +87,19 @@ internal static class TokenEndpoint
                 request.Password,
                 request.Code),
             cancellationToken);
+
+    private static Task<Result<OpenSession>> SignInQuicklyAsync(
+        OpenIddictRequest request,
+        IDispatcher dispatcher,
+        CancellationToken cancellationToken) => dispatcher.SendAsync<SignInQuickly, OpenSession>(
+            new SignInQuickly(ReadPhone(request), ReadBytes((string?)request["answer"])),
+            cancellationToken);
+
+    private static byte[]? ReadBytes(string? text)
+    {
+        var bytes = new byte[text?.Length ?? 0];
+        return Convert.TryFromBase64String(text ?? string.Empty, bytes, out var length) ? bytes[..length] : null;
+    }
 
     private static PhoneProof ReadPhone(OpenIddictRequest request) =>
         new(ReadId(request, "phone_id"), (string?)request["phone_secret"]);

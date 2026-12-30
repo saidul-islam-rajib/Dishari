@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { type Column, Page, Table } from "@/shared/ui/basics.tsx";
+import { type Column, Page, showDay, Table } from "@/shared/ui/basics.tsx";
 import { Loaded } from "@/shared/ui/states.tsx";
+import { Slowing } from "./Slowing.tsx";
 
 export interface RideWeek {
   from: string;
@@ -29,9 +30,8 @@ export function RidesPage() {
   });
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 1 });
   const share = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 1 });
-  const day = new Intl.DateTimeFormat(language, { dateStyle: "medium", timeZone: "UTC" });
   const columns: Column<RideWeek>[] = [
-    { title: "dashboard.week_from", show: ({ from }) => day.format(new Date(from)) },
+    { title: "dashboard.week_from", show: ({ from }) => showDay(from, write) },
     { title: "dashboard.rides", show: ({ rides }) => number.format(rides) },
     {
       title: "dashboard.failed_rides",
@@ -78,6 +78,7 @@ export function RidesPage() {
           />
         )}
       </Loaded>
+      <Slowing />
     </Page>
   );
 }

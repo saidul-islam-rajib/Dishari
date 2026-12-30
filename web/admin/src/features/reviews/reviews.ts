@@ -30,6 +30,7 @@ export interface Report {
   sentAt: string;
   files: ReportFile[];
   find: ModelFind | null;
+  answer: "Yes" | "No" | "NotSure" | null;
 }
 
 export type FraudSign =

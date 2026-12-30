@@ -430,6 +430,11 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("paused_seconds");
 
+                    b.Property<string>("Phone")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("phone");
+
                     b.Property<int>("Repeats")
                         .HasColumnType("integer")
                         .HasColumnName("repeats");
@@ -461,6 +466,69 @@ namespace Platform.Live.Infrastructure.Persistence.Migrations
                     b.Property<int>("Warnings")
                         .HasColumnType("integer")
                         .HasColumnName("warnings");
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Silent", "Platform.Live.Domain.Rides.RideReport.Silent#SpeedSums", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Drop")
+                                .HasColumnType("double precision")
+                                .HasColumnName("silent_drop");
+
+                            b1.Property<double>("DropSquares")
+                                .HasColumnType("double precision")
+                                .HasColumnName("silent_drop_squares");
+
+                            b1.Property<int>("Passes")
+                                .HasColumnType("integer")
+                                .HasColumnName("silent_passes");
+
+                            b1.Property<double>("Speed")
+                                .HasColumnType("double precision")
+                                .HasColumnName("silent_speed");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "Warned", "Platform.Live.Domain.Rides.RideReport.Warned#SpeedSums", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Drop")
+                                .HasColumnType("double precision")
+                                .HasColumnName("warned_drop");
+
+                            b1.Property<double>("DropSquares")
+                                .HasColumnType("double precision")
+                                .HasColumnName("warned_drop_squares");
+
+                            b1.Property<int>("Passes")
+                                .HasColumnType("integer")
+                                .HasColumnName("warned_passes");
+
+                            b1.Property<double>("Speed")
+                                .HasColumnType("double precision")
+                                .HasColumnName("warned_speed");
+                        });
+
+                    b.ComplexProperty(typeof(Dictionary<string, object>), "WarnedLate", "Platform.Live.Domain.Rides.RideReport.WarnedLate#SpeedSums", b1 =>
+                        {
+                            b1.IsRequired();
+
+                            b1.Property<double>("Drop")
+                                .HasColumnType("double precision")
+                                .HasColumnName("late_drop");
+
+                            b1.Property<double>("DropSquares")
+                                .HasColumnType("double precision")
+                                .HasColumnName("late_drop_squares");
+
+                            b1.Property<int>("Passes")
+                                .HasColumnType("integer")
+                                .HasColumnName("late_passes");
+
+                            b1.Property<double>("Speed")
+                                .HasColumnType("double precision")
+                                .HasColumnName("late_speed");
+                        });
 
                     b.HasKey("Id")
                         .HasName("pk_ride_reports");

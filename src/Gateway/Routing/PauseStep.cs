@@ -18,7 +18,7 @@ internal sealed class PauseStep(RequestDelegate next, ISettings settings, Gatewa
 
         context.Response.Headers[PausedHeader] = bool.TrueString;
 
-        if (options.PathsInPause.Any(path => context.Request.Path.StartsWithSegments(path)))
+        if (options.PathsInPause.Cover(context.Request.Path))
         {
             await next(context);
             return;

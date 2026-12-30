@@ -38,7 +38,7 @@ internal sealed class AppVersionStep(RequestDelegate next, ISettings settings, G
 
         if (TryRead(values.Text(key), out var lowest) && version < lowest)
         {
-            if (options.PathsForOldApps.Any(path => context.Request.Path.StartsWithSegments(path)))
+            if (options.PathsForOldApps.Cover(context.Request.Path))
             {
                 context.Response.Headers[LowestHeader] = lowest.ToString();
                 await next(context);

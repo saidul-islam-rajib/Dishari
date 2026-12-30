@@ -16,6 +16,7 @@ using Platform.Payments.Domain.Transfers;
 using Platform.Payments.Infrastructure.Orders;
 using Platform.Payments.Infrastructure.Persistence;
 using Platform.Payments.Tests.Running;
+using Platform.Testing;
 
 namespace Platform.Payments.Tests.Refunds;
 

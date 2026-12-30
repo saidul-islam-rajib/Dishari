@@ -2,6 +2,8 @@ using FluentValidation;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Accounts;
 using Platform.Accounts.Application.Ages;
+using Platform.Accounts.Application.QuickKeys;
+using Platform.Accounts.Application.SecondLocks;
 using Platform.Accounts.Application.Sessions;
 using Platform.Accounts.Domain.Accounts;
 using Platform.Accounts.Domain.Recoveries;
@@ -78,6 +80,8 @@ public sealed class DecideRecoveryHandler(
     IRecoveryStore recoveries,
     IAccountStore accounts,
     GuardianNumbers guardians,
+    ISecondLockStore secondLocks,
+    IQuickKeyStore quickKeys,
     ISessionStore sessions,
     SessionKeeper keeper,
     TimeProvider clock) : IRequestHandler<DecideRecovery, Unit>
@@ -107,6 +111,13 @@ public sealed class DecideRecoveryHandler(
         var account = await accounts.FindAsync(accountId, cancellationToken);
         await guardians.MoveAsync(account!, recovery.NewNumber, cancellationToken);
         account!.MoveTo(recovery.NewNumber);
+
+        if (await secondLocks.FindAsync(accountId, cancellationToken) is { } secondLock)
+        {
+            secondLocks.Remove(secondLock);
+        }
+
+        await quickKeys.RemoveAsync(accountId, except: null, cancellationToken);
         keeper.End(await sessions.ListOpenAsync(accountId, cancellationToken), SessionEnd.AccountMoved);
         return Unit.Value;
     }

@@ -20,6 +20,7 @@ x-closed: &closed
 x-telemetry: &telemetry
   Telemetry__Endpoint: http://telemetry:4317
   OTEL_METRIC_EXPORT_INTERVAL: 10000
+  DOTNET_TieredPGO: 0
   ASPNETCORE_ENVIRONMENT: ${ENVIRONMENT:-Production}
 
 services:
@@ -27,17 +28,19 @@ services:
     <<: *service
     image: ${IMAGE_database}
     networks: [databases]
-    command: ["postgres", "-c", "max_connections=${DATABASE_LIMIT:-300}"]
+    command: ["postgres", "-c", "max_connections=${DATABASE_LIMIT:-360}"]
     environment:
       POSTGRES_USER: platform
       POSTGRES_PASSWORD: ${DATABASE_PASSWORD}
       POSTGRES_DB: platform
-      DATABASE_SERVICES: accounts live evidence support identity payments
+      DATABASE_SERVICES: accounts live evidence support identity rides tracking payments
       ACCOUNTS_DATABASE_PASSWORD: ${ACCOUNTS_DATABASE_PASSWORD}
       LIVE_DATABASE_PASSWORD: ${LIVE_DATABASE_PASSWORD}
       EVIDENCE_DATABASE_PASSWORD: ${EVIDENCE_DATABASE_PASSWORD}
       SUPPORT_DATABASE_PASSWORD: ${SUPPORT_DATABASE_PASSWORD}
       IDENTITY_DATABASE_PASSWORD: ${IDENTITY_DATABASE_PASSWORD}
+      RIDES_DATABASE_PASSWORD: ${RIDES_DATABASE_PASSWORD}
+      TRACKING_DATABASE_PASSWORD: ${TRACKING_DATABASE_PASSWORD}
       PAYMENTS_DATABASE_PASSWORD: ${PAYMENTS_DATABASE_PASSWORD}
     cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
     volumes:
@@ -81,6 +84,20 @@ services:
     command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save ''"]
     environment:
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+    healthcheck:
+      test: REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep PONG
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  places:
+    <<: *closed
+    image: ${IMAGE_redis}
+    networks: [places]
+    user: redis
+    command: ["sh", "-c", "exec redis-server --requirepass \"$$REDIS_PASSWORD\" --save ''"]
+    environment:
+      REDIS_PASSWORD: ${PLACES_PASSWORD}
     healthcheck:
       test: REDISCLI_AUTH="$$REDIS_PASSWORD" redis-cli ping | grep PONG
       interval: 5s
@@ -218,6 +235,49 @@ services:
       kafka:
         condition: service_healthy
 
+  rides:
+    <<: *closed
+    image: platform-rides-api:${VERSION:-0.1.0}
+    networks: [entry, databases, messages, measures]
+    environment:
+      <<: *telemetry
+      ConnectionStrings__database: Host=database;Database=rides;Username=rides;Password=${RIDES_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__kafka: kafka:9092
+      services__accounts__http__0: http://accounts:8080
+      services__tracking__http__0: http://tracking:8080
+      Inside__Key: ${TRACKING_CALL_KEY}
+      Rides__Pretend: ${PRETEND_RIDES:-false}
+      PersonalData__CurrentKey: first
+      PersonalData__Keys__first: ${RIDES_DATA_KEY}
+      PersonalData__IndexKey: ${RIDES_DATA_INDEX_KEY}
+    depends_on:
+      database:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
+  tracking:
+    <<: *closed
+    image: platform-tracking-api:${VERSION:-0.1.0}
+    networks: [entry, databases, messages, places, measures]
+    environment:
+      <<: *telemetry
+      ConnectionStrings__database: Host=database;Database=tracking;Username=tracking;Password=${TRACKING_DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__kafka: kafka:9092
+      services__accounts__http__0: http://accounts:8080
+      ConnectionStrings__places: places:6379,password=${PLACES_PASSWORD}
+      Inside__Key: ${TRACKING_CALL_KEY}
+      PersonalData__CurrentKey: first
+      PersonalData__Keys__first: ${TRACKING_DATA_KEY}
+      PersonalData__IndexKey: ${TRACKING_DATA_INDEX_KEY}
+    depends_on:
+      places:
+        condition: service_healthy
+      database:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
   vision:
     <<: *closed
     image: platform-vision:${VERSION:-0.1.0}
@@ -249,6 +309,8 @@ services:
       services__evidence__http__0: http://evidence:8080
       services__support__http__0: http://support:8080
       services__identity__http__0: http://identity:8080
+      services__rides__http__0: http://rides:8080
+      services__tracking__http__0: http://tracking:8080
       services__payments__http__0: http://payments:8080
       services__dashboard__http__0: http://dashboard:8080
     ports:
@@ -266,6 +328,10 @@ services:
         condition: service_started
       identity:
         condition: service_started
+      rides:
+        condition: service_started
+      tracking:
+        condition: service_started
       payments:
         condition: service_started
 
@@ -281,7 +347,7 @@ services:
       PGUSER: platform
       PGPASSWORD: ${DATABASE_PASSWORD}
       BACKUP_KEY: ${BACKUP_KEY}
-      BACKUP_DATABASES: accounts live evidence support identity payments
+      BACKUP_DATABASES: accounts live evidence support identity rides tracking payments
       BACKUP_TIME: ${BACKUP_TIME:-19:30}
       BACKUP_DAYS: ${BACKUP_DAYS:-30}
     volumes:
@@ -307,7 +373,7 @@ services:
   probes:
     <<: *closed
     image: ${IMAGE_probes}
-    networks: [entry, databases, messages, counters, files, pictures, watch]
+    networks: [entry, databases, messages, counters, places, files, pictures, watch]
     command: --config.file=/etc/probes.yml
     volumes:
       - ./monitoring/probes.yml:/etc/probes.yml:ro
@@ -362,6 +428,8 @@ networks:
   messages:
     internal: true
   counters:
+    internal: true
+  places:
     internal: true
   files:
     internal: true

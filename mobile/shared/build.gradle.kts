@@ -1,5 +1,6 @@
 import groovy.json.JsonOutput
 import groovy.json.JsonSlurper
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -191,6 +192,10 @@ kover {
     filters { excludes { classes("platform.app.resources.*") } }
     verify { rule { minBound(limits["minimumLineCoverage"] as Int) } }
   }
+}
+
+tasks.withType<AbstractTestTask>().configureEach {
+  testLogging { exceptionFormat = TestExceptionFormat.FULL }
 }
 
 tasks.matching { it.name.contains("lint", ignoreCase = true) && it.name.contains("HostTest") }.configureEach {

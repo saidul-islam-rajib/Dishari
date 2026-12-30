@@ -1,0 +1,209 @@
+{
+ "startedAt": "2027-01-10T06:00:00Z",
+ "points": [
+  { "atMs": 0, "latitude": 23.8, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 1000, "latitude": 23.8000989, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 2000, "latitude": 23.8001979, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 3000, "latitude": 23.8002968, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 4000, "latitude": 23.8003957, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 5000, "latitude": 23.8004946, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 6000, "latitude": 23.8005936, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 7000, "latitude": 23.8006925, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 8000, "latitude": 23.8007914, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 9000, "latitude": 23.8008903, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 10000, "latitude": 23.8009893, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 11000, "latitude": 23.8010882, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 12000, "latitude": 23.8011871, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 13000, "latitude": 23.801286, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 14000, "latitude": 23.801385, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 15000, "latitude": 23.8014839, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 16000, "latitude": 23.8015828, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 17000, "latitude": 23.8016817, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 18000, "latitude": 23.8017807, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 19000, "latitude": 23.8018796, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 20000, "latitude": 23.8019785, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 21000, "latitude": 23.8020774, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 22000, "latitude": 23.8021764, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 23000, "latitude": 23.8022753, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 24000, "latitude": 23.8023742, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 25000, "latitude": 23.8024731, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 26000, "latitude": 23.8025721, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 27000, "latitude": 23.802671, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 28000, "latitude": 23.8027699, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 29000, "latitude": 23.8028688, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 30000, "latitude": 23.8029678, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 31000, "latitude": 23.8030667, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 32000, "latitude": 23.8031656, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 33000, "latitude": 23.8032645, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 34000, "latitude": 23.8033635, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 35000, "latitude": 23.8034624, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 36000, "latitude": 23.8035613, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 37000, "latitude": 23.8036602, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 38000, "latitude": 23.8037592, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 39000, "latitude": 23.8038581, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 40000, "latitude": 23.803957, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 41000, "latitude": 23.8040559, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 42000, "latitude": 23.8041549, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 43000, "latitude": 23.8042538, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 44000, "latitude": 23.8043527, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 45000, "latitude": 23.8044516, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 46000, "latitude": 23.8045506, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 47000, "latitude": 23.8046495, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 48000, "latitude": 23.8047484, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 49000, "latitude": 23.8048473, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 50000, "latitude": 23.8049463, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 51000, "latitude": 23.8050452, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 52000, "latitude": 23.8051441, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 53000, "latitude": 23.805243, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 54000, "latitude": 23.805342, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 55000, "latitude": 23.8054409, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 56000, "latitude": 23.8055398, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 57000, "latitude": 23.8056387, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 58000, "latitude": 23.8057377, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 59000, "latitude": 23.8058366, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 60000, "latitude": 23.8059355, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 61000, "latitude": 23.8060344, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 62000, "latitude": 23.8061334, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 63000, "latitude": 23.8062323, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 64000, "latitude": 23.8063312, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 65000, "latitude": 23.8064301, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 66000, "latitude": 23.8065291, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 67000, "latitude": 23.806628, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 68000, "latitude": 23.8067269, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 69000, "latitude": 23.8068259, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 70000, "latitude": 23.8069248, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 71000, "latitude": 23.8070237, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 72000, "latitude": 23.8071226, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 73000, "latitude": 23.8072216, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 74000, "latitude": 23.8073205, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 75000, "latitude": 23.8074194, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 76000, "latitude": 23.8075183, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 77000, "latitude": 23.8076173, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 78000, "latitude": 23.8077162, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 79000, "latitude": 23.8078151, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 80000, "latitude": 23.807914, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 81000, "latitude": 23.808013, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 82000, "latitude": 23.8081119, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 83000, "latitude": 23.8082108, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 84000, "latitude": 23.8083097, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 85000, "latitude": 23.8084087, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 86000, "latitude": 23.8085076, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 87000, "latitude": 23.8086065, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 88000, "latitude": 23.8087054, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 89000, "latitude": 23.8088044, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 90000, "latitude": 23.8089033, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 91000, "latitude": 23.8090022, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 92000, "latitude": 23.8091011, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 93000, "latitude": 23.8092001, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 94000, "latitude": 23.809299, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 95000, "latitude": 23.8093979, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 96000, "latitude": 23.8094968, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 97000, "latitude": 23.8095958, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 98000, "latitude": 23.8096947, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 99000, "latitude": 23.8097936, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 100000, "latitude": 23.8098925, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 101000, "latitude": 23.8099915, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 102000, "latitude": 23.8100904, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 103000, "latitude": 23.8101893, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 104000, "latitude": 23.8102882, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 105000, "latitude": 23.8103872, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 106000, "latitude": 23.8104861, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 107000, "latitude": 23.810585, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 108000, "latitude": 23.8106839, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false },
+  { "atMs": 109000, "latitude": 23.8107829, "longitude": 90.4, "accuracyMetres": 4.0, "speed": 11.0, "direction": 0, "pretended": false }
+ ],
+ "settings": {
+  "warning.nothing_known": "1"
+ },
+ "muted": [
+  "speed_breaker"
+ ],
+ "map": {
+  "index": {
+   "cellDegrees": 0.02,
+   "area": [
+    {
+     "latitude": 23.0,
+     "longitude": 90.0
+    },
+    {
+     "latitude": 24.0,
+     "longitude": 90.0
+    },
+    {
+     "latitude": 24.0,
+     "longitude": 91.0
+    },
+    {
+     "latitude": 23.0,
+     "longitude": 91.0
+    }
+   ],
+   "types": "1",
+   "conditions": [],
+   "cells": []
+  },
+  "types": [
+   {
+    "key": "pothole",
+    "on": true,
+    "canBeMuted": false,
+    "texts": {
+     "en": {
+      "name": "Pothole",
+      "warning": "Pothole ahead",
+      "several": "Potholes ahead"
+     }
+    }
+   },
+   {
+    "key": "speed_breaker",
+    "on": true,
+    "canBeMuted": true,
+    "texts": {
+     "en": {
+      "name": "Speed breaker",
+      "warning": "Speed breaker ahead",
+      "several": "Speed breakers ahead"
+     }
+    }
+   }
+  ],
+  "cells": [
+   {
+    "key": "1190_4520",
+    "version": "1",
+    "dangers": [
+     {
+      "id": "straight on",
+      "type": "pothole",
+      "latitude": 23.8044966,
+      "longitude": 90.4,
+      "direction": 0
+     },
+     {
+      "id": "other side",
+      "type": "pothole",
+      "latitude": 23.8062953,
+      "longitude": 90.39993,
+      "direction": 180
+     },
+     {
+      "id": "muted",
+      "type": "speed_breaker",
+      "latitude": 23.8080939,
+      "longitude": 90.4,
+      "direction": 0
+     },
+     {
+      "id": "last",
+      "type": "pothole",
+      "latitude": 23.8098925,
+      "longitude": 90.4,
+      "direction": 0
+     }
+    ]
+   }
+  ]
+ }
+}

@@ -2,6 +2,7 @@
   "id": "01a2bff8-0000-7000-8000-000000000004",
   "system": "android",
   "version": "1.0.0",
+  "phone": "Invented One",
   "vehicle": "Bus",
   "seat": "Passenger",
   "counts": {
@@ -14,6 +15,26 @@
     "beeps": 1,
     "failures": 1,
     "restarts": 1,
-    "batteryUsed": 4
+    "batteryUsed": 4,
+    "speeds": {
+      "warned": {
+        "passes": 2,
+        "speed": 90.5,
+        "drop": 20.5,
+        "dropSquares": 250.5
+      },
+      "late": {
+        "passes": 2,
+        "speed": 90.5,
+        "drop": 20.5,
+        "dropSquares": 250.5
+      },
+      "silent": {
+        "passes": 2,
+        "speed": 90.5,
+        "drop": 20.5,
+        "dropSquares": 250.5
+      }
+    }
   }
 }

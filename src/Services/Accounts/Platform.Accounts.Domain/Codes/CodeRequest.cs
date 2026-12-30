@@ -13,6 +13,7 @@ public enum CodePurpose
 {
     OwnNumber,
     Guardian,
+    Backup,
 }
 
 public sealed record CodeLimits(TimeSpan Lifetime, int Tries);

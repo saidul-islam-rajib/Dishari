@@ -23,7 +23,7 @@ const newBox: Box = { left: 0.4, top: 0.4, width: 0.2, height: 0.2 };
 
 const withId = (box: MarkedBox): OneBox => ({ ...box, id: crypto.randomUUID() });
 
-function useChoiceNames() {
+export function useChoiceNames() {
   const { language } = useTexts();
   const nameChoice = ({ key, texts }: Choice) => (texts[language] ?? Object.values(texts)[0])?.name ?? key;
   const list = (choices: Choice[]) =>

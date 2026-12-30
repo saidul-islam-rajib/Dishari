@@ -12,7 +12,7 @@ No page stays blank or stuck. The dashboard and both phones say in plain words w
 | Old data | Stays on the page with the time it was loaded. |
 | The start without internet | The dashboard says that the server can't be reached. The person stays signed in. |
 | Pause for repairs | An admin switches it on in the settings and can write when it ends. It stops the phone apps only. The dashboard goes on, so that the team can work and end the pause. |
-| What works during a pause | The hole map, kinds of danger, emergency alerts and numbers, the settings, and staying signed in. The list is in the settings file of the gateway. |
+| What works during a pause | The hole map, kinds of danger, emergency alerts, contacts and numbers, a trip that is already running, the settings, and staying signed in. New bookings wait. The list is in the settings file of the gateway. |
 | Paying again | The server knows one charge for each order. A second try never makes a second charge. |
 
 ## Tasks

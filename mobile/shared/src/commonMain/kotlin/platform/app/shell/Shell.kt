@@ -22,6 +22,7 @@ import platform.app.Device
 import platform.app.Parts
 import platform.app.account.AccountTab
 import platform.app.collecting.CollectCard
+import platform.app.collecting.FindCard
 import platform.app.collecting.VisitCard
 import platform.app.correcting.CorrectionPage
 import platform.app.emergency.EMERGENCY_ICON
@@ -36,6 +37,8 @@ import platform.app.looks.parts.Sheet
 import platform.app.looks.parts.TabBar
 import platform.app.maps.MapPage
 import platform.app.maps.MapState
+import platform.app.replaying.ReplayButton
+import platform.app.replaying.ReplayPage
 import platform.app.reporting.ReportPage
 import platform.app.reporting.ReportState
 import platform.app.riding.LastRide
@@ -63,7 +66,7 @@ enum class Tab(
     Settings("app.settings", "settings"),
 }
 
-enum class MapStep { Map, Report, Correct, RideNotes }
+enum class MapStep { Map, Report, Correct, RideNotes, Replay }
 
 private const val MOST_ABOVE_MAP = 0.6f
 private const val MOST_NOTICES = 0.4f
@@ -148,6 +151,10 @@ fun Shell(
                                 MapStep.RideNotes -> {
                                     RideNotesPage(parts) { step = MapStep.Map }
                                 }
+
+                                MapStep.Replay -> {
+                                    ReplayPage(parts, device.share, language) { step = MapStep.Map }
+                                }
                             }
                         }
 
@@ -220,9 +227,11 @@ private fun MapTab(
                 ReportButton { onStep(MapStep.Report) }
             }
             VisitCard(device, parts, settings, language)
+            if (ride == null) FindCard(parts, language)
             ReportState(device, parts, onAccount)
             MapState(parts.holeMap)
             CollectCard(parts, settings, language)
+            ReplayButton(parts) { onStep(MapStep.Replay) }
             LastRide(parts, language) { onStep(MapStep.RideNotes) }
         }
     }

@@ -52,7 +52,7 @@ fun AccountPage(
 ) {
     val session by parts.session.state.collectAsState()
     val signUp by parts.signUp.state.collectAsState()
-    val work = rememberWork(session.isSignedIn, signUp.requestId, signUp.question)
+    val work = rememberWork(session.isSignedIn, signUp.requestId, signUp.question, signUp.needsSecond)
     val isConnected by parts.server.isConnected.collectAsState()
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(Looks.spaces.normal)) {
@@ -102,6 +102,8 @@ private fun OwnAccount(
         language,
         settings.wholeNumber("accounts.adult_years"),
     )
+    QuickSignInCard(parts.quick, settings, state.account?.name)
+    SecondLockCard(parts.secondLock, state.account?.number != null, language)
     ContactCard(parts.contacts, parts.sms, settings, state.account?.number != null, language)
     if (state.account != null) Problem(work)
     ActionButton(
@@ -141,6 +143,7 @@ private fun AddressForm(
     if (wasEnded) {
         Wrong(texts.write("app.signed_out"))
     }
+    QuickSignInButton(parts.quick, settings, isConnected)
     Help(texts.write("app.sign_up_help"))
     when (contact) {
         Contact.Number -> {
@@ -205,7 +208,6 @@ private fun CodeForm(
             signUp.confirm()
         }
     }
-    val isFilled = state.code.isNotBlank() && (state.question == NameQuestion.None || state.name.isNotBlank())
 
     Notice(explainSending(texts, state), icon = "message-circle")
     ContactEntry(
@@ -222,12 +224,13 @@ private fun CodeForm(
             signUp.type(name = it)
         }
     }
+    if (state.needsSecond) SecondCodeForm(signUp, state, language, isConnected, confirm)
     Problem(work)
     ActionButton(
         texts.write("app.continue"),
         confirm,
         Modifier.fillMaxWidth(),
-        enabled = isConnected && !work.isBusy && isFilled,
+        enabled = isConnected && !work.isBusy && state.isFilled,
     )
 
     if (state.question == NameQuestion.Owner) {
@@ -312,7 +315,7 @@ private fun OtherWays(
 private fun WaySymbol(way: String) = Symbol(LocalSymbols.current.way(way))
 
 @Composable
-private fun ContactEntry(
+internal fun ContactEntry(
     label: String,
     value: String,
     keyboard: KeyboardType,
