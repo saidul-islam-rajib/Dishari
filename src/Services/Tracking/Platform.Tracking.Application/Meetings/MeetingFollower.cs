@@ -6,7 +6,7 @@ using Platform.Tracking.Domain.Meetings;
 namespace Platform.Tracking.Application.Meetings;
 
 public sealed class MeetingFollower(
-    IMeetingNotes notes, ITrackBook tracks, IRoads roads, ISettings settings, IUnitOfWork unitOfWork, IEventPublisher publisher)
+    IMeetingNotes notes, ITrackBook tracks, IRoads roads, ISettings settings, IUnitOfWork unitOfWork, IEventPublisher publisher, ArrivalTeller arrivals)
 {
     public static WanderRule ReadWander(SettingValues values)
     {
@@ -65,6 +65,7 @@ public sealed class MeetingFollower(
         }
 
         await notes.KeepAsync(tripId, approach, values.Seconds(TrackingSettings.LastKnownSeconds), cancellationToken);
+        await arrivals.TellAsync(meeting, note.Arrival, ArrivalGoal.Pickup, approach.TimeLeft, rider.At, cancellationToken);
     }
 
     private async Task<RoadPlan?> PlanAsync(

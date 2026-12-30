@@ -73,15 +73,17 @@ flowchart LR
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
 | `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts | Building |
 | `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts | Building |
-| `TripRouteChanged` | rides.events | Rides | Tracking, and Talk later | Building |
+| `TripRouteChanged` | rides.events | Rides | Tracking, Talk | Building |
 | `TripCancelled` | rides.events | Rides | Identity, Payments, Tracking, Talk, Accounts; Support later | Building |
-| `RiderApproachChanged` | tracking.events | Tracking | Rides, and Talk later | Building |
-| `TripLooksUnusual` | tracking.events | Tracking | Support; Rides later | Building |
+| `RiderApproachChanged` | tracking.events | Tracking | Rides, Talk | Building |
+| `TripLooksUnusual` | tracking.events | Tracking | Support, Talk; Rides later | Building |
+| `ArrivalChanged` | tracking.events | Tracking | Talk | Building |
+| `TicketAnswered` | support.events | Support | Talk | Building |
 | `OrderFinished` | orders.events | Rides | Payments | Building |
 | `EarnerFined` | orders.events | Rides | Payments | Building |
 | `EarnerFineRemoved` | orders.events | Rides | Payments | Building |
 | `EarnerFineTaken` | payments.events | Payments | Rides | Building |
-| `TripStarted` | rides.events | Rides | Tracking, Support, and Talk later | Building |
+| `TripStarted` | rides.events | Rides | Tracking, Support, Talk | Building |
 | `TripFinished` | rides.events | Rides | Identity, Tracking, Support, Talk, Accounts | Building |
 
 `RiderProfileChanged` and `PersonChecked` say whether the person is a woman, when the team knows it from the National ID. It serves only the choices between women. No service shows it to anyone, and each service that keeps it deletes it when the account is closed.
@@ -91,7 +93,6 @@ flowchart LR
 | Message | Sent by | Read by | Step |
 | --- | --- | --- | --- |
 | `HolesFound` | Vision | Evidence | 4 |
-| `TicketAnswered` | Support | Talk | 5 |
 | `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
 | `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |

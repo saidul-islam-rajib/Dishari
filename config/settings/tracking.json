@@ -404,5 +404,19 @@
         "help": "Then a long stop asks nobody."
       }
     }
+  },
+  {
+    "key": "meeting.arrival_step_seconds",
+    "kind": "WholeNumber",
+    "default": "60",
+    "minimum": 20,
+    "maximum": 600,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Seconds the arrival must move before phones hear of it",
+        "help": "The minutes on a locked phone count down by themselves. This is for a change, such as traffic."
+      }
+    }
   }
 ]

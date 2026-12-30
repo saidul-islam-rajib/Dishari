@@ -20,6 +20,7 @@ public sealed class DeployedPlatform : IAsyncLifetime
         ["PRETEND_MESSAGES"] = "true",
         ["PRETEND_RIDES"] = "true",
         ["PRETEND_CALLS"] = "true",
+        ["PRETEND_NOTICES"] = "true",
         ["PRETEND_PAYMENTS"] = "true",
         ["GATEWAY_ADDRESS"] = $"127.0.0.1:{FindFreePort()}",
         ["CHARTS_ADDRESS"] = $"127.0.0.1:{FindFreePort()}",

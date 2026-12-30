@@ -3,6 +3,7 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Support.Application.Access;
 using Platform.Support.Application.Alerts;
+using Platform.Support.Contracts.Events;
 using Platform.Support.Domain.Tickets;
 
 namespace Platform.Support.Application.Tickets;
@@ -164,7 +165,8 @@ public sealed class AnswerTicketValidator : AbstractValidator<AnswerTicket>
     }
 }
 
-public sealed class AnswerTicketHandler(ITicketStore tickets, TicketDesk desk, IPersonalData personalData, TimeProvider clock)
+public sealed class AnswerTicketHandler(
+    ITicketStore tickets, TicketDesk desk, IPersonalData personalData, IEventPublisher publisher, TimeProvider clock)
     : IRequestHandler<AnswerTicket, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(AnswerTicket request, CancellationToken cancellationToken)
@@ -195,6 +197,7 @@ public sealed class AnswerTicketHandler(ITicketStore tickets, TicketDesk desk, I
         found.Value.Answer(now);
         tickets.Add(new TicketMessage(
             messageId, found.Value.Id, desk.MemberId, isFromTeam: true, personalData.Protect(request.Text!.Trim()), now));
+        await publisher.PublishAsync(new TicketAnswered(request.Id, found.Value.AccountId, now), found.Value.AccountId.ToString());
         return Unit.Value;
     }
 }

@@ -1,6 +1,7 @@
 using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
+using Platform.Talk.Application.Notices;
 using Platform.Talk.Domain.Chats;
 
 namespace Platform.Talk.Application.Chats;
@@ -21,7 +22,7 @@ public sealed class SendMessageValidator : AbstractValidator<SendMessage>
 }
 
 public sealed class SendMessageHandler(
-    IChatStore chats, ChatReader reader, IPersonalData personalData, SendingRules rules, IChangeSignals changes, ISettings settings, TimeProvider clock)
+    IChatStore chats, ChatReader reader, IPersonalData personalData, SendingRules rules, NoticeDesk notices, IChangeSignals changes, ISettings settings, TimeProvider clock)
     : IRequestHandler<SendMessage, ChatMessageView>
 {
     public async Task<Result<ChatMessageView>> HandleAsync(SendMessage request, CancellationToken cancellationToken)
@@ -59,6 +60,7 @@ public sealed class SendMessageHandler(
             .Write(request.Text is null ? null : personalData.Protect(request.Text.Trim()), request.Quick);
         chats.Add(message);
         await changes.TellAsync(chat.OtherOf(reader.Me), cancellationToken);
+        await notices.TellAsync(chat.OtherOf(reader.Me), NoticeKeys.Message, chat.Id.Value, now, cancellationToken);
         return reader.Write(chat, message);
     }
 

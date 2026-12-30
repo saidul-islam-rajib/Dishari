@@ -2,6 +2,7 @@ using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Talk.Application.Chats;
+using Platform.Talk.Application.Notices;
 using Platform.Talk.Domain.Calls;
 using Platform.Talk.Domain.Chats;
 
@@ -21,7 +22,7 @@ public sealed record CallView(
     CallPass? Pass);
 
 public sealed class CallDesk(
-    ICallStore calls, IChatStore chats, ChatReader reader, ICallCompany company, IChangeSignals changes, ISettings settings, TimeProvider clock)
+    ICallStore calls, IChatStore chats, ChatReader reader, ICallCompany company, IChangeSignals changes, NoticeDesk notices, ISettings settings, TimeProvider clock)
 {
     private const int SignsBeforeQuiet = 3;
 
@@ -59,6 +60,12 @@ public sealed class CallDesk(
         }
 
         await CloseAsync(call, cancellationToken);
+
+        if (call.State == CallState.Missed)
+        {
+            await notices.TellAsync(call.To, NoticeKeys.Missed, call.Id.Value, clock.GetUtcNow(), cancellationToken);
+        }
+
         return true;
     }
 
@@ -66,6 +73,13 @@ public sealed class CallDesk(
     {
         ArgumentNullException.ThrowIfNull(call);
         await company.CloseAsync(call.Id.Value, cancellationToken);
+        await TellAsync(call, cancellationToken);
+    }
+
+    public async Task RingAsync(Call call, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(call);
+        await notices.TellAsync(call.To, NoticeKeys.Ringing, call.Id.Value, call.StartedAt, cancellationToken);
         await TellAsync(call, cancellationToken);
     }
 
@@ -148,7 +162,7 @@ public sealed class StartCallHandler(ICallStore calls, IChatStore chats, ChatRea
         var call = new Call(new CallId(request.Id), chat.Id, number, reader.Me, chat.OtherOf(reader.Me), now);
         calls.Add(call);
         chats.Add(new ChatMessage(new ChatMessageId(request.Id), chat.Id, number, chat.ActiveSubjectId, reader.Me, now, now).MarkCall());
-        await desk.TellAsync(call, cancellationToken);
+        await desk.RingAsync(call, cancellationToken);
         return await desk.WriteAsync(call, withPass: true, cancellationToken);
     }
 

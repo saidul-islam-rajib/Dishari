@@ -12,6 +12,7 @@ public static class TrackingApplication
         services.AddUseCases(typeof(TrackingApplication).Assembly)
             .AddScoped<LiveTripReader>()
             .AddScoped<MeetingFollower>()
+            .AddScoped<ArrivalTeller>()
             .AddScoped<RideWatcher>()
             .AddScoped<MeetingNews>()
             .AddScoped<PathSaver>()

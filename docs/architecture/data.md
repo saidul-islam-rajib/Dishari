@@ -409,7 +409,7 @@ Each database also has a `messaging` part for the outbox and inbox.
 
 ## Support and Talk
 
-**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. In Talk: `chats`, `chat_subjects`, `chat_messages`, `chat_wishes` and `calls`. The rest is planned, step 6. One customer and one rider have one chat for all their rides.
+**Being built** in step 5: `checked_numbers`, `emergency_contacts`, `contact_asks`, `emergency_alerts`, `alert_messages`, `alert_steps`, `duty_members`, `tickets`, `ticket_messages`, `ticket_steps`, `support_members`, `support_offices`, `office_visits`, and from step 6 `share_choices`, `share_messages` and `safety_questions`. In Talk: `chats`, `chat_subjects`, `chat_messages`, `chat_wishes`, `calls`, `notices`, `notice_wishes`, `push_phones`, `lock_screens`, `news` and `seen_news`. The rest is planned, step 6. One customer and one rider have one chat for all their rides.
 
 ```mermaid
 erDiagram
@@ -586,8 +586,47 @@ erDiagram
     notices {
         uuid id PK
         uuid account_id
-        string kind "trip, safety, advert"
+        string kind "from config/notice-kinds.json"
+        string group "important, trips, updates, support, offers"
+        uuid subject_id
+        time due_at
         time read_at
+        string push "waiting, sent, late, no phone"
+    }
+    notice_wishes {
+        uuid id PK "the account"
+        bool wants_offers
+        bool wants_lock_screen
+    }
+    push_phones {
+        uuid id PK
+        uuid account_id
+        string system
+        bytes address_content "encrypted"
+        string language
+        time seen_at
+    }
+    lock_screens {
+        uuid id PK
+        uuid ride_id
+        uuid account_id
+        bytes address_content "encrypted"
+        string step
+        time arrives_at
+    }
+    news {
+        uuid id PK
+        string group
+        json texts "title and text for each language"
+        time until
+        time stopped_at
+        uuid by
+    }
+    news ||--o{ seen_news : "opened by"
+    seen_news {
+        uuid id PK
+        uuid news_id
+        uuid account_id
     }
 ```
 

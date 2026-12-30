@@ -248,6 +248,8 @@ services:
       PersonalData__CurrentKey: first
       PersonalData__Keys__first: ${TALK_DATA_KEY}
       Calls__Pretend: ${PRETEND_CALLS:-false}
+      Messages__Pretend: ${PRETEND_MESSAGES:-false}
+      Notices__Pretend: ${PRETEND_NOTICES:-false}
       PersonalData__IndexKey: ${TALK_DATA_INDEX_KEY}
     depends_on:
       database:

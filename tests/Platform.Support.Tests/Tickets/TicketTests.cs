@@ -7,6 +7,7 @@ using Platform.Persistence;
 using Platform.Support.Application.Access;
 using Platform.Support.Application.Alerts;
 using Platform.Support.Application.Tickets;
+using Platform.Support.Contracts.Events;
 using Platform.Support.Domain.Tickets;
 using Platform.Support.Infrastructure.Persistence;
 using Platform.Support.Infrastructure.Tickets;
@@ -27,7 +28,8 @@ public sealed class TicketTests(Containers containers)
     [Fact]
     public async Task A_question_reaches_a_named_person_and_the_answer_comes_back()
     {
-        await using var app = new SupportApp(containers);
+        var heard = new HeardEvents();
+        await using var app = new SupportApp(containers) { Heard = heard };
         var (member, memberId) = SignInMember(app);
         var rider = SignInRider(app);
         await DoAsync(member, $"{Desk}/name", new ChangeSupportName(" Mina "));
@@ -50,6 +52,7 @@ public sealed class TicketTests(Containers containers)
         await DoAsync(member, $"{Desk}/answer", answer);
         await DoAsync(member, $"{Desk}/answer", answer);
 
+        heard.Of<TicketAnswered>().ShouldHaveSingleItem().TicketId.ShouldBe(asked.Ticket.Id);
         var own = await ReadOwnAsync(rider, asked.Ticket.Id);
         own.Ticket.State.ShouldBe(TicketState.Answered);
         own.Ticket.AnswerBy.ShouldBeNull();

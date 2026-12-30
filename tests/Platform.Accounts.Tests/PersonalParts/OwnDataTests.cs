@@ -12,6 +12,7 @@ using Platform.Accounts.Application.Memberships;
 using Platform.Accounts.Application.PersonalParts;
 using Platform.Accounts.Application.QuickKeys;
 using Platform.Accounts.Application.Recoveries;
+using Platform.Accounts.Application.RideNumbers;
 using Platform.Accounts.Application.Roles;
 using Platform.Accounts.Application.Staff;
 using Platform.Accounts.Domain.Accounts;
@@ -19,6 +20,7 @@ using Platform.Accounts.Domain.Codes;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Tests.Running;
 using Platform.Application;
+using Platform.Domain;
 using Platform.Persistence;
 using Platform.Testing;
 
@@ -231,6 +233,15 @@ public sealed class OwnDataTests(AccountsApp app, Containers containers) : IClas
         using var key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
         (await person.Client.SendAsync(
             HttpMethod.Post, "/quick-keys", new KeepQuickKey(person.Guest.Phone, key.ExportSubjectPublicKeyInfo()))).EnsureSuccessStatusCode();
+        await app.UseAsync(services => services.GetRequiredService<IUnitOfWork>().ExecuteAsync(
+            async token =>
+            {
+                await services.GetRequiredService<RideMeetingNews>().BeginAsync(
+                    new MetOnRide(Guid.CreateVersion7(), person.Account, Guid.CreateVersion7()), app.Clock.GetUtcNow(), token);
+                return Result.Success(true);
+            },
+            keepChangesOnFailure: false,
+            Token));
         var other = await Guest.CreateAsync(app);
         var code = await other.RequestAsync(Guest.NewNumber());
         (await other.Client.SendAsync(

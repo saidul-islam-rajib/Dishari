@@ -349,6 +349,288 @@ namespace Platform.Talk.Infrastructure.Persistence.Migrations
                     b.ToTable("chat_wishes");
                 });
 
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.LockScreen", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<byte[]>("AddressContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("address_content");
+
+                    b.Property<DateTimeOffset?>("ArrivesAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("arrives_at");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("changed_at");
+
+                    b.Property<bool>("IsWaiting")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_waiting");
+
+                    b.Property<Guid>("RideId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ride_id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Step")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("step");
+
+                    b.Property<string>("System")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("system");
+
+                    b.HasKey("Id")
+                        .HasName("pk_lock_screens");
+
+                    b.HasIndex("ChangedAt")
+                        .HasDatabaseName("ix_lock_screens_changed_at")
+                        .HasFilter("is_waiting");
+
+                    b.HasIndex("RideId", "AccountId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_lock_screens_ride_id_account_id");
+
+                    b.ToTable("lock_screens");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.News", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid>("By")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("group");
+
+                    b.Property<bool>("IsPushed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_pushed");
+
+                    b.Property<Guid?>("PushedUpTo")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pushed_up_to");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("StoppedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stopped_at");
+
+                    b.Property<string>("Texts")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("texts");
+
+                    b.Property<DateTimeOffset>("Until")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_news");
+
+                    b.HasIndex("Until")
+                        .HasDatabaseName("ix_news_until");
+
+                    b.ToTable("news");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.Notice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<DateTimeOffset>("DueAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("due_at");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("group");
+
+                    b.Property<bool>("IsOnlyPushed")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_only_pushed");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Push")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("push");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("read_at");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<Guid>("SubjectId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notices");
+
+                    b.HasIndex("DueAt")
+                        .HasDatabaseName("ix_notices_due_at")
+                        .HasFilter("push = 'Waiting'");
+
+                    b.HasIndex("AccountId", "DueAt")
+                        .HasDatabaseName("ix_notices_account_id_due_at");
+
+                    b.ToTable("notices");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.NoticeWish", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<bool>("WantsLockScreen")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wants_lock_screen");
+
+                    b.Property<bool>("WantsOffers")
+                        .HasColumnType("boolean")
+                        .HasColumnName("wants_offers");
+
+                    b.HasKey("Id")
+                        .HasName("pk_notice_wishes");
+
+                    b.ToTable("notice_wishes");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.PushPhone", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<byte[]>("AddressContent")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("address_content");
+
+                    b.Property<byte[]>("AddressIndex")
+                        .IsRequired()
+                        .HasColumnType("bytea")
+                        .HasColumnName("address_index");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("language");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<string>("System")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("system");
+
+                    b.HasKey("Id")
+                        .HasName("pk_push_phones");
+
+                    b.HasIndex("AccountId")
+                        .HasDatabaseName("ix_push_phones_account_id");
+
+                    b.HasIndex("AddressIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_push_phones_address_index");
+
+                    b.ToTable("push_phones");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.SeenNews", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AccountId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("account_id");
+
+                    b.Property<Guid>("NewsId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("news_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_seen_news");
+
+                    b.HasIndex("NewsId")
+                        .HasDatabaseName("ix_seen_news_news_id");
+
+                    b.HasIndex("AccountId", "NewsId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_seen_news_account_id_news_id");
+
+                    b.ToTable("seen_news");
+                });
+
             modelBuilder.Entity("Platform.Talk.Domain.Calls.Call", b =>
                 {
                     b.HasOne("Platform.Talk.Domain.Chats.Chat", null)
@@ -377,6 +659,16 @@ namespace Platform.Talk.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired()
                         .HasConstraintName("fk_chat_subjects_chats_chat_id");
+                });
+
+            modelBuilder.Entity("Platform.Talk.Domain.Notices.SeenNews", b =>
+                {
+                    b.HasOne("Platform.Talk.Domain.Notices.News", null)
+                        .WithMany()
+                        .HasForeignKey("NewsId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_seen_news_news_news_id");
                 });
         }
     }

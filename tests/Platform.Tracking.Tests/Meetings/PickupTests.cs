@@ -38,6 +38,26 @@ public sealed class PickupTests(Containers containers)
         heard.Of<RiderApproachChanged>().Select(news => (news.TripId, news.RiderId, news.State))
             .ShouldBe([(ride.TripId, ride.RiderId, RiderApproach.Coming), (ride.TripId, ride.RiderId, RiderApproach.AtPickup)]);
         app.Roads.Asked.ShouldBe(1);
+        var arrival = heard.Of<ArrivalChanged>().ShouldHaveSingleItem();
+        (arrival.TripId, arrival.CustomerId, arrival.RiderId, arrival.Goal).ShouldBe((ride.TripId, ride.CustomerId, ride.RiderId, ArrivalGoal.Pickup));
+        arrival.ArrivesAt.ShouldBe(rider.Meeting.ArrivesAt.Value, TimeSpan.FromSeconds(1));
+    }
+
+    [Fact]
+    public async Task A_late_rider_moves_the_time_of_arrival_once_for_each_minute()
+    {
+        await using var app = Open(out var heard);
+        using var ride = await Pair.MeetAsync(app);
+
+        for (var look = 0; look < 5; look++)
+        {
+            await RideAsync(ride, 1440);
+            app.Clock.Move(TimeSpan.FromSeconds(30));
+        }
+
+        var told = heard.Of<ArrivalChanged>().Select(news => news.ArrivesAt).ToList();
+        told.Count.ShouldBe(3);
+        (told[1] - told[0]).ShouldBe(TimeSpan.FromSeconds(60), TimeSpan.FromSeconds(2));
     }
 
     [Fact]

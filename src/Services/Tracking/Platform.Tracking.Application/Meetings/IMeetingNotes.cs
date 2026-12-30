@@ -3,7 +3,7 @@ using Platform.Tracking.Domain.Meetings;
 
 namespace Platform.Tracking.Application.Meetings;
 
-public sealed record MeetingNote(RoadPlan? Plan, Approach? Approach, Wandering? Wandering, RideWatch? Watch);
+public sealed record MeetingNote(RoadPlan? Plan, Approach? Approach, Wandering? Wandering, RideWatch? Watch, ToldArrival? Arrival = null);
 
 public interface IMeetingNotes
 {
@@ -16,6 +16,8 @@ public interface IMeetingNotes
     Task KeepAsync(Guid tripId, Wandering wandering, TimeSpan keptFor, CancellationToken cancellationToken);
 
     Task KeepAsync(Guid tripId, RideWatch watch, TimeSpan keptFor, CancellationToken cancellationToken);
+
+    Task KeepAsync(Guid tripId, ToldArrival arrival, TimeSpan keptFor, CancellationToken cancellationToken);
 
     Task<bool> MayAskAsync(Guid tripId, TimeSpan again, CancellationToken cancellationToken);
 

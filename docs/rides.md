@@ -38,6 +38,9 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Chat | One chat for each customer and rider, with all their rides in it. During a ride it always works. After it, either side can stop messages for this person or for everyone, and the other only reads that the chat is closed. After 3 messages without an answer the sender waits (REQ-367, 368) |
 | A chat and the team | Opened only with a case number and a reason, and each time is noted (REQ-365) |
 | Unusual stop | A question to both after 10 minutes without moving, or 400 m off the road for 3 minutes. No answer from the customer in 2 minutes tells the team (REQ-392) |
+| Notices | Every notice is sent within its own time and otherwise only kept in the inbox. It never holds a name, a place or the words of a message. Only offers can be switched off (REQ-254, 458) |
+| Ride on the lock screen | The server sends only the step and the time of arrival. The number plate and the trip code are put there by the phone itself and never go through Apple or Google. The minutes count down on the phone, and a new time is sent when it moves by a minute (REQ-508) |
+| Sending notices | A pretend company until there are accounts at Apple and Google |
 | Trip video | Stays locked on the rider's phone and leaves by itself after 7 days (REQ-500) |
 | Bike tracker | Built last with a pretend tracker, and off for the public |
 

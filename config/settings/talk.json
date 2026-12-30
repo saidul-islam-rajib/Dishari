@@ -148,5 +148,87 @@
         "help": "Lets the two people of a ride call each other without seeing a phone number."
       }
     }
+  },
+  {
+    "key": "notices.almost_there_minutes",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 1,
+    "maximum": 10,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes before the rider arrives to say \"Almost there\"",
+        "help": "The customer gets this notice once for each ride."
+      }
+    }
+  },
+  {
+    "key": "notices.at_once",
+    "kind": "WholeNumber",
+    "default": "200",
+    "minimum": 10,
+    "maximum": 2000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Notices sent in one go",
+        "help": "More of them wait for the next second."
+      }
+    }
+  },
+  {
+    "key": "notices.most_phones",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Phones of one person that get notices",
+        "help": "The phone used longest ago leaves first."
+      }
+    }
+  },
+  {
+    "key": "notices.keep_days",
+    "kind": "WholeNumber",
+    "default": "180",
+    "minimum": 7,
+    "maximum": 1095,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days to keep notices in the inbox",
+        "help": "Older ones are deleted."
+      }
+    }
+  },
+  {
+    "key": "notices.phone_keep_days",
+    "kind": "WholeNumber",
+    "default": "90",
+    "minimum": 7,
+    "maximum": 365,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days until a phone that wasn't used gets no more notices",
+        "help": "Its address is deleted."
+      }
+    }
+  },
+  {
+    "key": "notices.lock_screen_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Ride on the lock screen",
+        "help": "Shows the minutes left on a locked phone. Each person can also switch it off."
+      }
+    }
   }
 ]

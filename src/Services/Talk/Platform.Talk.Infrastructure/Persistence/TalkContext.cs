@@ -5,6 +5,7 @@ using Platform.Settings;
 using Platform.Talk.Domain;
 using Platform.Talk.Domain.Calls;
 using Platform.Talk.Domain.Chats;
+using Platform.Talk.Domain.Notices;
 
 namespace Platform.Talk.Infrastructure.Persistence;
 
@@ -18,6 +19,18 @@ public sealed class TalkContext(DbContextOptions<TalkContext> options)
     internal DbSet<ChatMessage> ChatMessages => Set<ChatMessage>();
 
     internal DbSet<Call> Calls => Set<Call>();
+
+    internal DbSet<Notice> Notices => Set<Notice>();
+
+    internal DbSet<NoticeWish> NoticeWishes => Set<NoticeWish>();
+
+    internal DbSet<PushPhone> PushPhones => Set<PushPhone>();
+
+    internal DbSet<LockScreen> LockScreens => Set<LockScreen>();
+
+    internal DbSet<News> News => Set<News>();
+
+    internal DbSet<SeenNews> SeenNews => Set<SeenNews>();
 
     internal DbSet<ChatWish> ChatWishes => Set<ChatWish>();
 

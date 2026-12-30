@@ -2,13 +2,20 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Platform.Persistence;
 using Platform.Talk.Application.Chats;
+using Platform.Talk.Application.Notices;
 using Platform.Talk.Domain.Chats;
+using Platform.Talk.Domain.Notices;
 using Platform.Talk.Infrastructure.Persistence;
 
 namespace Platform.Talk.Infrastructure.Chats;
 
-public sealed class ChatStore(TalkContext context) : IChatStore
+public sealed class ChatStore(TalkContext context) : IChatStore, IRidePeople
 {
+    public Task<Guid?> FindCustomerAsync(Guid rideId, Guid riderId, CancellationToken cancellationToken) =>
+        context.Chats.Where(chat => chat.RiderId == riderId && chat.ActiveSubjectId == rideId)
+            .Select(chat => (Guid?)chat.CustomerId)
+            .FirstOrDefaultAsync(cancellationToken);
+
     public Task LockAsync(Guid id, CancellationToken cancellationToken) => context.LockAsync(id, cancellationToken);
 
     public async Task<Chat?> FindAsync(ChatId id, CancellationToken cancellationToken)
@@ -70,6 +77,12 @@ public sealed class ChatStore(TalkContext context) : IChatStore
     public async Task ForgetAccountAsync(Guid accountId, DateTimeOffset now, CancellationToken cancellationToken)
     {
         var wish = new ChatWishId(accountId);
+        var notices = new NoticeWishId(accountId);
+        await context.NoticeWishes.Where(known => known.Id == notices).ExecuteDeleteAsync(cancellationToken);
+        await context.Notices.Where(notice => notice.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
+        await context.PushPhones.Where(phone => phone.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
+        await context.LockScreens.Where(screen => screen.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
+        await context.SeenNews.Where(seen => seen.AccountId == accountId).ExecuteDeleteAsync(cancellationToken);
         await context.ChatWishes.Where(known => known.Id == wish).ExecuteDeleteAsync(cancellationToken);
 
         foreach (var chat in await context.Chats.Where(chat => chat.CustomerId == accountId || chat.RiderId == accountId).ToListAsync(cancellationToken))

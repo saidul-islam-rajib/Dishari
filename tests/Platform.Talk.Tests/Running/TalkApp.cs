@@ -3,11 +3,13 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
+using Platform.Talk.Application.Notices;
 using Platform.Testing;
 
 namespace Platform.Talk.Tests.Running;
@@ -39,6 +41,8 @@ public sealed class TalkApp(Containers containers) : WebApplicationFactory<Progr
         return await work(scope.ServiceProvider);
     }
 
+    public IPushCompany? Company { get; init; }
+
     public bool HasCalls { get; init; } = true;
 
     public Task HearAsync<TConsumer, TEvent>(TEvent message)
@@ -68,6 +72,9 @@ public sealed class TalkApp(Containers containers) : WebApplicationFactory<Progr
         builder.UseSetting("Settings:RefreshAfter", "00:00:00");
         builder.UseSetting("Changes:SignEvery", "00:00:01");
         builder.UseSetting("Calls:Pretend", HasCalls ? "true" : "false");
+        builder.UseSetting("Messages:Pretend", "true");
+        builder.UseSetting("Notices:Pretend", "true");
+        builder.UseSetting("Notices:LookEvery", "1.00:00:00");
         builder.UseSetting("Calls:LookEvery", "1.00:00:00");
         builder.UseSetting("PersonalData:CurrentKey", "test");
         builder.UseSetting("PersonalData:Keys:test", _key);
@@ -77,6 +84,11 @@ public sealed class TalkApp(Containers containers) : WebApplicationFactory<Progr
         {
             services.AddSingleton<TimeProvider>(Clock);
             SignedIn.Register(services);
+
+            if (Company is not null)
+            {
+                services.Replace(ServiceDescriptor.Singleton(Company));
+            }
         });
     }
 }

@@ -11,6 +11,7 @@ public static class TrackingSettings
     public const string RoadAgainSeconds = "meeting.road_again_seconds";
     public const string OffRoadMetres = "meeting.off_road_metres";
     public const string ArriveMetres = "meeting.arrive_metres";
+    public const string ArrivalStepSeconds = "meeting.arrival_step_seconds";
     public const string NearMetres = "meeting.near_metres";
     public const string StillMetres = "meeting.still_metres";
     public const string StandingSeconds = "meeting.standing_seconds";

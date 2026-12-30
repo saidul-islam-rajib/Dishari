@@ -14,7 +14,8 @@ public sealed class RideWatcher(
     ISettings settings,
     IUnitOfWork unitOfWork,
     IEventPublisher publisher,
-    IIdentifierSource identifiers)
+    IIdentifierSource identifiers,
+    ArrivalTeller arrivals)
 {
     public async Task FollowAsync(Meeting meeting, LivePoint point, CancellationToken cancellationToken)
     {
@@ -39,6 +40,7 @@ public sealed class RideWatcher(
 
         await notes.KeepAsync(meeting.Id.Value, plan, KeptFor(values), cancellationToken);
         await notes.KeepAsync(meeting.Id.Value, watch, KeptFor(values), cancellationToken);
+        await arrivals.TellAsync(meeting, note.Arrival, ArrivalGoal.Destination, plan.TimeLeft(point.Place), point.At, cancellationToken);
     }
 
     private static TimeSpan KeptFor(SettingValues values) =>
