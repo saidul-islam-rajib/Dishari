@@ -10,6 +10,7 @@ import io.ktor.client.request.request
 import io.ktor.client.request.setBody
 import io.ktor.client.request.url
 import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsBytes
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
@@ -111,7 +112,7 @@ class Server(
                         url.takeFrom(app.server)
                         url { appendPathSegments(listOf(API, service) + path.split('/')) }
                         fill()
-                    }.also { it.bodyAsText() }
+                    }.also { it.bodyAsBytes() }
             } catch (stopped: CancellationException) {
                 throw stopped
             } catch (_: Exception) {
