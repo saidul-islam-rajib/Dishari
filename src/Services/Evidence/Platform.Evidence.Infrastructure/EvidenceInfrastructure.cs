@@ -28,6 +28,7 @@ using Platform.Evidence.Infrastructure.Files;
 using Platform.Evidence.Infrastructure.Misuse;
 using Platform.Evidence.Infrastructure.Models;
 using Platform.Evidence.Infrastructure.Moves;
+using Platform.Evidence.Infrastructure.OwnParts;
 using Platform.Evidence.Infrastructure.Persistence;
 using Platform.Evidence.Infrastructure.Reports;
 using Platform.Evidence.Infrastructure.Riders;
@@ -100,6 +101,7 @@ public static class EvidenceInfrastructure
         builder.Services.AddScoped<IViewStore, ViewStore>();
         builder.Services.AddScoped<IVisitStore, VisitStore>();
         builder.Services.AddScoped<IRemovalList, RemovalList>();
+        builder.Services.AddOwnParts<EvidenceParts>();
         builder.Services.AddScoped<ISenderStore, SenderStore>();
         builder.Services.AddScoped<IStorageLedger, StorageLedger>();
         builder.AddSettings<EvidenceContext>(typeof(EvidenceInfrastructure).Assembly);

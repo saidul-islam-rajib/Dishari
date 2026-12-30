@@ -359,7 +359,7 @@
     "default": "90",
     "minimum": 1,
     "maximum": 365,
-    "audience": "Services",
+    "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Days sent messages are listed",

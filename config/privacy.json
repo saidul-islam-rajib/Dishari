@@ -1,0 +1,67 @@
+{
+  "sources": [
+    {
+      "name": "account",
+      "service": "accounts",
+      "path": "account/data"
+    },
+    {
+      "name": "evidence",
+      "service": "evidence",
+      "path": "own-data"
+    },
+    {
+      "name": "support",
+      "service": "support",
+      "path": "own-data"
+    },
+    {
+      "name": "map",
+      "service": "live",
+      "path": "own-data"
+    }
+  ],
+  "kept": [
+    {
+      "key": "account"
+    },
+    {
+      "key": "messages",
+      "days": "messages.keep_days"
+    },
+    {
+      "key": "location"
+    },
+    {
+      "key": "reports",
+      "days": "files.picture_days"
+    },
+    {
+      "key": "moves",
+      "days": "moves.keep_days"
+    },
+    {
+      "key": "films",
+      "days": "files.video_days"
+    },
+    {
+      "key": "contacts"
+    },
+    {
+      "key": "alerts",
+      "days": "emergency.alert_days"
+    },
+    {
+      "key": "questions",
+      "days": "tickets.days"
+    },
+    {
+      "key": "visits",
+      "days": "visits.keep_days"
+    },
+    {
+      "key": "phone_only",
+      "days": "accidents.kept_days"
+    }
+  ]
+}

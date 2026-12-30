@@ -1,5 +1,6 @@
 using Platform.Messages;
 using Platform.ServiceDefaults;
+using Platform.ServiceDefaults.Http;
 using Platform.ServiceDefaults.SignIn;
 using Platform.Support.Api.Alerts;
 using Platform.Support.Api.Contacts;
@@ -21,6 +22,7 @@ app.MapContacts();
 app.MapAlerts();
 app.MapTickets();
 app.MapOffices();
+app.MapOwnParts();
 app.MapPretendMessages();
 
 await app.RunAsync();

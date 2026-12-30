@@ -13,9 +13,11 @@ import io.ktor.client.request.HttpResponseData
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
+import kotlin.time.TimeSource
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemTemporaryDirectory
 import platform.app.accident.NoShareSheet
 import platform.app.accident.ShareSheet
 import platform.app.agreements.Agreement
@@ -53,8 +55,8 @@ import platform.app.riding.NoBackground
 import platform.app.riding.NoLocations
 import platform.app.riding.PhoneState
 import platform.app.riding.RIDE_COUNTS
-import platform.app.riding.SUDDEN_MOVES
 import platform.app.riding.RideBackground
+import platform.app.riding.SUDDEN_MOVES
 import platform.app.settings.SettingValues
 import platform.app.signals.NoVibration
 import platform.app.signals.NoVoice
@@ -64,7 +66,6 @@ import platform.app.storage.MemoryStorage
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.Update
-import kotlin.time.TimeSource
 
 typealias Answer = suspend MockRequestHandleScope.(HttpRequestData) -> HttpResponseData
 
@@ -123,6 +124,7 @@ fun fakeDevice(
     volumeKeys: VolumeKeys = NoVolumeKeys,
     shelf: RideShelf = RideShelf(Path("rides")),
     accidents: ShotFolder = ShotFolder(Path("accidents")),
+    ownData: ShotFolder = ShotFolder(Path(SystemTemporaryDirectory, "own-data")),
     share: ShareSheet = NoShareSheet,
     sms: PhoneSms = NoSms,
     answer: Answer = { json("{}") },
@@ -154,6 +156,7 @@ fun fakeDevice(
         shots = shots,
         network = network,
         accidents = accidents,
+        ownData = ownData,
         share = share,
         sms = sms,
         laterSending = laterSending,

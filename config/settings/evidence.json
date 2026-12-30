@@ -478,7 +478,7 @@
     "default": "30",
     "minimum": 1,
     "maximum": 3650,
-    "audience": "Services",
+    "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Days to keep a picture",
@@ -492,7 +492,7 @@
     "default": "30",
     "minimum": 1,
     "maximum": 3650,
-    "audience": "Services",
+    "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Days to keep a video",
@@ -1228,7 +1228,7 @@
     "default": "90",
     "minimum": 7,
     "maximum": 730,
-    "audience": "Services",
+    "audience": "Everyone",
     "texts": {
       "en": {
         "name": "Days that sudden moves are kept",

@@ -7,6 +7,7 @@ using Platform.Live.Api.Rides;
 using Platform.Live.Api.Roads;
 using Platform.Live.Infrastructure;
 using Platform.ServiceDefaults;
+using Platform.ServiceDefaults.Http;
 using Platform.ServiceDefaults.SignIn;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -24,5 +25,6 @@ app.MapConditions();
 app.MapRoads();
 app.MapRides();
 app.MapCorrections();
+app.MapOwnParts();
 
 await app.RunAsync();

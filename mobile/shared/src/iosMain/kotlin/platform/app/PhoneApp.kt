@@ -9,6 +9,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.io.files.Path
+import kotlinx.io.files.SystemTemporaryDirectory
 import platform.CoreMotion.CMMotionManager
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSLocale
@@ -111,6 +112,7 @@ fun createIosDevice(
             motion = IosMotion(),
             shelf = RideShelf(Path(findSupportFolder(), "rides")),
             accidents = ShotFolder(Path(findSupportFolder(), "accidents")),
+            ownData = ShotFolder(Path(SystemTemporaryDirectory, "own-data")),
             share = IosShareSheet(),
             sms = IosSms(),
             network = IosNetworkWatch(),

@@ -1,6 +1,8 @@
 package platform.app
 
 import io.ktor.client.engine.HttpClientEngine
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.firstOrNull
@@ -73,6 +75,9 @@ import platform.app.looks.readSymbols
 import platform.app.maps.MapAdapter
 import platform.app.maps.TEST_MAP
 import platform.app.maps.TestMap
+import platform.app.privacy.OwnData
+import platform.app.privacy.PrivacyFacts
+import platform.app.privacy.readPrivacy
 import platform.app.reporting.Camera
 import platform.app.reporting.FileSender
 import platform.app.reporting.LaterSending
@@ -96,8 +101,8 @@ import platform.app.riding.RideKeeper
 import platform.app.riding.RideReports
 import platform.app.riding.RideWatch
 import platform.app.riding.SafetyCheck
-import platform.app.riding.Trail
 import platform.app.riding.SuddenMoves
+import platform.app.riding.Trail
 import platform.app.riding.WrongWarnings
 import platform.app.settings.PreferenceStore
 import platform.app.settings.RemoteSettings
@@ -112,17 +117,15 @@ import platform.app.signals.Voice
 import platform.app.storage.Storage
 import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
-import platform.app.support.SharedWork
 import platform.app.support.RealMessages
+import platform.app.support.SharedWork
 import platform.app.support.TalkBox
-import platform.app.support.VisitBook
 import platform.app.support.Update
+import platform.app.support.VisitBook
 import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
 import platform.app.texts.nameLanguages
 import platform.app.texts.readTexts
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeSource
 
 private const val MEGABYTE = 1024 * 1024
 
@@ -146,6 +149,7 @@ class Device(
     val camera: Camera = NoCamera,
     val shots: ShotFolder = ShotFolder(Path("reports")),
     val accidents: ShotFolder = ShotFolder(Path("accidents")),
+    val ownData: ShotFolder = ShotFolder(Path("own-data")),
     val share: ShareSheet = NoShareSheet,
     val sms: PhoneSms = NoSms,
     val network: NetworkWatch = SteadyNetwork,
@@ -207,6 +211,8 @@ class Parts(
     val talks: TalkBox,
     val visits: VisitBook,
     val realMessages: RealMessages,
+    val privacy: PrivacyFacts,
+    val ownData: OwnData,
     val accidents: AccidentBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
@@ -313,6 +319,8 @@ private suspend fun Device.createParts(): Parts {
     val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
     val visits = VisitBook(safeStorage, session, app.retrySeconds)
     val realMessages = RealMessages(safeStorage, session, app.retrySeconds)
+    val privacy = files.readPrivacy()
+    val ownData = OwnData(session, server, install, ownData, privacy.sources)
     val accidents =
         AccidentBook(
             safeStorage,
@@ -441,6 +449,8 @@ private suspend fun Device.createParts(): Parts {
         talks = talks,
         visits = visits,
         realMessages = realMessages,
+        privacy = privacy,
+        ownData = ownData,
         accidents = accidents,
         crash = crash,
         shake = shake,

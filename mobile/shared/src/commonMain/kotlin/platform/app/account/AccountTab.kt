@@ -15,7 +15,11 @@ import kotlinx.coroutines.launch
 import platform.app.Device
 import platform.app.Parts
 import platform.app.emergency.MedicalPage
+import platform.app.looks.parts.IconBox
+import platform.app.looks.parts.ListRow
 import platform.app.looks.parts.Page
+import platform.app.privacy.PRIVACY_ICON
+import platform.app.privacy.PrivacyPage
 import platform.app.texts.LocalTexts
 
 @Composable
@@ -32,9 +36,15 @@ fun AccountTab(
     val scope = rememberCoroutineScope()
     val account = remember { BringIntoViewRequester() }
     var isMedical by rememberSaveable { mutableStateOf(false) }
+    var isPrivacy by rememberSaveable { mutableStateOf(false) }
 
     if (isMedical) {
         MedicalPage(device, parts, settings) { isMedical = false }
+        return
+    }
+
+    if (isPrivacy) {
+        PrivacyPage(device, parts, settings, language) { isPrivacy = false }
         return
     }
 
@@ -52,5 +62,11 @@ fun AccountTab(
         if (session.isSignedIn) checkup()
         AccountPage(parts, language, Modifier.bringIntoViewRequester(account))
         if (!session.isSignedIn) checkup()
+        ListRow(
+            texts.write("app.privacy"),
+            help = texts.write("app.privacy_row_help"),
+            lead = { IconBox(PRIVACY_ICON) },
+            onClick = { isPrivacy = true },
+        )
     }
 }
