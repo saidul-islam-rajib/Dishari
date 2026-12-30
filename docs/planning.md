@@ -78,7 +78,7 @@ The app language, dashboard tools and database are chosen in [Technology](techno
 | Pothole model | Score on our hidden roads, speed and licence |
 | Hosting and storage | Cost, privacy law, and video size |
 | Weather company (REQ-506) | Accuracy for Dhaka, price, and answers for small areas |
-| Bike tracker | Tests with one 4G device: signals, setup, battery use and approval of the model |
+| Bike tracker | Tests with one 4G device: an alert at one foot of movement, setup, battery use and approval of the model |
 | Payment company | Licence, bKash and card support, refunds and payouts |
 
 ## Main risks

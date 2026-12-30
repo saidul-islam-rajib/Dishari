@@ -708,7 +708,7 @@ erDiagram
         uuid id PK
         string name
         json setup_texts
-        json can_report "key, power, shaking"
+        json can_report "key, power, motion"
         bool on
     }
     trackers {
@@ -718,7 +718,7 @@ erDiagram
         bytes device_index UK "keyed hash, one living owner"
         string bike_name
         string state "adding, riding, parked, moved, stolen"
-        json parked_circle
+        time parked_at
         json newest_place "with the tracker's own time"
     }
     tracker_places {

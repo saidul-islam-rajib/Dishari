@@ -52,7 +52,7 @@ sequenceDiagram
 - The database allows one living owner for each device number, so two people can't add the same one.
 - Selling the bike: the owner removes the tracker. Its places are deleted, and the next owner starts from the beginning.
 - The SMS texts, the supported models and what each can report are data that admins change.
-- **Open until the first real device:** our server can't read the tracker's password. It knows only that the setup went through the step with the new one. Whether the chosen model reports the key, its power and hard shaking must be tried too.
+- **Open until the first real device:** our server can't read the tracker's password. It knows only that the setup went through the step with the new one. Whether the chosen model reports the key and its power must be tried too.
 
 ## Live, or last seen
 
@@ -72,7 +72,7 @@ stateDiagram-v2
     [*] --> Riding
     Riding --> Parked: owner turns on "Parked"
     Parked --> Riding: owner turns it off
-    Parked --> Moved: outside the circle, or shaken hard
+    Parked --> Moved: any movement
     Moved --> Parked: "It was me", still parked
     Moved --> Riding: "It was me", riding
     Riding --> Stolen: owner marks it
@@ -83,11 +83,50 @@ stateDiagram-v2
 
 | Topic | Rule |
 | --- | --- |
-| Moved (REQ-524) | Several good signals outside the circle are needed, never one alone, because GPS drifts at night. The circle grows with the GPS error. One alert for each move |
+| Moved (REQ-524) | See [The moment the bike moves](#the-moment-the-bike-moves) |
 | Power and silence (REQ-525) | Power cut, battery low, or silent for longer than the resting time allows. Each gives one notice, and one more when it is well again |
-| Resting | The tracker sends rarely while parked, to spare the bike's battery. How long a bike can stand must be measured |
+| Resting | The tracker sends rarely while parked, to spare the bike's battery, but its motion sensor stays awake. How long a bike can stand must be measured |
 | Stolen (REQ-527) | From that moment the route is kept until the case is closed. The app makes a page with the bike, places and times for the police. It says clearly: don't follow the thief, call the police |
 | Engine (REQ-528) | No screen, address or message for stopping it exists. The receiver's account has no right to send commands, and a test checks that none can be sent |
+
+## The moment the bike moves
+
+The owner decided that even one foot of movement gives a high alert at once (REQ-524). GPS can't see one foot, because it is often wrong by several metres. So the tracker's motion sensor starts the alert, and GPS only follows the bike afterwards.
+
+```mermaid
+sequenceDiagram
+    participant D as Tracker
+    participant T as Tracking
+    participant N as Talk
+    participant App as Phone of the bike's owner
+    Note over D: Resting, motion sensor awake
+    D->>D: Feels movement and wakes up
+    D->>T: Motion signal at once, without waiting for GPS
+    T->>N: BikeNoticeAsked, high alert
+    N->>App: Loud notification: "Your bike is moving"
+    loop While it moves
+        D->>T: New places, every few seconds
+        T-->>App: Bike on the map
+    end
+    App-->>T: "It was me", or "Stolen"
+```
+
+- One signal is enough. The app doesn't wait for a second one or for a place.
+- One movement gives one alert. It sounds again only when the bike moves again after standing still, or when nobody has opened the alert after the set time.
+- Movement of the place alone, without a motion signal, gives no high alert, because GPS drifts while a bike stands still.
+- Somebody who only bumps the bike also starts the alert. The app says "moving" and never "stolen", until the owner decides.
+- The notification uses the loudest kind that each phone allows. A sound that also breaks through silent mode on an iPhone needs Apple's permission, so it is asked for early.
+- Without mobile internet at the bike, no alert can arrive. Then the notice about silence is the second protection.
+
+**A tracker model is supported only when a real test shows all of these:**
+
+- [ ] It wakes from rest by itself when the bike is moved one foot, also slowly.
+- [ ] It sends the motion signal at once, and the receiver passes it on.
+- [ ] A night standing still, with traffic passing, gives no alert.
+- [ ] The time from the movement to the sound on the phone is measured.
+- [ ] The bike's battery lasts for the set number of days with the sensor awake.
+
+None of this is checked yet for the suggested first device.
 
 ## Who sees the place
 
