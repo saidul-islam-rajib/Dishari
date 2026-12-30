@@ -20,4 +20,7 @@
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/shared/*.json" LogicalName="settings/%(Filename).json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/accounts.json" LogicalName="settings.json" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\..\BuildingBlocks\Platform.AccountsDecisions.Contracts\Platform.AccountsDecisions.Contracts.csproj" />
+  </ItemGroup>
 </Project>

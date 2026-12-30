@@ -4,7 +4,7 @@ Services tell each other what happened through Kafka. The marks are explained in
 
 ## Rules
 
-- Each service has one topic, `{service}.events`. Building blocks used by all have their own: `settings.events` and `access.events`. Signals of bike trackers have `tracker.signals`. A service that sells something tells Payments on `orders.events`, in words that fit any order and not only a trip.
+- Each service has one topic, `{service}.events`. Building blocks used by all have their own: `settings.events` and `access.events`, where any service announces its settings, rights and actions. Accounts' own decisions (changed staff rights, changed setting values, closed sessions) go instead on `accounts-decisions.events`, which only Accounts writes, so a broken service cannot forge one; it is keyed by account so a person's decisions keep their order. Signals of bike trackers have `tracker.signals`. A service that sells something tells Payments on `orders.events`, in words that fit any order and not only a trip.
 - The key is the number of the thing that changed, so its messages stay in order.
 - A message states a fact in the past, and holds only what others need. It never holds a phone number, a name, a message text or a paper.
 - A new field may be added. A field is never renamed or removed. A change that breaks readers gets a new message name.
@@ -37,10 +37,10 @@ flowchart LR
 | Message | Topic | Sent by | Read by | State |
 | --- | --- | --- | --- | --- |
 | `SettingsDeclared` | settings.events | Every service at start | Accounts | Built |
-| `SettingValueChanged` | settings.events | Accounts | Live, Evidence | Built |
+| `SettingValueChanged` | accounts-decisions.events | Accounts | Live, Evidence | Built |
 | `RightsDeclared` | access.events | Live, Evidence at start | Accounts | Built |
-| `StaffRightsChanged` | access.events | Accounts | Live, Evidence | Built |
-| `SessionClosed` | access.events | Accounts | Live, Evidence | Built |
+| `StaffRightsChanged` | accounts-decisions.events | Accounts | Live, Evidence | Built |
+| `SessionClosed` | accounts-decisions.events | Accounts | Live, Evidence | Built |
 | `ActionRecorded` | access.events | Live, Evidence | Accounts | Built |
 | `CodeSendingAsked` | accounts.events | Accounts | Accounts | Built |
 | `RecoveryNoticeAsked` | accounts.events | Accounts | Accounts | Built |

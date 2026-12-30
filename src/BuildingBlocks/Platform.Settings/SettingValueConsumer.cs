@@ -1,5 +1,5 @@
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
-using Platform.Settings.Contracts.Events;
 
 namespace Platform.Settings;
 

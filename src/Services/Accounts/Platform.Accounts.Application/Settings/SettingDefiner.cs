@@ -1,8 +1,8 @@
 using Platform.Accounts.Domain.Settings;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Settings.Contracts;
-using Platform.Settings.Contracts.Events;
 
 namespace Platform.Accounts.Application.Settings;
 

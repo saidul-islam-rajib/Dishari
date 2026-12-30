@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
 using Platform.Access.Contracts.Events;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Domain;
 using Platform.Messaging;

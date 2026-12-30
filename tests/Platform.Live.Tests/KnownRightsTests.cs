@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Access;
-using Platform.Access.Contracts.Events;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Live.Application.Access;
 using Platform.Live.Infrastructure.Persistence;

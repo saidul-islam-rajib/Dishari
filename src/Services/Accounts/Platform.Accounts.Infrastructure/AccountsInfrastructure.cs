@@ -35,6 +35,7 @@ using Platform.Accounts.Infrastructure.SecondLocks;
 using Platform.Accounts.Infrastructure.Sessions;
 using Platform.Accounts.Infrastructure.Settings;
 using Platform.Accounts.Infrastructure.Staff;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Contacts;
 using Platform.Evidence.Contracts;
@@ -95,7 +96,7 @@ public static class AccountsInfrastructure
         builder.AddTokens();
         builder.AddMessages();
         builder.AddMessaging<AccountsContext>(
-            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(EvidenceContracts).Assembly, typeof(IdentityContracts).Assembly],
+            [typeof(AccountsContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(StaffRightsChanged).Assembly, typeof(EvidenceContracts).Assembly, typeof(IdentityContracts).Assembly],
             [typeof(AccountsInfrastructure).Assembly]);
         builder.Services.AddHostedService<OwnSettings>();
         return builder;
