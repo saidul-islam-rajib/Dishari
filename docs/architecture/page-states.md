@@ -101,7 +101,7 @@ flowchart LR
 | File can't be read either | "We can't reach our servers", with "Try again". Never a guess |
 | Time has passed | "It takes longer than planned", and not an old time |
 
-**Too old app version** (REQ-148). The gateway already refuses versions below the lowest one, and lets chosen paths through. Today these are the hole map and the kinds of danger. The emergency alert joins them, because an old app must still be able to call for help. The app remembers the answer, so the update screen also comes at the next start without internet. It never appears during a ride (REQ-237), only after it.
+**Too old app version** (REQ-148). The gateway already refuses versions below the lowest one, and lets chosen paths through. These are the hole map, the kinds of danger, and what an emergency needs: sending alerts, the emergency contacts and numbers, and renewing the sign-in. An old app must still be able to call for help. The app remembers the answer, so the update screen also comes at the next start without internet. It never appears during a ride (REQ-237), only after it.
 
 ## What always works
 
