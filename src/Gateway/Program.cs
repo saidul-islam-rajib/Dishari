@@ -73,6 +73,7 @@ app.MapReverseProxy(proxy =>
         requests.UseMiddleware<AddressLimitStep>();
         requests.UseMiddleware<HiddenPathStep>();
         requests.UseMiddleware<AppVersionStep>();
+        requests.UseMiddleware<PauseStep>();
         requests.UseMiddleware<PeopleStep>();
     });
     proxy.UseMiddleware<ServiceOffStep>();

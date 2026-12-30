@@ -178,5 +178,31 @@
         "help": "The update button opens this address. Leave it empty until the app is in the store."
       }
     }
+  },
+  {
+    "key": "apps.paused",
+    "kind": "Switch",
+    "default": "false",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Pause both apps for repairs",
+        "help": "The apps say that we are working on them. Road warnings, SOS and this dashboard keep working."
+      }
+    }
+  },
+  {
+    "key": "apps.pause_ends",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 40,
+    "mayBeEmpty": true,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "When the pause should end",
+        "help": "The apps show it as you write it, such as 6:30 am. Leave it empty if you don't know."
+      }
+    }
   }
 ]

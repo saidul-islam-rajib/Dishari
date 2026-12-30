@@ -228,6 +228,55 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
         (response.Headers.TryGetValues("App-Lowest-Version", out var values) ? values.Single() : null).ShouldBe(lowest);
     }
 
+    [Theory]
+    [InlineData("/api/accounts/hello", "android", HttpStatusCode.OK, "True")]
+    [InlineData("/api/accounts/hellos", "android", HttpStatusCode.ServiceUnavailable, "True")]
+    [InlineData("/api/accounts/address", "ios", HttpStatusCode.ServiceUnavailable, "True")]
+    [InlineData("/api/accounts/address", null, HttpStatusCode.OK, null)]
+    public async Task While_paused_the_apps_reach_only_what_keeps_people_safe(
+        string path, string? system, HttpStatusCode expected, string? paused)
+    {
+        _service.Settings["apps.paused"] = "true";
+        using var gateway = new GatewayApp(
+            _service, redis.Connection, new() { ["Gateway:PathsInPause:0"] = "/api/accounts/hello" });
+        await WaitForSettingAsync(gateway, "apps.paused", "true");
+        using var client = gateway.CreateFrom();
+
+        if (system is not null)
+        {
+            client.DefaultRequestHeaders.Add("App-System", system);
+            client.DefaultRequestHeaders.Add("App-Version", "1.0.0");
+        }
+
+        using var response = await client.GetAsync(path, Token);
+
+        response.StatusCode.ShouldBe(expected);
+        (response.Headers.TryGetValues("App-Paused", out var values) ? values.Single() : null).ShouldBe(paused);
+
+        if (expected == HttpStatusCode.ServiceUnavailable)
+        {
+            (await response.ReadErrorAsync()).Code.ShouldBe(RequestErrorCodes.Paused);
+        }
+    }
+
+    [Fact]
+    public async Task The_apps_work_again_as_soon_as_the_pause_ends()
+    {
+        using var gateway = Start(("apps.paused", "true"));
+        await WaitForSettingAsync(gateway, "apps.paused", "true");
+        using var client = gateway.CreateFrom();
+        client.DefaultRequestHeaders.Add("App-System", "ios");
+        client.DefaultRequestHeaders.Add("App-Version", "1.0.0");
+        (await client.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+
+        _service.Settings["apps.paused"] = "false";
+        await WaitForSettingAsync(gateway, "apps.paused", "false");
+        using var response = await client.GetAsync(Hello, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.Contains("App-Paused").ShouldBeFalse();
+    }
+
     [Fact]
     public async Task A_service_that_is_off_gives_a_clear_answer_and_keeps_the_settings()
     {
