@@ -63,11 +63,8 @@ fun Notices(
         }
 
         if (isPaused) {
-            Notice(
-                "${texts.write("app.fault.paused")}\n${texts.explainPause(settings.text("apps.pause_ends"))}",
-                tone = Tone.Info,
-                icon = "wrench",
-            )
+            val pause = listOf(texts.write("app.fault.paused"), texts.explainPause(settings.text("apps.pause_ends")))
+            Notice(pause.joinToString("\n"), tone = Tone.Info, icon = "wrench")
         }
 
         if (!isConnected) {
