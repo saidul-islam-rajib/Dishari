@@ -203,6 +203,10 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("invited_by");
 
+                    b.Property<DateTimeOffset?>("LessonPassedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("lesson_passed_at");
+
                     b.Property<byte[]>("NameContent")
                         .IsRequired()
                         .HasColumnType("bytea")

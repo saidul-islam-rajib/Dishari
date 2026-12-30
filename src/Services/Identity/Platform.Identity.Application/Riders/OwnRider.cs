@@ -26,6 +26,7 @@ public sealed record OwnRider(
     string Name,
     string? InvitedBy,
     RiderState State,
+    bool HasPassedLesson,
     IReadOnlyList<OwnVehicle> Vehicles,
     IReadOnlyList<OwnPaper> Papers,
     IReadOnlyList<PaperStep> Steps,
@@ -79,6 +80,7 @@ public sealed class OwnRiderRoom(
             personalData.Reveal(profile.NameContent),
             profile.InvitedBy,
             profile.State,
+            profile.LessonPassedAt is not null,
             [.. vehicles.OrderBy(vehicle => vehicle.AddedAt).ThenBy(vehicle => vehicle.Id.Value).Select(vehicle => new OwnVehicle(
                 vehicle.Id.Value,
                 vehicle.Kind,

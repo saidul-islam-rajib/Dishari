@@ -119,6 +119,7 @@
   "papers.too_large": "This picture is too large.",
   "papers.too_many_pictures": "You sent many pictures today. Try again tomorrow.",
   "papers.used_elsewhere": "This number is already used by another account. Contact support if it is yours.",
+  "lesson.answers_missing": "Answer every question first.",
   "permission.emergency_numbers.change": "Change and check emergency numbers",
   "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",

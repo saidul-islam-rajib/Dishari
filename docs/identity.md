@@ -15,7 +15,7 @@ Step 6 needs riders whose papers were checked. This part builds the service Iden
 | Who decides | Always a person. Nothing is accepted by itself. The team sees at once when the same number was sent from another account. |
 | Seeing papers | Needs its own right. Each opened picture leaves a record with the person and the time. Pictures are never saved in the browser. |
 | How long pictures stay | A refused or replaced picture is deleted after 30 days. The picture of an accepted paper goes 365 days after the paper ended. Both are settings. Everything goes when the account is closed. The law on keeping papers of drivers must be checked before the launch. |
-| Lesson | Short pages and questions from `config/lesson.json`. The server holds the right answers, and the phone never gets them before the person answered. Four of five are enough at first, and it can be tried again at once (REQ-278). |
+| Lesson | Short pages and questions from [lesson.json](../config/lesson.json). The server holds the right answers, and the phone never gets them before the person answered. Four of five are enough at first, and it can be tried again at once (REQ-278). |
 | Customers | A National ID is asked only for a free ride or a case that admins set. One number works for one account (REQ-487, 515). |
 | Women riders and customers | The team marks it from the National ID during the check. It is sent only as a yes or no to the ride service, for the choices of REQ-272 and 504. Nobody has to give it. |
 | Licences of the company | Each service has a switch. It can be on only while a saved licence is valid, and goes off by itself after its last day (REQ-209, 363). |

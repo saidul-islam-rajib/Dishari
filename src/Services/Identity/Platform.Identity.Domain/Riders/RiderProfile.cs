@@ -58,6 +58,8 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
 
     public DateTimeOffset OpenedAt { get; private set; }
 
+    public DateTimeOffset? LessonPassedAt { get; private set; }
+
     public bool IsBeingChecked => State == RiderState.Waiting;
 
     public bool WasApproved => State is RiderState.Approved or RiderState.Stopped;
@@ -79,6 +81,8 @@ public sealed class RiderProfile : AggregateRoot<RiderProfileId>
         Take(details);
         return Result.Success();
     }
+
+    public void PassLesson(DateTimeOffset now) => LessonPassedAt ??= now;
 
     public void Use(VehicleId vehicle) => VehicleInUse = vehicle;
 

@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Identity.Application.Lessons;
 using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.Riders;
 using Platform.Identity.Application.Rules;
@@ -14,5 +15,6 @@ public static class IdentityApplication
             .AddScoped<VehicleNeedsReader>()
             .AddScoped<OwnRiderRoom>()
             .AddScoped<ReadinessReader>()
+            .AddScoped<LessonLimit>()
             .AddScoped<PaperTaker>();
 }

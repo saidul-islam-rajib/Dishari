@@ -6,10 +6,12 @@ using Platform.Accounts.Contracts.Events;
 using Platform.Application;
 using Platform.Identity.Application;
 using Platform.Identity.Application.Access;
+using Platform.Identity.Application.Lessons;
 using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.Riders;
 using Platform.Identity.Application.Rules;
 using Platform.Identity.Contracts;
+using Platform.Identity.Infrastructure.Lessons;
 using Platform.Identity.Infrastructure.OwnParts;
 using Platform.Identity.Infrastructure.Papers;
 using Platform.Identity.Infrastructure.Persistence;
@@ -38,6 +40,7 @@ public static class IdentityInfrastructure
             [typeof(IdentityContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly],
             [typeof(IdentityInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         builder.Services.AddSingleton<IPaperCatalog, PaperFile>();
+        builder.Services.AddSingleton<ILessonBook, LessonFile>();
         builder.Services.AddScoped<IRuleStore, RuleStore>();
         builder.Services.AddScoped<IRiderStore, RiderStore>();
         builder.Services.AddScoped<IPaperStore, PaperStore>();

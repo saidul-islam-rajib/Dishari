@@ -25,6 +25,7 @@ internal sealed class IdentityParts(IdentityContext context, IPersonalData perso
                     profile.InvitedBy,
                     profile.State,
                     profile.OpenedAt,
+                    profile.LessonPassedAt,
                 }),
             ["vehicles"] = (await context.Vehicles.AsNoTracking()
                     .Where(vehicle => vehicle.AccountId == accountId)

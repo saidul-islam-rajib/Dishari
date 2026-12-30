@@ -53,5 +53,19 @@
         "help": "The reminder stays until a new paper is accepted or the paper has ended."
       }
     }
+  },
+  {
+    "key": "lesson.right_answers",
+    "kind": "WholeNumber",
+    "default": "4",
+    "minimum": 1,
+    "maximum": 20,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Right answers needed to pass the safety lesson",
+        "help": "The lesson has five questions. A higher number than the lesson has means that all must be right."
+      }
+    }
   }
 ]

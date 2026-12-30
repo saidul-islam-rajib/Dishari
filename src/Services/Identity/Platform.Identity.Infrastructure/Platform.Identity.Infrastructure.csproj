@@ -10,6 +10,7 @@
     <ProjectReference Include="../../../BuildingBlocks/Platform.Settings/Platform.Settings.csproj" />
     <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
     <EmbeddedResource Include="$(RepositoryRoot)config/papers.json" LogicalName="papers.json" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/lesson.json" LogicalName="lesson.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/identity.json" LogicalName="settings.json" />
   </ItemGroup>
 </Project>
