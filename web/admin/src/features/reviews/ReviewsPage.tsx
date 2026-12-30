@@ -1,9 +1,8 @@
-import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import { DangerFields, readDanger } from "@/features/map/DangerFields.tsx";
 import { type KnownType, useDangerTexts, useKnownTypes } from "@/features/map/dangers.ts";
 import { showPins, usePins } from "@/features/map/pins.ts";
 import { Reporters } from "@/features/riders/Reporters.tsx";
-import { findProblems } from "@/shared/api.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { callEvidence } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
@@ -11,6 +10,7 @@ import { Button, Dialog, Loaded, Moment, Notice, Page, Problems } from "@/shared
 import { Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Actions, Facts, Help, PlainList, type ShownFact, Split } from "@/shared/ui/layout.tsx";
 import { Panel } from "@/shared/ui/Panel.tsx";
+import { useTurn } from "@/shared/useTurn.ts";
 import { ReportFiles } from "./ReportFiles.tsx";
 import {
   type Decision,
@@ -40,86 +40,14 @@ export function ReviewsPage() {
   );
 }
 
-const isLost = (problem: unknown) => findProblems(problem).some(({ code }) => code === notHeld);
-
-function useReview() {
-  const [turn, setTurn] = useState<ReviewTurn>();
-  const [error, setError] = useState<unknown>();
-  const [isTaking, setIsTaking] = useState(false);
-  const held = useRef<string>(undefined);
-
-  const show = useCallback((next: ReviewTurn | undefined) => {
-    held.current = next?.item?.report.id;
-    setTurn(next);
-  }, []);
-
-  const take = useCallback(async () => {
-    setIsTaking(true);
-    setError(undefined);
-
-    try {
-      show(await callEvidence<ReviewTurn>("POST", `${reviewsPath}/take`, {}));
-    } catch (problem) {
-      show(undefined);
-      setError(problem);
-    } finally {
-      setIsTaking(false);
-    }
-  }, [show]);
-
-  const lose = useCallback(
-    (id: string, problem: unknown) => {
-      if (held.current === id) {
-        show(undefined);
-        setError(problem);
-      }
-    },
-    [show],
-  );
-
-  const giveBack = useCallback(async () => {
-    const id = held.current;
-    show(undefined);
-
-    if (id) {
-      await callEvidence("POST", `${reviewsPath}/give-back`, { id }).catch(() => undefined);
-    }
-  }, [show]);
-
-  const id = turn?.item?.report.id;
-
-  useEffect(() => {
-    if (!id) {
-      return;
-    }
-
-    const timer = setInterval(async () => {
-      try {
-        await callEvidence("POST", `${reviewsPath}/keep`, { id });
-      } catch (problem) {
-        if (isLost(problem)) {
-          lose(id, problem);
-        }
-      }
-    }, keepEvery);
-    return () => clearInterval(timer);
-  }, [id, lose]);
-
-  useEffect(
-    () => () => {
-      if (held.current) {
-        void callEvidence("POST", `${reviewsPath}/give-back`, { id: held.current }).catch(() => undefined);
-      }
-    },
-    [],
-  );
-
-  return { turn, error, isTaking, take, giveBack, lose };
-}
-
 function Reviews({ types }: { types: KnownType[] }) {
   const { write } = useTexts();
-  const { turn, error, isTaking, take, giveBack, lose } = useReview();
+  const { turn, error, isTaking, take, giveBack, isLost } = useTurn<ReviewTurn>({
+    path: reviewsPath,
+    lostCode: notHeld,
+    keepEvery,
+    idOf: ({ item }) => item?.report.id,
+  });
   const [done, setDone] = useState<Done>();
   const report = turn?.item?.report;
   const state = turn ? "dashboard.reviews_none" : error ? "dashboard.review_stopped" : undefined;
@@ -151,7 +79,7 @@ function Reviews({ types }: { types: KnownType[] }) {
             types={types}
             onDone={finish}
             onGiveBack={giveBack}
-            onLost={lose}
+            isLost={isLost}
           />
         </>
       ) : (
@@ -230,10 +158,10 @@ interface ReviewProps {
   types: KnownType[];
   onDone: (done: Done) => Promise<void>;
   onGiveBack: () => void;
-  onLost: (id: string, problem: unknown) => void;
+  isLost: (id: string, problem: unknown) => boolean;
 }
 
-function Review({ report, joined, support, signs, types, onDone, onGiveBack, onLost }: ReviewProps) {
+function Review({ report, joined, support, signs, types, onDone, onGiveBack, isLost }: ReviewProps) {
   const { write } = useTexts();
   const { nameType, nameDanger, nameDirection } = useDangerTexts(types);
   const pins = usePins([
@@ -291,8 +219,7 @@ function Review({ report, joined, support, signs, types, onDone, onGiveBack, onL
         reason: reason || null,
       });
     } catch (problem) {
-      if (isLost(problem)) {
-        onLost(report.id, problem);
+      if (isLost(report.id, problem)) {
         return;
       }
 
