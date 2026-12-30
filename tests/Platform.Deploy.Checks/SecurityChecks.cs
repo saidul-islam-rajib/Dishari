@@ -18,7 +18,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     private static readonly TimeSpan _slowest = TimeSpan.FromSeconds(1);
 
     private static readonly string[] _services =
-        [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, "gateway", "vision"];
+        [Services.Accounts, Services.Live, Services.Evidence, Services.Support, Services.Identity, Services.Payments, "gateway", "vision"];
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
@@ -122,6 +122,8 @@ public sealed class SecurityChecks(DeployedPlatform platform)
     [InlineData(Services.Support, Services.Evidence)]
     [InlineData(Services.Identity, Services.Accounts)]
     [InlineData(Services.Support, Services.Identity)]
+    [InlineData(Services.Identity, Services.Payments)]
+    [InlineData(Services.Payments, Services.Identity)]
     [InlineData(Services.Live, "platform")]
     [InlineData(Services.Live, "postgres")]
     public async Task A_service_opens_only_its_own_database(string service, string other)

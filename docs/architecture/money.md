@@ -1,6 +1,6 @@
 # Money flows
 
-Everything on this page is **planned** for step 7, and is first tested with pretend money (REQ-343). Prices and percentages here are examples. The real ones are settings.
+Everything on this page belongs to step 7 and is being built ([tasks](../payments.md)), and is first tested with pretend money (REQ-343). Prices and percentages here are examples. The real ones are settings.
 
 ## Who holds what
 
@@ -55,6 +55,7 @@ sequenceDiagram
     D->>R: Buy this package, with a number made by the phone
     R->>R: Keep the pass as "waiting", with price and size frozen
     R->>P: Open a charge for this pass
+    D->>P: Pay for this order, with bKash, Nagad, bank or card
     P->>C: Start the payment with the charge number
     C-->>D: Payment page of bKash, Nagad, bank or card
     D->>C: Pays
@@ -126,7 +127,7 @@ flowchart LR
 
 - Suggested: only kilometres with a passenger count. They come from the finished trip, so a trip counts once.
 - Kilometres below a full point are kept, so no distance is lost.
-- When points are exchanged, Rides takes them once and sends `RiderRewardGiven`. Payments books the money as owed to the rider, and it goes out with the next payout.
+- When points are exchanged, Rides takes them once and sends `RewardGiven`. Payments books the money as owed to the rider, and it goes out with the next payout.
 - Speed and riding hours never give points (REQ-282).
 
 ## Paying the rider
@@ -138,13 +139,13 @@ sequenceDiagram
     actor T as Team
     participant C as Payment company
     actor D as Rider
-    R->>P: TripFinished with the frozen parts
+    R->>P: OrderFinished with the frozen parts
     P->>P: Book the company's part as owed to the rider
     alt Trip looks unusual
         P-->>D: Being checked, with the reason
         R->>T: Show the trip and its path
         T->>R: Real or not
-        R->>P: TripCleared or TripRefused
+        R->>P: OrderCleared or OrderRefused
     end
     Note over P: Every day, or when the rider asks
     P->>P: Collect what is ready, take off fees owed from cash trips

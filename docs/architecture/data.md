@@ -839,7 +839,7 @@ erDiagram
 
 ## Payments
 
-**Planned**, step 7.
+**Building**, step 7.
 
 ```mermaid
 erDiagram

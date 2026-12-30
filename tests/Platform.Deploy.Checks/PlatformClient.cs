@@ -14,6 +14,7 @@ internal static class Services
     public const string Evidence = "evidence";
     public const string Support = "support";
     public const string Identity = "identity";
+    public const string Payments = "payments";
 }
 
 internal sealed record StaffPerson(Guid Account, string Number, HttpClient Client);
@@ -129,6 +130,8 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         (await SendAsync(person, HttpMethod.Get, InEvidence($"uploads/{upload}"))).GetProperty("state").GetString();
 
     public static string InSupport(string path) => $"/api/{Services.Support}/{path}";
+
+    public static string InPayments(string path) => $"/api/{Services.Payments}/{path}";
 
     public static string InIdentity(string path) => $"/api/{Services.Identity}/{path}";
 

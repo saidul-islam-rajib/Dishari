@@ -83,29 +83,29 @@ flowchart TB
         V["Vision, Python<br/>checks and blurs files"]
         S["Support<br/>tickets, emergency, complaints"]
         D["Identity<br/>papers, vehicles, rider approval"]
+        P["Payments<br/>money book, refunds, payouts"]
     end
 
     subgraph Next["Planned before launch"]
         N["Talk<br/>chat, calls, notifications"]
         R["Rides<br/>booking, trips, packages, campaigns"]
         T["Tracking<br/>live places of trips and vehicles"]
-        P["Payments<br/>money book, refunds, payouts"]
     end
 
     K[["Kafka"]]
 
     App & Dash --> G
-    G --> A & L & E & S & D
-    G -.-> N & R & T & P
-    A & L & E & V & S & D <--> K
-    N & R & T & P <-.-> K
+    G --> A & L & E & S & D & P
+    G -.-> N & R & T
+    A & L & E & V & S & D & P <--> K
+    N & R & T <-.-> K
 
     classDef built fill:#d7f5dd,stroke:#1a7f37,color:#0b2e13
     classDef building fill:#fff3c4,stroke:#9a6700,color:#3b2300
     classDef planned fill:#eceff3,stroke:#6e7781,color:#24292f,stroke-dasharray:6 4
     class App,Dash,G,A,L,E,V,K built
-    class S,D building
-    class N,R,T,P planned
+    class S,D,P building
+    class N,R,T planned
 ```
 
 | Service | State | What it owns | Why it is apart | Step |
@@ -119,7 +119,7 @@ flowchart TB
 | Identity | Being built | Rider sign up, papers, vehicles, lessons, the National ID of passengers who want free rides, licences of the company | Identity papers must be separate from everything else (REQ-346, 487) | 6 |
 | Rides | Planned | Prices, bookings, offers, trips, receipts, history, ratings, profiles, saved places, ride packages, campaigns | It is the heart of the ride business | 6, 7 |
 | Tracking | Planned | Who is online and where, trip paths, nearby vehicles, bike trackers | It writes every few seconds, and deletes soon (REQ-117) | 6, 8 |
-| Payments | Planned | Money book, charges, refunds, fees owed, payouts, the company account | Money needs its own rules, records and rights (REQ-341) | 7 |
+| Payments | Being built | Money book, charges, refunds, fees owed, payouts, the company account | Money needs its own rules, records and rights (REQ-341) | 7 |
 
 The first idea in REQ-424 was about four services. The design now has ten, because uploads, identity papers, live places, chats and money each have a different speed, a different deletion time or a different group of staff who may see them. Every one starts as one small service made from the same building blocks, and all of them can run on one computer.
 
@@ -130,7 +130,7 @@ The older plan put chat and trip tracking into Live, and support into Accounts. 
 - The apps and the dashboard call only the **gateway**, at `/api/{service}/...`.
 - Services tell each other what happened through **Kafka**. The list is in [Messages](architecture/messages.md).
 - A service that often needs a fact from another one keeps its own small copy, made from messages. Live and Evidence already do this with settings, staff rights and closed sessions.
-- A direct call between services is allowed only when a person is waiting and an old answer would be wrong. There are two such calls in the plan: Rides asks Tracking for riders nearby, and Rides asks Payments to open a charge or hold money. Both have a time limit and a safe answer when the other side is silent.
+- A direct call between services is allowed only when a person is waiting and an old answer would be wrong. There is one such call in the plan: Rides asks Tracking for riders nearby. It has a time limit and a safe answer when the other side is silent. A price reaches Payments as a message, and the phone names only the order it pays for, so a phone can't invent an amount.
 - No service reads another service's database.
 
 ## Inside a service

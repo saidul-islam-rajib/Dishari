@@ -1,0 +1,16 @@
+[
+  {
+    "key": "payments.debt_limit",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 0,
+    "maximum": 100000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most taka a rider may owe us",
+        "help": "Our cut from cash trips adds up. At this amount new cash trips stop until the rider pays."
+      }
+    }
+  }
+]
