@@ -30,6 +30,9 @@ scrape_configs:
       - targets: [http://live:8080/health/ready]
         labels:
           part: live
+      - targets: [http://support:8080/health/ready]
+        labels:
+          part: support
       - targets: [http://evidence:8080/health/ready]
         labels:
           part: evidence

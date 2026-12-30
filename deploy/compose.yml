@@ -133,6 +133,20 @@ services:
       kafka:
         condition: service_healthy
 
+  support:
+    <<: *service
+    image: platform-support-api:${VERSION:-0.1.0}
+    environment:
+      <<: *telemetry
+      ConnectionStrings__database: Host=database;Database=support;Username=platform;Password=${DATABASE_PASSWORD};Maximum Pool Size=${DATABASE_CONNECTIONS:-40}
+      ConnectionStrings__kafka: kafka:9092
+      services__accounts__http__0: http://accounts:8080
+    depends_on:
+      database:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+
   vision:
     <<: *service
     image: platform-vision:${VERSION:-0.1.0}
@@ -163,6 +177,7 @@ services:
       services__accounts__http__0: http://accounts:8080
       services__live__http__0: http://live:8080
       services__evidence__http__0: http://evidence:8080
+      services__support__http__0: http://support:8080
       services__dashboard__http__0: http://dashboard:8080
     ports:
       - ${GATEWAY_ADDRESS:-127.0.0.1:8080}:8080
@@ -175,6 +190,8 @@ services:
         condition: service_started
       evidence:
         condition: service_started
+      support:
+        condition: service_started
 
   backup:
     <<: *service
@@ -186,7 +203,7 @@ services:
       PGUSER: platform
       PGPASSWORD: ${DATABASE_PASSWORD}
       BACKUP_KEY: ${BACKUP_KEY}
-      BACKUP_DATABASES: accounts live evidence
+      BACKUP_DATABASES: accounts live evidence support
       BACKUP_TIME: ${BACKUP_TIME:-19:30}
       BACKUP_DAYS: ${BACKUP_DAYS:-30}
     volumes:

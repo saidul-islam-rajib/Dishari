@@ -42,6 +42,13 @@
     <Project Path="src/Services/Live/Platform.Live.Domain/Platform.Live.Domain.csproj" />
     <Project Path="src/Services/Live/Platform.Live.Infrastructure/Platform.Live.Infrastructure.csproj" />
   </Folder>
+  <Folder Name="/src/Services/Support/">
+    <Project Path="src/Services/Support/Platform.Support.Api/Platform.Support.Api.csproj" />
+    <Project Path="src/Services/Support/Platform.Support.Application/Platform.Support.Application.csproj" />
+    <Project Path="src/Services/Support/Platform.Support.Contracts/Platform.Support.Contracts.csproj" />
+    <Project Path="src/Services/Support/Platform.Support.Domain/Platform.Support.Domain.csproj" />
+    <Project Path="src/Services/Support/Platform.Support.Infrastructure/Platform.Support.Infrastructure.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Platform.Accounts.Tests/Platform.Accounts.Tests.csproj" />
     <Project Path="tests/Platform.AppHost.Tests/Platform.AppHost.Tests.csproj" />
@@ -56,6 +63,7 @@
     <Project Path="tests/Platform.Repository.Tests/Platform.Repository.Tests.csproj" />
     <Project Path="tests/Platform.RuleChecker.Tests/Platform.RuleChecker.Tests.csproj" />
     <Project Path="tests/Platform.ServiceDefaults.Tests/Platform.ServiceDefaults.Tests.csproj" />
+    <Project Path="tests/Platform.Support.Tests/Platform.Support.Tests.csproj" />
     <Project Path="tests/Platform.Testing/Platform.Testing.csproj" />
     <Project Path="tests/Samples/Platform.Sample.Contracts/Platform.Sample.Contracts.csproj" />
   </Folder>

@@ -79,6 +79,8 @@
   "roles.beyond_own": "You can only give access that you have yourself.",
   "permission.accounts.recover": "Decide account recoveries",
   "permission.audit.view": "See the record of actions",
+  "permission.emergency_numbers.change": "Change and check emergency numbers",
+  "permission.emergency_numbers.view": "See the emergency numbers",
   "permission.roles.change": "Create, change and delete roles",
   "permission.roles.give": "Give roles to people",
   "permission.roles.view": "See roles",
