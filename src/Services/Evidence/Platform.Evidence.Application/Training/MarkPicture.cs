@@ -53,19 +53,29 @@ public sealed class MarkPictureValidator : AbstractValidator<MarkPicture>
     }
 }
 
-public sealed class MarkPictureHandler(ITrainingStore training, MarkRules rules, ICurrentUser user, TimeProvider clock)
+public sealed class MarkPictureHandler(ITrainingStore training, MarkingDesk desk, MarkRules rules, TimeProvider clock)
     : IRequestHandler<MarkPicture, TrainingPictureView>
 {
     public async Task<Result<TrainingPictureView>> HandleAsync(MarkPicture request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        if (await training.FindAsync(new TrainingPictureId(request.Id), cancellationToken) is not { } picture)
+        var marking = request.ToMarking();
+
+        if (await training.FindAsync(new TrainingPictureId(request.Id), cancellationToken) is { } known
+            && known.MarkerId == desk.MarkerId
+            && marking.IsSameAs(known.Marking))
         {
-            return new Error(TrainingErrorCodes.Unknown, ErrorKind.NotFound, "id");
+            return TrainingPictureView.Of(known);
         }
 
-        var marking = request.ToMarking();
+        var found = await desk.FindHeldAsync(request.Id, cancellationToken);
+
+        if (!found.Succeeded)
+        {
+            return Result.Failure<TrainingPictureView>(found.Errors);
+        }
+
         var allowed = rules.Check(marking);
 
         if (!allowed.Succeeded)
@@ -73,7 +83,7 @@ public sealed class MarkPictureHandler(ITrainingStore training, MarkRules rules,
             return Result.Failure<TrainingPictureView>(allowed.Errors);
         }
 
-        picture.Mark(marking, user.AccountId!.Value, clock.GetUtcNow());
-        return TrainingPictureView.Of(picture);
+        found.Value.Mark(marking, desk.MarkerId, clock.GetUtcNow());
+        return TrainingPictureView.Of(found.Value);
     }
 }

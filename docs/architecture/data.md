@@ -227,6 +227,8 @@ erDiagram
         string state "waiting, marked, unusable"
         json marking "boxes, light, weather"
         string side "learning, tuning, hidden, border"
+        uuid holder_id
+        time held_until
     }
     road_squares {
         string key PK "500 m of Dhaka"

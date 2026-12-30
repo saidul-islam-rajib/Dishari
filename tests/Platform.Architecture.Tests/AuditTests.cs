@@ -25,7 +25,7 @@ public sealed class AuditTests
     public void Only_taking_and_giving_back_work_leaves_no_record() =>
         AdminCommands.Select(command => command.Data).Where(command => command.IsAssignableTo(typeof(IReservesWork)))
             .Select(command => command.Name)
-            .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack"], ignoreOrder: true);
+            .ShouldBe(["TakeReview", "KeepReview", "GiveReviewBack", "TakePicture", "KeepPicture", "GivePictureBack"], ignoreOrder: true);
 
     [Fact]
     public void Only_work_sent_from_the_road_and_marks_in_pictures_need_no_reason() =>

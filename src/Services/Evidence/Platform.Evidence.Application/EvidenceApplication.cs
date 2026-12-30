@@ -27,6 +27,7 @@ public static class EvidenceApplication
             .AddScoped<FoundBumps>()
             .AddScoped<FraudCheck>()
             .AddScoped<HoleProof>()
+            .AddScoped<MarkingDesk>()
             .AddScoped<ReportRules>()
             .AddScoped<ReviewDesk>()
             .AddScoped<RiderConfirmation>()

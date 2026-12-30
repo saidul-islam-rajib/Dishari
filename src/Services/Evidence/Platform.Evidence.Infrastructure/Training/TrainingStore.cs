@@ -10,6 +10,29 @@ namespace Platform.Evidence.Infrastructure.Training;
 
 public sealed class TrainingStore(EvidenceContext context) : ITrainingStore
 {
+    private const string Waiting =
+        """
+        SELECT picture.id AS "Value"
+        FROM training_pictures AS picture
+        JOIN uploads AS upload ON upload.id = picture.id AND upload.state = 'Checked' AND upload.hidden_at IS NULL
+        WHERE picture.state = 'Waiting'
+            AND picture.side <> 'Border'
+            AND (picture.held_until IS NULL OR picture.held_until <= {1} OR picture.holder_id = {0})
+        """;
+
+    public Task WaitForTurnAsync(Guid markerId, CancellationToken cancellationToken) =>
+        context.Database.ExecuteSqlAsync(
+            $"SELECT pg_advisory_xact_lock(hashtextextended({$"marks {markerId}"}, 0))", cancellationToken);
+
+    public Task<TrainingPicture?> FindHeldAsync(Guid markerId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        FindFirstAsync(Waiting + " AND picture.holder_id = {0} AND picture.held_until > {1}", markerId, now, cancellationToken);
+
+    public Task<TrainingPicture?> FindNextAsync(Guid markerId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        FindFirstAsync(Waiting, markerId, now, cancellationToken);
+
+    public Task<int> CountAsync(Guid markerId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        Read(Waiting, markerId, now).CountAsync(cancellationToken);
+
     public Task<TrainingPicture?> FindAsync(TrainingPictureId id, CancellationToken cancellationToken) =>
         context.TrainingPictures.FirstOrDefaultAsync(picture => picture.Id == id, cancellationToken);
 
@@ -39,6 +62,17 @@ public sealed class TrainingStore(EvidenceContext context) : ITrainingStore
         context.TrainingPictures.Where(picture => picture.SenderId == senderId).ExecuteDeleteAsync(cancellationToken);
 
     public void Add(TrainingPicture picture) => context.TrainingPictures.Add(picture);
+
+    private async Task<TrainingPicture?> FindFirstAsync(
+        string query, Guid markerId, DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        var next = await Read($"{query} ORDER BY picture.added_at, picture.id LIMIT 1 FOR UPDATE OF picture SKIP LOCKED", markerId, now)
+            .ToListAsync(cancellationToken);
+        return next.Count == 0 ? null : await FindAsync(new TrainingPictureId(next[0]), cancellationToken);
+    }
+
+    private IQueryable<Guid> Read(string query, Guid markerId, DateTimeOffset now) =>
+        context.Database.SqlQueryRaw<Guid>(query, markerId, now);
 }
 
 internal sealed class TrainingPictureMapping : IEntityTypeConfiguration<TrainingPicture>

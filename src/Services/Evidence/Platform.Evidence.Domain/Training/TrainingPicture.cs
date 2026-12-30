@@ -64,9 +64,31 @@ public sealed class TrainingPicture : AggregateRoot<TrainingPictureId>
 
     public DateTimeOffset? MarkedAt { get; private set; }
 
+    public Guid? HolderId { get; private set; }
+
+    public DateTimeOffset? HeldUntil { get; private set; }
+
+    public void Hold(Guid markerId, DateTimeOffset until)
+    {
+        HolderId = markerId;
+        HeldUntil = until;
+    }
+
+    public void LetGo()
+    {
+        HolderId = null;
+        HeldUntil = null;
+    }
+
+    public Result<Unit> CheckHold(Guid markerId, DateTimeOffset now) =>
+        HolderId == markerId && HeldUntil > now
+            ? Unit.Value
+            : new Error(TrainingErrorCodes.NotHeld, ErrorKind.Conflict);
+
     public void Mark(Marking marking, Guid markerId, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(marking);
+        LetGo();
         Marking = marking;
         MarkerId = markerId;
         MarkedAt = now;

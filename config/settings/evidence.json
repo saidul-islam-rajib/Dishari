@@ -568,6 +568,20 @@
     }
   },
   {
+    "key": "training.marking_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes to mark one picture",
+        "help": "After this time another person can get the picture."
+      }
+    }
+  },
+  {
     "key": "training.hidden_percent",
     "kind": "WholeNumber",
     "default": "20",

@@ -12,6 +12,8 @@ namespace Platform.Evidence.Tests.Training;
 
 internal static class TrainingSamples
 {
+    public static Place Middle { get; } = new(23.75187, 90.39187);
+
     private static CancellationToken Token => TestContext.Current.CancellationToken;
 
     public static MarkPicture Marks(Guid id) => new()
@@ -38,12 +40,24 @@ internal static class TrainingSamples
         await app.UseAsync(async services =>
         {
             var added = await services.GetRequiredService<TrainingLine>().AddAsync(
-                id, place ?? new Place(23.75, 90.39), app.Clock.GetUtcNow(), Token);
+                id, place ?? Middle, app.Clock.GetUtcNow(), Token);
             added.Succeeded.ShouldBeTrue();
             return await services.GetRequiredService<EvidenceContext>().SaveChangesAsync(Token);
         });
         return id;
     }
+
+    public static async Task<MarkingTurn> TakePictureAsync(this HttpClient staff) =>
+        await (await staff.PostAsJsonAsync("/admin/training/take", new TakePicture(), Token)).ReadAsync<MarkingTurn>();
+
+    public static Task<HttpResponseMessage> KeepPictureAsync(this HttpClient staff, Guid id) =>
+        staff.PostAsJsonAsync("/admin/training/keep", new KeepPicture(id), Token);
+
+    public static Task<HttpResponseMessage> GivePictureBackAsync(this HttpClient staff, Guid id) =>
+        staff.PostAsJsonAsync("/admin/training/give-back", new GivePictureBack(id), Token);
+
+    public static Task<HttpResponseMessage> OpenPictureAsync(this HttpClient staff, Guid id) =>
+        staff.GetAsync($"/admin/training/pictures/{id}/file", Token);
 
     public static Task<HttpResponseMessage> MarkAsync(this HttpClient staff, MarkPicture marks) =>
         staff.PostAsJsonAsync("/admin/training/mark", marks, Responses.Format, Token);

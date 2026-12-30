@@ -601,6 +601,7 @@
   "dangers.different_directions": "The danger you keep must cover the direction of the others.",
   "dangers.too_far_apart": "Dangers more than {metres} metres apart can't be merged.",
   "training.unknown": "This picture isn't in the training pictures.",
+  "training.not_held": "Your time for this picture is over. Take the next one.",
   "training.no_picture": "This isn't a checked picture that shows a danger.",
   "training.rider_pictures_off": "Pictures of riders aren't used to teach the model.",
   "training.box_outside": "A box is too small or leaves the picture.",

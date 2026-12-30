@@ -92,6 +92,7 @@ public sealed class MarkRules(MarkNames names, int mostBoxes, double smallestSid
 public static class TrainingErrorCodes
 {
     public const string Unknown = "training.unknown";
+    public const string NotHeld = "training.not_held";
     public const string NoPicture = "training.no_picture";
     public const string RiderPicturesOff = "training.rider_pictures_off";
     public const string BoxOutside = "training.box_outside";

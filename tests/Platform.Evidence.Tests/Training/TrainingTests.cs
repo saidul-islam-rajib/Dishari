@@ -29,6 +29,7 @@ public sealed class TrainingTests(Containers containers)
         await using var app = new EvidenceApp(containers);
         using var staff = app.SignIn(out var account, Permissions.MarkPictures);
         var id = await app.AddPictureAsync(account);
+        await staff.TakePictureAsync();
 
         var marked = await (await staff.MarkAsync(TrainingSamples.Marks(id))).ReadAsync<TrainingPictureView>();
 
@@ -46,9 +47,11 @@ public sealed class TrainingTests(Containers containers)
         using var staff = app.SignIn(out var account, Permissions.MarkPictures);
         var empty = await app.AddPictureAsync(account);
         var hard = await app.AddPictureAsync(account);
+        await staff.TakePictureAsync();
 
         (await (await staff.MarkAsync(TrainingSamples.Marks(empty) with { Boxes = null })).ReadAsync<TrainingPictureView>())
             .State.ShouldBe(TrainingState.Marked);
+        await staff.TakePictureAsync();
         (await (await staff.MarkAsync(new MarkPicture { Id = hard, Answer = MarkingAnswer.CantTell })).ReadAsync<TrainingPictureView>())
             .State.ShouldBe(TrainingState.Unusable);
     }
@@ -60,6 +63,7 @@ public sealed class TrainingTests(Containers containers)
         using var staff = app.SignIn(out var account, Permissions.MarkPictures);
         using var other = await app.SignInAsync(Permissions.ReviewReports);
         var id = await app.AddPictureAsync(account);
+        await staff.TakePictureAsync();
         var good = TrainingSamples.Marks(id);
 
         (await other.MarkAsync(good)).StatusCode.ShouldBe(HttpStatusCode.Forbidden);
