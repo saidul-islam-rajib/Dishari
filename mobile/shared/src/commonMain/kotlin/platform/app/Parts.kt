@@ -114,6 +114,7 @@ import platform.app.support.PhonePart
 import platform.app.support.PhoneParts
 import platform.app.support.SharedWork
 import platform.app.support.TalkBox
+import platform.app.support.VisitBook
 import platform.app.support.Update
 import platform.app.texts.DEFAULT_LANGUAGE
 import platform.app.texts.chooseLanguage
@@ -203,6 +204,7 @@ class Parts(
     val contacts: ContactBook,
     val alerts: AlertBox,
     val talks: TalkBox,
+    val visits: VisitBook,
     val accidents: AccidentBook,
     val crash: CrashQuestion,
     val shake: ShakeWatch,
@@ -307,6 +309,7 @@ private suspend fun Device.createParts(): Parts {
         )
     val medical = MedicalBook(safeStorage, session)
     val talks = TalkBox(safeStorage, session, later.share(), app.retrySeconds)
+    val visits = VisitBook(safeStorage, session, app.retrySeconds)
     val accidents =
         AccidentBook(
             safeStorage,
@@ -433,6 +436,7 @@ private suspend fun Device.createParts(): Parts {
         contacts = contacts,
         alerts = alerts,
         talks = talks,
+        visits = visits,
         accidents = accidents,
         crash = crash,
         shake = shake,
@@ -461,6 +465,7 @@ private suspend fun Device.createParts(): Parts {
                     launch { contacts.keepFresh() }
                     launch { alerts.keepSent() }
                     launch { talks.keepFresh() }
+                    launch { visits.keepFresh() }
                     launch { accidents.keepClean() }
                     launch { medical.keepClean() }
                     launch { talks.keepSent() }

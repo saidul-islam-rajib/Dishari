@@ -54,6 +54,7 @@ private const val NEW = "new"
 private const val ACCIDENT = "accident"
 private const val SIGNALS = "signals"
 private const val MEDICAL = "medical"
+private const val VISITS = "visits"
 private const val SUPPORT_NUMBER = "support.number"
 private val WITHOUT_ACCOUNT = setOf(ACCIDENT, SIGNALS, MEDICAL)
 
@@ -105,6 +106,10 @@ fun HelpPage(
 
         MEDICAL -> {
             MedicalPage(device, parts, settings, close)
+        }
+
+        VISITS -> {
+            VisitPages(parts.visits, settings, close)
         }
 
         NEW -> {
@@ -196,6 +201,14 @@ private fun HelpHome(
             Modifier.fillMaxWidth(),
             icon = "message-circle",
         )
+        if (settings.isOn("visits.are_on")) {
+            ListRow(
+                texts.write("app.visits"),
+                help = texts.write("app.visits_row_help"),
+                lead = { IconBox(VISIT_ICON) },
+                onClick = { onOpen(VISITS) },
+            )
+        }
         Group(texts.write("app.talks")) {
             if (talks.isEmpty() && unsent.isEmpty()) Help(texts.write("app.talks_none"))
             RowList(unsent) { words ->

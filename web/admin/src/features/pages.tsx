@@ -10,6 +10,8 @@ import { MarkingPage } from "@/features/marking/MarkingPage.tsx";
 import { ModelsPage } from "@/features/models/ModelsPage.tsx";
 import { SetsPage } from "@/features/models/SetsPage.tsx";
 import { NumbersPage } from "@/features/numbers/NumbersPage.tsx";
+import { OfficesPage } from "@/features/offices/OfficesPage.tsx";
+import { VisitsPage } from "@/features/offices/VisitsPage.tsx";
 import { MembershipsPage } from "@/features/requests/MembershipsPage.tsx";
 import { RecoveriesPage } from "@/features/requests/RecoveriesPage.tsx";
 import { ReviewsPage } from "@/features/reviews/ReviewsPage.tsx";
@@ -214,6 +216,24 @@ export const menuPages: MenuPage[] = [
     help: "dashboard.numbers_help",
     permission: "emergency_numbers.view",
     content: <NumbersPage />,
+  },
+  {
+    path: "/office-visits",
+    group: "help",
+    icon: "users",
+    title: "dashboard.office_visits",
+    help: "dashboard.office_visits_help",
+    permission: "support_visits.manage",
+    content: <VisitsPage />,
+  },
+  {
+    path: "/offices",
+    group: "help",
+    icon: "map-pin",
+    title: "dashboard.offices",
+    help: "dashboard.offices_help",
+    permission: "support_visits.manage",
+    content: <OfficesPage />,
   },
   {
     path: "/memberships",

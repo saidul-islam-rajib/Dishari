@@ -983,5 +983,31 @@
         "help": "Older visits are deleted."
       }
     }
+  },
+  {
+    "key": "visits.are_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Visits to a support office",
+        "help": "Off hides them in the app. Booked visits stay in the list of the team."
+      }
+    }
+  },
+  {
+    "key": "visits.longest_about",
+    "kind": "WholeNumber",
+    "default": "500",
+    "minimum": 50,
+    "maximum": 500,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Letters about a visit at most",
+        "help": "What a person can write before coming."
+      }
+    }
   }
 ]
