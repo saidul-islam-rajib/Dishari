@@ -1,6 +1,6 @@
 # Security
 
-The owner asked on 30 December 2026 that nobody can break the app with false data or steal from it (REQ-529 to 533). This page holds the rules that every part must follow, both what exists and what comes later. The settings of the running system are in [Running it](running.md#security).
+The owner asked on 30 December 2026 that nobody can break the app with false data or steal from it (REQ-529 to 534). This page holds the rules that every part must follow. It is the goal, so not every rule is built yet. The settings of the running system are in [Running it](running.md#security).
 
 No design and no test can prove that there is no weakness. So the system has several walls, one behind the other, and the attacks are repeated with every change.
 
@@ -70,7 +70,7 @@ flowchart TB
 - A new address in a service must name its kind. Without one it gets the strictest limit.
 - Many phones can share one internet address, so the limit for an address is wide, and the one for a person is narrow.
 - The emergency call never passes through our server. An emergency alert has its own limit and is never refused because of other requests.
-- When the counter itself is down, normal requests go on, and costly ones wait.
+- When the shared counter is down, each gateway counts in its own memory. People can still sign in, and are still limited.
 
 ## Each part closed on its own
 
@@ -127,9 +127,10 @@ flowchart LR
     W & X & V -- fails --> Back["Back to the builder"]
 ```
 
-- Attacks run only against our own copy, never against an outside company or real people's data.
+- Attacks run only against our own copy, never against the systems of others or real people's data.
 - Every new command needs three tests: without sign-in, without the right, and with somebody else's record.
 - A weakness that is found becomes a test first, and is then repaired.
+- Before the launch, an outside company attacks a copy of the system with invented people. Every serious problem is repaired and tried again by them (REQ-534).
 - Details of an open weakness are written privately, never in this public repository. After the repair, only the rule stays here.
 
 ## If something is stolen anyway
