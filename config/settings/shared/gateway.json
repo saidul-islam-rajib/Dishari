@@ -42,6 +42,62 @@
     }
   },
   {
+    "key": "gateway.address_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes for counting what costs money or much work",
+        "help": "Sign-up, sign-in and ride results are also counted for each internet address in periods of this length."
+      }
+    }
+  },
+  {
+    "key": "gateway.sign_up_requests",
+    "kind": "WholeNumber",
+    "default": "120",
+    "minimum": 10,
+    "maximum": 1000000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Sign-up requests for each internet address",
+        "help": "New phones, codes, recoveries and invitations. Many people can share one address, so a very low number stops real people."
+      }
+    }
+  },
+  {
+    "key": "gateway.token_requests",
+    "kind": "WholeNumber",
+    "default": "3000",
+    "minimum": 100,
+    "maximum": 1000000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Sign-in requests for each internet address",
+        "help": "Signed-in phones also ask here to stay signed in, so keep this much higher than the number of sign-ups."
+      }
+    }
+  },
+  {
+    "key": "gateway.ride_reports",
+    "kind": "WholeNumber",
+    "default": "300",
+    "minimum": 10,
+    "maximum": 1000000,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Ride results for each internet address",
+        "help": "Results of rides come without sign in. More than this from one address is refused, so nobody can fill the counts with false rides."
+      }
+    }
+  },
+  {
     "key": "gateway.people_records",
     "kind": "WholeNumber",
     "default": "1000",

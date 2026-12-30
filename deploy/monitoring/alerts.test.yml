@@ -150,6 +150,22 @@ tests:
               severity: urgent
             exp_annotations:
               summary: Someone read too many records of people and was stopped. The gateway log names the account.
+  - name: Too many sign-in codes are reported at once
+    interval: 10s
+    input_series:
+      - series: platform_codes_stopped_total{job="accounts"}
+        values: 0x10 1x60
+    alert_rule_test:
+      - eval_time: 90s
+        alertname: CodesStopped
+      - eval_time: 2m
+        alertname: CodesStopped
+        exp_alerts:
+          - exp_labels:
+              job: accounts
+              severity: urgent
+            exp_annotations:
+              summary: So many sign-in codes were asked for that no more are sent this hour. Someone may be wasting messages.
   - name: Unusual viewing of pictures is reported at once
     interval: 10s
     input_series:

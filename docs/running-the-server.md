@@ -11,7 +11,7 @@ Everything runs in containers from [compose.yml](../deploy/compose.yml), on any 
 
 3. Start with `deploy/platform.sh ~/platform-secrets.env up --detach --wait`.
 
-The gateway and the charts answer only on this computer. Put a web server with https in front of the gateway. The accounts service refuses to start until a real SMS company is connected.
+The gateway and the charts answer only on this computer. Put a web server with https in front of the gateway. It must replace the `X-Forwarded-For` and `X-Forwarded-Proto` headers with the real address of the visitor, because the gateway counts requests by that address. Never open the gateway itself to the internet. If that is ever needed, set `BEHIND_PROXY=false` in the secrets file, so that nobody can invent an address. The accounts service refuses to start until a real SMS company is connected.
 
 ## Monitoring
 
@@ -21,6 +21,7 @@ The gateway and the charts answer only on this computer. Put a web server with h
 | A check gives no answer for three minutes | Urgent |
 | A backup fails, or the last one is over a day old | Urgent |
 | Someone reads too many records of people and is stopped | Urgent, within a minute |
+| So many sign-in codes are asked for in an hour that no more are sent | Urgent, within a minute |
 | A team member opens unusually many pictures and is stopped | Urgent, within a minute |
 | More than 5 of 100 requests fail for two minutes | Urgent |
 | The room for pictures and videos is used up, so uploads are paused | Urgent |
@@ -38,11 +39,30 @@ These alerts run beside the server. If the whole computer stops, they stop too, 
 
 The database accepts 250 connections, and each copy of a service keeps at most 40, so the backup and the health check always find a free one. When more copies run, raise `DATABASE_LIMIT` or lower `DATABASE_CONNECTIONS` in the secrets file.
 
+Each service has its own database, and its own name and password for it, so one service can't read what another keeps. `create-roles.sh` makes them when the database starts for the first time. To add a service later, add its name to `DATABASE_SERVICES` and its password to the secrets file, then run:
+
+`deploy/platform.sh ~/platform-secrets.env up --detach database`, and after it
+`deploy/platform.sh ~/platform-secrets.env exec database /docker-entrypoint-initdb.d/zz-create-roles.sh`
+
+## What each program can reach
+
+| Network | Who is on it | Way to the internet |
+| --- | --- | --- |
+| entry | Gateway, dashboard, the services behind the gateway | Yes |
+| databases | The database, the services with data, the backup | No |
+| messages | Kafka and the services | No |
+| counters | Redis and the gateway | No |
+| files | The file storage and the evidence service | No |
+| pictures | The vision service, Kafka, the file storage | No |
+| measures, reports, watch | Monitoring | Only watch, for the alerts |
+
+Programs run without any right over the computer, and most can't change their own files. `PROGRAM_LIMIT` is the most processes and threads one of them may have. Limits on memory are chosen with the computer at launch.
+
 ## Files
 
 Pictures and videos are in the file storage, which no address outside the server can reach. It has three places: new files, checked files and locked files. The contents are encrypted, but the keys are in the list of files on the same disk, so encrypt the whole disk as well. The service may put a file into the locked place, but no part of the system can open it there.
 
-The vision service checks each new file and writes the checked copy. It opens files in a separate process without any key, with limits on time and memory, so a harmful file can't reach more. When it is off, new files wait and nothing is lost.
+The vision service checks each new file and writes the checked copy. It opens files in a separate process without any key or network, with limits on time and memory, so a harmful file can't reach more. When it is off, new files wait and nothing is lost.
 
 A file that may be indecent goes to the locked place, where no service and no role can read it. It is never deleted by the app, not even with the account. Before launch the owner agrees with a lawyer what happens next, and who may open the storage itself for it.
 

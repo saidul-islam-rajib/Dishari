@@ -3,6 +3,13 @@ using System.Net;
 
 namespace Platform.Gateway;
 
+internal sealed class AddressLimit
+{
+    public string Setting { get; set; } = string.Empty;
+
+    public IList<string> Paths { get; } = [];
+}
+
 internal sealed class GatewayOptions : IValidatableObject
 {
     public const string Section = "Gateway";
@@ -17,7 +24,14 @@ internal sealed class GatewayOptions : IValidatableObject
 
     public IList<string> PathsForOldApps { get; } = [];
 
+    public bool BehindProxy { get; set; }
+
     public IList<string> TrustedProxies { get; } = [];
+
+    public IList<AddressLimit> AddressLimits { get; } = [];
+
+    [Required]
+    public TimeSpan? OnlySecureFor { get; set; }
 
     [Required]
     public string SettingsService { get; set; } = string.Empty;
@@ -44,6 +58,11 @@ internal sealed class GatewayOptions : IValidatableObject
         if (TrustedProxies.Any(network => !IPNetwork.TryParse(network, out _)))
         {
             yield return new ValidationResult("A proxy is written as address/length.", [nameof(TrustedProxies)]);
+        }
+
+        if (AddressLimits.Any(limit => limit.Setting.Length == 0 || limit.Paths.Count == 0 || limit.Paths.Any(path => !path.StartsWith('/'))))
+        {
+            yield return new ValidationResult("A limit for an address needs a setting and paths.", [nameof(AddressLimits)]);
         }
 
         if (LargerBodies.Any(body => !body.Key.StartsWith('/') || body.Value <= LargestBody))

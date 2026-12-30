@@ -29,6 +29,7 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
     {
         [GuestLimit] = "100000",
         ["gateway.phone_requests"] = "10000",
+        ["gateway.sign_up_requests"] = "10000",
     };
 
     private static readonly TimeSpan _codePeriod = TimeSpan.FromSeconds(30);
@@ -128,6 +129,8 @@ internal sealed class PlatformClient(DeployedPlatform platform) : IDisposable
         (await SendAsync(person, HttpMethod.Get, InEvidence($"uploads/{upload}"))).GetProperty("state").GetString();
 
     public static string InSupport(string path) => $"/api/{Services.Support}/{path}";
+
+    public static string InIdentity(string path) => $"/api/{Services.Identity}/{path}";
 
     public static string InLive(string path) => $"/api/{Services.Live}/{path}";
 

@@ -97,6 +97,20 @@
     }
   },
   {
+    "key": "codes.all_per_hour",
+    "kind": "WholeNumber",
+    "default": "2000",
+    "minimum": 10,
+    "maximum": 1000000,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Codes in one hour for everybody together",
+        "help": "When this many were sent, no more codes go out until the hour is over, and the owner gets an alert. It protects the money for messages."
+      }
+    }
+  },
+  {
     "key": "codes.resend_seconds",
     "kind": "WholeNumber",
     "default": "60",

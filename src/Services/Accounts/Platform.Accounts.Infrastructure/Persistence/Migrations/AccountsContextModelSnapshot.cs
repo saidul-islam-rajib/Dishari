@@ -527,6 +527,9 @@ namespace Platform.Accounts.Infrastructure.Persistence.Migrations
                     b.HasKey("Id")
                         .HasName("pk_code_requests");
 
+                    b.HasIndex("SentAt")
+                        .HasDatabaseName("ix_code_requests_sent_at");
+
                     b.HasIndex("ContactIndex", "RequestedAt")
                         .HasDatabaseName("ix_code_requests_contact_index_requested_at");
 

@@ -18,10 +18,16 @@ redis.AbortOnConnectFail = false;
 redis.BacklogPolicy = BacklogPolicy.FailFast;
 redis.AsyncTimeout = (int)options.CountWithin!.Value.TotalMilliseconds;
 
-builder.WebHost.ConfigureKestrel(server => server.Limits.MaxRequestBodySize = options.LargestBody);
+builder.WebHost.ConfigureKestrel(server =>
+{
+    server.AddServerHeader = false;
+    server.Limits.MaxRequestBodySize = options.LargestBody;
+});
+builder.Services.AddHsts(secure => secure.MaxAge = options.OnlySecureFor!.Value);
 builder.Services.AddSingleton<IConnectionMultiplexer>(_ => ConnectionMultiplexer.Connect(redis));
 builder.Services.AddSingleton<MemoryCounter>();
 builder.Services.AddSingleton<IRequestCounter, SharedCounter>();
+builder.Services.AddSingleton<RequestLimit>();
 builder.Services.AddSingleton<PeopleLimit>();
 builder.Services.AddHttpClient(nameof(GatewaySettings));
 builder.Services.AddSingleton(services => ActivatorUtilities.CreateInstance<GatewaySettings>(
@@ -40,15 +46,22 @@ builder.Services.Configure<ForwardedHeadersOptions>(forwarded =>
     {
         forwarded.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
     }
+
+    foreach (var network in options.BehindProxy ? OwnNetworks.Find() : [])
+    {
+        forwarded.KnownIPNetworks.Add(network);
+    }
 });
 
 var app = builder.Build();
 
-if (options.TrustedProxies.Count > 0)
+if (options.BehindProxy || options.TrustedProxies.Count > 0)
 {
     app.UseForwardedHeaders();
 }
 
+app.UseHsts();
+app.UseMiddleware<SafeHeadersStep>();
 app.UseServiceDefaults();
 app.UseAuthentication();
 app.MapReverseProxy(proxy =>
@@ -57,6 +70,7 @@ app.MapReverseProxy(proxy =>
     {
         requests.UseMiddleware<BodySizeStep>();
         requests.UseMiddleware<LimitStep>();
+        requests.UseMiddleware<AddressLimitStep>();
         requests.UseMiddleware<HiddenPathStep>();
         requests.UseMiddleware<AppVersionStep>();
         requests.UseMiddleware<PeopleStep>();

@@ -12,6 +12,8 @@ namespace Platform.Accounts.Tests.Codes;
 
 public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
 {
+    private const int HourlyCodes = 5;
+
     private static readonly TimeSpan _lifetime = TimeSpan.FromMinutes(5);
 
     private static CancellationToken Token => TestContext.Current.CancellationToken;
@@ -146,12 +148,11 @@ public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
     [Fact]
     public async Task Codes_are_limited_for_one_number_and_for_one_phone()
     {
-        const int limit = 5;
         var number = Guest.NewNumber();
         var guest = await Guest.CreateAsync(app);
         var other = await Guest.CreateAsync(app);
 
-        for (var count = 0; count < limit; count++)
+        for (var count = 0; count < HourlyCodes; count++)
         {
             (await guest.AskAsync(number)).EnsureSuccessStatusCode();
         }
@@ -161,6 +162,38 @@ public sealed class SignUpTests(AccountsApp app) : IClassFixture<AccountsApp>
         (await other.AskAsync(Guest.NewNumber())).EnsureSuccessStatusCode();
         app.Clock.Move(TimeSpan.FromHours(1));
         (await guest.AskAsync(number)).EnsureSuccessStatusCode();
+    }
+
+    [Fact]
+    public async Task Codes_asked_at_the_same_moment_stay_within_the_limit()
+    {
+        var number = Guest.NewNumber();
+        var guest = await Guest.CreateAsync(app);
+
+        var answers = await Task.WhenAll(Enumerable.Range(0, 20).Select(_ => guest.AskAsync(number)));
+
+        answers.Count(answer => answer.IsSuccessStatusCode).ShouldBe(HourlyCodes);
+        answers.Count(answer => answer.StatusCode == HttpStatusCode.TooManyRequests).ShouldBe(20 - HourlyCodes);
+    }
+
+    [Fact]
+    public async Task Codes_sent_again_count_for_the_number_too()
+    {
+        var number = Guest.NewNumber();
+        var guest = await Guest.CreateAsync(app);
+        var other = await Guest.CreateAsync(app);
+        var request = await guest.RequestAsync(number);
+
+        for (var sent = 1; sent < HourlyCodes; sent++)
+        {
+            app.Clock.Move(TimeSpan.FromMinutes(1));
+            (await guest.ResendAsync(request)).EnsureSuccessStatusCode();
+        }
+
+        app.Clock.Move(TimeSpan.FromMinutes(1));
+        (await (await guest.ResendAsync(request)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.TooManyRequests]);
+        (await (await other.AskAsync(number)).ReadCodesAsync()).ShouldBe([CodeErrorCodes.TooManyRequests]);
+        (await other.AskAsync(Guest.NewNumber())).EnsureSuccessStatusCode();
     }
 
     [Fact]

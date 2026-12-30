@@ -12,6 +12,7 @@ public sealed record ResendCode(PhoneProof? Phone, Guid RequestId, CodeChannel? 
 
 public sealed class ResendCodeHandler(
     CodeRequestFinder requests,
+    CodeAllowance allowance,
     ISettings settings,
     IIdentifierSource identifiers,
     TimeProvider clock) : IRequestHandler<ResendCode, CodeRequestView>
@@ -40,6 +41,11 @@ public sealed class ResendCodeHandler(
             values.WholeNumber(AccountSettings.CodesPerHour),
             values.Seconds(AccountSettings.CodeSeconds));
         var sent = found.Value.SendAgain(channel.Value, limits, identifiers.Next(), clock.GetUtcNow());
+
+        if (sent.Succeeded)
+        {
+            sent = await allowance.CheckAsync(found.Value.ContactIndex, found.Value.PhoneId, values, cancellationToken);
+        }
 
         return sent.Succeeded
             ? CodeRequestView.From(found.Value, values, open)

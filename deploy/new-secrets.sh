@@ -10,6 +10,11 @@ cat <<END
 PUBLIC_ADDRESS=${PUBLIC_ADDRESS:?Set the address people use to reach the server}
 ALERT_ADDRESS=${ALERT_ADDRESS:?Set the address that receives alerts}
 DATABASE_PASSWORD=$(create_password)
+ACCOUNTS_DATABASE_PASSWORD=$(create_password)
+LIVE_DATABASE_PASSWORD=$(create_password)
+EVIDENCE_DATABASE_PASSWORD=$(create_password)
+SUPPORT_DATABASE_PASSWORD=$(create_password)
+IDENTITY_DATABASE_PASSWORD=$(create_password)
 REDIS_PASSWORD=$(create_password)
 EVIDENCE_STORAGE_KEY=$(create_password)
 VISION_STORAGE_KEY=$(create_password)
