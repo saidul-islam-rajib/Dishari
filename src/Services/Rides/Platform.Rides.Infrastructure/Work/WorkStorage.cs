@@ -75,6 +75,14 @@ public sealed class WorkStore(RidesContext context) : IWorkStore
 
     public void Add(RiskNotice notice) => context.RiskNotices.Add(notice);
 
+    public Task CountTripAsync(Guid accountId, int metres, CancellationToken cancellationToken)
+    {
+        var id = new RiderId(accountId);
+        return context.Riders.Where(rider => rider.Id == id).ExecuteUpdateAsync(
+            change => change.SetProperty(rider => rider.Trips, rider => rider.Trips + 1).SetProperty(rider => rider.Metres, rider => rider.Metres + metres),
+            cancellationToken);
+    }
+
     public async Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken)
     {
         var id = new RiderId(accountId);

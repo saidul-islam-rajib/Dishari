@@ -5,6 +5,7 @@ using Platform.Rides.Application.Cancelling;
 using Platform.Rides.Application.Fines;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Prices;
+using Platform.Rides.Application.Ratings;
 using Platform.Rides.Application.Routes;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Application.Work;
@@ -25,6 +26,8 @@ public static class RidesApplication
             .AddScoped<TripSteps>()
             .AddScoped<ApproachNews>()
             .AddScoped<FineDesk>()
+            .AddScoped<RecordReader>()
+            .AddScoped<RatingDesk>()
             .AddScoped<FineNews>()
             .AddScoped<FineWriter>()
             .AddScoped<StreetMeeting>()

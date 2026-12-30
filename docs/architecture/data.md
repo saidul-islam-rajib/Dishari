@@ -711,7 +711,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`, `fines`, `fine_credits`, `cancel_records`, `pauses` and, in Tracking, `meetings`, `path_parts` and `trip_shares`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`, `trips`, `customers`, `check_cases`, `offers`, `avoidances`, `street_codes`, `ratings`, `fines`, `fine_credits`, `cancel_records`, `pauses` and, in Tracking, `meetings`, `path_parts` and `trip_shares`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -889,10 +889,16 @@ erDiagram
         string state "waiting, accepted, refused, silent, withdrawn"
     }
     ratings {
-        uuid trip_id PK
-        uuid by_account PK
+        uuid id PK
+        uuid trip_id UK "with about"
+        uuid by_id "empty after that account is deleted"
+        uuid about_id
+        string about "Customer or Rider"
         int stars
-        string reason
+        list choices "from config/rating-choices.json"
+        string state "counted, not their fault, waiting, left out"
+        bool needs_look
+        time shows_at
     }
     fee_rules {
         uuid id PK

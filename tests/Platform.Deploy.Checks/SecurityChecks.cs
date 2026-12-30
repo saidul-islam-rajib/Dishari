@@ -48,6 +48,7 @@ public sealed class SecurityChecks(DeployedPlatform platform)
         PlatformClient.InRides("admin/ride-areas"),
         PlatformClient.InRides("admin/ride-checks"),
         PlatformClient.InRides("admin/fines"),
+        PlatformClient.InRides("admin/ratings"),
         PlatformClient.InRides("admin/ride-cancels"),
         PlatformClient.InRides("admin/ride-pauses"),
         PlatformClient.InRides("admin/ride-notices"),

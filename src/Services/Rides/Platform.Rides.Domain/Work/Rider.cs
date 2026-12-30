@@ -73,6 +73,10 @@ public sealed class Rider : AggregateRoot<RiderId>
 
     public TimeSpan WorkedBefore { get; private set; }
 
+    public int Trips { get; private set; }
+
+    public long Metres { get; private set; }
+
     public int Version { get; private set; } = 1;
 
     public void Learn(RiderStanding standing, DateTimeOffset now)

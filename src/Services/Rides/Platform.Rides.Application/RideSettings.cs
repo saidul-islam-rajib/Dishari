@@ -36,6 +36,10 @@ public static class RideSettings
     public const string CancelCountHours = "cancelling.count_hours";
     public const string PauseAfter = "cancelling.pause_after";
     public const string PauseHours = "cancelling.pause_hours";
+    public const string RatingDays = "ratings.days";
+    public const string LowStars = "ratings.low_stars";
+    public const string FewestRatings = "ratings.fewest_to_show";
+    public const string LookBelow = "ratings.look_below";
     public const string SettleHours = "trips.settle_hours";
     public const string StreetCodeDigits = "work.street_code_digits";
     public const string StreetCodeMinutes = "work.street_code_minutes";

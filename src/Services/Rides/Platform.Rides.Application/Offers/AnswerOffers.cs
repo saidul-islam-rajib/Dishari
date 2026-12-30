@@ -1,6 +1,7 @@
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Domain;
+using Platform.Rides.Application.Ratings;
 using Platform.Rides.Application.Trips;
 using Platform.Rides.Application.Work;
 using Platform.Rides.Contracts.Events;
@@ -12,6 +13,7 @@ namespace Platform.Rides.Application.Offers;
 
 public sealed record OfferView(
     Guid Id,
+    PersonRecord Customer,
     DateTimeOffset EndsAt,
     PriceLevel Level,
     int MetresToPickup,
@@ -36,7 +38,8 @@ public sealed record ReadOffer : IQuery<OfferAnswer>
     public static AccessRule Access => AccessRule.SignedIn;
 }
 
-public sealed class ReadOfferHandler(IOfferStore offers, ITripStore trips, IWorkStore riders, ICurrentUser user, TimeProvider clock)
+public sealed class ReadOfferHandler(
+    IOfferStore offers, ITripStore trips, IWorkStore riders, RecordReader records, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<ReadOffer, OfferAnswer>
 {
     private const int AreaDecimals = 2;
@@ -58,6 +61,7 @@ public sealed class ReadOfferHandler(IOfferStore offers, ITripStore trips, IWork
         var rider = await riders.FindAsync(account, cancellationToken);
         return new OfferAnswer(new OfferView(
             offer.Id.Value,
+            await records.ReadAsync(trip.CustomerId, TripPerson.Customer, cancellationToken),
             offer.EndsAt,
             plan.Level,
             offer.Metres,

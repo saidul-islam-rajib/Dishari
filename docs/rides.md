@@ -41,6 +41,9 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Notices | Every notice is sent within its own time and otherwise only kept in the inbox. It never holds a name, a place or the words of a message. Only offers can be switched off (REQ-254, 458) |
 | Ride on the lock screen | The server sends only the step and the time of arrival. The number plate and the trip code are put there by the phone itself and never go through Apple or Google. The minutes count down on the phone, and a new time is sent when it moves by a minute (REQ-508) |
 | Sending notices | A pretend company until there are accounts at Apple and Google |
+| Ratings | One to five stars within 7 days of the ride. A rating stays hidden until both have rated or the days are over, so nobody rates in revenge. Three stars or fewer ask for a reason. Traffic, weather, roads and the app's own faults never lower an average (REQ-369) |
+| Average | Shown from 5 ratings on, with one decimal. Until then the person is new, so a single rating can't be guessed. The person never sees who gave which stars (REQ-370) |
+| A fair check | Safety reasons, two low ratings for the same ride, and a low rating with an average below 4.0 go to the team. The second of two low ratings waits until the team has decided. No rating blocks anybody by itself, and nobody decides about their own ride (REQ-217) |
 | Trip video | Stays locked on the rider's phone and leaves by itself after 7 days (REQ-500) |
 | Bike tracker | Built last with a pretend tracker, and off for the public |
 

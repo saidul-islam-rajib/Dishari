@@ -642,6 +642,86 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.ToTable("quotes");
                 });
 
+            modelBuilder.Entity("Platform.Rides.Domain.Ratings.Rating", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("About")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("about");
+
+                    b.Property<Guid>("AboutId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("about_id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<Guid?>("ById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("by_id");
+
+                    b.PrimitiveCollection<string[]>("Choices")
+                        .IsRequired()
+                        .HasColumnType("text[]")
+                        .HasColumnName("choices");
+
+                    b.Property<bool>("NeedsLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("needs_look");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset>("ShowsAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("shows_at");
+
+                    b.Property<int>("Stars")
+                        .HasColumnType("integer")
+                        .HasColumnName("stars");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.Property<Guid>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_ratings");
+
+                    b.HasIndex("ById")
+                        .HasDatabaseName("ix_ratings_by_id");
+
+                    b.HasIndex("TripId", "About")
+                        .IsUnique()
+                        .HasDatabaseName("ix_ratings_trip_id_about");
+
+                    b.HasIndex("AboutId", "About", "ShowsAt")
+                        .HasDatabaseName("ix_ratings_about_id_about_shows_at");
+
+                    b.HasIndex(new[] { "At" }, "ratings_to_look_at")
+                        .HasDatabaseName("ratings_to_look_at")
+                        .HasFilter("needs_look");
+
+                    b.ToTable("ratings");
+                });
+
             modelBuilder.Entity("Platform.Rides.Domain.Trips.CheckCase", b =>
                 {
                     b.Property<Guid>("Id")
@@ -920,6 +1000,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_online");
 
+                    b.Property<long>("Metres")
+                        .HasColumnType("bigint")
+                        .HasColumnName("metres");
+
                     b.Property<DateTimeOffset?>("OfflineSince")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("offline_since");
@@ -946,6 +1030,10 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb")
                         .HasColumnName("standing");
+
+                    b.Property<int>("Trips")
+                        .HasColumnType("integer")
+                        .HasColumnName("trips");
 
                     b.Property<int>("Version")
                         .IsConcurrencyToken()

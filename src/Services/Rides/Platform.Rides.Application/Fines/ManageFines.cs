@@ -94,7 +94,7 @@ public sealed class AnswerFineValidator : AbstractValidator<AnswerFine>
 }
 
 public sealed class AnswerFineHandler(
-    IFineStore store, ITripStore trips, FineDesk desk, FineWriter writer, IChangeSignals signals, TimeProvider clock)
+    IFineStore store, ITripStore trips, FineDesk desk, FineWriter writer, IChangeSignals signals, ICurrentUser user, TimeProvider clock)
     : IRequestHandler<AnswerFine, TeamFine>
 {
     public async Task<Result<TeamFine>> HandleAsync(AnswerFine request, CancellationToken cancellationToken)
@@ -104,6 +104,11 @@ public sealed class AnswerFineHandler(
         if (await store.FindAsync(request.Id, cancellationToken) is not { } fine)
         {
             return new Error(FineErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
+        if (user.AccountId == fine.AccountId)
+        {
+            return new Error(FineErrorCodes.OwnCase, ErrorKind.Forbidden);
         }
 
         if (fine.Version != request.Version)
@@ -180,7 +185,7 @@ public sealed record DecideCancel(Guid Id, bool IsOtherAtFault, string? Reason, 
     public AuditSubject Audit => new("ride_cancels.decide", Id.ToString(), Reason);
 }
 
-public sealed class DecideCancelHandler(IFineStore store, FineDesk desk, TimeProvider clock) : IRequestHandler<DecideCancel, TeamCancel>
+public sealed class DecideCancelHandler(IFineStore store, FineDesk desk, ICurrentUser user, TimeProvider clock) : IRequestHandler<DecideCancel, TeamCancel>
 {
     public async Task<Result<TeamCancel>> HandleAsync(DecideCancel request, CancellationToken cancellationToken)
     {
@@ -189,6 +194,11 @@ public sealed class DecideCancelHandler(IFineStore store, FineDesk desk, TimePro
         if (await store.FindRecordAsync(request.Id, cancellationToken) is not { } record)
         {
             return new Error(FineErrorCodes.Unknown, ErrorKind.NotFound, "id");
+        }
+
+        if (user.AccountId == record.CustomerId || user.AccountId == record.RiderId)
+        {
+            return new Error(FineErrorCodes.OwnCase, ErrorKind.Forbidden);
         }
 
         if (record.Version != request.Version || !record.NeedsLook)
@@ -236,11 +246,16 @@ public sealed record LiftPause(Guid AccountId, string? Reason) : ICommand<Unit>,
     public AuditSubject Audit => new("ride_pauses.lift", AccountId.ToString(), Reason);
 }
 
-public sealed class LiftPauseHandler(IFineStore store, IChangeSignals signals, TimeProvider clock) : IRequestHandler<LiftPause, Unit>
+public sealed class LiftPauseHandler(IFineStore store, IChangeSignals signals, ICurrentUser user, TimeProvider clock) : IRequestHandler<LiftPause, Unit>
 {
     public async Task<Result<Unit>> HandleAsync(LiftPause request, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(request);
+        if (user.AccountId == request.AccountId)
+        {
+            return new Error(FineErrorCodes.OwnCase, ErrorKind.Forbidden);
+        }
+
         var now = clock.GetUtcNow();
         await store.LockAsync(request.AccountId, cancellationToken);
 

@@ -112,6 +112,7 @@ public static class FineErrorCodes
     public const string Answered = "fines.answered";
     public const string TooLate = "fines.too_late";
     public const string NotAsked = "fines.not_asked";
+    public const string OwnCase = "fines.own_case";
     public const string Decided = "cancelling.decided";
     public const string Paused = "cancelling.paused";
 }

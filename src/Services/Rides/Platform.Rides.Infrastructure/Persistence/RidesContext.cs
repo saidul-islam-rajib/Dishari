@@ -6,6 +6,7 @@ using Platform.Rides.Domain.Areas;
 using Platform.Rides.Domain.Fines;
 using Platform.Rides.Domain.Offers;
 using Platform.Rides.Domain.Prices;
+using Platform.Rides.Domain.Ratings;
 using Platform.Rides.Domain.Trips;
 using Platform.Rides.Domain.Work;
 using Platform.Settings;
@@ -44,6 +45,8 @@ public sealed class RidesContext(DbContextOptions<RidesContext> options)
     internal DbSet<Fine> Fines => Set<Fine>();
 
     internal DbSet<FineCredit> FineCredits => Set<FineCredit>();
+
+    internal DbSet<Rating> Ratings => Set<Rating>();
 
     internal DbSet<CancelRecord> CancelRecords => Set<CancelRecord>();
 

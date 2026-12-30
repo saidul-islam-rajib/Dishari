@@ -560,6 +560,8 @@ public sealed class Trip : AggregateRoot<TripId>
         return Unit.Value;
     }
 
+    public DateTimeOffset? FinishedAt() => Steps.LastOrDefault(step => step.What == nameof(TripState.Finished))?.At;
+
     public Guid? OtherOf(Guid accountId) =>
         accountId == CustomerId ? RiderId : accountId == RiderId ? CustomerId : null;
 

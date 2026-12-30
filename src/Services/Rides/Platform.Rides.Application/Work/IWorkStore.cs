@@ -26,5 +26,7 @@ public interface IWorkStore
 
     void Add(RiskNotice notice);
 
+    Task CountTripAsync(Guid accountId, int metres, CancellationToken cancellationToken);
+
     Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken);
 }

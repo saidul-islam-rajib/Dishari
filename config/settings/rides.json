@@ -777,5 +777,61 @@
         "help": "The person can't book or get offers. Warnings and emergency help go on."
       }
     }
+  },
+  {
+    "key": "ratings.days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 60,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Days in which a ride can be rated",
+        "help": "The days count from the end of the ride. Until then a rating stays hidden, unless both people have rated."
+      }
+    }
+  },
+  {
+    "key": "ratings.low_stars",
+    "kind": "WholeNumber",
+    "default": "3",
+    "minimum": 1,
+    "maximum": 4,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Stars that count as low",
+        "help": "A rating with this many stars or fewer asks what went wrong."
+      }
+    }
+  },
+  {
+    "key": "ratings.fewest_to_show",
+    "kind": "WholeNumber",
+    "default": "5",
+    "minimum": 2,
+    "maximum": 50,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Ratings before an average shows",
+        "help": "Until then the person is shown as new, so nobody can work out a single rating."
+      }
+    }
+  },
+  {
+    "key": "ratings.look_below",
+    "kind": "WholeNumber",
+    "default": "40",
+    "minimum": 10,
+    "maximum": 50,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Average that asks for a look, in tenths of a star",
+        "help": "With 40, a low rating goes to the team when the average is below 4.0. Nobody is blocked by this."
+      }
+    }
   }
 ]
