@@ -14,6 +14,9 @@ public interface IPaperStore
 
     Task<PaperPicture?> FindPictureAsync(PaperPictureId id, CancellationToken cancellationToken);
 
+    Task<IReadOnlyDictionary<Guid, Guid>> ListAcceptedPicturesAsync(
+        string kind, IReadOnlyCollection<Guid> accounts, CancellationToken cancellationToken);
+
     Task<int> CountPicturesAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken);
 
     Task RemoveOfVehicleAsync(VehicleId vehicle, CancellationToken cancellationToken);

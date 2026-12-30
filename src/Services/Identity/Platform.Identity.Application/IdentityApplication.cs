@@ -7,6 +7,7 @@ using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.People;
 using Platform.Identity.Application.Riders;
 using Platform.Identity.Application.Rules;
+using Platform.Identity.Application.WorkPhotos;
 
 namespace Platform.Identity.Application;
 
@@ -28,5 +29,8 @@ public static class IdentityApplication
             .AddScoped<PaperTaker>()
             .AddScoped<OwnProof>()
             .AddScoped<Leaving>()
+            .AddScoped<WorkPhotoBook>()
+            .AddScoped<OwnWorkPhotoRoom>()
+            .AddScoped<WorkPhotoDesk>()
             .AddScoped<LicenceRound>();
 }

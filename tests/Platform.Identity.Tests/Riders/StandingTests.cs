@@ -155,27 +155,16 @@ public sealed class StandingTests(Containers containers)
         app.Heard.Of<RiderProfileChanged>()[^1].MayRide.ShouldBeFalse();
     }
 
-    private static DateOnly Today(IdentityApp app) => DateOnly.FromDateTime(app.Clock.GetUtcNow().AddHours(6).DateTime);
+    internal static DateOnly Today(IdentityApp app) => DateOnly.FromDateTime(app.Clock.GetUtcNow().AddHours(6).DateTime);
 
-    private static Task WatchAsync(IdentityApp app) =>
+    internal static Task WatchAsync(IdentityApp app) =>
         app.Services.GetServices<IHostedService>().OfType<StandingWatch>().Single().RunOnceAsync(Token);
 
     private IdentityApp Create() => new(containers) { Heard = new HeardEvents() };
 
     private static async Task<(HttpClient Rider, HttpClient Team, Guid Account)> ApprovedAsync(IdentityApp app, DateOnly? lastDay = null)
     {
-        var team = CheckTests.Team(app);
-        var rider = await CheckTests.SentAsync(app);
-        var person = await CheckTests.OpenFirstAsync(team);
-        await team.DoAsync<PersonForTeam>($"{CheckTests.Path}/mark", new MarkWoman(person.AccountId, true));
-
-        foreach (var paper in person.Papers)
-        {
-            var last = paper.Kind == "driving_licence" ? lastDay : null;
-            await team.DoAsync<PersonForTeam>($"{CheckTests.Path}/accept", new AcceptPaper(person.AccountId, paper.Id, last));
-        }
-
-        await team.DoAsync<PersonForTeam>($"{CheckTests.RiderPath}/approve", new ApproveRider(person.AccountId));
-        return (rider, team, person.AccountId);
+        await app.SetAsync("work_photos.needed", "false");
+        return await CheckTests.ApprovedAsync(app, lastDay);
     }
 }

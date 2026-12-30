@@ -2,11 +2,12 @@ using Platform.Application;
 using Platform.Domain;
 using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.Riders;
+using Platform.Identity.Application.WorkPhotos;
 using Platform.Identity.Contracts.Events;
 
 namespace Platform.Identity.Application.People;
 
-public sealed class Leaving(IRiderStore riders, IPersonStore people, IPaperStore papers, IEventPublisher publisher)
+public sealed class Leaving(IRiderStore riders, IPersonStore people, IPaperStore papers, IWorkPhotoStore photos, IEventPublisher publisher)
 {
     public async Task<Result<Unit>> ForgetAsync(Guid accountId, CancellationToken cancellationToken)
     {
@@ -25,6 +26,7 @@ public sealed class Leaving(IRiderStore riders, IPersonStore people, IPaperStore
             await publisher.PublishAsync(new PersonChecked(accountId, false, null, person.Version + 1), accountId.ToString());
         }
 
+        await photos.ForgetAccountAsync(accountId, cancellationToken);
         await papers.ForgetAccountAsync(accountId, cancellationToken);
         await riders.ForgetAccountAsync(accountId, cancellationToken);
         await people.ForgetAccountAsync(accountId, cancellationToken);

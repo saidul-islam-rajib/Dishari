@@ -12,7 +12,7 @@ public interface IRiderStore
 
     Task<bool> IsVehicleKnownAsync(VehicleId id, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Guid>> ListDueAsync(DateTimeOffset today, int most, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Guid>> ListDueAsync(DateTimeOffset today, bool areWorkPhotosOn, int most, CancellationToken cancellationToken);
 
     Task ForgetAccountAsync(Guid accountId, CancellationToken cancellationToken);
 

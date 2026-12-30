@@ -3,6 +3,7 @@ using Platform.Domain;
 using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.People;
 using Platform.Identity.Application.Rules;
+using Platform.Identity.Application.WorkPhotos;
 using Platform.Identity.Contracts.Events;
 using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.People;
@@ -17,7 +18,9 @@ public sealed class Standings(
     VehicleNeedsReader needs,
     IPaperCatalog catalog,
     ReadinessReader readiness,
+    WorkPhotoBook photos,
     IEventPublisher publisher,
+    LocalCalendar calendar,
     TimeProvider clock)
 {
     public async Task RefreshAsync(Guid accountId, CancellationToken cancellationToken)
@@ -56,26 +59,29 @@ public sealed class Standings(
 
         var vehicles = await riders.ListVehiclesAsync(rider.AccountId, cancellationToken);
         var kind = vehicles.SingleOrDefault(vehicle => vehicle.Id == rider.VehicleInUse)?.Kind;
-        return await readiness.ReadAsync(rider, vehicles, own, cancellationToken) is { AreAllGood: true } ready
+        var photoDay = await photos.KeepAsync(rider, cancellationToken);
+        return !(photoDay < clock.GetDate(calendar.Zone))
+            && await readiness.ReadAsync(rider, vehicles, own, cancellationToken) is { AreAllGood: true } ready
             && await needs.FindAsync(kind, cancellationToken) is { } needed
-                ? new RiderStanding(true, kind, needed.Seats, ready.GoodUntil, person.IsWoman)
+                ? new RiderStanding(true, kind, needed.Seats, new[] { ready.GoodUntil, photoDay }.Min(), person.IsWoman)
                 : RiderStanding.None;
     }
 }
 
 public sealed class StandingRound(
-    IRiderStore riders, Standings standings, IUnitOfWork work, LocalCalendar calendar, TimeProvider clock)
+    IRiderStore riders, Standings standings, WorkPhotoBook photos, IUnitOfWork work, LocalCalendar calendar, TimeProvider clock)
 {
     private const int AtOnce = 100;
 
     public async Task WatchAsync(CancellationToken cancellationToken)
     {
         var today = clock.GetStartOfDay(calendar.Zone).ToUniversalTime();
+        var areOn = (await photos.ReadRulesAsync(cancellationToken)).IsNeeded;
         IReadOnlyList<Guid> due;
 
         do
         {
-            due = await riders.ListDueAsync(today, AtOnce, cancellationToken);
+            due = await riders.ListDueAsync(today, areOn, AtOnce, cancellationToken);
 
             foreach (var account in due)
             {

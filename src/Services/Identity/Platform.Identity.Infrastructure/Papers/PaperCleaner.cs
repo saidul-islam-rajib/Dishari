@@ -23,7 +23,7 @@ internal sealed class PaperCleaner(IdentityContext context, ISettings settings, 
             paper => (paper.State == PaperState.Refused || paper.State == PaperState.Replaced) && paper.EndedAt < refused,
             cancellationToken);
         await RemoveAsync(paper => paper.State == PaperState.Accepted && paper.LastDay < ended, cancellationToken);
-        await context.PaperPictures.Where(picture => picture.PaperId == null && picture.KeptAt < loose)
+        await context.PaperPictures.Where(picture => picture.PaperId == null && !picture.IsForWork && picture.KeptAt < loose)
             .ExecuteDeleteAsync(cancellationToken);
     }
 

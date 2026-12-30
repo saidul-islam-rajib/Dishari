@@ -76,7 +76,7 @@ public sealed class LessonTests(Containers containers)
     public async Task More_right_answers_than_questions_means_all_of_them()
     {
         await using var app = new IdentityApp(containers);
-        await PaperTests.SetAsync(app, IdentitySettings.RightAnswers, "20");
+        await app.SetAsync(IdentitySettings.RightAnswers, "20");
         using var rider = await RiderTests.OpenAsync(app);
 
         (await rider.SeeAsync<LessonView>(Path)).RightNeeded.ShouldBe(5);

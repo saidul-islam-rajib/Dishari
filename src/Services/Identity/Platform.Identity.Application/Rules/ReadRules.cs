@@ -24,7 +24,8 @@ public sealed record JoinInfo(
     string Proof,
     IReadOnlyList<PaperKind> Papers,
     IReadOnlyList<VehicleNeeds> Vehicles,
-    IReadOnlyList<RefusalReason> Refusals);
+    IReadOnlyList<RefusalReason> Refusals,
+    IReadOnlyList<WorkPhotoRefusal> WorkPhotoRefusals);
 
 public sealed record ReadJoinInfo : IQuery<JoinInfo>
 {
@@ -40,5 +41,6 @@ public sealed class ReadJoinInfoHandler(IPaperCatalog catalog, VehicleNeedsReade
             catalog.Proof.Key,
             catalog.Papers,
             [.. (await needs.ListAsync(cancellationToken)).Select(current => current.Needs).Where(vehicle => vehicle.IsOffered)],
-            catalog.Refusals);
+            catalog.Refusals,
+            catalog.WorkPhotoRefusals);
 }

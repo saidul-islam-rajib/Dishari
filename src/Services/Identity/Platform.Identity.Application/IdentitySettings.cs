@@ -10,4 +10,7 @@ public static class IdentitySettings
     public const string RefusedDays = "papers.refused_days";
     public const string EndedDays = "papers.ended_days";
     public const string RemindDays = "papers.remind_days";
+    public const string WorkPhotosNeeded = "work_photos.needed";
+    public const string WorkPhotoEveryDays = "work_photos.every_days";
+    public const string WorkPhotoEarlyDays = "work_photos.early_days";
 }

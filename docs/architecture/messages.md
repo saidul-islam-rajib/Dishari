@@ -79,8 +79,8 @@ flowchart LR
 | `HolesFound` | Vision | Evidence | 4 |
 | `TicketAnswered` | Support | Talk | 5 |
 | `RefundDecided` | Support | Payments | 5, 7 |
-| `HelmetPhotoReceived` | Identity | Vision | 6 |
-| `HelmetChecked` | Vision | Identity | 6 |
+| `HelmetPhotoReceived` | Identity | Vision | Later, once a model of our own is good enough |
+| `HelmetChecked` | Vision | Identity | Later, once a model of our own is good enough |
 | `PickupPictureReady` | Evidence | Rides | 6 |
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
 | `TripStarted` | Rides | Tracking, Talk | 6 |

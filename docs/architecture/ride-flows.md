@@ -118,7 +118,7 @@ flowchart LR
 
 | Also decided | How it fits |
 | --- | --- |
-| Helmet photo before going online (REQ-497) | Identity asks from time to time, only when the rider stands still. Vision looks for the helmet, and a person decides if the rider disagrees. The photo is deleted after the decision |
+| Helmet photo before going online (REQ-497) | Identity asks every few days, only when the rider stands still. A person looks at face and helmet and decides. A refused rider can write a note and send a new photo. The photo is deleted after the decision. Vision looks first later, once a model of our own is good enough |
 | The rider films the trip (REQ-500) | The passenger is told first. The video stays encrypted on the rider's phone and leaves by itself after some days. It goes to a locked place of Support only with a report, and never to the pothole videos |
 | Women riders choose women customers (REQ-504) | A switch in Rides, used when offers are made. Whoever hasn't shared this detail simply isn't offered, and nobody is asked for it |
 | Trip on the lock screen (REQ-508) | Talk sends the minutes left, the plate and the trip code to the phone's own live notice. Admins and the person can switch it off |

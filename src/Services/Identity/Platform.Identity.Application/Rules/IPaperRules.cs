@@ -12,7 +12,13 @@ public interface IPaperCatalog
 
     PaperKind Proof { get; }
 
+    PaperKind Face { get; }
+
+    IReadOnlyList<WorkPhotoRefusal> WorkPhotoRefusals { get; }
+
     PaperKind? Find(string? key);
+
+    bool NeedsHelmet(string? vehicle);
 }
 
 public interface IRuleStore

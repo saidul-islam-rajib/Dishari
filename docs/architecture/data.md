@@ -491,7 +491,7 @@ erDiagram
 
 ## Identity
 
-**Being built** in step 6: `vehicle_rules`, `people`, `rider_profiles`, `vehicles`, `papers`, `paper_pictures`. The rest is planned. The unique `held_number` stops one National ID from being used by two accounts.
+**Being built** in step 6: `vehicle_rules`, `people`, `rider_profiles`, `vehicles`, `papers`, `paper_pictures`, `work_photos`. The rest is planned. The unique `held_number` stops one National ID from being used by two accounts.
 
 ```mermaid
 erDiagram
@@ -539,8 +539,18 @@ erDiagram
         uuid id PK
         uuid account_id
         uuid paper_id
+        bool is_for_work "photo before work, deleted after the decision"
         bytes content "encrypted"
         time kept_at
+    }
+    rider_profiles ||--o| work_photos : "shows before work"
+    work_photos {
+        uuid id PK "the account"
+        string state "none, waiting, refused, accepted"
+        date good_until "no new trips after this day"
+        uuid picture_id "only while waiting"
+        time agreed_at
+        string off_reason "why the team asks for no photo"
     }
     vehicles {
         uuid id PK

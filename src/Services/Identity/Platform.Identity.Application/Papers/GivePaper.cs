@@ -172,7 +172,7 @@ public sealed class PaperTaker(IPaperStore papers, IPersonalData personalData, L
 
         foreach (var side in request.Pictures!)
         {
-            if (await papers.FindPictureAsync(new PaperPictureId(side!.Picture), cancellationToken) is not { PaperId: null } picture
+            if (await papers.FindPictureAsync(new PaperPictureId(side!.Picture), cancellationToken) is not { IsFree: true } picture
                 || picture.AccountId != accountId)
             {
                 return new Error(PaperErrorCodes.UnknownPicture, ErrorKind.NotFound, "pictures");

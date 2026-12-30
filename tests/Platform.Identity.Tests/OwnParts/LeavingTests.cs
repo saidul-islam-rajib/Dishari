@@ -9,6 +9,7 @@ using Platform.Identity.Contracts.Events;
 using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
+using Platform.Identity.Domain.WorkPhotos;
 using Platform.Identity.Infrastructure.People;
 using Platform.Identity.Infrastructure.Persistence;
 using Platform.Identity.Tests.Checks;
@@ -39,7 +40,7 @@ public sealed class LeavingTests(Containers containers)
         await LeaveAsync(app, person.AccountId);
         await LeaveAsync(app, person.AccountId);
 
-        (await CountAsync(app)).ShouldBe((0, 0, 0, 0, 0));
+        (await CountAsync(app)).ShouldBe((0, 0, 0, 0, 0, 0));
         app.Heard!.Of<RiderProfileChanged>()[^1].ShouldBe(new RiderProfileChanged(person.AccountId, false, null, 0, null, null, 2));
         app.Heard.Of<PersonChecked>()[^1].ShouldBe(new PersonChecked(person.AccountId, false, null, 2));
         app.Heard.Of<RiderProfileChanged>().Count.ShouldBe(2);
@@ -152,7 +153,7 @@ public sealed class LeavingTests(Containers containers)
     private static Task<Paper> ReadPaperAsync(IdentityApp app) => app.UseAsync(services =>
         services.GetRequiredService<IdentityContext>().Set<Paper>().AsNoTracking().SingleAsync(Token));
 
-    private static Task<(int People, int Riders, int Vehicles, int Papers, int Pictures)> CountAsync(IdentityApp app) =>
+    private static Task<(int People, int Riders, int Vehicles, int Papers, int Pictures, int WorkPhotos)> CountAsync(IdentityApp app) =>
         app.UseAsync(async services =>
         {
             var context = services.GetRequiredService<IdentityContext>();
@@ -161,7 +162,8 @@ public sealed class LeavingTests(Containers containers)
                 await context.Set<RiderProfile>().CountAsync(Token),
                 await context.Set<Vehicle>().CountAsync(Token),
                 await context.Set<Paper>().CountAsync(Token),
-                await context.Set<PaperPicture>().CountAsync(Token));
+                await context.Set<PaperPicture>().CountAsync(Token),
+                await context.Set<WorkPhoto>().CountAsync(Token));
         });
 
     private IdentityApp Create() => new(containers) { Heard = new HeardEvents() };

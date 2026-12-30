@@ -19,7 +19,9 @@ Step 6 needs riders whose papers were checked. This part builds the service Iden
 | Customers | A National ID is asked only for a free ride or a case that admins set. One number works for one account (REQ-487, 515). |
 | Women riders and customers | The team marks it from the National ID during the check. It is sent only as a yes or no to the ride service, for the choices of REQ-272 and 504. Nobody has to give it. |
 | Licences of the company | Each service has a switch. It can be on only while a saved licence is valid, and goes off by itself after its last day (REQ-209, 363). |
-| Helmet and face before work | The app asks from time to time, only when the phone stands still. The rider can send the photo a day early, so nobody waits at the start of work. A person decides until a model of our own is good enough. The photo is deleted after the decision (REQ-280, 497). |
+| Helmet and face before work | The app asks every 7 days, only when the phone stands still. The rider can send the photo a day early, so nobody waits at the start of work. A person decides until a model of our own is good enough. The photo is deleted after the decision (REQ-280, 497). Both numbers are settings, and the whole check can be switched off. Switched on again, everybody gets the full time first. |
+| Refused photo | The rider can answer with a note and a new photo at once and may work until the last day. Only another person in the photo closes work at once. |
+| Agreement | The rider agrees before the first photo. Someone who doesn't can ask the team for another way. |
 | Someone who can't use the face check | The team can switch it off for one person, with a reason. |
 
 ## What other services get

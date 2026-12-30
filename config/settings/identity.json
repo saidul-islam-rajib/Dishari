@@ -123,5 +123,45 @@
         "help": "After this many days the paper and its pictures are deleted."
       }
     }
+  },
+  {
+    "key": "work_photos.needed",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Riders send a photo of face and helmet before work",
+        "help": "While this is on, a rider without an accepted photo gets no new trips after the last day. Somebody of the team looks at each photo, and it is deleted after the decision."
+      }
+    }
+  },
+  {
+    "key": "work_photos.every_days",
+    "kind": "WholeNumber",
+    "default": "7",
+    "minimum": 1,
+    "maximum": 90,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days between two photos before work",
+        "help": "A change counts from each rider's next photo."
+      }
+    }
+  },
+  {
+    "key": "work_photos.early_days",
+    "kind": "WholeNumber",
+    "default": "1",
+    "minimum": 0,
+    "maximum": 30,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Days that a photo before work can be sent early",
+        "help": "Gives the team time to look at it before the rider wants to start."
+      }
+    }
   }
 ]

@@ -44,6 +44,7 @@ public sealed class AuditTests
                     "AnswerTicket", "NoteTicketCall", "GiveTicket", "CloseTicket", "ChangeSupportName",
                     "FinishVisit",
                     "OpenPapers", "OpenPaperPicture", "AcceptPaper", "RefusePaper", "ApproveRider", "MarkWoman",
+                    "AcceptWorkPhoto", "RefuseWorkPhoto",
                 ],
                 ignoreOrder: true);
 

@@ -28,6 +28,13 @@ internal sealed class PaperStore(IdentityContext context) : IPaperStore
     public Task<PaperPicture?> FindPictureAsync(PaperPictureId id, CancellationToken cancellationToken) =>
         context.PaperPictures.SingleOrDefaultAsync(picture => picture.Id == id, cancellationToken);
 
+    public async Task<IReadOnlyDictionary<Guid, Guid>> ListAcceptedPicturesAsync(
+        string kind, IReadOnlyCollection<Guid> accounts, CancellationToken cancellationToken) =>
+        (await context.Papers.AsNoTracking()
+            .Where(paper => paper.Kind == kind && paper.State == PaperState.Accepted && accounts.Contains(paper.AccountId))
+            .ToListAsync(cancellationToken))
+            .ToDictionary(paper => paper.AccountId, paper => paper.Pictures[0].Picture);
+
     public Task<int> CountPicturesAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.PaperPictures.CountAsync(picture => picture.AccountId == accountId && picture.KeptAt > since, cancellationToken);
 

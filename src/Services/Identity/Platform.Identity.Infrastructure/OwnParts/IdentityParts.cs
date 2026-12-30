@@ -3,18 +3,20 @@ using Platform.Application;
 using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
+using Platform.Identity.Domain.WorkPhotos;
 using Platform.Identity.Infrastructure.Persistence;
 
 namespace Platform.Identity.Infrastructure.OwnParts;
 
 internal sealed class IdentityParts(IdentityContext context, IPersonalData personalData) : IOwnParts
 {
-    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Person), typeof(RiderProfile), typeof(Vehicle), typeof(Paper), typeof(PaperPicture)];
+    public IReadOnlyCollection<Type> Entities { get; } = [typeof(Person), typeof(RiderProfile), typeof(Vehicle), typeof(Paper), typeof(PaperPicture), typeof(WorkPhoto)];
 
     public async Task<IReadOnlyDictionary<string, object>> ReadAsync(Guid accountId, CancellationToken cancellationToken)
     {
         var id = new RiderProfileId(accountId);
         var personId = new PersonId(accountId);
+        var workPhotoId = new WorkPhotoId(accountId);
         return new Dictionary<string, object>
         {
             ["riderAccount"] = (await context.RiderProfiles.AsNoTracking()
@@ -64,6 +66,21 @@ internal sealed class IdentityParts(IdentityContext context, IPersonalData perso
                     paper.Refusal,
                     paper.Pictures,
                 }),
+            ["workPhotos"] = await context.WorkPhotos
+                .Where(photo => photo.Id == workPhotoId)
+                .Select(photo => new
+                {
+                    photo.State,
+                    photo.GoodUntil,
+                    photo.AgreedAt,
+                    photo.SentAt,
+                    photo.Note,
+                    photo.Refusal,
+                    photo.RefusalNote,
+                    photo.DecidedAt,
+                    photo.OffReason,
+                })
+                .ToListAsync(cancellationToken),
             ["paperPictures"] = await context.PaperPictures
                 .Where(picture => picture.AccountId == accountId)
                 .OrderBy(picture => picture.KeptAt)

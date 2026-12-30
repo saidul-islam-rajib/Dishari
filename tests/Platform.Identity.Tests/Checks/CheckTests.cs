@@ -251,6 +251,23 @@ public sealed class CheckTests(Containers containers)
 
     internal static HttpClient Team(IdentityApp app) => app.SignIn(Permissions.CheckPapers, Permissions.DecideRiders);
 
+    internal static async Task<(HttpClient Rider, HttpClient Team, Guid Account)> ApprovedAsync(IdentityApp app, DateOnly? lastDay = null)
+    {
+        var team = Team(app);
+        var rider = await SentAsync(app);
+        var person = await OpenFirstAsync(team);
+        await team.DoAsync<PersonForTeam>($"{Path}/mark", new MarkWoman(person.AccountId, true));
+
+        foreach (var paper in person.Papers)
+        {
+            var last = paper.Kind == "driving_licence" ? lastDay : null;
+            await team.DoAsync<PersonForTeam>($"{Path}/accept", new AcceptPaper(person.AccountId, paper.Id, last));
+        }
+
+        await team.DoAsync<PersonForTeam>($"{RiderPath}/approve", new ApproveRider(person.AccountId));
+        return (rider, team, person.AccountId);
+    }
+
     internal static async Task<HttpClient> SentAsync(IdentityApp app, params string[] permissions)
     {
         var rider = RiderTests.SignIn(app, permissions);

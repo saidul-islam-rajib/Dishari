@@ -6,6 +6,7 @@ using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Domain.Rules;
+using Platform.Identity.Domain.WorkPhotos;
 using Platform.Persistence;
 using Platform.Settings;
 
@@ -25,6 +26,8 @@ public sealed class IdentityContext(DbContextOptions<IdentityContext> options)
     internal DbSet<Vehicle> Vehicles => Set<Vehicle>();
 
     internal DbSet<Paper> Papers => Set<Paper>();
+
+    internal DbSet<WorkPhoto> WorkPhotos => Set<WorkPhoto>();
 
     internal DbSet<PaperPicture> PaperPictures => Set<PaperPicture>();
 

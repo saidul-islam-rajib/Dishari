@@ -12,8 +12,6 @@ using Platform.Identity.Domain.Rules;
 using Platform.Identity.Infrastructure.Persistence;
 using Platform.Identity.Tests.Riders;
 using Platform.Identity.Tests.Running;
-using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Identity.Tests.Papers;
@@ -112,7 +110,7 @@ public sealed class PaperTests(Containers containers)
     public async Task A_person_can_not_fill_the_storage()
     {
         await using var app = new IdentityApp(containers);
-        await SetAsync(app, Application.IdentitySettings.PicturesADay, "10");
+        await app.SetAsync(Application.IdentitySettings.PicturesADay, "10");
         using var rider = app.SignIn();
         var first = await KeepAsync(rider, Picture("0"));
         for (var i = 1; i < 10; i++)
@@ -215,12 +213,6 @@ public sealed class PaperTests(Containers containers)
         (await TryKeepAsync(client, id, content)).ShouldBeEmpty();
         return id;
     }
-
-    internal static Task<bool> SetAsync(IdentityApp app, string key, string value) => app.UseAsync(async services =>
-    {
-        await services.GetRequiredService<IKnownSettings>().KeepAsync(new SettingValueChanged("identity", key, value, 2), Token);
-        return true;
-    });
 
     private static async Task<string[]> TryKeepAsync(HttpClient client, Guid id, byte[] content, bool isCounted = true)
     {

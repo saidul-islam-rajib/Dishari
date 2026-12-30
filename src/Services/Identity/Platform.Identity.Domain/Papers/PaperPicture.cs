@@ -32,5 +32,11 @@ public sealed class PaperPicture : AggregateRoot<PaperPictureId>
 
     public PaperId? PaperId { get; private set; }
 
+    public bool IsForWork { get; private set; }
+
+    public bool IsFree => PaperId is null && !IsForWork;
+
     public void Join(PaperId paper) => PaperId = paper;
+
+    public void UseForWork() => IsForWork = true;
 }

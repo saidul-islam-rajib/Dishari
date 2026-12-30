@@ -6,6 +6,9 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Platform.Application;
+using Platform.Identity.Contracts;
+using Platform.Settings;
+using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Identity.Tests.Running;
@@ -13,6 +16,8 @@ namespace Platform.Identity.Tests.Running;
 public sealed class IdentityApp(Containers containers) : WebApplicationFactory<Program>
 {
     private static readonly string _key = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
+    private int _version = 1;
 
     public Containers Containers => containers;
 
@@ -27,6 +32,14 @@ public sealed class IdentityApp(Containers containers) : WebApplicationFactory<P
     public HeardEvents? Heard { get; init; }
 
     public MovableClock Clock { get; } = new();
+
+    public Task SetAsync(string key, string value) => UseAsync(async services =>
+    {
+        await services.GetRequiredService<IKnownSettings>().KeepAsync(
+            new SettingValueChanged(IdentityContracts.Service, key, value, Interlocked.Increment(ref _version)),
+            TestContext.Current.CancellationToken);
+        return true;
+    });
 
     public HttpClient SignIn(params string[] permissions)
     {

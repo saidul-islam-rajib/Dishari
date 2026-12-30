@@ -23,12 +23,19 @@ internal sealed class RiderStore(IdentityContext context) : IRiderStore
     public Task<bool> IsVehicleKnownAsync(VehicleId id, CancellationToken cancellationToken) =>
         context.Vehicles.AnyAsync(vehicle => vehicle.Id == id, cancellationToken);
 
-    public async Task<IReadOnlyList<Guid>> ListDueAsync(DateTimeOffset today, int most, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Guid>> ListDueAsync(
+        DateTimeOffset today, bool areWorkPhotosOn, int most, CancellationToken cancellationToken)
     {
         var changed = await context.VehicleRules.MaxAsync(rule => (DateTimeOffset?)rule.ChangedAt, cancellationToken);
         var limit = changed > today ? changed.Value : today;
         var due = await context.RiderProfiles
-            .Where(profile => profile.State == RiderState.Approved && (profile.StandingAt == null || profile.StandingAt < limit))
+            .Where(profile => profile.State == RiderState.Approved
+                && (profile.StandingAt == null
+                    || profile.StandingAt < limit
+                    || (areWorkPhotosOn
+                        ? !context.WorkPhotos.Any(photo => (Guid)(object)photo.Id == (Guid)(object)profile.Id)
+                        : context.WorkPhotos.Any(photo =>
+                            (Guid)(object)photo.Id == (Guid)(object)profile.Id && photo.OffReason == null))))
             .OrderBy(profile => profile.StandingAt).Select(profile => profile.Id).Take(most).ToListAsync(cancellationToken);
         return [.. due.Select(id => id.Value)];
     }

@@ -1,5 +1,6 @@
 {
   "proof": "national_id",
+  "face": "face",
   "papers": [
     {
       "key": "face",
@@ -138,6 +139,7 @@
     {
       "key": "Motorbike",
       "seats": 1,
+      "needsHelmet": true,
       "papers": [
         "face",
         "national_id",
@@ -151,6 +153,7 @@
     {
       "key": "Cng",
       "seats": 3,
+      "needsHelmet": false,
       "papers": [
         "face",
         "national_id",
@@ -165,6 +168,7 @@
     {
       "key": "Car",
       "seats": 4,
+      "needsHelmet": false,
       "papers": [
         "face",
         "national_id",
@@ -216,6 +220,53 @@
     {
       "key": "other",
       "needsNote": true,
+      "texts": {
+        "en": "Something else is wrong."
+      }
+    }
+  ],
+  "workPhotoRefusals": [
+    {
+      "key": "no_helmet",
+      "needsNote": false,
+      "closesWork": false,
+      "onlyWithHelmet": true,
+      "texts": {
+        "en": "We can't see a helmet on your head. Put it on and take the photo again."
+      }
+    },
+    {
+      "key": "face_hidden",
+      "needsNote": false,
+      "closesWork": false,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "We can't see your face. Open the visor and take off sunglasses or a mask."
+      }
+    },
+    {
+      "key": "unclear",
+      "needsNote": false,
+      "closesWork": false,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "The photo is hard to see. Take it again in good light."
+      }
+    },
+    {
+      "key": "other_person",
+      "needsNote": false,
+      "closesWork": true,
+      "onlyWithHelmet": false,
+      "texts": {
+        "en": "This isn't the person of this rider account."
+      }
+    },
+    {
+      "key": "other",
+      "needsNote": true,
+      "closesWork": false,
+      "onlyWithHelmet": false,
       "texts": {
         "en": "Something else is wrong."
       }

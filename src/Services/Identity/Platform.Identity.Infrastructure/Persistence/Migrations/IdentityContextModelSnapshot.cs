@@ -223,6 +223,10 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("format");
 
+                    b.Property<bool>("IsForWork")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_for_work");
+
                     b.Property<DateTimeOffset>("KeptAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("kept_at");
@@ -477,6 +481,76 @@ namespace Platform.Identity.Infrastructure.Persistence.Migrations
                         .HasDatabaseName("ix_vehicle_rules_vehicle");
 
                     b.ToTable("vehicle_rules");
+                });
+
+            modelBuilder.Entity("Platform.Identity.Domain.WorkPhotos.WorkPhoto", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AgreedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("agreed_at");
+
+                    b.Property<DateTimeOffset?>("DecidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("decided_at");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
+                    b.Property<DateOnly>("GoodUntil")
+                        .HasColumnType("date")
+                        .HasColumnName("good_until");
+
+                    b.Property<string>("Note")
+                        .HasColumnType("text")
+                        .HasColumnName("note");
+
+                    b.Property<string>("OffReason")
+                        .HasColumnType("text")
+                        .HasColumnName("off_reason");
+
+                    b.Property<Guid?>("PictureId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("picture_id");
+
+                    b.Property<string>("Refusal")
+                        .HasColumnType("text")
+                        .HasColumnName("refusal");
+
+                    b.Property<string>("RefusalNote")
+                        .HasColumnType("text")
+                        .HasColumnName("refusal_note");
+
+                    b.Property<int>("RefusedInARow")
+                        .HasColumnType("integer")
+                        .HasColumnName("refused_in_a_row");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SentAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("sent_at");
+
+                    b.Property<string>("State")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("state");
+
+                    b.HasKey("Id")
+                        .HasName("pk_work_photos");
+
+                    b.HasIndex("State", "SentAt")
+                        .HasDatabaseName("ix_work_photos_state_sent_at");
+
+                    b.ToTable("work_photos");
                 });
 
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>

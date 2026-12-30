@@ -5,10 +5,12 @@ using Platform.Identity.Application.Papers;
 using Platform.Identity.Application.People;
 using Platform.Identity.Application.Riders;
 using Platform.Identity.Application.Rules;
+using Platform.Identity.Application.WorkPhotos;
 using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
 using Platform.Identity.Domain.Rules;
+using Platform.Identity.Domain.WorkPhotos;
 
 namespace Platform.Identity.Application.Checks;
 
@@ -41,7 +43,10 @@ public sealed record RiderForTeam(
     IReadOnlyList<VehicleForTeam> Vehicles,
     IReadOnlyList<PaperStep> Steps,
     DateOnly? GoodUntil,
-    bool CanBeApproved);
+    bool CanBeApproved,
+    WorkForTeam? Work);
+
+public sealed record WorkForTeam(WorkPhotoState State, DateOnly GoodUntil, string? OffReason);
 
 public sealed record PersonForTeam(
     Guid AccountId, string Name, bool? IsWoman, RiderForTeam? Rider, IReadOnlyList<PaperForTeam> Papers) : IPersonRecord;
@@ -99,6 +104,7 @@ public sealed class CheckDesk(
     IPaperStore papers,
     IPersonStore people,
     ReadinessReader readiness,
+    IWorkPhotoStore photos,
     IPersonalData personalData,
     ICurrentUser user)
 {
@@ -172,7 +178,10 @@ public sealed class CheckDesk(
             shown,
             ready?.Steps ?? [],
             ready?.GoodUntil,
-            rider.IsBeingChecked && ready?.AreAllGood == true);
+            rider.IsBeingChecked && ready?.AreAllGood == true,
+            await photos.FindAsync(rider.AccountId, cancellationToken) is { } photo
+                ? new WorkForTeam(photo.State, photo.GoodUntil, photo.OffReason)
+                : null);
     }
 }
 
@@ -210,7 +219,7 @@ public sealed class OpenPaperPictureHandler(IPaperStore papers, IPersonalData pe
         ArgumentNullException.ThrowIfNull(request);
         return await papers.FindPictureAsync(new PaperPictureId(request.Id), cancellationToken) switch
         {
-            null or { PaperId: null } => new Error(PaperErrorCodes.UnknownPicture, ErrorKind.NotFound, "id"),
+            null or { IsFree: true } => new Error(PaperErrorCodes.UnknownPicture, ErrorKind.NotFound, "id"),
             var picture when picture.AccountId == user.AccountId => new Error(PersonErrorCodes.IsSelf, ErrorKind.Forbidden),
             var picture => new PictureView(picture.Format, personalData.RevealBytes(picture.Content)),
         };

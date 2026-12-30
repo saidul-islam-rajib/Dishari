@@ -7,6 +7,7 @@ using Platform.Identity.Application.Riders;
 using Platform.Identity.Domain.Papers;
 using Platform.Identity.Domain.People;
 using Platform.Identity.Domain.Riders;
+using Platform.Identity.Domain.WorkPhotos;
 using Platform.Identity.Infrastructure.Persistence;
 using Platform.Persistence;
 
@@ -42,6 +43,7 @@ internal sealed class StandingAnnouncer(IdentityContext context, Standings stand
                     RiderProfile rider => rider.AccountId,
                     Vehicle vehicle => vehicle.AccountId,
                     Paper paper => paper.AccountId,
+                    WorkPhoto photo => photo.AccountId,
                     _ => (Guid?)null,
                 })
                 .OfType<Guid>().Distinct().Order(),
