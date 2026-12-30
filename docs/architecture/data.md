@@ -695,6 +695,58 @@ Live adds `road_places` for fuel, parking and repair shops. A shake or a secret 
 | Groups of friends, and the newest place of each member | Redis | With the end of the ride |
 | `trip_paths`, the path of a trip | PostgreSQL with PostGIS | When neither the law nor a complaint needs it |
 | `trip_shares`, links for family and friends | PostgreSQL | With the end of the trip |
+| Newest place of each [bike with a tracker](bike-tracker.md) | PostgreSQL, in `trackers` | When the tracker is removed |
+
+```mermaid
+erDiagram
+    tracker_models ||--o{ trackers : "kind of"
+    trackers ||--o{ tracker_places : sends
+    trackers ||--o{ tracker_shares : "shown through"
+    trackers ||--o{ tracker_notices : gives
+    trackers ||--o{ stolen_cases : "marked in"
+    tracker_models {
+        uuid id PK
+        string name
+        json setup_texts
+        json can_report "key, power, shaking"
+        bool on
+    }
+    trackers {
+        uuid id PK
+        uuid account_id
+        bytes device_number "encrypted"
+        bytes device_index UK "keyed hash, one living owner"
+        string bike_name
+        string state "adding, riding, parked, moved, stolen"
+        json parked_circle
+        json newest_place "with the tracker's own time"
+    }
+    tracker_places {
+        uuid tracker_id PK
+        time sent_at PK
+        json place
+        bool doubtful
+    }
+    tracker_shares {
+        uuid id PK
+        uuid tracker_id FK
+        time ends_at
+    }
+    tracker_notices {
+        uuid id PK
+        uuid tracker_id FK
+        string kind "moved, power, battery, silent, well again"
+        time at
+    }
+    stolen_cases {
+        uuid id PK
+        uuid tracker_id FK
+        time opened_at
+        time closed_at
+    }
+```
+
+`tracker_places` are deleted after the set days, except from the time when a stolen case opened until it is closed.
 
 ## Payments
 
