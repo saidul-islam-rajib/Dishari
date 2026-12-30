@@ -3,5 +3,6 @@
     <ProjectReference Include="../Platform.Access.Contracts/Platform.Access.Contracts.csproj" />
     <ProjectReference Include="../Platform.Messaging/Platform.Messaging.csproj" />
     <ProjectReference Include="../Platform.Persistence/Platform.Persistence.csproj" />
+    <ProjectReference Include="..\Platform.AccountsDecisions.Contracts\Platform.AccountsDecisions.Contracts.csproj" />
   </ItemGroup>
 </Project>

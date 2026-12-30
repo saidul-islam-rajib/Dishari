@@ -1,8 +1,8 @@
 using Microsoft.EntityFrameworkCore;
-using Platform.Access.Contracts.Events;
 using Platform.Accounts.Domain.Roles;
 using Platform.Accounts.Domain.Staff;
 using Platform.Accounts.Infrastructure.Persistence;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 
 namespace Platform.Accounts.Infrastructure.Access;

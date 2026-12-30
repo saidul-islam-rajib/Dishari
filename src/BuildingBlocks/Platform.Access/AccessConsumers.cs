@@ -1,4 +1,4 @@
-using Platform.Access.Contracts.Events;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 
 namespace Platform.Access;

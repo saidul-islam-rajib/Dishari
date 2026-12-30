@@ -4,7 +4,7 @@ using System.Net.Http.Json;
 using Platform.Accounts.Application.Access;
 using Platform.Accounts.Application.Settings;
 using Platform.Accounts.Tests.Running;
-using Platform.Settings.Contracts.Events;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Accounts.Tests.Settings;

@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Persistence;
-using Platform.Settings.Contracts.Events;
 
 namespace Platform.Settings;
 

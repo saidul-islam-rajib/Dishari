@@ -5,10 +5,10 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Payments.Contracts;
 using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Payments.Tests.Running;

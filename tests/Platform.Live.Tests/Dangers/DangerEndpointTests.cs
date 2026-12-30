@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Dangers;
 using Platform.Dangers.Catalog;
@@ -12,7 +13,6 @@ using Platform.Live.Domain.Dangers;
 using Platform.Live.Domain.DangerTypes;
 using Platform.Live.Tests.Running;
 using Platform.Settings;
-using Platform.Settings.Contracts.Events;
 using Platform.Testing;
 
 namespace Platform.Live.Tests.Dangers;
