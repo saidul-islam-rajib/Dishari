@@ -121,12 +121,14 @@ sequenceDiagram
 **A tracker model is supported only when a real test shows all of these:**
 
 - [ ] It wakes from rest by itself when the bike is moved one foot, also slowly.
-- [ ] It sends the motion signal at once, and the receiver passes it on.
 - [ ] A night standing still, with traffic passing, gives no alert.
+- [ ] It sends the motion signal at once, and the receiver passes it on.
 - [ ] The time from the movement to the sound on the phone is measured.
 - [ ] The bike's battery lasts for the set number of days with the sensor awake.
 
-None of this is checked yet for the suggested first device.
+The first device to try is the Teltonika FMC920, which uses 4G. By its maker's documents, movement wakes it, and it sends a towing alert at once while the key is off. Nobody has bought or tried it for Dishari yet. A device that reports movement only by SMS to one phone is not enough, because the alert would never reach our server.
+
+**Known limit:** such a sensor feels a jolt or a tilt, not a distance. A very slow push may be missed, and a passing truck may set it off. So the first two tests above decide whether one foot is really noticed.
 
 ## Who sees the place
 

@@ -36,11 +36,11 @@ People use one app for rides, warnings and their bike. Suggested way: the open-s
 
 **Status:** Undeveloped · **Agreed:** Decided
 
-When the parked bike moves, even by one foot, the app shows a high alert at once. Suggested way: the owner turns on "Parked". The tracker's own motion sensor notices the first small movement, because GPS can be wrong by several metres. GPS then shows where the bike goes. A bump also sets it off, so the alert says "Your bike was moved or touched". How sensitive it is stays a setting. A GPS mistake alone never starts an alert.
+When the parked bike moves, even by one foot, the app shows a high alert at once. Suggested way: the owner turns on "Parked". The tracker's own motion sensor notices the first small movement, because GPS can be wrong by several metres. GPS then shows where the bike goes. A bump also sets it off, so the alert says "Your bike was moved or touched". How sensitive it is stays a setting. A GPS mistake alone never starts an alert. Known limit: the sensor notices a jolt or a tilt, not a distance. A very slow, smooth push may be missed, and a passing truck may set it off, so it is tuned on the real bike. Device to test first: Teltonika FMC920 (4G), not bought or tested yet.
 
 **Example:** At 2 in the night someone pushes Jamal's bike one foot. His phone shows a high alert at once: "Your bike was moved or touched". The map then shows where the bike goes.
 
-**How to check:** Moving a parked test bike by one foot (30 cm) shows the high alert at once, and the time it takes is measured. A whole night standing still gives no alert.
+**How to check:** Pushing a parked test bike by one foot (30 cm) shows the high alert at once, and the delay is measured. A whole night standing still gives no alert.
 
 ## REQ-525: Notice for a low bike battery or a lost signal
 
