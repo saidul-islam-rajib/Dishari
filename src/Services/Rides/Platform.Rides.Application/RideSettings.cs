@@ -13,4 +13,10 @@ public static class RideSettings
     public const string HighestBusyPercent = "prices.highest_busy_percent";
     public const string FeePercent = "prices.fee_percent";
     public const string ExtraReach = "prices.extra_reach_metres";
+    public const string WarnHours = "work.warn_hours";
+    public const string MostHours = "work.most_hours";
+    public const string RestHours = "work.rest_hours";
+    public const string SilentMinutes = "work.silent_minutes";
+    public const string TripsHomeADay = "work.trips_home_a_day";
+    public const string HomeNearerPercent = "work.home_nearer_percent";
 }

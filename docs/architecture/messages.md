@@ -66,7 +66,7 @@ flowchart LR
 | `ContactCodeAsked` | support.events | Support | Support | Building |
 | `DutyWarningAsked` | support.events | Support | Support | Building |
 | `HoleStateChanged` | live.events | Live | Evidence | Built |
-| `RiderProfileChanged` | identity.events | Identity | Accounts; Rides, Tracking and Talk later | Building |
+| `RiderProfileChanged` | identity.events | Identity | Accounts, Rides; Tracking and Talk later | Building |
 | `PersonChecked` | identity.events | Identity | Rides, later | Building |
 | `ServiceLicenceChanged` | identity.events | Identity | Rides; Payments later | Building |
 

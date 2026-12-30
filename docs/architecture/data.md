@@ -600,7 +600,7 @@ erDiagram
 
 ## Rides and Tracking
 
-**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`. The rest is planned, for steps 6 and 8.
+**Being built** in step 6: `ride_areas`, `known_licences`, `price_rules`, `fixed_prices`, `quotes`, `riders`, `risk_notices`. The rest is planned, for steps 6 and 8.
 
 ```mermaid
 erDiagram
@@ -645,6 +645,25 @@ erDiagram
         jsonb details "start, km, minute, least, quick, saver, busy hours, tolls"
         jsonb busy "extra price set by the team, with its end"
         int version
+    }
+    riders {
+        uuid id PK "the account"
+        jsonb standing "what Identity said: may ride, vehicle, last day"
+        jsonb choices "rides, cheaper rides, only women"
+        jsonb home "where the rider heads, and rides home of the day"
+        bool is_online
+        uuid phone_session "the phone that is online"
+        timestamp online_since
+        timestamp seen_at
+        timestamp offline_since
+        interval worked_before
+        int version
+    }
+    risk_notices {
+        uuid id PK
+        string text "shown before the rider accepts"
+        jsonb corners
+        timestamp until
     }
     fixed_prices {
         uuid id PK

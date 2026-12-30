@@ -281,6 +281,106 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                     b.ToTable("quotes");
                 });
 
+            modelBuilder.Entity("Platform.Rides.Domain.Work.Rider", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Choices")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("choices");
+
+                    b.Property<string>("Home")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("home");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_online");
+
+                    b.Property<DateTimeOffset?>("OfflineSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("offline_since");
+
+                    b.Property<DateTimeOffset?>("OnlineSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("online_since");
+
+                    b.Property<Guid?>("PhoneSession")
+                        .HasColumnType("uuid")
+                        .HasColumnName("phone_session");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<DateTimeOffset?>("SeenAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("seen_at");
+
+                    b.Property<string>("Standing")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("standing");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.Property<TimeSpan>("WorkedBefore")
+                        .HasColumnType("interval")
+                        .HasColumnName("worked_before");
+
+                    b.HasKey("Id")
+                        .HasName("pk_riders");
+
+                    b.HasIndex("SeenAt")
+                        .HasDatabaseName("ix_riders_seen_at")
+                        .HasFilter("is_online");
+
+                    b.ToTable("riders");
+                });
+
+            modelBuilder.Entity("Platform.Rides.Domain.Work.RiskNotice", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Corners")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("corners");
+
+                    b.Property<uint>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("text");
+
+                    b.Property<DateTimeOffset>("Until")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("until");
+
+                    b.HasKey("Id")
+                        .HasName("pk_risk_notices");
+
+                    b.HasIndex("Until")
+                        .HasDatabaseName("ix_risk_notices_until");
+
+                    b.ToTable("risk_notices");
+                });
+
             modelBuilder.Entity("Platform.Settings.KnownSetting", b =>
                 {
                     b.Property<string>("Key")

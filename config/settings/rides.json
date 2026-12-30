@@ -150,5 +150,89 @@
         "help": "The toll is added when the way of the ride passes this near."
       }
     }
+  },
+  {
+    "key": "work.warn_hours",
+    "kind": "WholeNumber",
+    "default": "8",
+    "minimum": 1,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours of work before the app reminds a rider to rest",
+        "help": "Hours online are added up until the rider has rested long enough."
+      }
+    }
+  },
+  {
+    "key": "work.most_hours",
+    "kind": "WholeNumber",
+    "default": "12",
+    "minimum": 2,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Most hours of work before a rider must rest",
+        "help": "After this time no new ride is offered. A ride that has started goes on to its end."
+      }
+    }
+  },
+  {
+    "key": "work.rest_hours",
+    "kind": "WholeNumber",
+    "default": "6",
+    "minimum": 1,
+    "maximum": 24,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Hours of rest before the count starts again",
+        "help": "The rider must be offline for this long without a break."
+      }
+    }
+  },
+  {
+    "key": "work.silent_minutes",
+    "kind": "WholeNumber",
+    "default": "10",
+    "minimum": 2,
+    "maximum": 120,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Minutes without a sign from the phone until a rider goes offline",
+        "help": "The time without a sign doesn't count as work."
+      }
+    }
+  },
+  {
+    "key": "work.trips_home_a_day",
+    "kind": "WholeNumber",
+    "default": "2",
+    "minimum": 0,
+    "maximum": 10,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Rides on the way home in one day",
+        "help": "A rider who heads home gets only rides in that direction."
+      }
+    }
+  },
+  {
+    "key": "work.home_nearer_percent",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 1,
+    "maximum": 90,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "How much nearer to home a ride must end, in percent",
+        "help": "30 means that a rider 10 km from home gets only rides that end within 7 km of home."
+      }
+    }
   }
 ]
