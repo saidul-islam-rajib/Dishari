@@ -160,7 +160,7 @@ sequenceDiagram
 
 A refused payout gives its lines back, and they go out with the next one. A large payout needs a second person (REQ-339).
 
-What counts as unusual is a suggestion that waits for the owner (REQ-489): no real movement, one phone or one person on both sides, or the same two people too often. A person decides before anybody loses money (REQ-340).
+These count as unusual (REQ-489): no real movement, one phone or one person on both sides, or the same two people too often. A person decides before anybody loses money (REQ-340).
 
 ## States of a charge and a payout
 

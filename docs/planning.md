@@ -31,7 +31,7 @@ Road warnings come first because they are the main safety goal, and rides need t
 | 9. Launch check | Law, privacy, security, load, battery and supported phones | The owner, the tests and the legal check all say yes |
 | After launch | Services marked Later | The owner brings them into scope |
 
-The changes to steps 1 and 2 are built right after step 3, the warnings first. In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450).
+The changes to steps 1 and 2 are built right after step 3, the warnings first. The features approved on 30 December have their step in [More features](architecture/more-features.md#where-each-one-belongs). In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450).
 
 Two rules apply to every step:
 
@@ -46,6 +46,7 @@ Two rules apply to every step:
 - [ ] The licence of each possible pothole model is checked (REQ-081, 445).
 - [ ] The ride-sharing rules are checked again with BRTA, because they were under review in December 2026 (REQ-209).
 - [ ] The law on automatic warnings and earphones is checked (REQ-123).
+- [ ] The law on reporting by voice while riding (REQ-496) and on sound recording during a trip (REQ-499) is checked. Both stay switched off until then.
 - [ ] The expected number of users, trips and requests is set (REQ-342).
 - [x] The build order is approved.
 - [ ] The launch date is approved.
@@ -66,8 +67,6 @@ Two rules apply to every step:
 | 8 | Does the flooded-road warning stay, although finding hidden holes is out of scope? | Yes. |
 | 9 | What must be ready first, and by when? | No date is set. |
 | 10 | Which app opens first, Android or iPhone? | Android is built first. |
-| 11 | Should the app warn for every lane on the rider's side when it isn't sure of the lane (REQ-479)? | Yes, and admins can switch it off. |
-| 12 | Are the checks against false free rides right (REQ-489)? | Yes. An unclear trip goes to the team before it is paid. |
 
 ### For later steps
 
@@ -77,6 +76,7 @@ The app language, dashboard tools and database are chosen in [Technology](techno
 | --- | --- |
 | Pothole model | Score on our hidden roads, speed and licence |
 | Hosting and storage | Cost, privacy law, and video size |
+| Weather company (REQ-506) | Accuracy for Dhaka, price, and answers for small areas |
 | Payment company | Licence, bKash and card support, refunds and payouts |
 
 ## Main risks

@@ -58,7 +58,7 @@ The review team decides which holes are dangerous. Only those warn riders (REQ-0
 - The phone decides when to warn, using saved holes. It doesn't wait for the server (REQ-093).
 - Voice is the default. Riders can choose voice, text, vibration or several together (REQ-009).
 - One warning for each hole, for the rider's direction only (REQ-005, 006).
-- Only for the rider's own lane, when the phone is sure of it (REQ-004). When it isn't sure, it warns for every lane on the rider's side. That last rule is a suggestion that waits for the owner (REQ-479).
+- Only for the rider's own lane, when the phone is sure of it (REQ-004). When it isn't sure, it warns for every lane on the rider's side. Admins can switch that last rule off (REQ-479).
 - The most serious danger is announced first (REQ-232).
 - If GPS or warnings stop, the rider is told (REQ-231).
 

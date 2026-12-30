@@ -76,6 +76,7 @@ flowchart LR
 | `HelmetChecked` | Vision | Identity | 6 |
 | `PersonChecked` | Identity | Rides | 6 |
 | `ServiceLicenceChanged` | Identity | Rides, Payments | 6 |
+| `PickupPictureReady` | Evidence | Rides | 6 |
 | `TripAccepted` | Rides | Tracking, Talk, Accounts | 6 |
 | `TripStarted` | Rides | Tracking, Talk | 6 |
 | `TripFinished` | Rides | Payments, Tracking, Talk, Accounts | 6 |
