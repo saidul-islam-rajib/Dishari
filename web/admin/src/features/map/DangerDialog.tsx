@@ -2,9 +2,10 @@ import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
+import { Button, Dialog } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Actions, Facts } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { DangerVisits } from "./DangerVisits.tsx";
 import {

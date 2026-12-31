@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Notice, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Notice, Problems } from "@/shared/ui/basics.tsx";
 import { Chooser } from "@/shared/ui/form.tsx";
 import { Fields } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { changeExample, type GuideKind, guideKey, settleMarks, useGuide } from "./guide.ts";
 import { useChoiceNames } from "./Marker.tsx";

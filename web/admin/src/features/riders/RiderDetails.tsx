@@ -7,11 +7,12 @@ import { addValues } from "@/shared/api.ts";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callEvidence, readEvidence } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
+import { Button, type Column, Moment, Page, Table } from "@/shared/ui/basics.tsx";
 import { Check, Field, type FormValues } from "@/shared/ui/form.tsx";
 import { Actions, Facts } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { Signs } from "./RiderTable.tsx";
 import {

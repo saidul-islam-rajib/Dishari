@@ -16,6 +16,7 @@ internal static class GatewaySettingKeys
     public const string PeopleRecords = "gateway.people_records";
     public const string LowestAndroid = "apps.lowest_android";
     public const string LowestIos = "apps.lowest_ios";
+    public const string Paused = "apps.paused";
 }
 
 internal sealed partial class GatewaySettings(

@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Moment, Page, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Moment, Page, Problems } from "@/shared/ui/basics.tsx";
 import { Field } from "@/shared/ui/form.tsx";
 import { Badge, Empty, RowCard, type Tone } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type OfficeVisit, useVisits, type VisitState, visitsKey, visitsPath } from "./offices.ts";
 

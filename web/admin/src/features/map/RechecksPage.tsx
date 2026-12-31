@@ -3,8 +3,9 @@ import { Link } from "react-router";
 import { addValues, type PageOf } from "@/shared/api.ts";
 import { readLive } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
+import { type Column, Moment, Page, Table } from "@/shared/ui/basics.tsx";
 import { Help } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import {
   type Danger,
   type DangerType,

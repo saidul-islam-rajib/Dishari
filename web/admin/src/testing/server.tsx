@@ -31,6 +31,7 @@ const prefix = /^\/api\/(accounts|live|evidence|support|identity|payments)/;
 export class FakeServer {
   readonly calls: Call[] = [];
   private readonly answers = new Map<string, Answer>();
+  otherwise: Answer = () => new Refusal(404, { code: "request.unknown" });
   private tokens = 0;
 
   constructor(permissions: string[] = []) {
@@ -70,12 +71,7 @@ export class FakeServer {
       signedAs: headers.get("Authorization"),
     };
     this.calls.push(call);
-    const answer = this.answers.get(`${call.method} ${call.path}`);
-
-    if (!answer) {
-      return Response.json({ errors: [{ code: "request.unknown" }] }, { status: 404 });
-    }
-
+    const answer = this.answers.get(`${call.method} ${call.path}`) ?? this.otherwise;
     const result = await answer(call);
 
     if (result instanceof Refusal) {

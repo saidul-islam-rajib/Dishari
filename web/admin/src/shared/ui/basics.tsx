@@ -84,36 +84,6 @@ export function Problems({ error }: { error: unknown }) {
   );
 }
 
-interface LoadedProps<T> {
-  query: { data: T | undefined; error: unknown; refetch: () => unknown };
-  children: (data: T) => ReactNode;
-}
-
-export function Loaded<T>({ query, children }: LoadedProps<T>) {
-  const { write } = useTexts();
-
-  if (query.data !== undefined) {
-    return children(query.data);
-  }
-
-  if (query.error) {
-    return (
-      <>
-        <Problems error={query.error} />
-        <Button look="plain" onClick={() => query.refetch()}>
-          {write("dashboard.try_again")}
-        </Button>
-      </>
-    );
-  }
-
-  return (
-    <p role="status" className="loading">
-      {write("dashboard.loading")}
-    </p>
-  );
-}
-
 interface DialogProps {
   title: string;
   onClose: () => void;

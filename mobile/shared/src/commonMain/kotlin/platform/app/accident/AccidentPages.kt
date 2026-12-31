@@ -27,6 +27,7 @@ import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Chips
+import platform.app.looks.parts.EmptyPlace
 import platform.app.looks.parts.Entry
 import platform.app.looks.parts.Group
 import platform.app.looks.parts.Help
@@ -91,7 +92,7 @@ private fun AccidentList(
     ) {
         ActionButton(texts.write("app.accident_new"), { onOpen(NEW) }, Modifier.fillMaxWidth(), icon = "file-text")
         Group(texts.write("app.accident_kept")) {
-            if (reports.isEmpty()) Help(texts.write("app.accident_none"))
+            if (reports.isEmpty()) EmptyPlace(texts.write("app.accident_none"))
             RowList(reports) { report ->
                 ListRow(
                     texts.whenWas(report),

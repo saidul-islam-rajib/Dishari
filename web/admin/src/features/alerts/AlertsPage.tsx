@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { callSupport } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Moment, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, Moment, Notice, Page, Problems } from "@/shared/ui/basics.tsx";
 import { bell } from "@/shared/ui/bell.ts";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import { Badge, Empty, Group, RowCard } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { useOwnId } from "@/shared/useWatched.ts";
 import { AlertDetails } from "./AlertDetails.tsx";

@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTexts } from "@/shared/texts.ts";
-import { Loaded, Page } from "@/shared/ui/basics.tsx";
+import { Page } from "@/shared/ui/basics.tsx";
 import { Chooser, Field, Form } from "@/shared/ui/form.tsx";
 import { Badge, Card, Empty, PickRow, PlainList, Split } from "@/shared/ui/layout.tsx";
 import { Paged } from "@/shared/ui/paged.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { PersonCheck } from "./PersonCheck.tsx";
 import {
   type RiderAccount,

@@ -1,6 +1,7 @@
 import { useTexts } from "@/shared/texts.ts";
-import { Loaded, Page } from "@/shared/ui/basics.tsx";
+import { Page } from "@/shared/ui/basics.tsx";
 import { Group } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { ConditionCards } from "./ConditionCards.tsx";
 import { DangerTypeCards } from "./DangerTypeCards.tsx";
 import { useConditions, useDangerTypes } from "./dangers.ts";

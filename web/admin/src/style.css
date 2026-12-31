@@ -455,6 +455,51 @@ fieldset {
   color: var(--soft);
 }
 
+.waiting {
+  display: grid;
+  gap: var(--space-normal);
+}
+
+.bones {
+  display: grid;
+  gap: var(--space-medium);
+}
+
+.bones span {
+  height: var(--space-wide);
+  width: 100%;
+  background: var(--line);
+  border-radius: var(--corner-small);
+  animation: breathe 1s ease-in-out infinite alternate;
+}
+
+.bones span:nth-child(1) {
+  width: 70%;
+}
+
+.bones span:nth-child(3) {
+  width: 85%;
+}
+
+.bones span:nth-child(4) {
+  height: var(--space-vast);
+}
+
+@keyframes breathe {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bones span {
+    animation: none;
+  }
+}
+
 .empty {
   display: flex;
   align-items: center;
@@ -1192,4 +1237,38 @@ video {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+.stand {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-normal);
+  padding: var(--space-large);
+  text-align: center;
+  text-wrap: pretty;
+  background: var(--card);
+  border-radius: var(--corner-medium);
+}
+
+.stand p {
+  max-width: 60ch;
+  color: var(--soft);
+}
+
+.stand .actions {
+  justify-content: center;
+}
+
+.stand-sign {
+  display: grid;
+  place-items: center;
+  padding: var(--space-normal);
+  color: var(--onWarnSoft);
+  background: var(--warnSoft);
+  border-radius: var(--corner-round);
+}
+
+.stand-sign.quiet {
+  color: var(--soft);
+  background: var(--sunk);
 }

@@ -2,11 +2,12 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { callEvidence, readEvidenceFile } from "@/shared/session.ts";
 import { hasText, type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded } from "@/shared/ui/basics.tsx";
+import { Button, Dialog } from "@/shared/ui/basics.tsx";
 import { Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Gallery, Help } from "@/shared/ui/layout.tsx";
 import { Media } from "@/shared/ui/Media.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import type { ReportFile } from "./reviews.ts";
 
 const hidePath = "/admin/uploads/hide";

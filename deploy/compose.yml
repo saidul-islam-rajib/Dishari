@@ -20,6 +20,7 @@ x-closed: &closed
 x-telemetry: &telemetry
   Telemetry__Endpoint: http://telemetry:4317
   OTEL_METRIC_EXPORT_INTERVAL: 10000
+  DOTNET_TieredPGO: 0
   ASPNETCORE_ENVIRONMENT: ${ENVIRONMENT:-Production}
 
 services:

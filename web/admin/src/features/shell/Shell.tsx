@@ -1,13 +1,14 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { AlertBell } from "@/features/alerts/AlertBell.tsx";
 import type { MenuPage } from "@/features/pages.tsx";
 import { usePermissions } from "@/shared/permissions.ts";
 import { read, signOut } from "@/shared/session.ts";
 import { textSizes, useTextSize } from "@/shared/textSize.ts";
 import { chooseLanguage, listLanguages, useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Problems } from "@/shared/ui/basics.tsx";
 import { Frame, Person } from "@/shared/ui/layout.tsx";
+import { Loaded, Safe } from "@/shared/ui/states.tsx";
 import { Menu } from "./Menu.tsx";
 
 interface OwnAccount {
@@ -18,6 +19,7 @@ interface OwnAccount {
 export function Shell({ pages }: { pages: MenuPage[] }) {
   const { write, language } = useTexts();
   const permissions = usePermissions();
+  const { pathname } = useLocation();
   const account = useQuery({ queryKey: ["account"], queryFn: () => read<OwnAccount>("/account") });
   const queries = useQueryClient();
   const languages = listLanguages();
@@ -64,7 +66,13 @@ export function Shell({ pages }: { pages: MenuPage[] }) {
     >
       <Problems error={leaving.error} />
       <AlertBell />
-      <Loaded query={permissions}>{() => <Outlet />}</Loaded>
+      <Loaded query={permissions}>
+        {() => (
+          <Safe place={pathname}>
+            <Outlet />
+          </Safe>
+        )}
+      </Loaded>
     </Frame>
   );
 }

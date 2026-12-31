@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, Moment, Problems } from "@/shared/ui/basics.tsx";
+import { Button, Moment, Problems } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
 import { Actions, CallLink, Facts, Group, Speech, Steps } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { useOwnId } from "@/shared/useWatched.ts";
 import { type TicketForTeam, type TicketMember, ticketsKey, ticketsPath, useTicket } from "./tickets.ts";

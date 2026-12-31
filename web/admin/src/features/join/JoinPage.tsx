@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import { call } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Loaded, Notice, Page } from "@/shared/ui/basics.tsx";
+import { Notice, Page } from "@/shared/ui/basics.tsx";
 import { Field, Form } from "@/shared/ui/form.tsx";
 import { Alone, ButtonLink, Codes } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 
 interface SecondStep {
   name: string;

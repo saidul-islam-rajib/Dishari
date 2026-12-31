@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { usePublicSettings } from "../publicSettings.ts";
 import { type TextKey, useTexts } from "../texts.ts";
-import { Button, Loaded } from "../ui/basics.tsx";
+import { Button } from "../ui/basics.tsx";
 import { Actions, Help } from "../ui/layout.tsx";
+import { Loaded } from "../ui/states.tsx";
 import {
   type MapActions,
   type MapAdapter,

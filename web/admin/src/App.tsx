@@ -11,8 +11,11 @@ import { Guarded, Stopped } from "@/features/shell/Guarded.tsx";
 import { Shell } from "@/features/shell/Shell.tsx";
 import { SignInPage } from "@/features/sign-in/SignInPage.tsx";
 import { createQueries } from "@/shared/queries.ts";
-import { useSession } from "@/shared/session.ts";
+import { startSession, useSession } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
+import { Button } from "@/shared/ui/basics.tsx";
+import { Alone } from "@/shared/ui/layout.tsx";
+import { Loading, Stand } from "@/shared/ui/states.tsx";
 
 export function App({ pages = menuPages }: { pages?: MenuPage[] }) {
   const [queries] = useState(createQueries);
@@ -35,7 +38,23 @@ function Inside({ pages }: { pages: MenuPage[] }) {
   const { stage } = useSession();
 
   if (stage === "starting") {
-    return <p role="status">{write("dashboard.loading")}</p>;
+    return (
+      <Alone>
+        <Loading />
+      </Alone>
+    );
+  }
+
+  if (stage === "unreached") {
+    return (
+      <Alone>
+        <Stand icon="wifi-off" title={write("dashboard.unreached")} help={write("dashboard.unreached_help")}>
+          <Button icon="refresh-cw" onClick={() => startSession()}>
+            {write("dashboard.try_again")}
+          </Button>
+        </Stand>
+      </Alone>
+    );
   }
 
   if (stage === "signedOut") {
@@ -55,7 +74,13 @@ function Inside({ pages }: { pages: MenuPage[] }) {
         ))}
         <Route
           path="*"
-          element={<Stopped title="dashboard.unknown_page" help="dashboard.unknown_page_help" />}
+          element={
+            <Stopped
+              title="dashboard.unknown_page"
+              help="dashboard.unknown_page_help"
+              icon="file-question-mark"
+            />
+          }
         />
       </Route>
     </Routes>

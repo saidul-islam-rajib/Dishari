@@ -3,10 +3,11 @@ import { type Role, useRoles } from "@/features/roles/roles.ts";
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { call } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { Button, type Column, Dialog, Loaded, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
+import { Button, type Column, Dialog, Moment, Notice, Page, Table } from "@/shared/ui/basics.tsx";
 import { Checks, Field, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Actions, Badge } from "@/shared/ui/layout.tsx";
 import { Paged, usePaged } from "@/shared/ui/paged.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 
 export interface StaffMember {

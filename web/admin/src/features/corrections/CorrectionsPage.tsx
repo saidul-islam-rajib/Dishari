@@ -3,11 +3,12 @@ import { useDangerTexts, useKnownTypes } from "@/features/map/dangers.ts";
 import type { MapPoint } from "@/shared/map/adapter.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Dialog, Loaded, Moment, Notice, Page } from "@/shared/ui/basics.tsx";
+import { Button, Dialog, Moment, Notice, Page } from "@/shared/ui/basics.tsx";
 import { Icon } from "@/shared/ui/Icon.tsx";
 import type { IconName } from "@/shared/ui/icons.ts";
 import { Actions, Badge, Empty, Facts, RowCard, type ShownFact } from "@/shared/ui/layout.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import {
   type CorrectedThing,
