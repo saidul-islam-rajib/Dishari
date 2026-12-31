@@ -12,6 +12,7 @@ This is the design of the whole product: what is built, and what is planned up t
 | [More features](architecture/more-features.md) | Help signals, friends, prices, school rides and other features approved on 30 December |
 | [Bike tracker](architecture/bike-tracker.md) | Finding a parked bike with a tracker device |
 | [Visited places](architecture/visited-places.md) | Districts and thanas a rider has visited, and where they ride most |
+| [Page states](architecture/page-states.md) | Loading, slow or no internet, errors, maintenance and old app versions |
 | [Data](architecture/data.md) | The database of each service, with its tables and links |
 | [Messages](architecture/messages.md) | Every Kafka message, who sends it and who reads it |
 | [Security](architecture/security.md) | Attacks, false data, limits, closed parts, phones and load |
@@ -133,7 +134,7 @@ The older plan put chat and trip tracking into Live, and support into Accounts. 
 - The apps and the dashboard call only the **gateway**, at `/api/{service}/...`.
 - Services tell each other what happened through **Kafka**. The list is in [Messages](architecture/messages.md).
 - A service that often needs a fact from another one keeps its own small copy, made from messages. Live and Evidence already do this with settings, staff rights and closed sessions.
-- A direct call between services is allowed only when a person is waiting and an old answer would be wrong. There is one such call in the plan: Rides asks Tracking for riders nearby. It has a time limit and a safe answer when the other side is silent. A price reaches Payments as a message, and the phone names only the order it pays for, so a phone can't invent an amount.
+- A direct call between services is allowed only when a person is waiting and an old answer would be wrong. There are two such calls in the plan: Rides asks Tracking for riders nearby, and Tracking asks Rides for the exact pickup and road of a trip, so that no exact place goes through Kafka. Both have a time limit and a safe answer when the other side is silent. A price reaches Payments as a message, and the phone names only the order it pays for, so a phone can't invent an amount.
 - No service reads another service's database.
 
 ## Inside a service

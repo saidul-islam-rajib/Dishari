@@ -51,9 +51,12 @@ sequenceDiagram
     R-->>A: Fine of Tk 20, or none, and other choices first
     A->>R: Cancel, with the number of this answer
     R->>R: Trip, fine and message saved together
-    R->>K: TripCancelled with the fine, and EarnerFined for a rider
+    opt The passenger cancelled
+        R->>K: TripCancelled
+    end
     R-->>B: Told at once
     opt The rider cancelled
+        R->>K: TripRiderLeft
         R->>R: Search for another rider at the same price
     end
 ```
@@ -68,7 +71,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
     C["Cancelled after the accept"] --> S{"Accident, emergency<br/>or feeling unsafe?"}
-    S -- yes --> None["No fine.<br/>Support looks at it"]
+    S -- yes --> None["No fine.<br/>The team looks at it"]
     S -- no --> F{"Inside the free time?"}
     F -- yes --> Zero["No fine"]
     F -- no --> O{"The other person's fault?"}
@@ -110,7 +113,7 @@ stateDiagram-v2
 - Open fines together never pass the highest total. A cancel above it adds no money, but still counts for a pause.
 - A fine is no part of the fare. It gets no discount, gives no points, and we take no cut from it.
 - It waits when the next ride is free or part of a school package.
-- While it is questioned, it is not put on a ride (REQ-287).
+- While it is questioned, it is not put on a ride (REQ-287). Rides keeps the question and the team's answer beside the fine, and Support isn't needed for it.
 
 ## The money
 

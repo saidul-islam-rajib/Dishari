@@ -31,7 +31,7 @@ Road warnings come first because they are the main safety goal, and rides need t
 | 9. Launch check | Law, privacy, security, load, battery and supported phones | The owner, the tests and the legal check all say yes |
 | After launch | Services marked Later | The owner brings them into scope |
 
-What steps 1 to 5 left out is built before step 6, see [Step 5a](left-over-work.md). The changes to steps 1 and 2 are built right after step 3, the warnings first. The features approved on 30 December have their step in [More features](architecture/more-features.md#where-each-one-belongs). In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450). How every page behaves while it loads, without internet and when something fails is in [Page states](page-states.md).
+What steps 1 to 5 left out is built before step 6, see [Step 5a](left-over-work.md). The changes to steps 1 and 2 are built right after step 3, the warnings first. The features approved on 30 December have their step in [More features](architecture/more-features.md#where-each-one-belongs). In step 6 all test riders are free, so that rides don't wait for the packages of step 7 (REQ-450). How every page behaves while it loads, without internet and when something fails is in [Page states](page-states.md) (REQ-546, 547), and what is still to come before launch, such as the status file, is in its [design](architecture/page-states.md).
 
 Two rules apply to every step:
 
