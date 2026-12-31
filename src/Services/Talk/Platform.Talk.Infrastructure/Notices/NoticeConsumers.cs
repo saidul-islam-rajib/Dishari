@@ -44,6 +44,16 @@ public sealed class TripStartedConsumer(RideNotices notices) : IEventConsumer<Tr
     }
 }
 
+public sealed class TripFilmedConsumer(NoticeDesk desk) : IEventConsumer<TripFilmed>
+{
+    public Task HandleAsync(TripFilmed integrationEvent, CancellationToken cancellationToken)
+    {
+        ArgumentNullException.ThrowIfNull(integrationEvent);
+        return desk.TellAsync(
+            integrationEvent.CustomerId, NoticeKeys.Filmed, integrationEvent.TripId, integrationEvent.At, cancellationToken);
+    }
+}
+
 public sealed class RouteChangedConsumer(NoticeDesk desk) : IEventConsumer<TripRouteChanged>
 {
     public async Task HandleAsync(TripRouteChanged integrationEvent, CancellationToken cancellationToken)

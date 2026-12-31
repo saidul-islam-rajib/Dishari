@@ -39,6 +39,7 @@ public sealed record RiderTrip(
     ShownChange? Change,
     TripEnding? Ending,
     int WrongCodes,
+    bool IsFilmed,
     int Version);
 
 public sealed record RiderTripAnswer(RiderTrip? Trip);

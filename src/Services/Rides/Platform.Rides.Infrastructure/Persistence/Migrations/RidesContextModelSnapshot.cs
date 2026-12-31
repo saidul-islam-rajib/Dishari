@@ -859,6 +859,14 @@ namespace Platform.Rides.Infrastructure.Persistence.Migrations
                         .HasColumnType("jsonb")
                         .HasColumnName("extras");
 
+                    b.Property<Guid?>("FilmedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("filmed_by");
+
+                    b.Property<DateTimeOffset?>("FilmedSince")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("filmed_since");
+
                     b.Property<DateTimeOffset?>("FreeUntil")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("free_until");

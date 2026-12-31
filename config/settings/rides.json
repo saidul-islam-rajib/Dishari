@@ -833,5 +833,17 @@
         "help": "With 40, a low rating goes to the team when the average is below 4.0. Nobody is blocked by this."
       }
     }
+  },
+  {
+    "key": "trips.films_are_on",
+    "kind": "Switch",
+    "default": "true",
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Riders may film a ride",
+        "help": "The customer is told first. The film stays on the rider's phone and leaves it only with a report."
+      }
+    }
   }
 ]

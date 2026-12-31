@@ -47,6 +47,9 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Complaint about a ride | The person chooses what is wrong and sends it. The booked places, the real end, the times and the price come from Rides when the member in charge opens it, so nothing is copied. If Rides can't answer, the complaint is still taken (REQ-345, 213) |
 | Danger first | Harassment, violence, theft, drunkenness, careless riding, no helmet or another person: answered within the short limit, not stopped by the daily limit, and the two people never meet again by booking. Blocking an account stays a person's decision (REQ-334, 270, 271) |
 | Second look | Once for each complaint, by a member who didn't decide the first time. Nobody answers about their own ride (REQ-335) |
+| Safety line | Open during a ride and 30 minutes after it, for its two people only. It is a number the team sets. While there is none, the app offers a call back, which is answered within the short limit. If Rides can't answer, the line counts as open (REQ-392) |
+| Question after a ride | "Did you feel safe?" stands on the rating page. A no is a serious complaint about that ride, so it reaches the team at once and keeps the two people apart (REQ-393) |
+| Film by the rider | The server tells the customer first, and only then may the phone start. It counts for that rider and that ride only (REQ-500) |
 | Trip video | Stays locked on the rider's phone and leaves by itself after 7 days (REQ-500) |
 | Bike tracker | Built last with a pretend tracker, and off for the public |
 

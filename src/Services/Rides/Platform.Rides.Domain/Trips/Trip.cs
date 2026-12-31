@@ -102,7 +102,13 @@ public sealed class Trip : AggregateRoot<TripId>
 
     public IReadOnlyList<TripStep> Steps { get; private set; } = [];
 
+    public Guid? FilmedBy { get; private set; }
+
+    public DateTimeOffset? FilmedSince { get; private set; }
+
     public int Version { get; private set; } = 1;
+
+    public bool IsFilmed => IsOpen && FilmedBy is not null && FilmedBy == RiderId;
 
     public bool IsOpen => OpenStates.Contains(State);
 
@@ -560,6 +566,22 @@ public sealed class Trip : AggregateRoot<TripId>
         return Unit.Value;
     }
 
+    public Result<Unit> Film(bool isOn, DateTimeOffset now)
+    {
+        if (State is not (TripState.Accepted or TripState.Arrived or TripState.Riding))
+        {
+            return Changed();
+        }
+
+        if (isOn != IsFilmed)
+        {
+            (FilmedBy, FilmedSince) = (isOn ? RiderId : null, isOn ? now : null);
+            Version++;
+        }
+
+        return Unit.Value;
+    }
+
     public DateTimeOffset? FinishedAt() => Steps.LastOrDefault(step => step.What == nameof(TripState.Finished))?.At;
 
     public Guid? OtherOf(Guid accountId) =>
@@ -570,6 +592,7 @@ public sealed class Trip : AggregateRoot<TripId>
         if (RiderId == riderId)
         {
             RiderId = null;
+            (FilmedBy, FilmedSince) = (null, null);
             Version++;
         }
     }

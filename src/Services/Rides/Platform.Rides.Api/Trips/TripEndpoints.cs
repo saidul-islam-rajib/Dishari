@@ -26,6 +26,7 @@ internal static class TripEndpoints
         endpoints.MapQuery<ReadRiderTrip, RiderTripAnswer>(Work);
         endpoints.MapCommand<ArriveAtPickup, RiderTrip>(HttpMethod.Post, $"{Work}/arrive");
         endpoints.MapCommand<StartTrip, RiderTrip>(HttpMethod.Post, $"{Work}/start");
+        endpoints.MapCommand<FilmTrip, RiderTrip>(HttpMethod.Post, $"{Work}/film");
         endpoints.MapCommand<FinishTrip, RiderTrip>(HttpMethod.Post, $"{Work}/finish");
         endpoints.MapCommand<EndTripEarly, RiderTrip>(HttpMethod.Post, $"{Work}/end-early");
         endpoints.MapQuery<ListChecks, IReadOnlyList<CheckForTeam>>(Checks);

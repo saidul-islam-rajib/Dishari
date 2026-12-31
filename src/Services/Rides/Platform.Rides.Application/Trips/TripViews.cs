@@ -36,6 +36,7 @@ public sealed record CustomerTrip(
     TripEnding? Ending,
     DateTimeOffset? CustomerPaidAt,
     DateTimeOffset? RiderGotCashAt,
+    bool IsFilmed,
     int Version);
 
 public sealed class TripWriter(IPersonalData personalData, TimeProvider clock)
@@ -73,6 +74,7 @@ public sealed class TripWriter(IPersonalData personalData, TimeProvider clock)
             trip.Ending,
             trip.CustomerPaidAt,
             trip.RiderGotCashAt,
+            trip.IsFilmed,
             trip.Version);
     }
 
@@ -111,6 +113,7 @@ public sealed class TripWriter(IPersonalData personalData, TimeProvider clock)
             Show(trip),
             trip.Ending,
             trip.WrongCodes,
+            trip.IsFilmed,
             trip.Version);
     }
 

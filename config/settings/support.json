@@ -1107,5 +1107,33 @@
         "help": "Then they are deleted."
       }
     }
+  },
+  {
+    "key": "safety.line_minutes",
+    "kind": "WholeNumber",
+    "default": "30",
+    "minimum": 5,
+    "maximum": 1440,
+    "audience": "Everyone",
+    "texts": {
+      "en": {
+        "name": "Minutes the safety line stays open after a ride",
+        "help": "During the ride it is always open."
+      }
+    }
+  },
+  {
+    "key": "safety.line_number",
+    "kind": "Text",
+    "default": "",
+    "maximumLength": 20,
+    "mayBeEmpty": true,
+    "audience": "Services",
+    "texts": {
+      "en": {
+        "name": "Phone number of the safety line",
+        "help": "People reach it during a ride and shortly after it. While it is empty, the app offers a call back by the team."
+      }
+    }
   }
 ]

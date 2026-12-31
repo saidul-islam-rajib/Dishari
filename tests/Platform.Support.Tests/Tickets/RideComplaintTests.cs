@@ -2,9 +2,13 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
+using Platform.AccountsDecisions.Contracts.Events;
 using Platform.Application;
 using Platform.Rides.Contracts.Trips;
+using Platform.Settings;
+using Platform.Support.Application;
 using Platform.Support.Application.Access;
+using Platform.Support.Application.Safety;
 using Platform.Support.Application.Tickets;
 using Platform.Support.Contracts.Events;
 using Platform.Support.Domain.Tickets;
@@ -131,6 +135,33 @@ public sealed class RideComplaintTests(Containers containers)
         (await member.TryAsync($"{Desk}/give", new GiveTicket(asked.Ticket.Id, memberId))).ShouldBeEmpty();
     }
 
+    [Fact]
+    public async Task The_safety_line_is_open_during_the_ride_and_for_a_while_after_it()
+    {
+        var rides = new PretendRides();
+        await using var app = new SupportApp(containers) { Rides = rides };
+        var customer = app.SignIn();
+        var path = $"/safety-line/{rides.TripId}";
+        (await customer.SeeAsync<SafetyLine>(path)).ShouldBe(new SafetyLine(true, null, null));
+        await app.UseAsync(async services =>
+        {
+            await services.GetRequiredService<IKnownSettings>().KeepAsync(
+                new SettingValueChanged("support", SupportSettings.SafetyLineNumber, "+8801000000009", 2), Token);
+            return true;
+        });
+        (await customer.SeeAsync<SafetyLine>(path)).ShouldBe(new SafetyLine(true, "+8801000000009", null));
+        rides.EndedAt = app.Clock.GetUtcNow();
+
+        app.Clock.Move(TimeSpan.FromMinutes(29));
+        (await customer.SeeAsync<SafetyLine>(path)).ShouldBe(new SafetyLine(true, "+8801000000009", rides.EndedAt.Value.AddMinutes(30)));
+        app.Clock.Move(TimeSpan.FromMinutes(1));
+
+        (await customer.SeeAsync<SafetyLine>(path)).ShouldBe(new SafetyLine(false, null, rides.EndedAt.Value.AddMinutes(30)));
+        (await customer.TrySeeAsync($"/safety-line/{Guid.NewGuid()}")).ShouldBe([TicketErrorCodes.UnknownRide]);
+        rides.IsOff = true;
+        (await customer.SeeAsync<SafetyLine>(path)).IsOpen.ShouldBeTrue();
+    }
+
     [Theory]
     [InlineData(HttpStatusCode.NotFound, "", false)]
     [InlineData(HttpStatusCode.InternalServerError, "", true)]
@@ -196,11 +227,13 @@ public sealed class RideComplaintTests(Containers containers)
 
         public bool IsOff { get; set; }
 
+        public DateTimeOffset? EndedAt { get; set; }
+
         public Task<AskedFacts> AskAsync(Guid tripId, Guid accountId, CancellationToken cancellationToken) => Task.FromResult(
             IsOff ? new AskedFacts(true, null)
             : tripId != TripId && tripId != Second ? new AskedFacts(false, null)
             : new AskedFacts(true, new RideFacts(
-                IsRider, OtherId, "Closed", "Bike", DateTimeOffset.UnixEpoch, null, null, null, null, [], null, 300, null, 1000, null, [], 5000, 5000,
+                IsRider, OtherId, "Closed", "Bike", DateTimeOffset.UnixEpoch, null, null, null, EndedAt, [], null, 300, null, 1000, null, [], 5000, 5000,
                 "Cash", false, false)));
     }
 

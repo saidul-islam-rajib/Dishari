@@ -20,6 +20,7 @@ public interface INoticeKinds
 
 public static class NoticeKeys
 {
+    public const string Filmed = "trip.filmed";
     public const string Accepted = "trip.accepted";
     public const string AlmostThere = "trip.almost_there";
     public const string RiderHere = "trip.rider_here";

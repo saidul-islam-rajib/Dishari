@@ -2,6 +2,7 @@ namespace Platform.Rides.Domain.Trips;
 
 public static class TripErrorCodes
 {
+    public const string NoFilms = "trips.no_films";
     public const string Unknown = "trips.unknown";
     public const string StateChanged = "trips.state_changed";
     public const string WrongCode = "trips.wrong_code";

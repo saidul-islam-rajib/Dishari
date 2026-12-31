@@ -74,6 +74,7 @@ flowchart LR
 | `TripAccepted` | rides.events | Rides | Identity, Tracking, Talk, Accounts | Building |
 | `TripRiderLeft` | rides.events | Rides | Identity, Tracking, Talk, Accounts | Building |
 | `TripRouteChanged` | rides.events | Rides | Tracking, Talk | Building |
+| `TripFilmed` | rides.events | Rides | Talk | Building |
 | `TripCancelled` | rides.events | Rides | Identity, Payments, Tracking, Talk, Accounts; Support later | Building |
 | `RiderApproachChanged` | tracking.events | Tracking | Rides, Talk | Building |
 | `TripLooksUnusual` | tracking.events | Tracking | Support, Talk; Rides later | Building |

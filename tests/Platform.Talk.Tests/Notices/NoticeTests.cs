@@ -102,6 +102,7 @@ public sealed class NoticeTests(Containers containers)
         await PushAsync(app);
         var now = app.Clock.GetUtcNow();
         await app.HearAsync<RouteChangedConsumer, TripRouteChanged>(new TripRouteChanged(pair.RideId, pair.CustomerId, pair.RiderId, now));
+        await app.HearAsync<TripFilmedConsumer, TripFilmed>(new TripFilmed(pair.RideId, pair.CustomerId, pair.RiderId, now));
         await app.HearAsync<UnusualRideConsumer, TripLooksUnusual>(new TripLooksUnusual(
             Guid.CreateVersion7(), pair.RideId, pair.CustomerId, pair.RiderId, TripDoubt.LongStop, 23.1, 90.1, 5, now));
         await app.HearAsync<TicketAnsweredConsumer, TicketAnswered>(new TicketAnswered(Guid.CreateVersion7(), pair.RiderId, now));
@@ -113,6 +114,7 @@ public sealed class NoticeTests(Containers containers)
         Sent(app).Skip(1).Select(message => (message.Kind, message.Address, message.IsLoud)).ShouldBe(
         [
             (NoticeKeys.RouteChanged, "rider-phone", false),
+            (NoticeKeys.Filmed, "customer-phone", false),
             (NoticeKeys.IsAllOkay, "customer-phone", true),
             (NoticeKeys.IsAllOkay, "rider-phone", true),
             (NoticeKeys.Answered, "rider-phone", false),

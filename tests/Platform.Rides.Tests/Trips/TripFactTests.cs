@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Platform.Application;
+using Platform.Rides.Application;
 using Platform.Rides.Application.Offers;
 using Platform.Rides.Application.Trips;
+using Platform.Rides.Contracts.Events;
 using Platform.Rides.Contracts.Trips;
+using Platform.Rides.Domain.Trips;
 using Platform.Rides.Infrastructure.Offers;
 using Platform.Rides.Tests.Running;
 using Platform.ServiceDefaults.Http;
@@ -78,6 +81,27 @@ public sealed class TripFactTests(Containers containers)
         await customer.BookAsync();
         await LookAsync(app);
         (await rider.SeeAsync<OfferAnswer>(OfferPath)).Offer.ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task The_customer_is_told_before_a_rider_films()
+    {
+        await using var app = new RidesApp(containers) { Heard = new HeardEvents() };
+        var (customer, rider, trip) = await AcceptedAsync(app);
+        (await customer.TryAsync($"{WorkPath}/film", new FilmTrip(trip.Id, true))).ShouldBe([TripErrorCodes.Unknown]);
+
+        (await rider.DoAsync<RiderTrip>($"{WorkPath}/film", new FilmTrip(trip.Id, true))).IsFilmed.ShouldBeTrue();
+        await rider.DoAsync<RiderTrip>($"{WorkPath}/film", new FilmTrip(trip.Id, true));
+
+        (await SeeAsync(customer, trip.Id)).IsFilmed.ShouldBeTrue();
+        app.Heard!.Of<TripFilmed>().ShouldHaveSingleItem().CustomerId.ShouldBe(PretendSignIn.AccountOf(customer));
+        (await rider.DoAsync<RiderTrip>($"{WorkPath}/film", new FilmTrip(trip.Id, false))).IsFilmed.ShouldBeFalse();
+        await Town.SetAsync(app, RideSettings.FilmsAreOn, "false");
+        (await rider.TryAsync($"{WorkPath}/film", new FilmTrip(trip.Id, true))).ShouldBe([TripErrorCodes.NoFilms]);
+        await rider.DoAsync<RiderTrip>($"{WorkPath}/arrive", new ArriveAtPickup(trip.Id, null));
+        await DriveOffAsync(customer, rider, trip.Id);
+        await rider.DoAsync<RiderTrip>($"{WorkPath}/finish", new FinishTrip(trip.Id, Town.Goal, null));
+        (await rider.TryAsync($"{WorkPath}/film", new FilmTrip(trip.Id, false))).ShouldNotBeEmpty();
     }
 
     private static Task HearAsync(RidesApp app, Guid trip, Guid account, bool isSerious) =>

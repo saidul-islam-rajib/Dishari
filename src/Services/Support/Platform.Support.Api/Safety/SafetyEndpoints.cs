@@ -10,6 +10,7 @@ internal static class SafetyEndpoints
 
     public static void MapSafety(this IEndpointRouteBuilder endpoints)
     {
+        endpoints.MapQuery<ReadSafetyLine, SafetyLine>("/safety-line/{tripId}");
         endpoints.MapQuery<ReadSafetyQuestion, OpenSafetyQuestion>(Path);
         endpoints.MapCommand<SeeSafetyQuestion, Unit>(HttpMethod.Post, $"{Path}/seen");
         endpoints.MapCommand<AnswerSafetyQuestion, Unit>(HttpMethod.Post, $"{Path}/answer");

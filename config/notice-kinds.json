@@ -6,6 +6,7 @@
   { "key": "trip.route_changed", "group": "Trips", "goodFor": "00:05:00", "needs": "Ride" },
   { "key": "trip.cancelled", "group": "Trips", "goodFor": "00:30:00" },
   { "key": "trip.finished", "group": "Trips", "goodFor": "01:00:00" },
+  { "key": "trip.filmed", "group": "Important", "goodFor": "00:10:00", "needs": "Ride" },
   { "key": "trip.is_all_okay", "group": "Important", "goodFor": "00:10:00", "isLoud": true, "needs": "Ride" },
   { "key": "call.ringing", "group": "Trips", "goodFor": "00:00:40", "isLoud": true, "isOnlyPushed": true, "needs": "Ringing" },
   { "key": "call.missed", "group": "Trips", "goodFor": "01:00:00", "isOnlyPushed": true },

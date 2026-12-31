@@ -2,6 +2,8 @@ namespace Platform.Support.Application;
 
 public static class SupportSettings
 {
+    public const string SafetyLineNumber = "safety.line_number";
+    public const string SafetyLineMinutes = "safety.line_minutes";
     public const string Number = "support.number";
     public const string CheckNumbersDays = "emergency.check_numbers_days";
     public const string EmergencyNumber = "emergency.number";
