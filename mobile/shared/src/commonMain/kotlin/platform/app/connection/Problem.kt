@@ -40,6 +40,8 @@ class ServerRefusal(
 
     companion object {
         private const val UNAUTHORIZED = 401
+        const val TOO_OLD = "request.update_app"
+        const val PAUSED = "request.paused"
 
         fun signedOut() = ServerRefusal(UNAUTHORIZED, listOf(Problem("sessions.ended")))
     }

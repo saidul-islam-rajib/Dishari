@@ -4,9 +4,10 @@ import type { MapLine } from "@/shared/map/adapter.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { type RideRoute, readOwnRide, useOwnRides } from "@/shared/ownRides.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, Loaded, showMoment } from "@/shared/ui/basics.tsx";
+import { Button, showMoment } from "@/shared/ui/basics.tsx";
 import { Chooser, Form, type FormValues, ReasonField } from "@/shared/ui/form.tsx";
 import { Card, Empty, Help } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type RoadLine, roadsKey, type Taught, teachRoads, useKnownLines } from "./roads.ts";
 import {

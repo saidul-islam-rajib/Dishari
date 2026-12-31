@@ -18,6 +18,7 @@ import platform.app.looks.DangerSign
 import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
+import platform.app.looks.parts.EmptyPlace
 import platform.app.looks.parts.Help
 import platform.app.looks.parts.ListRow
 import platform.app.looks.parts.Page
@@ -26,6 +27,7 @@ import platform.app.looks.parts.Wrong
 import platform.app.privacy.JSON_FILE
 import platform.app.riding.OneRide
 import platform.app.riding.writeAgo
+import platform.app.shared.FirstLook
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -89,14 +91,14 @@ fun ReplayPage(
         help = texts.write("app.replay_help"),
         back = Action(texts.write("app.back"), onClose),
     ) {
-        Problem(work)
+        if (rides != null) Problem(work)
         if (isDamaged) Wrong(texts.write("app.replay_damaged"))
         val known = rides
 
         when {
+            known == null -> FirstLook(work) { load(null) }
             work.isBusy -> Help(texts.write("app.replay_working"))
-            known == null -> ActionButton(texts.write("app.try_again"), { load(null) })
-            known.items.isEmpty() -> Help(texts.write("app.replay_none"))
+            known.items.isEmpty() -> EmptyPlace(texts.write("app.replay_none"))
         }
         if (known != null) RideList(known, work, ::replay) { load(known.items.last().id) }
     }

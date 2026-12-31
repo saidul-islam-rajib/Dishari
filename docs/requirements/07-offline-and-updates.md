@@ -81,3 +81,23 @@ Small text, no reminder.
 **Example:** Before riding, Karim sees "Last updated 2 hours ago" in small text and knows how fresh the data is.
 
 **How to check:** The time matches the last update.
+
+## REQ-546: Every page shows clearly when it is loading or the network is bad
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+No page stays blank or stuck when the network is bad. Suggested way: every page on the phones and the dashboard has its own look for loading, slow internet, no internet, an empty list and an error. Each says in plain words what happened and has a "Try again" button. The page keeps what the person has written and shows saved data with its age while it waits (REQ-092, REQ-095). After a set time the loading stops and the page says so. A button that sends money or a booking can't be sent twice by trying again. Pothole warnings and the emergency button keep working. All pages use the same shared parts.
+
+**Example:** Salma opens her trips on a weak network. She sees grey shapes, then "The internet is slow" with a "Try again" button. She taps it and her trips appear.
+
+**How to check:** With the internet slow, then off, every page shows the right look and never a blank screen. "Try again" works when the internet is back, and nothing written is lost. Trying a payment again charges it once.
+
+## REQ-547: A clear screen when a page or the app isn't available
+
+**Status:** Undeveloped · **Agreed:** Decided
+
+When a page isn't available, the person sees a proper screen and a way back, not an empty page or a computer error. Suggested way: separate screens for a page that doesn't exist or was removed, a page this person may not open, being signed out, maintenance with the time it should end, and an app version that is too old, with a button to update (REQ-148). The update screen never appears during a ride (REQ-237). The emergency button stays reachable on every one of them.
+
+**Example:** Rafi opens an old link to a report that was removed. The dashboard says "This page isn't available" and offers a button back to the reports.
+
+**How to check:** A wrong address, a removed page, a page without permission, an ended sign-in, maintenance and an old app version each show their own screen, with a button that leads somewhere useful. No screen shows a computer error.

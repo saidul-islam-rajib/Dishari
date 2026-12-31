@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { readLive } from "@/shared/session.ts";
 import { type TextKey, useTexts } from "@/shared/texts.ts";
-import { type Column, Loaded, Notice, Table } from "@/shared/ui/basics.tsx";
+import { type Column, Notice, Table } from "@/shared/ui/basics.tsx";
 import { Group } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 
 export interface SpeedGroup {
   passes: number;

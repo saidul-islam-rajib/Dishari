@@ -20,6 +20,7 @@ import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.Badge
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Chips
+import platform.app.looks.parts.EmptyPlace
 import platform.app.looks.parts.Entry
 import platform.app.looks.parts.Group
 import platform.app.looks.parts.Help
@@ -29,6 +30,8 @@ import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.settings.SettingValues
+import platform.app.shared.FirstLook
+import platform.app.shared.ListLook
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -60,7 +63,9 @@ fun VisitPages(
     val visits by book.visits.collectAsState()
     val moved = visits.find { it.id == movedId }
 
-    LaunchedEffect(Unit) { book.look() }
+    val reading = rememberWork()
+
+    LaunchedEffect(Unit) { reading.run(book::look) }
 
     if (isBooking || moved != null) {
         BookingPage(book, settings, moved) {
@@ -69,13 +74,14 @@ fun VisitPages(
         }
         return
     }
-    VisitsPage(book, visits, onClose, { isBooking = true }) { movedId = it.id }
+    VisitsPage(book, visits, reading, onClose, { isBooking = true }) { movedId = it.id }
 }
 
 @Composable
 private fun VisitsPage(
     book: VisitBook,
     visits: List<Visit>,
+    reading: Work,
     onClose: () -> Unit,
     onBook: () -> Unit,
     onMove: (Visit) -> Unit,
@@ -90,6 +96,9 @@ private fun VisitsPage(
         back = Action(texts.write("app.back"), onClose),
     ) {
         Problem(work)
+        if (visits.isEmpty() || reading.refusal != null) {
+            ListLook(reading, visits.isEmpty(), texts.write("app.visits_none")) { reading.start(book::look) }
+        }
         ahead.forEach { visit ->
             VisitPanel(visit)
             ActionButton(
@@ -175,11 +184,8 @@ private fun BookingPage(
         back = Action(texts.write("app.back"), onDone),
     ) {
         val reading = if (listing.problems.isEmpty()) timing else listing
-        Problem(reading)
-        if (reading.problems.isNotEmpty()) {
-            ActionButton(texts.write("app.try_again"), { round++ }, Modifier.fillMaxWidth(), ButtonKind.Quiet)
-        }
-        if (offices?.isEmpty() == true) Help(texts.write("app.visit_no_office"))
+        if (reading.refusal != null || (times == null && offices?.isEmpty() != true)) FirstLook(reading) { round++ }
+        if (offices?.isEmpty() == true) EmptyPlace(texts.write("app.visit_no_office"))
         if (office == null) return@Page
         if (offices.orEmpty().size > 1) {
             Group(texts.write("app.visit_office")) {
@@ -213,7 +219,7 @@ private fun TimeChoice(
     val day = picked
 
     if (day == null) {
-        Help(texts.write("app.visit_no_time"))
+        EmptyPlace(texts.write("app.visit_no_time"))
         return
     }
     Group(texts.write("app.visit_day")) { Chips(days.keys.toList(), day, texts::day) { picked = it } }

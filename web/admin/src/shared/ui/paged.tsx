@@ -3,7 +3,8 @@ import type { ReactNode } from "react";
 import { addValues, type PageOf } from "../api.ts";
 import { read } from "../session.ts";
 import { useTexts } from "../texts.ts";
-import { Button, Loaded, Problems } from "./basics.tsx";
+import { Button, Problems } from "./basics.tsx";
+import { Loaded } from "./states.tsx";
 
 interface PagedOptions<T> {
   queryKey: QueryKey;

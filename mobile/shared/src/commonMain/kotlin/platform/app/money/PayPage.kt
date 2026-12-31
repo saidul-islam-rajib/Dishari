@@ -35,6 +35,7 @@ import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.payWayIcon
+import platform.app.shared.FirstLook
 import platform.app.shared.Waits
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
@@ -159,21 +160,6 @@ fun PayPage(
                 }
             }
         }
-    }
-}
-
-@Composable
-internal fun FirstLook(
-    work: Work,
-    onAgain: () -> Unit,
-) {
-    val texts = LocalTexts.current
-
-    if (work.problems.isEmpty()) {
-        Help(texts.write("app.loading"))
-    } else {
-        Problem(work)
-        ActionButton(texts.write("app.try_again"), onAgain, Modifier, ButtonKind.Quiet)
     }
 }
 

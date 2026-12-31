@@ -24,6 +24,8 @@ internal sealed class GatewayOptions : IValidatableObject
 
     public IList<string> PathsForOldApps { get; } = [];
 
+    public IList<string> PathsInPause { get; } = [];
+
     public bool BehindProxy { get; set; }
 
     public IList<string> TrustedProxies { get; } = [];

@@ -23,6 +23,7 @@ import platform.app.looks.parts.Panel
 import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
+import platform.app.shared.FirstLook
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 
@@ -47,12 +48,7 @@ internal fun LessonPages(
 
     if (known == null) {
         Page(title = texts.write("app.lesson"), back = back) {
-            if (reading.problems.isEmpty()) {
-                Help(texts.write("app.loading"))
-            } else {
-                Problem(reading)
-                ActionButton(texts.write("app.try_again"), { round++ }, kind = ButtonKind.Quiet)
-            }
+            FirstLook(reading) { round++ }
         }
         return
     }

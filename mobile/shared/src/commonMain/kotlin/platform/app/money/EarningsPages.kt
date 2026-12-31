@@ -16,6 +16,7 @@ import platform.app.looks.parts.Action
 import platform.app.looks.parts.ActionButton
 import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Chips
+import platform.app.looks.parts.EmptyPlace
 import platform.app.looks.parts.Figure
 import platform.app.looks.parts.Figures
 import platform.app.looks.parts.Group
@@ -30,6 +31,7 @@ import platform.app.looks.parts.RowList
 import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Tone
 import platform.app.looks.payWayIcon
+import platform.app.shared.FirstLook
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 import platform.app.texts.Texts
@@ -88,7 +90,7 @@ private fun Earned(earnings: Earnings) {
         ),
     )
     if (totals.count == 0) {
-        Help(texts.write("app.earnings_none"))
+        EmptyPlace(texts.write("app.earnings_none"))
         return
     }
     Panel(tone = Tone.Sunk) {
@@ -153,7 +155,7 @@ internal fun OrdersPage(
             if (work.isBusy || work.problems.isNotEmpty()) {
                 FirstLook(work) { work.start(look) }
             } else {
-                Help(texts.write("app.earnings_none"))
+                EmptyPlace(texts.write("app.earnings_none"))
             }
         } else if (found.hasMore) {
             ActionButton(

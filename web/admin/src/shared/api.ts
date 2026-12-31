@@ -1,3 +1,4 @@
+import waiting from "@config/waiting.json";
 import { hasText, type TextKey, type TextValues, type Write } from "./texts.ts";
 
 export interface Problem {
@@ -24,6 +25,8 @@ export interface PageOf<T> {
 
 const unexpected: TextKey = "request.unexpected";
 const noConnection: TextKey = "dashboard.no_connection";
+const noAnswer: TextKey = "dashboard.no_answer";
+const second = 1000;
 
 export function explain(problem: Problem, write: Write) {
   return write(hasText(problem.code) ? problem.code : unexpected, problem.details);
@@ -34,12 +37,21 @@ export function findProblems(error: unknown): Problem[] {
 }
 
 export async function send(path: string, init: RequestInit): Promise<Response> {
+  const waits = new AbortController();
+  const isReading = init.method === "GET";
+  const timer = isReading ? setTimeout(() => waits.abort(), waiting.stopSeconds * second) : undefined;
   let response: Response;
 
   try {
-    response = await fetch(path, { ...init, credentials: "same-origin" });
+    response = await fetch(path, {
+      ...init,
+      credentials: "same-origin",
+      ...(isReading && { signal: waits.signal }),
+    });
   } catch {
-    throw new ApiError(0, [{ code: noConnection }]);
+    throw new ApiError(0, [{ code: waits.signal.aborted ? noAnswer : noConnection }]);
+  } finally {
+    clearTimeout(timer);
   }
 
   if (!response.ok) {

@@ -3,9 +3,10 @@ import { useDangerTexts } from "@/features/map/dangers.ts";
 import { MapView } from "@/shared/map/MapView.tsx";
 import { callSupport } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, CopyButton, Loaded, Moment, Notice, Problems, Since } from "@/shared/ui/basics.tsx";
+import { Button, CopyButton, Moment, Notice, Problems, Since } from "@/shared/ui/basics.tsx";
 import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
 import { Actions, Badge, CallLink, Facts, Group, OutsideLink, ReadOut, Steps } from "@/shared/ui/layout.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { useOwnId } from "@/shared/useWatched.ts";
 import {

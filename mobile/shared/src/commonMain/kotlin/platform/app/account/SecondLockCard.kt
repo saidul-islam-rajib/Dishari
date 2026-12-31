@@ -25,6 +25,7 @@ import platform.app.looks.parts.News
 import platform.app.looks.parts.Panel
 import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Words
+import platform.app.shared.FirstLook
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.support.tryOpen
@@ -42,7 +43,14 @@ fun SecondLockCard(
     val work = rememberWork(state.facts, state.key, state.requestId)
 
     LaunchedEffect(Unit) { reading.run { secondLock.read() } }
-    val facts = state.facts ?: return
+    val facts = state.facts
+
+    if (facts == null) {
+        Panel {
+            Group(texts.write("app.second_lock")) { FirstLook(reading) { reading.start(secondLock::read) } }
+        }
+        return
+    }
     val help = if (facts.isOn) "app.second_lock_on" else "app.second_lock_help"
 
     Panel {

@@ -35,6 +35,7 @@ import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.parts.Wrong
+import platform.app.shared.FirstLook
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -78,6 +79,7 @@ private fun OwnAccount(
     val state by session.state.collectAsState()
 
     LaunchedEffect(Unit) { if (state.account == null) work.run { session.readAccount() } }
+    if (state.account == null) FirstLook(work) { work.start { session.readAccount() } }
     state.account?.let {
         Panel(tone = Tone.Good) {
             Row(
@@ -103,7 +105,7 @@ private fun OwnAccount(
     QuickSignInCard(parts.quick, settings, state.account?.name)
     SecondLockCard(parts.secondLock, state.account?.number != null, language)
     ContactCard(parts.contacts, parts.sms, settings, state.account?.number != null, language)
-    Problem(work)
+    if (state.account != null) Problem(work)
     ActionButton(
         texts.write("app.sign_out"),
         { work.start { session.signOut() } },

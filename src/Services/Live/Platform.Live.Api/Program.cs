@@ -15,6 +15,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults(typeof(Program).Assembly);
 builder.AddTokenReading();
 builder.AddLive();
+builder.Services.ConfigureHttpJsonOptions(json => json.SerializerOptions.Converters.Add(new ReadyCells()));
 
 var app = builder.Build();
 app.UseServiceDefaults();

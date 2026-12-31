@@ -61,9 +61,7 @@ class TalkBox(
 
     suspend fun keepFresh() = copy.keepFresh()
 
-    suspend fun look() {
-        copy.tryRefresh()
-    }
+    suspend fun look() = copy.refresh()
 
     fun ask(
         kind: TalkKind,

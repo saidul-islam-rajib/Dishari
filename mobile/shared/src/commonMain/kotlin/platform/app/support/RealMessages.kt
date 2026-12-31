@@ -23,6 +23,8 @@ import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Page
 import platform.app.looks.parts.RowList
 import platform.app.looks.parts.Tone
+import platform.app.shared.ListLook
+import platform.app.shared.rememberWork
 import platform.app.storage.Saved
 import platform.app.storage.Storage
 import platform.app.texts.LocalTexts
@@ -58,9 +60,7 @@ class RealMessages(
 
     suspend fun keepFresh() = copy.keepFresh()
 
-    suspend fun look() {
-        copy.tryRefresh()
-    }
+    suspend fun look() = copy.refresh()
 }
 
 @Composable
@@ -83,7 +83,9 @@ fun RealMessagesPage(
             ActionButton(texts.write("app.help_open_account"), onAccount, Modifier.fillMaxWidth())
             return@Page
         }
-        LaunchedEffect(Unit) { messages.look() }
+        val work = rememberWork()
+
+        LaunchedEffect(Unit) { work.run(messages::look) }
         ActionButton(
             texts.write("app.report_fake"),
             { onTalk(talks.findOpen(TalkKind.Fake) ?: talks.ask(TalkKind.Fake, texts.write("app.fake_text"), false)) },
@@ -92,7 +94,7 @@ fun RealMessagesPage(
         )
         Help(texts.write("app.report_fake_help"))
         Group(texts.write("app.real_messages_list")) {
-            if (list.isEmpty()) Help(texts.write("app.real_messages_none"))
+            ListLook(work, list.isEmpty(), texts.write("app.real_messages_none")) { work.start(messages::look) }
             RowList(list) { message ->
                 ListRow(
                     texts.write("app.real_message.${message.kind}"),

@@ -1,8 +1,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { callEvidence, readEvidence } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { type Column, Loaded, Moment, Table } from "@/shared/ui/basics.tsx";
+import { type Column, Moment, Table } from "@/shared/ui/basics.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type StoppedViewer, shortId, viewersKey, viewersPath } from "./riders.ts";
 

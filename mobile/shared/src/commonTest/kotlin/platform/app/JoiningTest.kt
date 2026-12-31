@@ -104,7 +104,7 @@ class JoiningTest : ScreenTest() {
     fun without_internet_the_first_look_can_be_tried_again() =
         runComposeUiTest {
             open(isOnline = false)
-            see("There is no internet right now. Try again when you are connected.")
+            see("No internet")
             server.isOnline = true
             press("Try again")
             see("Open a rider account")

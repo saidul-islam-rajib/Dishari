@@ -1,10 +1,11 @@
 import { useIsAllowed } from "@/shared/permissions.ts";
 import { callPayments } from "@/shared/session.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Loaded, Moment, Notice, Page, showDay, Table } from "@/shared/ui/basics.tsx";
+import { Moment, Notice, Page, showDay, Table } from "@/shared/ui/basics.tsx";
 import { Badge, Group } from "@/shared/ui/layout.tsx";
 import { Amount, Sums } from "@/shared/ui/Money.tsx";
 import { ReasonButton } from "@/shared/ui/ReasonButton.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { type CheckRoom, type Difference, moneyKey, moneyPath, useMoneyRoom } from "./money.ts";
 

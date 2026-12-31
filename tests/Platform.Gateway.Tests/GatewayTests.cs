@@ -231,6 +231,55 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
     }
 
     [Theory]
+    [InlineData("/api/accounts/hello", "android", HttpStatusCode.OK, "True")]
+    [InlineData("/api/accounts/hellos", "android", HttpStatusCode.ServiceUnavailable, "True")]
+    [InlineData("/api/accounts/address", "ios", HttpStatusCode.ServiceUnavailable, "True")]
+    [InlineData("/api/accounts/address", null, HttpStatusCode.OK, null)]
+    public async Task While_paused_the_apps_reach_only_what_keeps_people_safe(
+        string path, string? system, HttpStatusCode expected, string? paused)
+    {
+        _service.Settings["apps.paused"] = "true";
+        using var gateway = new GatewayApp(
+            _service, redis.Connection, new() { ["Gateway:PathsInPause:0"] = "/api/accounts/hello" });
+        await WaitForSettingAsync(gateway, "apps.paused", "true");
+        using var client = gateway.CreateFrom();
+
+        if (system is not null)
+        {
+            client.DefaultRequestHeaders.Add("App-System", system);
+            client.DefaultRequestHeaders.Add("App-Version", "1.0.0");
+        }
+
+        using var response = await client.GetAsync(path, Token);
+
+        response.StatusCode.ShouldBe(expected);
+        (response.Headers.TryGetValues("App-Paused", out var values) ? values.Single() : null).ShouldBe(paused);
+
+        if (expected == HttpStatusCode.ServiceUnavailable)
+        {
+            (await response.ReadErrorAsync()).Code.ShouldBe(RequestErrorCodes.Paused);
+        }
+    }
+
+    [Fact]
+    public async Task The_apps_work_again_as_soon_as_the_pause_ends()
+    {
+        using var gateway = Start(("apps.paused", "true"));
+        await WaitForSettingAsync(gateway, "apps.paused", "true");
+        using var client = gateway.CreateFrom();
+        client.DefaultRequestHeaders.Add("App-System", "ios");
+        client.DefaultRequestHeaders.Add("App-Version", "1.0.0");
+        (await client.GetAsync(Hello, Token)).StatusCode.ShouldBe(HttpStatusCode.ServiceUnavailable);
+
+        _service.Settings["apps.paused"] = "false";
+        await WaitForSettingAsync(gateway, "apps.paused", "false");
+        using var response = await client.GetAsync(Hello, Token);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.OK);
+        response.Headers.Contains("App-Paused").ShouldBeFalse();
+    }
+
+    [Theory]
     [InlineData("/api/support/alerts", false)]
     [InlineData("/api/support/alerts/0197a3f0-0000-7000-8000-000000000001", false)]
     [InlineData("/api/support/contacts", false)]
@@ -240,6 +289,13 @@ public sealed class GatewayTests(RedisFixture redis) : IAsyncLifetime
     [InlineData("/api/live/danger-types", false)]
     [InlineData("/api/support/tickets", true)]
     [InlineData("/api/support/admin/alerts", true)]
+    [InlineData("/api/rides/trips/open", false)]
+    [InlineData("/api/rides/work/trip/finish", false)]
+    [InlineData("/api/tracking/place", false)]
+    [InlineData("/api/rides/trips", true)]
+    [InlineData("/api/rides/trips/", true)]
+    [InlineData("/api/rides/tripsters/open", true)]
+    [InlineData("/api/rides/work/offer", true)]
     public async Task An_old_app_still_sends_an_alert_and_warns(string path, bool isRefused)
     {
         using var gateway = Start(("apps.lowest_android", "1.2.0"));

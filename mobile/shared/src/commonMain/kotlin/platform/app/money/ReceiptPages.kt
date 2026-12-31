@@ -25,6 +25,8 @@ import platform.app.looks.parts.Strong
 import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Wrong
 import platform.app.looks.payWayIcon
+import platform.app.shared.FirstLook
+import platform.app.shared.ListLook
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 import platform.app.texts.Texts
@@ -90,8 +92,7 @@ private fun Receipts(
     LaunchedEffect(Unit) { work.run { book.lookAtReceipts() } }
 
     Group(texts.write("app.receipts")) {
-        Problem(work)
-        if (all.isEmpty()) Help(texts.write(if (work.isBusy) "app.loading" else "app.receipts_none"))
+        ListLook(work, all.isEmpty(), texts.write("app.receipts_none")) { work.start { book.lookAtReceipts() } }
         RowList(all) { receipt ->
             ListRow(
                 texts.order(receipt.kind),

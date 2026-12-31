@@ -3,10 +3,11 @@ import { Link } from "react-router";
 import { type DangerType, useDangerTexts, useDangerTypes } from "@/features/map/dangers.ts";
 import { addValues } from "@/shared/api.ts";
 import { useTexts } from "@/shared/texts.ts";
-import { Button, type Column, Loaded, Moment, Page, Table } from "@/shared/ui/basics.tsx";
+import { Button, type Column, Moment, Page, Table } from "@/shared/ui/basics.tsx";
 import { Tick } from "@/shared/ui/form.tsx";
 import { Badge, Group, Help, Toolbar } from "@/shared/ui/layout.tsx";
 import { Paged } from "@/shared/ui/paged.tsx";
+import { Loaded } from "@/shared/ui/states.tsx";
 import { Letter } from "./Letter.tsx";
 import {
   looksAfter,

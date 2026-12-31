@@ -43,6 +43,8 @@ import platform.app.looks.parts.Tone
 import platform.app.looks.parts.Words
 import platform.app.looks.parts.Wrong
 import platform.app.settings.SettingValues
+import platform.app.shared.ListLook
+import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
 import platform.app.texts.Texts
@@ -80,13 +82,14 @@ fun HelpPage(
     val session by parts.session.state.collectAsState()
     val talks by parts.talks.talks.collectAsState()
     val waiting by parts.talks.waiting.collectAsState()
+    val reading = rememberWork()
     val close = { opened = null }
     val chosen = opened.takeIf { session.isSignedIn || it in WITHOUT_ACCOUNT }
 
     if (session.isSignedIn) {
         LaunchedEffect(Unit) {
             while (true) {
-                parts.talks.look()
+                reading.run(parts.talks::look)
                 delay(settings.wholeNumber("tickets.look_seconds").seconds)
             }
         }
@@ -94,7 +97,7 @@ fun HelpPage(
 
     when (chosen) {
         null -> {
-            HelpHome(parts, settings, talks, waiting, onEmergency, onAccount) { opened = it }
+            HelpHome(parts, settings, talks, waiting, reading, onEmergency, onAccount) { opened = it }
         }
 
         ACCIDENT -> {
@@ -155,6 +158,7 @@ private fun HelpHome(
     settings: SettingValues,
     talks: List<Talk>,
     waiting: List<WaitingWords>,
+    reading: Work,
     onEmergency: () -> Unit,
     onAccount: () -> Unit,
     onOpen: (String) -> Unit,
@@ -221,7 +225,9 @@ private fun HelpHome(
             )
         }
         Group(texts.write("app.talks")) {
-            if (talks.isEmpty() && unsent.isEmpty()) Help(texts.write("app.talks_none"))
+            ListLook(reading, talks.isEmpty() && unsent.isEmpty(), texts.write("app.talks_none")) {
+                reading.start(parts.talks::look)
+            }
             RowList(unsent) { words ->
                 ListRow(
                     texts.write("app.talk_kind.${words.start?.kind?.name}"),

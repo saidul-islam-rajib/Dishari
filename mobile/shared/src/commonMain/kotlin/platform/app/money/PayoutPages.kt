@@ -31,6 +31,7 @@ import platform.app.looks.parts.RowList
 import platform.app.looks.parts.Tiles
 import platform.app.looks.parts.Tone
 import platform.app.looks.payWayIcon
+import platform.app.shared.FirstLook
 import platform.app.shared.Work
 import platform.app.shared.rememberWork
 import platform.app.texts.LocalTexts
@@ -69,6 +70,10 @@ internal fun PayoutsPage(
         help = texts.write("app.payouts_help"),
         back = Action(texts.write("app.back"), onClose),
     ) {
+        if (money == OwnMoney() && (work.isBusy || work.refusal != null)) {
+            FirstLook(work) { work.start { book.lookAtOwn() } }
+            return@Page
+        }
         Figures(listOf(Figure(texts.money(money.readyPaisa), texts.write("app.payout_ready"))))
         if (money.feesPaisa > 0 || money.finesPaisa > 0) {
             Panel(tone = Tone.Sunk) {

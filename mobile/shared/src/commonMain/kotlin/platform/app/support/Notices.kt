@@ -23,6 +23,7 @@ import platform.app.looks.parts.ButtonKind
 import platform.app.looks.parts.Notice
 import platform.app.looks.parts.Tone
 import platform.app.settings.SettingValues
+import platform.app.shared.explainPause
 import platform.app.texts.LocalTexts
 import kotlin.time.Clock
 
@@ -36,6 +37,7 @@ fun Notices(
     val texts = LocalTexts.current
     val links = LocalUriHandler.current
     val isConnected by parts.server.isConnected.collectAsState()
+    val isPaused by parts.server.isPaused.collectAsState()
     val update by parts.update.needed.collectAsState()
     val ride by parts.rides.now.collectAsState()
     val hasNews by device.parts.isNews.collectAsState()
@@ -46,7 +48,7 @@ fun Notices(
     val reports by parts.accidents.reports.collectAsState(emptyList())
     val hasAid = ride == null && reports.findAidReminder(settings, Clock.System.now().toDay()) != null
 
-    if (isConnected && !isLate && !showsNews && !hasAid) return
+    if (isConnected && !isPaused && !isLate && !showsNews && !hasAid) return
 
     Column(
         modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(Looks.spaces.small),
@@ -58,6 +60,11 @@ fun Notices(
                     ActionButton(texts.write("app.update"), { links.tryOpen(store) }, icon = "download")
                 }
             }
+        }
+
+        if (isPaused) {
+            val pause = listOf(texts.write("app.fault.paused"), texts.explainPause(settings.text("apps.pause_ends")))
+            Notice(pause.joinToString("\n"), tone = Tone.Info, icon = "wrench")
         }
 
         if (!isConnected) {
