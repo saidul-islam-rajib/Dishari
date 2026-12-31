@@ -39,7 +39,7 @@ test("a role is added, given and limits what a new person sees", async ({ browse
   await page.getByLabel("See settings").check();
   await page.getByLabel("Reason").fill("Reads settings");
   await expectAccessible(page);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("cell", { name: "Reader", exact: true })).toBeVisible();
 
   await page.getByRole("link", { name: "Team" }).click();
@@ -59,7 +59,7 @@ test("a role is added, given and limits what a new person sees", async ({ browse
   await page.getByRole("button", { name: "Roles of Second Person" }).click();
   await page.getByLabel("Reader").check();
   await page.getByLabel("Reason").fill("Reads settings");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await expectAccessible(page);
 
@@ -83,11 +83,11 @@ test("a setting is changed and undone", async () => {
   await card.getByRole("button", { name: "Change" }).click();
   await page.getByLabel("Value").fill("9");
   await page.getByLabel("Reason").fill("Harder to guess");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByText("Enter 8 or less.")).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel("Value").fill("8");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(card.getByText("8", { exact: true })).toBeVisible();
 
   await card.getByRole("button", { name: "History" }).click();
@@ -113,7 +113,7 @@ test("the next sign-up uses the way that was moved first", async ({ request }) =
   await sms.getByRole("button", { name: "Move up: SMS" }).click();
   await dialog.getByLabel("Reason").fill("WhatsApp is slow today");
   await expectAccessible(page);
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(sms).toContainText("Used first");
   await expect(async () => expect(await askWay(request, nextNumber())).toBe("Sms")).toPass({
     timeout: 30_000,
@@ -121,11 +121,11 @@ test("the next sign-up uses the way that was moved first", async ({ request }) =
 
   await page.getByRole("button", { name: "Switch off: WhatsApp" }).click();
   await dialog.getByLabel("Reason").fill("Not needed");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toBeHidden();
   await sms.getByRole("button", { name: "Switch off: SMS" }).click();
   await dialog.getByLabel("Reason").fill("Not needed");
-  await dialog.getByRole("button", { name: "Save" }).click();
+  await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog.getByText(/must stay on/)).toBeVisible();
   await expectAccessible(page);
   await dialog.getByRole("button", { name: "Cancel" }).click();
@@ -141,7 +141,7 @@ test("the map follows the setting without new code", async () => {
   await page.getByRole("button", { name: "Change Map company" }).click();
   await page.getByLabel("Value").selectOption("test");
   await page.getByLabel("Reason").fill("No key yet");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(page.getByRole("dialog")).toBeHidden();
   await page.goto("/map");
   await expect(page.getByRole("img", { name: /Test map/ })).toBeVisible();
@@ -159,7 +159,7 @@ test("a hole is put on the map, moved, undone and split", async () => {
   await page.getByLabel("Depth in centimetres").fill("9");
   await page.getByLabel("Reason").fill("Seen today");
   await expectAccessible(page);
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(list.getByRole("cell", { name: "Warns riders" })).toBeVisible();
   await expect(map.locator(".points .loud")).toHaveCount(1);
 
@@ -169,7 +169,7 @@ test("a hole is put on the map, moved, undone and split", async () => {
   await dialog.getByRole("button", { name: "Change" }).click();
   await page.getByLabel("Depth in centimetres").fill("2");
   await page.getByLabel("Reason").fill("Measured");
-  await page.getByRole("button", { name: "Save" }).click();
+  await page.getByRole("button", { name: "Save", exact: true }).click();
   await expect(list.getByRole("cell", { name: "Doesn't warn" })).toBeVisible();
 
   await list.getByRole("button", { name: /^Details of/ }).click();
