@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Platform.Application;
+using Platform.Support.Application.Tickets;
 using Platform.Testing;
 
 namespace Platform.Support.Tests.Running;
@@ -25,6 +26,10 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
     public string Kafka { get; init; } = containers.Kafka;
 
     public IMessageSender? Sender { get; init; }
+
+    public string RidesAddress { get; init; } = "http://rides.test";
+
+    public IRideFacts? Rides { get; init; }
 
     public HeardEvents? Heard { get; init; }
 
@@ -59,6 +64,8 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
         builder.UseSetting("Contacts:RidePage", RidePage);
         builder.UseSetting("Messages:Pretend", "true");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
+        builder.UseSetting("services:rides:http:0", RidesAddress);
+        builder.UseSetting("RideFacts:Key", _key);
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<TimeProvider>(Clock);
@@ -67,6 +74,12 @@ public sealed class SupportApp(Containers containers) : WebApplicationFactory<Pr
             if (Heard is not null)
             {
                 services.Replace(ServiceDescriptor.Scoped<IEventPublisher>(_ => Heard));
+            }
+
+            if (Rides is not null)
+            {
+                services.RemoveAll<IRideFacts>();
+                services.AddSingleton(Rides);
             }
 
             if (Sender is not null)

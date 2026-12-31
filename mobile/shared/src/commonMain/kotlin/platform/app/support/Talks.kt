@@ -14,6 +14,12 @@ enum class TalkKind(
     App("smartphone"),
     Fake("shield-check"),
     Other("message-circle"),
+    Ride("motorbike"),
+    ;
+
+    companion object {
+        val asked = entries - Ride
+    }
 }
 
 enum class TalkState { Open, Answered, Closed }

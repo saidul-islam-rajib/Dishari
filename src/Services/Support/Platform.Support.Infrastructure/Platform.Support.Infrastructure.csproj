@@ -12,6 +12,7 @@
     <ProjectReference Include="../../Rides/Platform.Rides.Contracts/Platform.Rides.Contracts.csproj" />
     <ProjectReference Include="../../Tracking/Platform.Tracking.Contracts/Platform.Tracking.Contracts.csproj" />
     <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
+    <EmbeddedResource Include="$(RepositoryRoot)config/ride-complaints.json" LogicalName="ride-complaints.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/settings/support.json" LogicalName="settings.json" />
   </ItemGroup>
 </Project>

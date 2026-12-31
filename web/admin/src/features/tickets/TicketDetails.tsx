@@ -6,6 +6,7 @@ import { Field, Form, type FormValues } from "@/shared/ui/form.tsx";
 import { Actions, CallLink, Facts, Group, Speech, Steps } from "@/shared/ui/layout.tsx";
 import { useChange } from "@/shared/useChange.ts";
 import { useOwnId } from "@/shared/useWatched.ts";
+import { RideOfTicket } from "./RideOfTicket.tsx";
 import { type TicketForTeam, type TicketMember, ticketsKey, ticketsPath, useTicket } from "./tickets.ts";
 
 interface TicketDetailsProps {
@@ -67,6 +68,7 @@ function Details({ found, members }: { found: TicketForTeam; members: TicketMemb
           </Button>
         )}
       </Actions>
+      {ticket.tripId && isOwn && <RideOfTicket ride={found.ride} />}
       <Group title={write("dashboard.ticket_messages")}>
         {found.messages.map((message) => (
           <Speech

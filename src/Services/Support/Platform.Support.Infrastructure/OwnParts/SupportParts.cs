@@ -96,6 +96,8 @@ internal sealed class SupportParts(SupportContext context, IPersonalData persona
             ticket.Number,
             ticket.Kind,
             ticket.State,
+            ticket.TripId,
+            ticket.Complaint,
             CallNumber = Reveal(ticket.NumberContent),
             ticket.OpenedAt,
             ticket.ClosedAt,

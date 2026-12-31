@@ -24,6 +24,7 @@ public enum TicketStepKind
     Called,
     Closed,
     OpenedAgain,
+    LookedAgain,
 }
 
 public sealed class TicketMessage : AggregateRoot<TicketMessageId>

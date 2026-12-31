@@ -16,6 +16,11 @@ public static class TicketErrorCodes
     public const string NameNeeded = "tickets.name_needed";
     public const string NotYours = "tickets.not_yours";
     public const string Closed = "tickets.closed";
+    public const string UnknownRide = "tickets.unknown_ride";
+    public const string WrongComplaint = "tickets.wrong_complaint";
+    public const string NoSecondLook = "tickets.no_second_look";
+    public const string DecidedFirst = "tickets.decided_first";
+    public const string OwnCase = "tickets.own_case";
     public const string UnknownMember = "tickets.unknown_member";
 }
 
@@ -28,6 +33,7 @@ public enum TicketKind
     App,
     Fake,
     Other,
+    Ride,
 }
 
 public enum TicketState
@@ -37,7 +43,7 @@ public enum TicketState
     Closed,
 }
 
-public sealed record TicketAsk(TicketKind Kind, byte[]? NumberContent, DateTimeOffset AnswerBy);
+public sealed record TicketAsk(TicketKind Kind, byte[]? NumberContent, DateTimeOffset AnswerBy, RideComplaint? Ride = null);
 
 public sealed class SupportTicket : AggregateRoot<SupportTicketId>
 {
@@ -50,6 +56,10 @@ public sealed class SupportTicket : AggregateRoot<SupportTicketId>
         Kind = ask.Kind;
         NumberContent = ask.NumberContent;
         AnswerBy = ask.AnswerBy;
+        TripId = ask.Ride?.TripId;
+        Complaint = ask.Ride?.Complaint;
+        IsSerious = ask.Ride?.IsSerious ?? ask.Kind == TicketKind.Hurt;
+        OtherId = ask.Ride?.OtherId;
         OpenedAt = now;
         ChangedAt = now;
     }
@@ -82,11 +92,40 @@ public sealed class SupportTicket : AggregateRoot<SupportTicketId>
 
     public bool HasLeft { get; private set; }
 
+    public Guid? TripId { get; private set; }
+
+    public string? Complaint { get; private set; }
+
+    public bool IsSerious { get; private set; }
+
+    public Guid? OtherId { get; private set; }
+
+    public bool IsSecondLook { get; private set; }
+
+    public Guid? DecidedBy { get; private set; }
+
+    public bool MayAskAgain(DateTimeOffset now, TimeSpan within) =>
+        TripId is not null && !IsSecondLook && DecidedBy is not null && State != TicketState.Open && CanGoOn(now, within);
+
     public bool IsLate(DateTimeOffset now) => State == TicketState.Open && AnswerBy < now;
 
     public void Leave() => HasLeft = true;
 
+    public void ForgetOther() => OtherId = null;
+
+    public Error? RefuseOf(Guid member) =>
+        member == AccountId || member == OtherId ? new Error(TicketErrorCodes.OwnCase, ErrorKind.Conflict, "to")
+        : IsSecondLook && member == DecidedBy ? new Error(TicketErrorCodes.DecidedFirst, ErrorKind.Conflict, "to")
+        : null;
+
     public void Give(Guid member) => InCharge = member;
+
+    public void LookAgain(DateTimeOffset answerBy, DateTimeOffset now)
+    {
+        Ask(answerBy, now);
+        IsSecondLook = true;
+        InCharge = null;
+    }
 
     public void PassLate(DateTimeOffset now) => LateAt = now;
 
@@ -121,6 +160,7 @@ public sealed class SupportTicket : AggregateRoot<SupportTicketId>
 
     public void Answer(DateTimeOffset now)
     {
+        DecidedBy = IsSecondLook ? DecidedBy : InCharge;
         State = TicketState.Answered;
         AnswerBy = null;
         ChangedAt = now;

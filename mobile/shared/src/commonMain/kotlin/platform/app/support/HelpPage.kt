@@ -264,7 +264,7 @@ private fun NewTalkPage(
 
     Page(title = texts.write("app.talk_new"), back = Action(texts.write("app.back"), onClose)) {
         Group(texts.write("app.talk_about")) {
-            Chips(TalkKind.entries, kind, { texts.write("app.talk_kind.${it.name}") }) { kind = it }
+            Chips(TalkKind.asked, kind, { texts.write("app.talk_kind.${it.name}") }) { kind = it }
         }
         if (kind == TalkKind.Hurt) HurtNotice(onEmergency)
         WordsEntry(texts.write("app.talk_text"), text, settings) { text = it }

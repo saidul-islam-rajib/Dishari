@@ -18,6 +18,10 @@ public sealed class InsideOptions
     [Required]
     [MinLength(ShortestKey)]
     public string? Key { get; set; }
+
+    public Dictionary<string, string> Callers { get; } = [];
+
+    public string KeyOf(string? caller) => caller is null ? Key! : Callers[caller];
 }
 
 public static class InsideCalls
@@ -25,10 +29,10 @@ public static class InsideCalls
     public const string Prefix = "/inside";
     public const string KeyHeader = "X-Inside-Key";
 
-    public static RouteGroupBuilder MapInside(this IEndpointRouteBuilder endpoints)
+    public static RouteGroupBuilder MapInside(this IEndpointRouteBuilder endpoints, string? caller = null)
     {
         ArgumentNullException.ThrowIfNull(endpoints);
-        var key = SHA256.HashData(Encoding.UTF8.GetBytes(endpoints.ServiceProvider.GetRequiredService<InsideOptions>().Key!));
+        var key = SHA256.HashData(Encoding.UTF8.GetBytes(endpoints.ServiceProvider.GetRequiredService<InsideOptions>().KeyOf(caller)));
         return endpoints.MapGroup(Prefix).AddEndpointFilter(async (context, next) =>
             IsRight(context.HttpContext.Request, key)
                 ? await next(context)

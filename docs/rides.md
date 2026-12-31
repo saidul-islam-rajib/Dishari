@@ -44,6 +44,9 @@ Rider papers, licences and face checks belong to the service Identity, and money
 | Ratings | One to five stars within 7 days of the ride. A rating stays hidden until both have rated or the days are over, so nobody rates in revenge. Three stars or fewer ask for a reason. Traffic, weather, roads and the app's own faults never lower an average (REQ-369) |
 | Average | Shown from 5 ratings on, with one decimal. Until then the person is new, so a single rating can't be guessed. The person never sees who gave which stars (REQ-370) |
 | A fair check | Safety reasons, two low ratings for the same ride, and a low rating with an average below 4.0 go to the team. The second of two low ratings waits until the team has decided. No rating blocks anybody by itself, and nobody decides about their own ride (REQ-217) |
+| Complaint about a ride | The person chooses what is wrong and sends it. The booked places, the real end, the times and the price come from Rides when the member in charge opens it, so nothing is copied. If Rides can't answer, the complaint is still taken (REQ-345, 213) |
+| Danger first | Harassment, violence, theft, drunkenness, careless riding, no helmet or another person: answered within the short limit, not stopped by the daily limit, and the two people never meet again by booking. Blocking an account stays a person's decision (REQ-334, 270, 271) |
+| Second look | Once for each complaint, by a member who didn't decide the first time. Nobody answers about their own ride (REQ-335) |
 | Trip video | Stays locked on the rider's phone and leaves by itself after 7 days (REQ-500) |
 | Bike tracker | Built last with a pretend tracker, and off for the public |
 

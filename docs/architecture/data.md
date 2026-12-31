@@ -433,6 +433,12 @@ erDiagram
         uuid in_charge
         time answer_by
         string state "open, answered, closed"
+        uuid trip_id "only for a complaint about a ride"
+        string complaint "from config/ride-complaints.json"
+        bool is_serious
+        uuid other_id "the other person of the ride"
+        bool is_second_look
+        uuid decided_by
     }
     ticket_messages {
         uuid id PK

@@ -1,10 +1,10 @@
 import { useWatched } from "@/shared/useWatched.ts";
 
-export type TicketKind = "Hurt" | "Safety" | "Danger" | "Account" | "App" | "Fake" | "Other";
+export type TicketKind = "Hurt" | "Safety" | "Danger" | "Account" | "App" | "Fake" | "Other" | "Ride";
 
 export type TicketState = "Open" | "Answered" | "Closed";
 
-export type TicketStepKind = "Given" | "PassedOnLate" | "Called" | "Closed" | "OpenedAgain";
+export type TicketStepKind = "Given" | "PassedOnLate" | "Called" | "Closed" | "OpenedAgain" | "LookedAgain";
 
 export interface TicketRow {
   id: string;
@@ -17,6 +17,34 @@ export interface TicketRow {
   changedAt: string;
   answerBy: string | null;
   isLate: boolean;
+  isSerious: boolean;
+  tripId: string | null;
+  complaint: string | null;
+  isSecondLook: boolean;
+}
+
+export interface RidePlace {
+  latitude: number;
+  longitude: number;
+  name: string | null;
+}
+
+export interface RideFacts {
+  isRider: boolean;
+  bookedAt: string;
+  arrivedAt: string | null;
+  startedAt: string | null;
+  endedAt: string | null;
+  booked: RidePlace[];
+  left: RidePlace | null;
+  leftMetresAway: number | null;
+  bookedMetres: number;
+  drivenMetres: number | null;
+  price: { kind: string; paisa: number }[];
+  totalPaisa: number;
+  toPayPaisa: number;
+  customerSaysPaid: boolean;
+  riderSaysPaid: boolean;
 }
 
 export interface TicketForTeam {
@@ -24,6 +52,7 @@ export interface TicketForTeam {
   phoneNumber: string | null;
   messages: { id: string; isFromTeam: boolean; name: string | null; text: string; at: string }[];
   steps: { kind: TicketStepKind; by: string | null; to: string | null; isByRider: boolean; at: string }[];
+  ride: RideFacts | null;
 }
 
 export interface TicketMember {

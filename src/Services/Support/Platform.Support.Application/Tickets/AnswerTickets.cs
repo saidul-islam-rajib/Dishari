@@ -18,16 +18,21 @@ public sealed record TicketRow(
     DateTimeOffset OpenedAt,
     DateTimeOffset ChangedAt,
     DateTimeOffset? AnswerBy,
-    bool IsLate);
+    bool IsLate,
+    bool IsSerious = false,
+    Guid? TripId = null,
+    string? Complaint = null,
+    bool IsSecondLook = false);
 
 public sealed record TicketStepView(TicketStepKind Kind, Guid? By, Guid? To, bool IsByRider, DateTimeOffset At);
 
 public sealed record TicketForTeam(
-    TicketRow Ticket, string? PhoneNumber, IReadOnlyList<TicketMessageView> Messages, IReadOnlyList<TicketStepView> Steps);
+    TicketRow Ticket, string? PhoneNumber, IReadOnlyList<TicketMessageView> Messages, IReadOnlyList<TicketStepView> Steps, RideFacts? Ride = null);
 
 public sealed record TicketMember(Guid AccountId, string? Name, int Open, bool IsOnDuty, bool IsSenior);
 
-public sealed class TicketDesk(ITicketStore tickets, IPersonalData personalData, ICurrentUser user, TimeProvider clock)
+public sealed class TicketDesk(
+    ITicketStore tickets, IRideFacts rides, IPersonalData personalData, ICurrentUser user, TimeProvider clock)
 {
     public Guid MemberId => user.AccountId!.Value;
 
@@ -65,7 +70,11 @@ public sealed class TicketDesk(ITicketStore tickets, IPersonalData personalData,
             ticket.OpenedAt,
             ticket.ChangedAt,
             ticket.AnswerBy,
-            ticket.IsLate(clock.GetUtcNow()));
+            ticket.IsLate(clock.GetUtcNow()),
+            ticket.IsSerious,
+            ticket.TripId,
+            ticket.Complaint,
+            ticket.IsSecondLook);
     }
 
     public async Task<TicketForTeam> ShowAsync(SupportTicket ticket, CancellationToken cancellationToken)
@@ -74,7 +83,8 @@ public sealed class TicketDesk(ITicketStore tickets, IPersonalData personalData,
         var names = await tickets.ReadNamesAsync(cancellationToken);
         var messages = await tickets.ListMessagesAsync(ticket.Id, cancellationToken);
         var steps = await tickets.ListStepsAsync(ticket.Id, cancellationToken);
-        var showsNumber = ticket.NumberContent is not null && ticket.CheckTurn(MemberId).Succeeded;
+        var isTheirs = ticket.CheckTurn(MemberId).Succeeded;
+        var showsNumber = ticket.NumberContent is not null && isTheirs;
         return new TicketForTeam(
             RowOf(ticket),
             showsNumber ? personalData.Reveal(ticket.NumberContent!) : null,
@@ -84,7 +94,8 @@ public sealed class TicketDesk(ITicketStore tickets, IPersonalData personalData,
                 step.By == ticket.AccountId ? null : step.By,
                 step.To,
                 step.By == ticket.AccountId,
-                step.At))]);
+                step.At))],
+            isTheirs && ticket.TripId is { } trip ? (await rides.AskAsync(trip, ticket.AccountId, cancellationToken)).Facts : null);
     }
 }
 
@@ -279,6 +290,11 @@ public sealed class GiveTicketHandler(TicketDesk desk, TicketRoom room, IPermiss
         if (!await permissions.IsAllowedAsync(request.To, Permissions.AnswerTickets, cancellationToken))
         {
             return new Error(TicketErrorCodes.UnknownMember, ErrorKind.NotFound, "to");
+        }
+
+        if (found.Value.RefuseOf(request.To) is { } refused)
+        {
+            return refused;
         }
 
         if (found.Value.InCharge != request.To)

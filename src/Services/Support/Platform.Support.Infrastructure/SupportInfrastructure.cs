@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Platform.Access;
@@ -10,6 +11,7 @@ using Platform.Messaging;
 using Platform.Persistence;
 using Platform.Rides.Contracts.Events;
 using Platform.ServiceDefaults.Configuration;
+using Platform.ServiceDefaults.Http;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
 using Platform.Support.Application;
@@ -66,6 +68,15 @@ public static class SupportInfrastructure
         builder.Services.AddScoped<ICleaner, VisitCleaner>();
         builder.Services.AddScoped<TicketRoom>();
         builder.Services.AddScoped<TicketDesk>();
+        builder.Services.AddScoped<ComplaintDesk>();
+        builder.Services.AddSingleton<IComplaintChoices, ComplaintFile>();
+        var facts = builder.Services.AddValidated<RideFactOptions>(builder.Configuration, RideFactOptions.Section);
+        builder.Services.AddHttpClient<IRideFacts, RidesTellFacts>(client =>
+        {
+            client.BaseAddress = new Uri(builder.Configuration.GetRequiredSection($"services:{RidesTellFacts.Service}:http:0").Value!);
+            client.Timeout = facts.AnswerWithin!.Value;
+            client.DefaultRequestHeaders.Add(InsideCalls.KeyHeader, facts.Key);
+        });
         builder.Services.AddScoped<OwnTickets>();
         builder.Services.AddValidated<TicketOptions>(builder.Configuration, TicketOptions.Section);
         builder.Services.AddRepeatedWork<TicketWatch>();

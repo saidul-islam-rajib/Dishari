@@ -11,6 +11,7 @@
     <ProjectReference Include="../../Accounts/Platform.Accounts.Contracts/Platform.Accounts.Contracts.csproj" />
     <ProjectReference Include="../../Identity/Platform.Identity.Contracts/Platform.Identity.Contracts.csproj" />
     <ProjectReference Include="../../Payments/Platform.Payments.Contracts/Platform.Payments.Contracts.csproj" />
+    <ProjectReference Include="../../Support/Platform.Support.Contracts/Platform.Support.Contracts.csproj" />
     <ProjectReference Include="../../Tracking/Platform.Tracking.Contracts/Platform.Tracking.Contracts.csproj" />
     <EmbeddedResource Include="$(RepositoryRoot)config/ride-kinds.json" LogicalName="ride-kinds.json" />
     <EmbeddedResource Include="$(RepositoryRoot)config/rating-choices.json" LogicalName="rating-choices.json" />

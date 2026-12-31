@@ -27,6 +27,7 @@ public static class RidesApplication
             .AddScoped<ApproachNews>()
             .AddScoped<FineDesk>()
             .AddScoped<RecordReader>()
+            .AddScoped<ComplaintNews>()
             .AddScoped<RatingDesk>()
             .AddScoped<FineNews>()
             .AddScoped<FineWriter>()

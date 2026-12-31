@@ -1,6 +1,7 @@
 using Platform.Domain;
 using Platform.ServiceDefaults.Http;
 using Platform.Support.Application.Tickets;
+using Platform.Support.Domain.Tickets;
 
 namespace Platform.Support.Api.Tickets;
 
@@ -16,6 +17,8 @@ internal static class TicketEndpoints
         endpoints.MapCommand<StartTicket, OwnTicket>(HttpMethod.Post, Path);
         endpoints.MapCommand<WriteToSupport, OwnTicket>(HttpMethod.Post, $"{Path}/write");
         endpoints.MapCommand<CloseOwnTicket, OwnTicket>(HttpMethod.Post, $"{Path}/close");
+        endpoints.MapQuery<ListComplaints, IReadOnlyList<ComplaintChoice>>("/ride-complaints");
+        endpoints.MapCommand<AskSecondLook, OwnTicket>(HttpMethod.Post, $"{Path}/look-again");
         endpoints.MapQuery<ListTickets, IReadOnlyList<TicketRow>>(TeamPath);
         endpoints.MapQuery<ReadTicket, TicketForTeam>($"{TeamPath}/{{id:guid}}");
         endpoints.MapQuery<ListTicketMembers, IReadOnlyList<TicketMember>>($"{TeamPath}/members");

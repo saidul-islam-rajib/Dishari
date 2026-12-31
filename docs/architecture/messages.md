@@ -79,6 +79,7 @@ flowchart LR
 | `TripLooksUnusual` | tracking.events | Tracking | Support, Talk; Rides later | Building |
 | `ArrivalChanged` | tracking.events | Tracking | Talk | Building |
 | `TicketAnswered` | support.events | Support | Talk | Building |
+| `RideComplaintMade` | support.events | Support | Rides | Building |
 | `OrderFinished` | orders.events | Rides | Payments | Building |
 | `EarnerFined` | orders.events | Rides | Payments | Building |
 | `EarnerFineRemoved` | orders.events | Rides | Payments | Building |

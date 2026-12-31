@@ -189,6 +189,8 @@ services:
       PersonalData__CurrentKey: first
       PersonalData__Keys__first: ${SUPPORT_DATA_KEY}
       PersonalData__IndexKey: ${SUPPORT_DATA_INDEX_KEY}
+      services__rides__http__0: http://rides:8080
+      RideFacts__Key: ${SUPPORT_CALL_KEY}
       Contacts__StopPage: ${PUBLIC_ADDRESS}/stop-contact
       Contacts__RidePage: ${PUBLIC_ADDRESS}/ride
       Messages__Pretend: ${PRETEND_MESSAGES:-false}
@@ -268,6 +270,7 @@ services:
       services__accounts__http__0: http://accounts:8080
       services__tracking__http__0: http://tracking:8080
       Inside__Key: ${TRACKING_CALL_KEY}
+      Inside__Callers__Support: ${SUPPORT_CALL_KEY}
       Rides__Pretend: ${PRETEND_RIDES:-false}
       PersonalData__CurrentKey: first
       PersonalData__Keys__first: ${RIDES_DATA_KEY}

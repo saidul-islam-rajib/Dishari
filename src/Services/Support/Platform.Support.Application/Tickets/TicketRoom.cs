@@ -16,11 +16,11 @@ public sealed class TicketRoom(
     IIdentifierSource identifiers,
     TimeProvider clock)
 {
-    public async Task<DateTimeOffset> AnswerByAsync(TicketKind kind, CancellationToken cancellationToken)
+    public async Task<DateTimeOffset> AnswerByAsync(bool isSerious, CancellationToken cancellationToken)
     {
         var values = await settings.ReadAsync(cancellationToken);
         var now = clock.GetUtcNow();
-        return kind == TicketKind.Hurt
+        return isSerious
             ? now.AddMinutes(values.WholeNumber(SupportSettings.HurtAnswerMinutes))
             : new SupportHours(
                     values.WholeNumber(SupportSettings.OpensAt), values.WholeNumber(SupportSettings.ClosesAt), calendar.Zone)
@@ -31,7 +31,7 @@ public sealed class TicketRoom(
     {
         ArgumentNullException.ThrowIfNull(ticket);
 
-        if (await ChooseAsync(await staff.ListAllowedAsync(Permissions.AnswerTickets, cancellationToken), cancellationToken) is { } member)
+        if (await ChooseAsync(ticket, await staff.ListAllowedAsync(Permissions.AnswerTickets, cancellationToken), cancellationToken) is { } member)
         {
             ticket.Give(member);
             Note(ticket, TicketStepKind.Given, null, member);
@@ -93,7 +93,7 @@ public sealed class TicketRoom(
         var seniors = await staff.ListAllowedAsync(Permissions.LeadTickets, cancellationToken);
 
         if (!seniors.Contains(ticket.InCharge.GetValueOrDefault())
-            && await ChooseAsync(seniors, cancellationToken) is { } senior)
+            && await ChooseAsync(ticket, seniors, cancellationToken) is { } senior)
         {
             ticket.Give(senior);
         }
@@ -101,8 +101,10 @@ public sealed class TicketRoom(
         Note(ticket, TicketStepKind.PassedOnLate, null, ticket.InCharge);
     }
 
-    private async Task<Guid?> ChooseAsync(IReadOnlyList<Guid> members, CancellationToken cancellationToken)
+    private async Task<Guid?> ChooseAsync(SupportTicket ticket, IReadOnlyList<Guid> allowed, CancellationToken cancellationToken)
     {
+        var members = allowed.Where(member => ticket.RefuseOf(member) is null).ToList();
+
         if (members.Count == 0)
         {
             return null;

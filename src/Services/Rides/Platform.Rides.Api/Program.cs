@@ -29,6 +29,7 @@ app.MapOffers();
 app.MapCancelling();
 app.MapFines();
 app.MapRatings();
+app.MapTripFacts();
 app.MapRoads();
 app.MapWork();
 app.MapOwnParts();

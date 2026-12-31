@@ -1,0 +1,20 @@
+[
+  { "key": "felt_unsafe", "by": "Both", "isSerious": true },
+  { "key": "touched_or_harassed", "by": "Both", "isSerious": true },
+  { "key": "violence_or_threat", "by": "Both", "isSerious": true },
+  { "key": "theft", "by": "Both", "isSerious": true },
+  { "key": "drunk", "by": "Both", "isSerious": true },
+  { "key": "careless_riding", "by": "Customer", "isSerious": true },
+  { "key": "no_helmet", "by": "Customer", "isSerious": true },
+  { "key": "wrong_pickup", "by": "Both" },
+  { "key": "wrong_drop_off", "by": "Customer" },
+  { "key": "asked_for_more", "by": "Customer" },
+  { "key": "outside_the_app", "by": "Both" },
+  { "key": "not_paid", "by": "Rider" },
+  { "key": "wrong_price", "by": "Both" },
+  { "key": "other_person", "by": "Customer", "isSerious": true },
+  { "key": "rude", "by": "Both" },
+  { "key": "left_something", "by": "Both" },
+  { "key": "found_something", "by": "Rider" },
+  { "key": "something_else", "by": "Both" }
+]

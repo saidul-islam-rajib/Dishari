@@ -28,6 +28,7 @@ const signs: Record<TicketKind, IconName> = {
   App: "smartphone",
   Fake: "shield-check",
   Other: "message-circle",
+  Ride: "motorbike",
 };
 
 const groups: { state: TicketState; title: TextKey; empty: TextKey }[] = [
@@ -103,7 +104,9 @@ export function TicketsPage() {
 const titleOf = (ticket: TicketRow, write: ReturnType<typeof useTexts>["write"]) =>
   write("dashboard.ticket_title", {
     number: ticket.number,
-    kind: write(`app.talk_kind.${ticket.kind}`),
+    kind: write(
+      ticket.complaint ? (`complaint.${ticket.complaint}` as TextKey) : `app.talk_kind.${ticket.kind}`,
+    ),
   });
 
 interface TicketCardProps {
@@ -136,6 +139,8 @@ function TicketCard({ ticket, members, onOpen }: TicketCardProps) {
       }
       state={
         <>
+          {ticket.isSerious && <Badge tone="bad">{write("dashboard.ticket_serious")}</Badge>}
+          {ticket.isSecondLook && <Badge tone="warn">{write("dashboard.ticket_second_look")}</Badge>}
           {ticket.isLate && <Badge tone="bad">{write("dashboard.ticket_late")}</Badge>}
           {ticket.wantsCall && <Badge tone="info">{write("dashboard.ticket_wants_call")}</Badge>}
           <Badge tone={ticket.inCharge === null ? "warn" : isOwn ? "good" : "quiet"}>

@@ -16,6 +16,10 @@ const waiting: TicketRow = {
   changedAt: at,
   answerBy: "2027-01-01T12:00:00Z",
   isLate: true,
+  isSerious: false,
+  tripId: null,
+  complaint: null,
+  isSecondLook: false,
 };
 
 const rows: TicketRow[] = [
@@ -40,6 +44,7 @@ const own: TicketForTeam = {
     { id: "m2", isFromTeam: true, name: "Mina", text: "Thank you.", at },
     { id: "m3", isFromTeam: true, name: null, text: "We look at it.", at },
   ],
+  ride: null,
   steps: [
     { kind: "Given", by: "other", to: "me", isByRider: false, at: "2027-01-01T05:00:00Z" },
     { kind: "PassedOnLate", by: null, to: null, isByRider: false, at: "2027-01-01T06:00:00Z" },
@@ -275,5 +280,58 @@ describe("my name for riders", () => {
     expect(screen.getByRole("textbox", { name: "Your name for riders" })).toHaveValue("Amina");
     await user.click(screen.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("shows the ride of a complaint to the member in charge", async () => {
+    const complaint = {
+      ...waiting,
+      kind: "Ride" as const,
+      tripId: "r1",
+      complaint: "wrong_drop_off",
+      isSerious: true,
+      isSecondLook: true,
+    };
+    shown = {
+      ...own,
+      ticket: complaint,
+      ride: {
+        isRider: false,
+        bookedAt: at,
+        arrivedAt: at,
+        startedAt: at,
+        endedAt: null,
+        booked: [
+          { latitude: 10.05, longitude: 10.05, name: "Invented gate" },
+          { latitude: 10.07, longitude: 10.08, name: null },
+        ],
+        left: { latitude: 10.06, longitude: 10.08, name: null },
+        leftMetresAway: 1112,
+        bookedMetres: 5000,
+        drivenMetres: 4100,
+        price: [{ kind: "Start", paisa: 5000 }],
+        totalPaisa: 12000,
+        toPayPaisa: 14000,
+        customerSaysPaid: true,
+        riderSaysPaid: false,
+      },
+    };
+    start([complaint]);
+    const { dialog } = await openTicket("No. 1001, Wrong drop-off place");
+
+    expect(screen.getByText("Goes first")).toBeInTheDocument();
+    expect(screen.getByText("Second look")).toBeInTheDocument();
+    expect(dialog.getByText("Invented gate → 10.07000, 10.08000")).toBeInTheDocument();
+    expect(dialog.getByText(/1112 m from the booked place/)).toBeInTheDocument();
+    expect(dialog.getByText("Customer says: Yes. Rider says: No.")).toBeInTheDocument();
+    expect(dialog.queryByText("Ended")).not.toBeInTheDocument();
+  });
+
+  it("says openly that the ride can't be loaded", async () => {
+    const complaint = { ...waiting, kind: "Ride" as const, tripId: "r1", complaint: "rude" };
+    shown = { ...own, ticket: complaint };
+    start([complaint]);
+    const { dialog } = await openTicket("No. 1001, The person was rude");
+
+    expect(dialog.getByText(/can't be loaded now/)).toBeInTheDocument();
   });
 });

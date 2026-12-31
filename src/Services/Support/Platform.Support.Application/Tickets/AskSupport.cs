@@ -1,6 +1,7 @@
 using FluentValidation;
 using Platform.Application;
 using Platform.Domain;
+using Platform.Support.Contracts.Events;
 using Platform.Support.Domain.Tickets;
 
 namespace Platform.Support.Application.Tickets;
@@ -17,7 +18,11 @@ public sealed record OwnTicketRow(
     DateTimeOffset OpenedAt,
     DateTimeOffset ChangedAt,
     DateTimeOffset? AnswerBy,
-    bool CanGoOn);
+    bool CanGoOn,
+    Guid? TripId = null,
+    string? Complaint = null,
+    bool IsSecondLook = false,
+    bool CanAskAgain = false);
 
 public sealed record OwnTicket(OwnTicketRow Ticket, IReadOnlyList<TicketMessageView> Messages);
 
@@ -80,7 +85,11 @@ public sealed class OwnTickets(
         ticket.OpenedAt,
         ticket.ChangedAt,
         ticket.AnswerBy,
-        ticket.CanGoOn(clock.GetUtcNow(), reopen));
+        ticket.CanGoOn(clock.GetUtcNow(), reopen),
+        ticket.TripId,
+        ticket.Complaint,
+        ticket.IsSecondLook,
+        ticket.MayAskAgain(clock.GetUtcNow(), reopen));
 }
 
 internal static class TicketViews
@@ -97,7 +106,7 @@ internal static class TicketViews
     ];
 }
 
-public sealed record StartTicket(Guid Id, TicketKind Kind, string? Text, bool WantsCall) : ICommand<OwnTicket>
+public sealed record StartTicket(Guid Id, TicketKind Kind, string? Text, bool WantsCall, RideQuestion? Ride = null) : ICommand<OwnTicket>
 {
     public static AccessRule Access => AccessRule.SignedIn;
 }
@@ -116,6 +125,8 @@ public sealed class StartTicketHandler(
     ITicketStore tickets,
     TicketRoom room,
     OwnTickets own,
+    ComplaintDesk complaints,
+    IEventPublisher publisher,
     ISettings settings,
     IPersonalData personalData,
     ICurrentUser user,
@@ -144,23 +155,39 @@ public sealed class StartTicketHandler(
             return new Error(TicketErrorCodes.NumberNeeded, ErrorKind.Conflict, "wantsCall");
         }
 
-        var most = (await settings.ReadAsync(cancellationToken)).WholeNumber(SupportSettings.TicketsADay);
+        var ride = await complaints.CheckAsync(request, account, cancellationToken);
 
-        if (await tickets.CountAsync(account, now - _counted, cancellationToken) >= most)
+        if (!ride.Succeeded)
+        {
+            return Result.Failure<OwnTicket>(ride.Errors);
+        }
+
+        var most = (await settings.ReadAsync(cancellationToken)).WholeNumber(SupportSettings.TicketsADay);
+        var goesFirst = ride.Value.Complaint is { IsSerious: true } serious && !await tickets.HasAboutTripAsync(account, serious.TripId, cancellationToken);
+
+        if (!goesFirst && await tickets.CountAsync(account, now - _counted, cancellationToken) >= most)
         {
             return new Error(TicketErrorCodes.TooMany, ErrorKind.Limited);
         }
 
         var ask = new TicketAsk(
-            request.Kind,
+            ride.Value.Complaint is null ? request.Kind : TicketKind.Ride,
             request.WantsCall ? personalData.Protect(user.PhoneNumber!) : null,
-            await room.AnswerByAsync(request.Kind, cancellationToken));
+            await room.AnswerByAsync(ride.Value.Complaint?.IsSerious ?? request.Kind == TicketKind.Hurt, cancellationToken),
+            ride.Value.Complaint);
         var ticket = new SupportTicket(id, await tickets.NextNumberAsync(cancellationToken), account, ask, now);
         var message = new TicketMessage(
             new TicketMessageId(request.Id), id, account, isFromTeam: false, personalData.Protect(request.Text!.Trim()), now);
         await room.GiveAsync(ticket, cancellationToken);
         tickets.Add(ticket);
         tickets.Add(message);
+
+        if (ride.Value.Complaint is { } made)
+        {
+            await publisher.PublishAsync(
+                new RideComplaintMade(request.Id, made.TripId, account, made.IsSerious, now), made.TripId.ToString());
+        }
+
         return await own.ShowAsync(ticket, cancellationToken, message);
     }
 }
@@ -220,7 +247,7 @@ public sealed class WriteToSupportHandler(
             return new Error(TicketErrorCodes.TooManyMessages, ErrorKind.Limited);
         }
 
-        if (ticket.Ask(await room.AnswerByAsync(ticket.Kind, cancellationToken), now))
+        if (ticket.Ask(await room.AnswerByAsync(ticket.IsSerious, cancellationToken), now))
         {
             room.Note(ticket, TicketStepKind.OpenedAgain, own.AccountId);
         }

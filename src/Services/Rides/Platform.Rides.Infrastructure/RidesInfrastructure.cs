@@ -38,6 +38,7 @@ using Platform.ServiceDefaults.Configuration;
 using Platform.ServiceDefaults.Http;
 using Platform.Settings;
 using Platform.Settings.Contracts.Events;
+using Platform.Support.Contracts.Events;
 using Platform.Tracking.Contracts.Events;
 using Wolverine.EntityFrameworkCore;
 
@@ -54,7 +55,7 @@ public static class RidesInfrastructure
         builder.Services.AddDbContextWithWolverineIntegration<RidesContext>(options => options.UseServiceDatabase(database));
         builder.Services.AddDatabaseUpkeep<RidesContext>();
         builder.AddMessaging<RidesContext>(
-            [typeof(RidesContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(ServiceLicenceChanged).Assembly, typeof(RiderApproachChanged).Assembly, typeof(OrderFinished).Assembly, typeof(EarnerFineTaken).Assembly],
+            [typeof(RidesContracts).Assembly, typeof(SettingsDeclared).Assembly, typeof(RightsDeclared).Assembly, typeof(AccountDeleted).Assembly, typeof(ServiceLicenceChanged).Assembly, typeof(RiderApproachChanged).Assembly, typeof(OrderFinished).Assembly, typeof(EarnerFineTaken).Assembly, typeof(RideComplaintMade).Assembly],
             [typeof(RidesInfrastructure).Assembly, typeof(SettingValueConsumer).Assembly, typeof(StaffRightsConsumer).Assembly]);
         var options = builder.Services.AddValidated<RideOptions>(builder.Configuration, RideOptions.Section);
 

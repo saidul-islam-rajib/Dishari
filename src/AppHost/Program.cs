@@ -26,6 +26,7 @@ var kafka = builder.AddKafka("kafka");
 var redis = builder.AddRedis("redis");
 var places = builder.AddRedis("places");
 var trackingCallKey = LocalSecrets.CreatePassword();
+var supportCallKey = LocalSecrets.CreatePassword();
 var evidenceStorageKey = LocalSecrets.CreatePassword();
 var visionStorageKey = LocalSecrets.CreatePassword();
 var storage = builder.AddContainer("storage", local.StorageImage, local.StorageTag)
@@ -144,11 +145,13 @@ var rides = builder.AddDotnetProject("rides", "../Services/Rides/Platform.Rides.
     .WithReference(accounts)
     .WithReference(tracking)
     .WithEnvironment("Inside__Key", trackingCallKey)
+    .WithEnvironment("Inside__Callers__Support", supportCallKey)
     .WithNewDataKeys()
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", Environments.Development)
     .WaitFor(ridesDatabase)
     .WaitFor(kafka)
     .RequireLatestCode();
+support.WithReference(rides).WithEnvironment("RideFacts__Key", supportCallKey);
 tracking.WithReference(rides).WithEnvironment("Shares__Page", $"{local.GatewayAddress}/ride");
 
 var vision = builder.AddDockerfile("vision", "../Services/Vision")

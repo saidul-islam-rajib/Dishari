@@ -856,6 +856,14 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("closed_at");
 
+                    b.Property<string>("Complaint")
+                        .HasColumnType("text")
+                        .HasColumnName("complaint");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("decided_by");
+
                     b.Property<bool>("HasLeft")
                         .HasColumnType("boolean")
                         .HasColumnName("has_left");
@@ -863,6 +871,14 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                     b.Property<Guid?>("InCharge")
                         .HasColumnType("uuid")
                         .HasColumnName("in_charge");
+
+                    b.Property<bool>("IsSecondLook")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_second_look");
+
+                    b.Property<bool>("IsSerious")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_serious");
 
                     b.Property<string>("Kind")
                         .IsRequired()
@@ -885,6 +901,10 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("opened_at");
 
+                    b.Property<Guid?>("OtherId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("other_id");
+
                     b.Property<uint>("RowVersion")
                         .IsConcurrencyToken()
                         .ValueGeneratedOnAddOrUpdate()
@@ -896,12 +916,19 @@ namespace Platform.Support.Infrastructure.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("state");
 
+                    b.Property<Guid?>("TripId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("trip_id");
+
                     b.HasKey("Id")
                         .HasName("pk_tickets");
 
                     b.HasIndex("Number")
                         .IsUnique()
                         .HasDatabaseName("ix_tickets_number");
+
+                    b.HasIndex("OtherId")
+                        .HasDatabaseName("ix_tickets_other_id");
 
                     b.HasIndex("AccountId", "OpenedAt")
                         .HasDatabaseName("ix_tickets_account_id_opened_at");

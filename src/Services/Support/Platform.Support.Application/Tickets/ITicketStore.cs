@@ -16,6 +16,8 @@ public interface ITicketStore
 
     Task<int> CountAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken);
 
+    Task<bool> HasAboutTripAsync(Guid accountId, Guid tripId, CancellationToken cancellationToken);
+
     Task<int> CountMessagesAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken);
 
     Task<IReadOnlyDictionary<Guid, int>> CountOpenAsync(CancellationToken cancellationToken);

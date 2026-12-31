@@ -25,6 +25,8 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
 
     public string InsideKey { get; } = _key;
 
+    public string SupportKey { get; } = Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
+
     public PretendSignIn SignedIn { get; } = new();
 
     public PretendNearby Nearby { get; } = new();
@@ -60,6 +62,7 @@ public sealed class RidesApp(Containers containers) : WebApplicationFactory<Prog
         builder.UseSetting("Offers:LookEvery", "1.00:00:00");
         builder.UseSetting("Changes:SignEvery", "00:00:01");
         builder.UseSetting("Inside:Key", _key);
+        builder.UseSetting("Inside:Callers:Support", SupportKey);
         builder.UseSetting("services:tracking:http:0", "http://tracking.test");
         builder.UseSetting("services:accounts:http:0", "http://accounts.test");
         builder.ConfigureTestServices(services =>

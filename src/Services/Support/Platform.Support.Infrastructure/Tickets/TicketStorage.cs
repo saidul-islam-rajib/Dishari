@@ -70,6 +70,9 @@ public sealed class TicketStore(SupportContext context) : ITicketStore
     public Task<int> CountAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.Tickets.CountAsync(ticket => ticket.AccountId == accountId && ticket.OpenedAt > since, cancellationToken);
 
+    public Task<bool> HasAboutTripAsync(Guid accountId, Guid tripId, CancellationToken cancellationToken) =>
+        context.Tickets.AnyAsync(ticket => ticket.AccountId == accountId && ticket.TripId == tripId, cancellationToken);
+
     public Task<int> CountMessagesAsync(Guid accountId, DateTimeOffset since, CancellationToken cancellationToken) =>
         context.TicketMessages.CountAsync(message => message.By == accountId && message.At > since, cancellationToken);
 
@@ -123,6 +126,11 @@ public sealed class TicketStore(SupportContext context) : ITicketStore
         {
             ticket.Leave();
         }
+
+        foreach (var ticket in await context.Tickets.Where(ticket => ticket.OtherId == accountId).ToListAsync(cancellationToken))
+        {
+            ticket.ForgetOther();
+        }
     }
 
     public void Add(SupportTicket ticket) => context.Tickets.Add(ticket);
@@ -143,6 +151,7 @@ internal sealed class SupportTicketMapping : IEntityTypeConfiguration<SupportTic
         builder.HasIndex(ticket => ticket.Number).IsUnique();
         builder.HasIndex(ticket => new { ticket.AccountId, ticket.OpenedAt });
         builder.HasIndex(ticket => new { ticket.State, ticket.AnswerBy });
+        builder.HasIndex(ticket => ticket.OtherId);
     }
 }
 
